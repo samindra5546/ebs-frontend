@@ -4,7 +4,9 @@ import { useMemo, useState } from 'react';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankLinesPager from '@reconciliation/components/BankLinesPager';
+import BankRunLogButton from '@reconciliation/components/BankRunLogButton';
 import BankRunWorkflowActions from '@reconciliation/components/BankRunWorkflowActions';
+import CopyValue from '@reconciliation/components/CopyValue';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import {
@@ -23,6 +25,7 @@ import {
   toEnumNameMap,
   toEnumOptions
 } from '@reconciliation/Utils/enumOptions';
+import { lineLogSubtitle } from '@reconciliation/Utils/runLogs';
 
 // --- other modules ---
 import Loading from '@accounting/components/common/Loading';
@@ -65,8 +68,11 @@ const BAR_STYLE = {
 const BANK_SIDE_FINDING_EXPLANATION =
   'Found on the statement - no matching GL entry exists yet.';
 
-/** What a GL-side open item does to the balance - nothing yet. */
-const OPEN_ITEM_NOTE = 'Open Items (no balance change)';
+/**
+ * What a carried GL-side line does to the balance - nothing yet. Worded
+ * "Carried Items" since 2026-10-15 (user), like the tab and the Mark button.
+ */
+const OPEN_ITEM_NOTE = 'Carried Items (no balance change)';
 
 /** GL entries listed in a "To Check" bar before "+N more". */
 const MAX_GL_FACTS = 3;
@@ -405,7 +411,7 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
         };
       } else if (line?.carriedItemId) {
         resolution = {
-          label: carriedTypeById.get(line.carriedItemId) ?? 'Open Item',
+          label: carriedTypeById.get(line.carriedItemId) ?? 'Carried Item',
           middle: OPEN_ITEM_NOTE,
           showAmount: true
         };
@@ -437,6 +443,8 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
 
       return {
         key: line?.id ?? index,
+        lineId: line?.id ?? null,
+        logSubtitle: lineLogSubtitle(line),
         serial: (page - 1) * size + index + 1,
         isDecision,
         isGlOnly,
@@ -451,6 +459,10 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
         description: isGlOnly
           ? (firstGl?.genParticular ?? '')
           : (line?.bankDescription ?? ''),
+        // The reference to copy and search with (user, 2026-10-15) - the
+        // statement's, or a GL-only line's own.
+        reference: isGlOnly ? firstGl?.referenceCode : line?.bankReference,
+        referenceLabel: isGlOnly ? 'GL Ref.' : 'Ref.',
         explanation: isDecision
           ? (line?.mismatchDescription ??
             (bucket?.code === BUCKET_CODE.BANK_SIDE_FINDING
@@ -495,16 +507,24 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
               backgroundColor: 'var(--card-bg)',
               border: '1px solid var(--border-color)'
             }}>
-            <div className="text-muted fs-12">
-              {item.serial}. {item.heading.filter(Boolean).join(' · ')}
-              {item.isGlOnly && (
-                // "GL side", not "GL entry": a bank-side finding's
-                // explanation already says "no matching GL entry", and the
-                // two must not read alike.
-                <span className="badge bg-secondary text-white ms-2">
-                  GL side
-                </span>
-              )}
+            <div className="d-flex justify-content-between align-items-center gap-2">
+              <div className="text-muted fs-12">
+                {item.serial}. {item.heading.filter(Boolean).join(' · ')}
+                {item.isGlOnly && (
+                  // "GL side", not "GL entry": a bank-side finding's
+                  // explanation already says "no matching GL entry", and the
+                  // two must not read alike.
+                  <span className="badge bg-secondary text-white ms-2">
+                    GL side
+                  </span>
+                )}
+              </div>
+              {/* The line's activity log (user, 2026-10-15). */}
+              <BankRunLogButton
+                runId={runId}
+                runLineId={item.lineId}
+                subtitle={item.logSubtitle}
+              />
             </div>
             <div className="fw-bold">
               {amountFormatter(item.amount)}
@@ -514,6 +534,13 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
                 </span>
               )}
             </div>
+            <CopyValue
+              label={item.referenceLabel}
+              value={item.reference}
+              ariaLabel={`Copy reference ${item.reference ?? ''}`}
+              className="fs-12"
+              testId="bank-summary-reference"
+            />
             {item.description && (
               <div className="fs-12 text-break">{item.description}</div>
             )}

@@ -23,7 +23,7 @@ only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
 
 - **Line actions are open only in Draft.** In Pending Approval and Completed
   every line action (Rectify, Choose GL, Accept Group, Create Voucher(s),
-  Possible Match, Mark Awaiting, Mark as Open Item) is hidden — the backend
+  Possible Match, Mark Awaiting, Mark as Carried Item) is hidden — the backend
   answers 409 — and no modal can open. A grey badge beside "Reconciliation
   Lines" says why ("Pending approval - lines cannot be changed" /
   "Completed - approved and final"), and the Summary's yellow bars show the
@@ -149,7 +149,7 @@ have no note.
 | Match (`Match`)                            | none                                                                                    | —                                                                                   | —                                                     |
 | Mismatched (`Mismatched`)                  | unresolved, with a mapped mismatch reason (and a rectified line still owed its voucher) | Choose GL · Rectify → Create Voucher · Accept Group · Create Voucher → Accept Group | ChooseGlEntry · Rectify · AcceptGroup · CreateVoucher |
 | Findings - Bank Side (`BankSideFinding`)   | unresolved                                                                              | Create Voucher(s) (row / ticked) · Mark Awaiting (row / ticked)                     | CreateVouchers · MarkAwaiting · MarkAwaitingBulk      |
-| Findings - GL Side (`GlSideFinding`)       | unresolved                                                                              | Mark as Open Item (row / ticked) — restored 2026-10-12                              | MarkOpenItem · MarkOpenItemBulk                       |
+| Findings - GL Side (`GlSideFinding`)       | unresolved                                                                              | Mark as Carried Item (row / ticked) — restored 2026-10-12                           | MarkOpenItem · MarkOpenItemBulk                       |
 | Awaiting GL Entry (`Awaiting`)             | none                                                                                    | —                                                                                   | —                                                     |
 | Carried Items (hardcoded, not a bucket)    | none — read-only list of the account's carried items                                    | —                                                                                   | `CarriedItems` (GET)                                  |
 | Open Items (bucket 6)                      | tab commented out 2026-10-10                                                            | —                                                                                   | —                                                     |
@@ -475,13 +475,21 @@ GL entries the bank statement has not shown yet.
 > was commented out on 2026-10-10 as deprecated, which left the tab
 > read-only. A user without Resolve (7200) still sees the tab read-only, with
 > the short hint "GL entries the bank statement has not shown yet."
+>
+> **Worded "Carried Item" since 2026-10-15 (user)**: the buttons, the modal,
+> its messages and the tab hint say **Mark as Carried Item(s)**, since the
+> line lands on the Carried Items tab. The endpoints are unchanged
+> (`MarkOpenItem` / `MarkOpenItemBulk`), and so are the test IDs
+> (`bank-finding-mark-open-item`, `bank-finding-mark-open-item-bulk`). The
+> Summary tab's label for a carried line moved too ("Carried Item",
+> "Carried Items (no balance change)").
 
 Each unresolved line gets a checkbox and one row button:
 
-| Action             | Where                                       | Endpoint           | Body                               |
-| ------------------ | ------------------------------------------- | ------------------ | ---------------------------------- |
-| Mark as Open Item  | row button                                  | `MarkOpenItem`     | `{ runLineId, remark? }`           |
-| Mark as Open Items | tick lines, then **Mark as Open Items (N)** | `MarkOpenItemBulk` | `{ runLineIds: [id, …], remark? }` |
+| Action                | Where                                          | Endpoint           | Body                               |
+| --------------------- | ---------------------------------------------- | ------------------ | ---------------------------------- |
+| Mark as Carried Item  | row button                                     | `MarkOpenItem`     | `{ runLineId, remark? }`           |
+| Mark as Carried Items | tick lines, then **Mark as Carried Items (N)** | `MarkOpenItemBulk` | `{ runLineIds: [id, …], remark? }` |
 
 - **When to use it:** the user expects the entry on **next month's statement**,
   so it waits rather than being corrected now (user, 2026-10-10).
@@ -562,7 +570,7 @@ account>` — the items carried between periods for the **bank account**, not
   in Origin Period.
 - **Always current:** the list refetches every time the tab is opened, and
   after any resolve (the URL carries `bankAccountId`, which `useRefreshRun`
-  matches). So Mark as Open Item / Mark Awaiting on another tab shows here
+  matches). So Mark as Carried Item / Mark Awaiting on another tab shows here
   straight away.
 - **Badge:** the number of **open** items (a one-row request with
   `isClosed=false`), refreshed on opening the tab too. It is not part of the
@@ -607,6 +615,11 @@ statement vs resolution:
 - **Green — everything else:** matched lines, carried lines (shown with their
   carried-item type, e.g. Outstanding / Deposit in Transit), and resolved lines
   (shown with the recorded action).
+- **Reference to copy** (2026-10-15, user): each line's card shows
+  **Ref.** (the statement's `bankReference`) with a copy button, so the user
+  can copy it and search with it on the other tabs. A GL-only line shows
+  **GL Ref.** (its GL entry's `referenceCode`) instead. Nothing is shown when
+  the line has none.
 - **Page size 10** by default (2026-10-15), so the workflow buttons under the
   list stay within easy reach.
 - **Under the list — the run's workflow** (`components/BankRunWorkflowActions.jsx`):
@@ -621,6 +634,42 @@ statement vs resolution:
     (`canSendBack`) and Approve (`canApprove`).
   - **Completed:** "Approved on … by … - this reconciliation is final."; every
     button faded.
+
+## Activity log (2026-10-15)
+
+`GET BankReconciliationRun/{runId}/Logs` is the run's log, and adding
+`?runLineId={lineId}` gives one line's log (user, 2026-10-15). Both are
+read-only, so they are offered in **every run status** and have no
+permission code of their own: the page's own permission covers the read
+(View 0001 on Run History, Add 0002 on Bank Reconciliation).
+
+- **Run log:** an **Activity Log** button on the run card, before Re-Run /
+  Cancel Run (`BankRunLogButton`, `variant="button"`).
+- **Line log:** a history icon on every line, in every tab that shows run
+  lines:
+  - the findings and Awaiting tables: a row action (`bank-line-log`,
+    DataTable test ID `datatable-action-bank-line-log`);
+  - Match / Mismatched: a new last **Log** column, one icon per line,
+    group members included. The group header leaves the Log cell empty.
+  - the Summary list: an icon on each line's card.
+  - **Not on Carried Items:** those rows are carried items, not this run's
+    lines, so there is no `runLineId` to ask for.
+- **The modal** (`BankRunLogModal`) shows entries newest first, each as what /
+  when / who / message, with any other field beneath. It refetches on every
+  open (`cacheTime: 0`), since every resolve adds entries.
+- **Response** (both calls, user's sample 2026-10-15): `data` is a list of
+  `{ id, bankReconciliationRunId, bankReconciliationRunLineId, action,
+actorUserId, actorRole, occurredAt, detail }`.
+  - `action` is a `BankReconciliationEnum/Actions` value, named from that
+    lookup: 4 Rectified, 11 Run started, 12 Submitted for approval, and so on.
+  - `detail` is the backend's own sentence; `occurredAt` has microseconds.
+  - In the run's log, an entry with `bankReconciliationRunLineId` gets a
+    **Line** badge; a run-level one (Run started, Submitted) doesn't.
+  - **Who:** only `actorRole` is shown (null in the sample). The entry carries
+    `actorUserId`, a GUID, but **no actor name** — ask the backend for one.
+- **Not a `.btn`:** the line icon is a plain `<button>` with its own CSS
+  module. A global `.btn { height: 2.5rem !important }` made a bare `.btn`
+  icon 30px tall.
 
 ## Shared lookups
 
@@ -700,6 +749,10 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 
 ### Upload summary card
 
+- **Rows Read and Rows Skipped are commented out** (user, 2026-10-15): they
+  confused users. The card shows Lines Imported, Lines With Reference and the
+  four amounts. Same card on Bank Reconciliation and Bank Statement Details;
+  the Uploaded list's own Rows Skipped column is unchanged.
 - **"Upload another" is commented out.** The form's **Clear** is now the only
   button that discards an upload and its run.
 - **A new successful upload clears the previous run itself.** Without this, the
@@ -812,11 +865,12 @@ bankStatementUploadId, periodFrom, periodTo }` (the statement's own
   or a `Get/{id}`, would make this one exact request.
 - **The card shows the figures it is given:**
   - opened from Bank Reconciliation's card, it gets the upload result: all
-    eight figures;
+    six figures it shows (Rows Read and Rows Skipped are commented out,
+    2026-10-15);
   - opened from the upload history list, it gets that list's row, which
-    carries only Lines Imported, Rows Skipped, Opening and Closing Balance. The
-    other four (Rows Read, Lines With Reference, Total Debit, Total Credit) are
-    not in `BankStatementUpload/GetAll`, so those tiles are not shown.
+    carries only Lines Imported, Opening and Closing Balance of those. The
+    other three (Lines With Reference, Total Debit, Total Credit) are not in
+    `BankStatementUpload/GetAll`, so those tiles are not shown.
 - **What a history row adds** (bank name, upload time, remarks when present)
   is one small line under the tiles.
 - **The account label** travels with the page from Bank Reconciliation; from
@@ -963,12 +1017,16 @@ All under `src/reconciliation/`:
 | `components/BankRunPairedLines.jsx`                  | Match / Mismatched paired tables, the Action column, Accept Group pending                                                                           |
 | `components/BucketRuleNote.jsx`                      | The \"How lines get here\" rule note per bucket tab (`BUCKET_RULES`, keyed by bucket code)                                                          |
 | `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify's and Create Voucher's two steps each, Accept Group                                                            |
-| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Open Item (one / bulk), per-line results                                     |
+| `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Carried Item (one / bulk), per-line results                                  |
 | `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the selection bar (hint + bulk buttons, shared by both findings tabs)                                                  |
 | `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab (page size 10)                                                                                                           |
 | `components/BankRunWorkflowActions.jsx`              | Submit / Approve / Send Back by status and flags, under the Summary                                                                                 |
 | `components/RunActionButton.jsx`                     | A run button that is always shown: faded + `aria-disabled` when unavailable, its click opening the "why" dialog                                     |
 | `Utils/runActions.js`                                | Whether each run action is available now, and if not why + what to do (`rerunAvailability`, `cancelAvailability`, `submitAvailability`, …)          |
+| `components/BankRunLogModal.jsx`                     | Run / line activity log (`BankReconciliationRun/{runId}/Logs[?runLineId=]`), newest first                                                           |
+| `components/BankRunLogButton.jsx`                    | "Activity Log" button (run card) or history icon (a line's row), owning the log modal                                                               |
+| `Utils/runLogs.js`                                   | Reads a Logs response (action named from the Actions enum, newest first); `lineLogSubtitle()` for the modal                                         |
+| `components/CopyValue.jsx`                           | "Ref. ABC-123 [copy]" - the Summary card's reference; a plain button (`IconButton.module.css`)                                                      |
 | `components/RunStatusBar.jsx`                        | The run's status as chevron steps, each status with its own colour and icon                                                                         |
 | `components/BankManualMatchModal.jsx`                | Possible Match: suggested lines via `LinesByIds`, exact-total rule, required remark, `MatchFindings` (one bank line + GL lines)                     |
 | `hooks/use-run-lines-by-ids.hook.js`                 | `POST BankReconciliationRun/LinesByIds { runId, ids }` as a query                                                                                   |

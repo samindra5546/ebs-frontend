@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankRunCancelButton from '@reconciliation/components/BankRunCancelButton';
+import BankRunLogButton from '@reconciliation/components/BankRunLogButton';
 import BankRunRerunButton from '@reconciliation/components/BankRunRerunButton';
 import RunStatusBar from '@reconciliation/components/RunStatusBar';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
@@ -173,6 +174,9 @@ const Fact = ({ label, children }) => (
  * when the run's status or flags do not allow one, it is faded and its click
  * says why (Utils/runActions.js) - rather than appearing and disappearing.
  *
+ * "Activity Log" (BankRunLogButton) is always in the header - the run's
+ * `Logs`, readable in every status (user, 2026-10-15).
+ *
  * `extraFacts` (`[{ label, value }]`) and `notice` carry what the caller knows
  * and the record does not - e.g. what a just-finished Start reported about
  * carried items and replaced drafts. Rendered first in the facts grid / under
@@ -280,29 +284,34 @@ const BankRunSummaryCard = ({
           */}
         </div>
 
-        {(actions || canCancel || canRerun) && (
-          <div className="d-flex flex-wrap gap-2">
-            {actions}
-            {canRerun && (
-              <BankRunRerunButton
-                run={run}
-                bankAccountLabel={bankAccountLabel}
-                onRerun={onRerun}
-              />
-            )}
-            {canCancel && (
-              <BankRunCancelButton
-                runId={bankRunIdOf(run)}
-                runLabel={runLabel}
-                onCancelled={onCancelled}
-                // Status, then canCancel / cancelBlockedReason when the record
-                // carries them; without them the backend's refusal shows in
-                // the modal.
-                availability={cancelAvailability(run)}
-              />
-            )}
-          </div>
-        )}
+        {/* Always at least Activity Log - the run's log is readable in every
+            status (user, 2026-10-15). */}
+        <div className="d-flex flex-wrap gap-2">
+          {actions}
+          <BankRunLogButton
+            runId={bankRunIdOf(run)}
+            subtitle={runLabel}
+            variant="button"
+          />
+          {canRerun && (
+            <BankRunRerunButton
+              run={run}
+              bankAccountLabel={bankAccountLabel}
+              onRerun={onRerun}
+            />
+          )}
+          {canCancel && (
+            <BankRunCancelButton
+              runId={bankRunIdOf(run)}
+              runLabel={runLabel}
+              onCancelled={onCancelled}
+              // Status, then canCancel / cancelBlockedReason when the record
+              // carries them; without them the backend's refusal shows in
+              // the modal.
+              availability={cancelAvailability(run)}
+            />
+          )}
+        </div>
       </div>
 
       {notice && (

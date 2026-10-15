@@ -115,6 +115,12 @@ export const API = {
   BANK_RECON_RUN_LIST: `${ApiPrefix}/BankReconciliationRun/GetAll`,
   // One run: `BankReconciliationRun/{runId}` - the id is a PATH segment,
   // appended by the caller, directly after the controller (no `Get/`).
+  // Its activity log is `BankReconciliationRun/{runId}/Logs`, and one line's
+  // `.../Logs?runLineId={lineId}` (user, 2026-10-15) - built on this constant
+  // by useBankRunLogs. GET; Swagger documents no response schema - both
+  // answer `data: [{ id, bankReconciliationRunId, bankReconciliationRunLineId,
+  // action (Actions enum), actorUserId, actorRole, occurredAt, detail }]`
+  // (user's sample, 2026-10-15).
   BANK_RECON_RUN_GET: `${ApiPrefix}/BankReconciliationRun`,
   // POST JSON - exactly { bankAccountId, bankStatementUploadId, periodFrom,
   // periodTo }: Swagger's BankReconciliationRunRequestDto is

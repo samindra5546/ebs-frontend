@@ -31,9 +31,11 @@ import amountFormatter from '@accounting/utils/other-text';
  * Counts first, then money - four to a row on wide screens.
  */
 const SUMMARY_METRICS = [
-  { key: 'totalRowsRead', label: 'Rows Read', isCount: true },
+  // Rows Read and Rows Skipped commented out 2026-10-15 (user): they confused
+  // users. Uncomment to bring them back.
+  // { key: 'totalRowsRead', label: 'Rows Read', isCount: true },
   { key: 'totalLinesImported', label: 'Lines Imported', isCount: true },
-  { key: 'totalRowsSkipped', label: 'Rows Skipped', isCount: true },
+  // { key: 'totalRowsSkipped', label: 'Rows Skipped', isCount: true },
   { key: 'linesWithReference', label: 'Lines With Reference', isCount: true },
   { key: 'openingBalance', label: 'Opening Balance' },
   { key: 'closingBalance', label: 'Closing Balance' },
