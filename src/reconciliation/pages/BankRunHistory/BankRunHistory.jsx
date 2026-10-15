@@ -8,6 +8,7 @@ import { API } from '@reconciliation/api/endPoint';
 import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
+import { isRunDraft } from '@reconciliation/Utils/bankReconLines';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import {
   isCancelBlocked,
@@ -88,6 +89,13 @@ const RunToDelete = ({ run }) => {
     </>
   );
 };
+
+/**
+ * Delete cancels the run, and only a DRAFT can be cancelled (approval
+ * workflow, user, 2026-10-15) - so a run pending approval or completed is
+ * blocked as well as one the backend itself will not cancel.
+ */
+const isDeleteBlocked = (run) => isCancelBlocked(run) || !isRunDraft(run);
 
 /** Right-aligned amount cell. */
 const amountColumn = (header, accessorKey) => ({
@@ -357,7 +365,7 @@ const BankRunHistory = () => {
   const [deletingRun, setDeletingRun] = useState(null);
 
   const handleDelete = (item) => {
-    if (!item?.id || isCancelBlocked(item)) return;
+    if (!item?.id || isDeleteBlocked(item)) return;
     setDeletingRun(item);
   };
 
@@ -394,7 +402,7 @@ const BankRunHistory = () => {
       isShow: () => hasCancelRunPermission,
       // e.g. a run that posted vouchers (cancelBlockedReason) - re-run the
       // period instead (user, 2026-10-12).
-      disableHandler: isCancelBlocked
+      disableHandler: isDeleteBlocked
     }
   ];
 
@@ -448,7 +456,7 @@ const BankRunHistory = () => {
                   Statements'. */}
               {hasViewPermission &&
                 hasCancelRunPermission &&
-                rows.some(isCancelBlocked) && (
+                rows.some(isDeleteBlocked) && (
                   <div
                     className="rounded py-2 px-3 fs-12 mb-3"
                     style={noteStyle('info')}
@@ -457,6 +465,10 @@ const BankRunHistory = () => {
                       Why is Delete greyed out on some runs?
                     </div>
                     <ul className="mb-0 ps-3">
+                      <li>
+                        Only a draft can be deleted - not a run pending
+                        approval, and not a completed one (approval is final).
+                      </li>
                       <li>
                         A run cannot be deleted once resolving its lines has
                         posted vouchers in Accounting - deleting it would leave

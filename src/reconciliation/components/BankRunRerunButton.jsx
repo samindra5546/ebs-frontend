@@ -1,18 +1,19 @@
 // --- third-party packages ---
-import { Button } from 'react-bootstrap';
 import { MdReplay } from 'react-icons/md';
 
 // --- @reconciliation module ---
+import RunActionButton from '@reconciliation/components/RunActionButton';
 import useStartBankRun from '@reconciliation/hooks/use-start-bank-run.hook';
 import { bankReconciliationRerunConfirmation } from '@reconciliation/Utils/confirmations';
+import { rerunAvailability } from '@reconciliation/Utils/runActions';
 
 // --- other modules ---
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 /**
- * "Re-Run" on a DRAFT bank run's summary card (user, 2026-10-14) - rendered
- * by BankRunSummaryCard when its caller passes `onRerun`.
+ * "Re-Run" on a bank run's summary card (user, 2026-10-14) - rendered by
+ * BankRunSummaryCard when its caller passes `onRerun`.
  *
  * Re-running is a plain Start (user: "the re-run endpoint is same as run"):
  * `POST BankReconciliationRun/Start` with the run's own `bankAccountId`,
@@ -27,8 +28,9 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
  * 0. So it is NOT blocked by vouchers already posted - unlike Cancel / Delete.
  * More rules may come later.
  *
- * Gated on Run Recon (7100), like Run Reconciliation. Hidden when the record
- * lacks the account or the statement - Start needs both.
+ * Shown in every status since 2026-10-15 (RunActionButton): outside a draft,
+ * or when the record lacks the account / statement Start needs, its click
+ * says why (rerunAvailability). Hidden only without Run Recon (7100).
  */
 const BankRunRerunButton = ({ run, bankAccountLabel, onRerun }) => {
   const { hasPermission } = useAccessPermission(
@@ -39,16 +41,18 @@ const BankRunRerunButton = ({ run, bankAccountLabel, onRerun }) => {
     confirm: bankReconciliationRerunConfirmation
   });
 
-  if (!hasPermission || !run?.bankAccountId || !run?.bankStatementUploadId) {
-    return null;
-  }
+  if (!hasPermission) return null;
 
   return (
-    <Button
-      type="button"
+    <RunActionButton
+      availability={rerunAvailability(run)}
+      label="Re-Run"
+      busyLabel="Re-running..."
+      icon={MdReplay}
       variant="outline-primary"
       size="sm"
-      disabled={running}
+      title="Run the reconciliation again with the current vouchers and resolutions"
+      busy={running}
       onClick={() =>
         startRun({
           bankAccountId: run.bankAccountId,
@@ -58,10 +62,8 @@ const BankRunRerunButton = ({ run, bankAccountLabel, onRerun }) => {
           bankAccountLabel
         })
       }
-      data-testid="bank-run-rerun">
-      <MdReplay className="me-1" size="1.1em" />
-      {running ? 'Re-running...' : 'Re-Run'}
-    </Button>
+      testId="bank-run-rerun"
+    />
   );
 };
 

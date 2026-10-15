@@ -1,11 +1,10 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { Button } from 'react-bootstrap';
-import { MdCheckCircleOutline } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankLinesPager from '@reconciliation/components/BankLinesPager';
+import BankRunWorkflowActions from '@reconciliation/components/BankRunWorkflowActions';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import {
@@ -15,6 +14,7 @@ import {
   MISMATCH_REASON_CODE,
   RESOLUTION_LABEL,
   needsDecision,
+  runLockedNote,
   pendingStepFor,
   resolutionFor,
   settledGlLines
@@ -30,7 +30,9 @@ import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
 
 const DEFAULT_PAGE = 1;
-const DEFAULT_SIZE = 20;
+// 10, not 20 (user, 2026-10-15): the workflow buttons under the list stay
+// within easy reach.
+const DEFAULT_SIZE = 10;
 
 /**
  * Carried items are listed per ACCOUNT, not per run, so the ones a page of
@@ -217,7 +219,7 @@ const buildCheck = (
  * the first line; then the GL entries compared and the gap / age line.
  * Server text (voucher numbers, reason names) as React text nodes only.
  */
-const CheckDetails = ({ check }) => (
+const CheckDetails = ({ check, lockedNote }) => (
   <>
     <div className="d-flex flex-wrap align-items-center gap-2">
       <span className="fw-bold">To Check</span>
@@ -226,16 +228,24 @@ const CheckDetails = ({ check }) => (
           {check.reason}
         </span>
       )}
-      <span className="ms-auto fs-12 text-nowrap">
-        {check.next ? (
-          <>
-            Next: <span className="fw-bold">{check.next}</span>
-          </>
-        ) : (
-          'Resolve'
-        )}{' '}
-        on {check.where}
-      </span>
+      {/* A run that is not a draft cannot be changed (2026-10-15) - no
+          "Next:" step to offer, say why instead. */}
+      {lockedNote ? (
+        <span className="ms-auto fs-12 text-nowrap text-muted">
+          {lockedNote}
+        </span>
+      ) : (
+        <span className="ms-auto fs-12 text-nowrap">
+          {check.next ? (
+            <>
+              Next: <span className="fw-bold">{check.next}</span>
+            </>
+          ) : (
+            'Resolve'
+          )}{' '}
+          on {check.where}
+        </span>
+      )}
     </div>
     <div className="fs-12 mt-1">
       {check.glFacts.length > 0 ? (
@@ -464,13 +474,8 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
     mismatchReasonCodes
   ]);
 
-  /**
-   * TODO: wire to the submit-for-approval endpoint once the backend adds it
-   * (agreed 2026-10-05). Enabled/disabled already follows `canSubmit`.
-   */
-  const handleSubmitForApproval = () => {};
-
-  const canSubmit = run?.canSubmit === true;
+  /** Why the lines are locked - null while the run is a draft. */
+  const lockedNote = runLockedNote(run);
 
   const renderBody = () => {
     if (isFetching && !lines) return <Loading />;
@@ -525,7 +530,10 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
             style={item.isDecision ? BAR_STYLE.decision : BAR_STYLE.resolved}
             data-testid={item.isDecision ? 'bank-summary-check' : undefined}>
             {item.isDecision ? (
-              <CheckDetails check={item.resolution.check} />
+              <CheckDetails
+                check={item.resolution.check}
+                lockedNote={lockedNote}
+              />
             ) : (
               <>
                 <span className="fw-bold text-nowrap">
@@ -572,33 +580,11 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
         totalPages={lines?.totalPages}
       />
 
-      <div className="d-flex flex-wrap justify-content-end align-items-center gap-3 mt-3">
-        {/* The backend's own reason when it blocks; otherwise how many lines
-            are still yellow. The two can disagree - see needsDecision. */}
-        {!canSubmit && run?.blockedReason ? (
-          <span className="text-warning fs-12">{run.blockedReason}</span>
-        ) : (
-          openCount > 0 && (
-            <span className="text-warning fs-12">
-              {openCount.toLocaleString()} line{openCount === 1 ? '' : 's'}{' '}
-              still open
-            </span>
-          )
-        )}
-        <Button
-          type="button"
-          variant="primary"
-          disabled={!canSubmit}
-          title={
-            canSubmit
-              ? 'Submit this reconciliation for approval'
-              : (run?.blockedReason ?? 'This run cannot be submitted yet')
-          }
-          onClick={handleSubmitForApproval}>
-          <MdCheckCircleOutline className="me-1" size="1.1rem" />
-          Submit for Approval
-        </Button>
-      </div>
+      {/* Submit (Draft) / Approve + Send Back (Pending Approval) / nothing
+          (Completed) - the run's approval workflow (2026-10-15). In Draft the
+          backend's own blockedReason, else the open-line count, sits beside
+          Submit; the two can disagree - see needsDecision. */}
+      <BankRunWorkflowActions run={run} runId={runId} openCount={openCount} />
     </div>
   );
 };

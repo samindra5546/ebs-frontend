@@ -1,10 +1,11 @@
 // --- third-party packages ---
 import { useState } from 'react';
-import { Button } from 'react-bootstrap';
+import { MdCancel } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
+import RunActionButton from '@reconciliation/components/RunActionButton';
 
 // --- other modules ---
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
@@ -24,16 +25,17 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
  * (account · period) names the run in the modal; `onCancelled` is where the
  * screen goes once the backend has accepted.
  *
- * `blockedReason` - set when the run record says it cannot be cancelled
- * (isCancelBlocked, the rule Run History's Delete uses) - disables the button
- * and is its hover text. A disabled `.btn` takes no pointer events, so the
- * text sits on a wrapping span.
+ * `availability` (Utils/runActions.js cancelAvailability) - shown in every
+ * status since 2026-10-15 (RunActionButton): outside a draft, or when the
+ * record says it cannot be cancelled (`canCancel` false /
+ * `cancelBlockedReason`, the rule Run History's Delete uses), the button is
+ * faded and its click says why and what to do, instead of being disabled.
  */
 const BankRunCancelButton = ({
   runId,
   runLabel,
   onCancelled,
-  blockedReason
+  availability
 }) => {
   const { hasPermission } = useAccessPermission(
     AccountingComponentCode.RunReconciliation
@@ -43,21 +45,18 @@ const BankRunCancelButton = ({
 
   if (!hasPermission || !runId) return null;
 
-  const isBlocked = Boolean(blockedReason);
-
   return (
     <>
-      <span className="d-inline-block" title={blockedReason || undefined}>
-        <Button
-          type="button"
-          variant="outline-danger"
-          size="sm"
-          disabled={isBlocked}
-          onClick={() => setIsOpen(true)}
-          data-testid="bank-run-cancel">
-          Cancel Run
-        </Button>
-      </span>
+      <RunActionButton
+        availability={availability}
+        label="Cancel Run"
+        icon={MdCancel}
+        variant="outline-danger"
+        size="sm"
+        title="Cancel this draft run"
+        onClick={() => setIsOpen(true)}
+        testId="bank-run-cancel"
+      />
 
       {isOpen && (
         <ReasonActionModal

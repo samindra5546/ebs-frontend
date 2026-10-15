@@ -22,6 +22,42 @@ export const bankRunIdOf = (data) => {
 };
 
 /**
+ * The run statuses the approval workflow branches on (user, 2026-10-15):
+ *   1 Draft            - the preparer's: Submit / Re-run / Cancel, and every
+ *                        line action open;
+ *   2 Pending Approval - the approver's: Approve / Send Back; every line
+ *                        action CLOSED (the backend answers 409);
+ *   3 Completed        - final: no buttons at all, no reopening, no
+ *                        cancelling.
+ * Values as the user gave them; each button is still enabled by the run's own
+ * flag (canSubmit, canRerun, canCancel, canApprove, canSendBack).
+ */
+export const RUN_STATUS = {
+  DRAFT: 1,
+  PENDING_APPROVAL: 2,
+  COMPLETED: 3
+};
+
+/** Only a draft's lines can be changed - every line action hangs on this. */
+export const isRunDraft = (run) => Number(run?.status) === RUN_STATUS.DRAFT;
+
+/**
+ * Why a run's lines cannot be changed, for a run that is not a draft - null
+ * for a draft (and while the run is still loading).
+ */
+export const runLockedNote = (run) => {
+  if (!run || isRunDraft(run)) return null;
+  switch (Number(run?.status)) {
+    case RUN_STATUS.PENDING_APPROVAL:
+      return 'Pending approval - lines cannot be changed';
+    case RUN_STATUS.COMPLETED:
+      return 'Completed - approved and final';
+    default:
+      return 'Not a draft - lines cannot be changed';
+  }
+};
+
+/**
  * Revisiting a tab serves its lines from cache instead of refetching - the
  * query key carries run, bucket, page and size, so each is its own entry.
  * `cacheTime` is raised because only the active tab's query is mounted; the

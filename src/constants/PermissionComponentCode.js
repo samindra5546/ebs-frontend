@@ -207,6 +207,9 @@ export class AccountingComponentCode extends CommonComponentCode {
   //Bank Reconciliation Run History.
   static RunReconciliation = '7100';
   static ResolveReconciliation = '7200';
+  // Bank reconciliation approval (2026-10-15): Approve and Send Back a run
+  // pending approval - on top of the run's canApprove / canSendBack flags.
+  static ApproveReconciliation = '7300';
 }
 
 export class RequisitionComponentCode extends CommonComponentCode {

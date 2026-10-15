@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -19,10 +19,12 @@ import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import { notifySuccess } from '@accounting/utils/customToast';
 
-/** The reason is mandatory; every such DTO caps it at 1000 characters. */
-const REASON_SCHEMA = yup.object({
-  reason: trimmedText('Reason', { required: true })
-});
+/**
+ * The reason, capped at 1000 like every such DTO - required unless the caller
+ * says otherwise (the approval workflow's notes are optional, 2026-10-15).
+ */
+const reasonSchema = (label, required) =>
+  yup.object({ reason: trimmedText(label, { required }) });
 
 /**
  * A POST that cannot go without a reason - Cancel Run
@@ -55,14 +57,24 @@ const ReasonActionModal = ({
   testIdPrefix,
   onClose,
   onDone,
+  // The workflow buttons (Submit / Approve / Send Back, 2026-10-15) reuse
+  // this modal: an optional note, its own label, a non-red button.
+  reasonRequired = true,
+  reasonLabel = 'Reason',
+  submitVariant = 'danger',
   children
 }) => {
+  const schema = useMemo(
+    () => reasonSchema(reasonLabel, reasonRequired),
+    [reasonLabel, reasonRequired]
+  );
+
   const {
     control,
     handleSubmit,
     formState: { errors }
   } = useForm({
-    resolver: yupResolver(REASON_SCHEMA),
+    resolver: yupResolver(schema),
     defaultValues: { reason: '' }
   });
 
@@ -97,12 +109,12 @@ const ReasonActionModal = ({
 
         <CommonInputFields
           name="reason"
-          label="Reason"
+          label={reasonLabel}
           type="textarea"
           rows={3}
           maxLength={RESOLVE_TEXT_MAX}
           placeholder={placeholder}
-          required={true}
+          required={reasonRequired}
           disabled={saving}
           floatingLabel
           noBottomMargin
@@ -122,7 +134,7 @@ const ReasonActionModal = ({
           </Button>
           <Button
             type="submit"
-            variant="danger"
+            variant={submitVariant}
             disabled={saving}
             data-testid={`${testIdPrefix}-submit`}>
             {saving ? busyLabel : submitLabel}

@@ -17,6 +17,7 @@ import {
   RESOLUTION,
   RESOLUTION_LABEL,
   groupResolutionFor,
+  isRunDraft,
   pendingStepFor,
   resolutionFor,
   settledGlLines
@@ -283,6 +284,13 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     AccountingComponentCode.ResolveReconciliation
   );
 
+  /**
+   * Only a DRAFT's lines can be resolved (approval workflow, user,
+   * 2026-10-15) - Pending Approval / Completed answer 409, so no Action
+   * buttons and no modal.
+   */
+  const canResolve = hasResolvePermission && isRunDraft(run);
+
   /** The line whose resolve modal is open, with how it resolves. */
   const [resolving, setResolving] = useState(null);
 
@@ -524,7 +532,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   /** The Action button of a line or a group - one per group, never per member. */
   const renderResolveButton = (entry, { testId, blocked = false }) =>
     entry.resolution &&
-    hasResolvePermission && (
+    canResolve && (
       <Button
         type="button"
         size="sm"
@@ -914,7 +922,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         totalPages={lines?.totalPages}
       />
 
-      {resolving && (
+      {resolving && canResolve && (
         <BankResolveLineModal
           line={resolving.line}
           resolution={resolving.resolution}

@@ -30,7 +30,9 @@ import {
   BUCKET_CODE,
   ENUM_QUERY_OPTIONS,
   FINDING_ACTION,
-  LINES_QUERY_OPTIONS
+  LINES_QUERY_OPTIONS,
+  isRunDraft,
+  runLockedNote
   // OPEN_ITEMS_BUCKET - Open Items tab commented out 2026-10-10, see below.
 } from '@reconciliation/Utils/bankReconLines';
 
@@ -529,7 +531,14 @@ const BankRunBucketTabs = ({ runId, run }) => {
    * lines ticked with the checkboxes. No Rectify
    * here - that is the Mismatched tab's (user, 2026-10-10).
    */
-  const canResolveFindings = isBankSideTab && hasResolvePermission;
+  /**
+   * Only a DRAFT's lines can be changed (approval workflow, user,
+   * 2026-10-15): Pending Approval and Completed close every line action - the
+   * backend answers 409 - so the buttons, the checkboxes and the modals go.
+   */
+  const isRunOpen = isRunDraft(run);
+
+  const canResolveFindings = isBankSideTab && hasResolvePermission && isRunOpen;
 
   /**
    * A GL-side finding is resolved by marking it an open item - it waits for
@@ -537,7 +546,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
    * several ticked lines at once (MarkOpenItemBulk). Restored 2026-10-12
    * (user) - commented out 2026-10-10 as deprecated.
    */
-  const canMarkOpenItems = isGlSideTab && hasResolvePermission;
+  const canMarkOpenItems = isGlSideTab && hasResolvePermission && isRunOpen;
 
   /** Either findings tab whose lines the user can act on - checkboxes + bar. */
   const canSelectLines = canResolveFindings || canMarkOpenItems;
@@ -801,6 +810,14 @@ const BankRunBucketTabs = ({ runId, run }) => {
               : 'All resolved'}
           </span>
         )}
+        {/* Why there are no line actions on a run that is not a draft. */}
+        {runLockedNote(run) && (
+          <span
+            className="badge bg-secondary text-white"
+            data-testid="bank-run-locked">
+            {runLockedNote(run)}
+          </span>
+        )}
       </div>
 
       <Nav
@@ -934,7 +951,8 @@ const BankRunBucketTabs = ({ runId, run }) => {
         )}
       </div>
 
-      {findingAction?.action === FINDING_ACTION.MANUAL_MATCH && (
+      {/* Never on a locked run, even if one was open when it got locked. */}
+      {isRunOpen && findingAction?.action === FINDING_ACTION.MANUAL_MATCH && (
         <BankManualMatchModal
           line={findingAction.lines[0]}
           run={run}
@@ -948,7 +966,8 @@ const BankRunBucketTabs = ({ runId, run }) => {
           }}
         />
       )}
-      {findingAction &&
+      {isRunOpen &&
+        findingAction &&
         findingAction.action !== FINDING_ACTION.MANUAL_MATCH && (
           <BankFindingResolveModal
             lines={findingAction.lines}
