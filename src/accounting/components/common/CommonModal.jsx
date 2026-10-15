@@ -9,6 +9,9 @@ const CommonModal = ({
   onClose,
   style,
   className,
+  // Optional class on the .modal-dialog itself - where Bootstrap's width
+  // lives (`className` lands on the outer .modal). E.g. 'modal-widest'.
+  dialogClassName,
   bodyClassName = '',
   fullscreen = false,
   title = '',
@@ -51,6 +54,7 @@ const CommonModal = ({
       style={style}
       onEntered={focusPrimaryIfConfirmation}
       fullscreen={fullscreen}
+      dialogClassName={dialogClassName}
       data-testid={testId}>
       {hasHeader && (
         <Modal.Header closeButton={showCloseButton}>

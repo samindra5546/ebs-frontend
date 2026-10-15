@@ -3,14 +3,25 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  flex-wrap: wrap; // the version drops below the notice on narrow screens
+  gap: 0.25rem 1rem;
   padding: 0.25rem 0;
   font-size: 0.8125rem;
   letter-spacing: 0.02em;
   color: #9b99a0;
 
-  .copyright-notice__text {
+  .copyright-notice__text,
+  .copyright-notice__version {
     white-space: nowrap;
+  }
+
+  .copyright-notice__version {
+    font-variant-numeric: tabular-nums;
+
+    // the full `git describe` build id is in the tooltip
+    &[title] {
+      cursor: help;
+    }
   }
 }
 

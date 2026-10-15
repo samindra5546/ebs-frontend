@@ -337,7 +337,9 @@ Built 2026-10-12; three tabs and carried items 2026-10-14.
   both findings tabs: **Possible Match with GL Entry** (bank side) /
   **Possible Match with Bank Line** (GL side). Resolve 7200. Since 2026-10-14
   it no longer needs suggestions — the modal can pick from the other two tabs.
-- **The modal is fullscreen.** The line, the totals and the list of picks sit
+- **The modal is as wide as the window, but a dialog** (2026-10-15 —
+  fullscreen did not look right): `size="xl"` plus `modal-widest`, the window
+  less a 1rem margin each side. The line, the totals and the list of picks sit
   in a narrow left column; three tabs on the right:
 
   | Tab                         | What it lists                                                                   | Request                                                                                                 |
@@ -353,9 +355,21 @@ Built 2026-10-12; three tabs and carried items 2026-10-14.
     cannot be matched, since the request needs a bank line of this run.
   - The tab opens on Suggested when there are suggestions, else on All
     Findings.
+  - **Suggested** starts with a "How suggestions are picked" note, in the same
+    chip style as the bucket tabs: **Amount same + Direction same** (user,
+    2026-10-15) — "Lines on the other side with the same amount, moving the
+    same way. Their references did not match, so check the date and
+    description before matching." (`SUGGESTION_RULE` / `RuleNote` in
+    `components/BucketRuleNote.jsx`.)
 
 - **Picks** survive switching tabs and pages, and are listed under the totals
-  ("Picked (n)") with a remove button.
+  ("Picked (n)") with a remove button. Suggested and All Findings share ONE
+  set of picks, so a line picked in one shows as picked in the other.
+  - **Bank side:** tick-boxes — several GL lines across both tabs, plus
+    several carried items.
+  - **GL side:** ONE bank line (radio), because `MatchFindings` takes a single
+    `bankRunLineId` (confirmed by the user 2026-10-15: keep it single); picking
+    another replaces it, in both tabs. Carried items stay tick-boxes.
 - **Totals:** one bank amount against the GL total, and the **Difference**.
   **Match is enabled only when they are equal** (to the poisha). **Remark is
   required** — by the DTO too.
@@ -374,10 +388,11 @@ Built 2026-10-12; three tabs and carried items 2026-10-14.
   (`message`, refusals in `data.failures`). A refusal is shown inside the
   modal; any answer refreshes the run.
 
-- **Fullscreen fix (shared):** `_odoo-modal.scss` capped every `modal-md`
-  dialog at 650px, fullscreen included — `CommonModal` always adds a size
-  class. The cap now skips `.modal-fullscreen` in both selectors. No other
-  modal uses fullscreen.
+- **Shared modal changes:** `CommonModal` takes an optional
+  `dialogClassName` (lands on `.modal-dialog`, where Bootstrap's width lives;
+  no other caller changes). `_odoo-modal.scss` gained `.modal-dialog.modal-xl.modal-widest`
+  (`max-width: calc(100vw - 2rem)`), and its 650px `modal-md` cap now skips
+  `.modal-fullscreen` (found while this modal was briefly fullscreen).
 
 ## Findings - GL Side
 

@@ -1,13 +1,21 @@
+// --- third-party packages ---
 import { useRef, useState } from 'react';
 import { OverlayTrigger, Popover } from 'react-bootstrap';
 import { MdSupportAgent } from 'react-icons/md';
+
+// --- other modules ---
+import { APP_VERSION_FULL, APP_VERSION_LABEL } from '@/utilities/appVersion';
+
+// --- local ---
 import useCompanyBranding from '../hooks/useCompanyBranding';
 
 const DEFAULT_COMPANY_NAME = 'USB-Matrix';
 const SUPPORT_PHONE = '+8801313-767716';
 const SUPPORT_AVATAR_SRC = '/images/support-agent.jpeg';
 
-const CopyrightNotice = ({ dynamic = false }) => {
+// `showVersion` is for the signed-in footer only: a version on a pre-login
+// screen hands anyone who can reach the URL a fingerprint of the build.
+const CopyrightNotice = ({ dynamic = false, showVersion = false }) => {
   const { companyName } = useCompanyBranding();
   const [showSupport, setShowSupport] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -73,6 +81,17 @@ const CopyrightNotice = ({ dynamic = false }) => {
         </OverlayTrigger>
         . All rights reserved.
       </span>
+      {showVersion && APP_VERSION_LABEL && (
+        <span
+          className="copyright-notice__version"
+          title={
+            APP_VERSION_FULL === APP_VERSION_LABEL
+              ? undefined
+              : APP_VERSION_FULL
+          }>
+          {APP_VERSION_LABEL}
+        </span>
+      )}
     </div>
   );
 };

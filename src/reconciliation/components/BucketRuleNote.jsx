@@ -89,21 +89,37 @@ const Joiner = ({ children }) => (
 );
 
 /**
- * "How lines get here" above a bucket tab: the matcher's rule for that bucket
- * as chips, then what it means. Renders nothing for a code without a rule.
+ * How Possible Match's "Suggested" tab picks its lines (user, 2026-10-15:
+ * "amount match + direction match"). Both lines are findings, so their
+ * references did NOT match - hence the advice to check before matching.
  */
-const BucketRuleNote = ({ code }) => {
-  const rule = BUCKET_RULES[code];
+export const SUGGESTION_RULE = {
+  terms: [agree('Amount same'), agree('Direction same')],
+  meaning:
+    'Lines on the other side with the same amount, moving the same way. Their references did not match, so check the date and description before matching.'
+};
+
+/**
+ * A rule as chips, then what it means - `title` first ("How lines get
+ * here:"). Shared by the bucket tabs and Possible Match's Suggested tab.
+ */
+export const RuleNote = ({
+  title,
+  rule,
+  className = 'mb-3',
+  testId,
+  ...dataAttributes
+}) => {
   if (!rule) return null;
 
   return (
     <div
-      className="rounded py-2 px-3 fs-12 mb-3"
+      className={`rounded py-2 px-3 fs-12 ${className}`}
       style={noteStyle('info')}
-      data-testid="bank-bucket-rule"
-      data-bucket={code}>
+      data-testid={testId}
+      {...dataAttributes}>
       <div className="d-flex flex-wrap align-items-center gap-2">
-        <span className="fw-bold">How lines get here:</span>
+        <span className="fw-bold">{title}</span>
         {rule.terms.map((term, index) => (
           <Fragment key={term.label ?? `group-${index}`}>
             {index > 0 && <Joiner>+</Joiner>}
@@ -128,5 +144,18 @@ const BucketRuleNote = ({ code }) => {
     </div>
   );
 };
+
+/**
+ * "How lines get here" above a bucket tab: the matcher's rule for that bucket
+ * as chips, then what it means. Renders nothing for a code without a rule.
+ */
+const BucketRuleNote = ({ code }) => (
+  <RuleNote
+    title="How lines get here:"
+    rule={BUCKET_RULES[code]}
+    testId="bank-bucket-rule"
+    data-bucket={code}
+  />
+);
 
 export default BucketRuleNote;

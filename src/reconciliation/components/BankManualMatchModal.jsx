@@ -13,6 +13,10 @@ import {
   LineSummary
 } from '@reconciliation/components/BankFindingResolveModal';
 import BankLinesPager from '@reconciliation/components/BankLinesPager';
+import {
+  RuleNote,
+  SUGGESTION_RULE
+} from '@reconciliation/components/BucketRuleNote';
 import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
@@ -70,7 +74,7 @@ const toPoisha = (value) => {
   return Number.isNaN(number) ? 0 : Math.round(Math.abs(number) * 100);
 };
 
-/** The modal is fullscreen; the lists take what the header and form leave. */
+/** The lists take what the dialog's header, notes and form leave. */
 const LIST_STYLE = {
   maxHeight: 'calc(100vh - 24rem)',
   minHeight: '12rem',
@@ -208,7 +212,8 @@ const lineName = (item) =>
 
 /**
  * Match a findings line with the other side (user, 2026-10-12; three tabs
- * 2026-10-14). Fullscreen: the line and the running totals on a narrow left
+ * 2026-10-14). As wide as the window, but a dialog (not fullscreen -
+ * 2026-10-15): the line and the running totals on a narrow left
  * column, the places to pick from on the right:
  *
  *   1. Suggested     - the line's `possibleMatchLineIds`, loaded with
@@ -604,7 +609,7 @@ const BankManualMatchModal = ({
   );
 
   const tabHint = {
-    [TAB.SUGGESTED]: `The ${lineNoun.many} the matcher suggests for this ${sourceLabel.toLowerCase()}.`,
+    // Suggested shows its rule instead (RuleNote, SUGGESTION_RULE).
     [TAB.FINDINGS]: `Every open line in ${oppositeLabel} of this run.`,
     [TAB.CARRIED]: `GL entries carried from earlier runs of this bank account, still open${glSide == null ? ' (every side - the GL side could not be told apart)' : ''}.`
   };
@@ -643,7 +648,10 @@ const BankManualMatchModal = ({
     <CommonModal
       show={true}
       onClose={saving ? undefined : onClose}
-      fullscreen={true}
+      // As wide as the window allows, but a dialog - fullscreen did not look
+      // right (user, 2026-10-15).
+      size="xl"
+      dialogClassName="modal-widest"
       title={
         isGlSource
           ? 'Possible Match with Bank Lines'
@@ -695,8 +703,10 @@ const BankManualMatchModal = ({
               {isBalanced && 'Balanced - the bank line equals the GL total.'}
               {!isBalanced &&
                 (isGlSource
-                  ? 'Pick the bank line (Suggested or All Findings). Earlier GL items ticked under Carried Items are added to this GL entry.'
-                  : 'Tick GL entries (Suggested or All Findings) and/or earlier GL items (Carried Items) whose total equals this amount.')}
+                  ? 'Pick ONE bank line (Suggested or All Findings) - picking another replaces it. Earlier GL items ticked under Carried Items are added to this GL entry.'
+                  : 'Tick GL entries (Suggested or All Findings) and/or earlier GL items (Carried Items) whose total equals this amount.')}{' '}
+              {/* One set of picks behind both line tabs (2026-10-15). */}A line
+              picked in one tab shows as picked in the others.
             </p>
 
             {picked.length > 0 && (
@@ -751,7 +761,16 @@ const BankManualMatchModal = ({
                 </Nav.Item>
               ))}
             </Nav>
-            <p className="fs-12 text-muted mb-2">{tabHint[activeTab]}</p>
+            {activeTab === TAB.SUGGESTED ? (
+              <RuleNote
+                title="How suggestions are picked:"
+                rule={SUGGESTION_RULE}
+                className="mb-2"
+                testId="bank-match-suggest-rule"
+              />
+            ) : (
+              <p className="fs-12 text-muted mb-2">{tabHint[activeTab]}</p>
+            )}
 
             {activeTab === TAB.SUGGESTED && renderSuggested()}
             {activeTab === TAB.FINDINGS && renderFindings()}

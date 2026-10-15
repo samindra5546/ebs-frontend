@@ -59,6 +59,13 @@
   max-width: 650px;
 }
 
+// The widest dialog short of fullscreen - the window less a margin, on top of
+// `modal-xl` (CommonModal `size="xl" dialogClassName="modal-widest"`). Made
+// for Possible Match (2026-10-15: "max but not full screen").
+.modal-dialog.modal-xl.modal-widest {
+  max-width: calc(100vw - 15rem);
+}
+
 @include custommq($max: 42.5rem) {
   .modal-dialog.modal-md:not(.modal-fullscreen),
   .modal-dialog:not([class*='modal-sm']):not([class*='modal-lg']):not(
