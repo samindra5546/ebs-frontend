@@ -79,6 +79,20 @@ only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
     colour with a tick. **Later** steps: muted, their icon in their own
     colour.
 - Reject / Reopen are gone from Swagger; Send Back is new.
+- **Renamed run fields** (backend, 2026-10-15): `blockedReason` →
+  `submitBlockedReason`, `rejectionReason` → `sendBackReason`,
+  `submitWarning` → `balanceWarning`. The screens read them through
+  `submitBlockedReasonOf` / `sendBackReasonOf` (`Utils/bankReconLines.js`),
+  which fall back to the old names until every environment's backend has the
+  rename. The card's red "Rejected:" alert is now an amber **"Sent back by
+  the approver:"**. `balanceWarning` (like `submitWarning` before it) is not
+  shown anywhere.
+- **Re-Run's loader hung forever** (fixed 2026-10-15): Re-Run moves to the new
+  run's page from its success handler, the page shows a spinner while that run
+  loads, and the Re-Run button - which owns the "Running Bank Reconciliation"
+  dialog - unmounted before the request's loading flag turned off. The shared
+  `useLoadingSwal` (`src/accounting/utils`) now closes its dialog on unmount,
+  but only while the dialog on screen is still its own (matched by title).
 
 ## Ground rules (all tabs)
 

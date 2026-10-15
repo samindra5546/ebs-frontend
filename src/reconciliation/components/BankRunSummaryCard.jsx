@@ -9,7 +9,11 @@ import BankRunRerunButton from '@reconciliation/components/BankRunRerunButton';
 import RunStatusBar from '@reconciliation/components/RunStatusBar';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
-import { bankRunIdOf } from '@reconciliation/Utils/bankReconLines';
+import {
+  bankRunIdOf,
+  sendBackReasonOf,
+  submitBlockedReasonOf
+} from '@reconciliation/Utils/bankReconLines';
 import { cancelAvailability } from '@reconciliation/Utils/runActions';
 
 // --- other modules ---
@@ -321,16 +325,19 @@ const BankRunSummaryCard = ({
       {/* Why the run cannot move on, in the backend's own words - shown
           whenever it says so, rather than leaving a disabled action to be
           puzzled over once actions exist. Rendered as text nodes. */}
-      {run?.canSubmit === false && run?.blockedReason && (
+      {/* Field names per the backend's 2026-10-15 rename (blockedReason ->
+          submitBlockedReason, rejectionReason -> sendBackReason), read with
+          a fallback to the old names. */}
+      {run?.canSubmit === false && submitBlockedReasonOf(run) && (
         <div className="alert alert-warning py-2 px-3 fs-12">
           <span className="fw-bold">Cannot submit yet: </span>
-          {run.blockedReason}
+          {submitBlockedReasonOf(run)}
         </div>
       )}
-      {run?.rejectionReason && (
-        <div className="alert alert-danger py-2 px-3 fs-12">
-          <span className="fw-bold">Rejected: </span>
-          {run.rejectionReason}
+      {sendBackReasonOf(run) && (
+        <div className="alert alert-warning py-2 px-3 fs-12">
+          <span className="fw-bold">Sent back by the approver: </span>
+          {sendBackReasonOf(run)}
         </div>
       )}
 

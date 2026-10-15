@@ -9,7 +9,7 @@ import { API } from '@reconciliation/api/endPoint';
  * After a resolve, everything about a bank run is stale: its lines in every
  * bucket (cached with staleTime Infinity, so they would NEVER refetch on
  * their own), the open counts, and the run record - whose counts, `canSubmit`
- * and `blockedReason` the resolve just changed. Every one of those queries
+ * and `submitBlockedReason` the resolve just changed. Every one of those queries
  * carries the run id in its URL key, so one predicate catches them all.
  *
  * Two more, added 2026-10-10 after a "That line has already been resolved."

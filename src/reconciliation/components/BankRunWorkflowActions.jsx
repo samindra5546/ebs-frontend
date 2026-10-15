@@ -7,7 +7,10 @@ import { API } from '@reconciliation/api/endPoint';
 import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
 import RunActionButton from '@reconciliation/components/RunActionButton';
 import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
-import { RUN_STATUS } from '@reconciliation/Utils/bankReconLines';
+import {
+  RUN_STATUS,
+  submitBlockedReasonOf
+} from '@reconciliation/Utils/bankReconLines';
 import {
   approveAvailability,
   sendBackAvailability,
@@ -77,7 +80,8 @@ const stamp = (date, by) =>
  * 2026-10-15) - what each status allows, each step usable only on the run's
  * own flag:
  *   Draft            - Submit for Approval (`canSubmit`); the backend's
- *                      `blockedReason`, else the open-line count, beside it;
+ *                      `submitBlockedReason`, else the open-line count,
+ *                      beside it;
  *   Pending Approval - Approve (`canApprove`) and Send Back (`canSendBack`);
  *   Completed        - nothing: approval is final.
  * All three buttons show in EVERY status (user, 2026-10-15), so the user sees
@@ -105,8 +109,10 @@ const BankRunWorkflowActions = ({ run, runId, openCount }) => {
 
   let note = null;
   if (status === RUN_STATUS.DRAFT) {
-    if (run?.canSubmit !== true && run?.blockedReason) {
-      note = <span className="text-warning fs-12">{run.blockedReason}</span>;
+    if (run?.canSubmit !== true && submitBlockedReasonOf(run)) {
+      note = (
+        <span className="text-warning fs-12">{submitBlockedReasonOf(run)}</span>
+      );
     } else if (openCount > 0) {
       note = (
         <span className="text-warning fs-12">

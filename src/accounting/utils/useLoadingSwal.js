@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import { useEffect, useRef } from 'react';
 import Swal from 'sweetalert2';
 
@@ -31,10 +32,13 @@ const alertContainer = `
 
 const useLoadingSwal = (isLoading = false, loadingText = 'Processing...') => {
   const isOpenRef = useRef(false);
+  // The title the open dialog was fired with - how unmount knows it is ours.
+  const openTitleRef = useRef(null);
 
   useEffect(() => {
     if (isLoading && !isOpenRef.current) {
       isOpenRef.current = true;
+      openTitleRef.current = loadingText;
 
       Swal.fire({
         title: loadingText,
@@ -54,6 +58,25 @@ const useLoadingSwal = (isLoading = false, loadingText = 'Processing...') => {
       isOpenRef.current = false;
     }
   }, [isLoading, loadingText]);
+
+  // Unmounted while still loading - e.g. a success handler navigated away
+  // before isLoading turned false (bank Re-Run, 2026-10-15): nothing else
+  // would ever close the dialog, and it spun forever over the next page.
+  // Closes only while the dialog on screen is still THIS loader, so another
+  // dialog opened meanwhile is left alone.
+  useEffect(
+    () => () => {
+      if (!isOpenRef.current) return;
+      isOpenRef.current = false;
+      if (
+        Swal.isVisible() &&
+        Swal.getTitle()?.textContent === openTitleRef.current
+      ) {
+        Swal.close();
+      }
+    },
+    []
+  );
 };
 
 export default useLoadingSwal;

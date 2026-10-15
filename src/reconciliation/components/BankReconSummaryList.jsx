@@ -609,7 +609,7 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
 
       {/* Submit (Draft) / Approve + Send Back (Pending Approval) / nothing
           (Completed) - the run's approval workflow (2026-10-15). In Draft the
-          backend's own blockedReason, else the open-line count, sits beside
+          backend's own submitBlockedReason, else the open-line count, sits beside
           Submit; the two can disagree - see needsDecision. */}
       <BankRunWorkflowActions run={run} runId={runId} openCount={openCount} />
     </div>

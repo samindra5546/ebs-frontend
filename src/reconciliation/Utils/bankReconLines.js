@@ -58,6 +58,21 @@ export const runLockedNote = (run) => {
 };
 
 /**
+ * The run record's text fields the backend renamed (2026-10-15):
+ *   blockedReason   -> submitBlockedReason  (why Submit is not allowed yet)
+ *   rejectionReason -> sendBackReason       (the approver's reason for Send Back)
+ *   submitWarning   -> balanceWarning       (never read by these screens)
+ * Read through these so every screen agrees. Each falls back to the OLD name
+ * while some environment's backend may still send it - drop the fallback once
+ * every deployment has the rename.
+ */
+export const submitBlockedReasonOf = (run) =>
+  run?.submitBlockedReason || run?.blockedReason || null;
+
+export const sendBackReasonOf = (run) =>
+  run?.sendBackReason || run?.rejectionReason || null;
+
+/**
  * Revisiting a tab serves its lines from cache instead of refetching - the
  * query key carries run, bucket, page and size, so each is its own entry.
  * `cacheTime` is raised because only the active tab's query is mounted; the

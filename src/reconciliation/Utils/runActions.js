@@ -1,5 +1,8 @@
 // --- @reconciliation module ---
-import { RUN_STATUS } from '@reconciliation/Utils/bankReconLines';
+import {
+  RUN_STATUS,
+  submitBlockedReasonOf
+} from '@reconciliation/Utils/bankReconLines';
 
 // --- other modules ---
 import { formatDateWithTime12H } from '@accounting/utilities/acc_dateFormatter';
@@ -134,8 +137,8 @@ export const submitAvailability = (run, { openCount = 0 } = {}) => {
   if (run?.canSubmit === true) return AVAILABLE;
 
   let reason = 'The system does not allow this run to be submitted yet.';
-  if (run?.blockedReason) {
-    reason = run.blockedReason;
+  if (submitBlockedReasonOf(run)) {
+    reason = submitBlockedReasonOf(run);
   } else if (openCount > 0) {
     reason = `${openCount.toLocaleString()} line${openCount === 1 ? ' is' : 's are'} still open.`;
   }
@@ -167,8 +170,9 @@ const reviewAvailability = (run, flag, verb) => {
   }
   if (flag === true) return AVAILABLE;
   return unavailable(
-    run?.blockedReason ||
-      `The system does not allow you to ${verb === 'approved' ? 'approve' : 'send back'} this run.`,
+    // Not submitBlockedReason - that one is about Submit only (renamed from
+    // blockedReason, 2026-10-15).
+    `The system does not allow you to ${verb === 'approved' ? 'approve' : 'send back'} this run.`,
     'Another approver may need to do it. If you should be able to, contact your administrator.'
   );
 };

@@ -148,7 +148,7 @@ export const bankRunFailureAlert = ({
  * an "unavailable" run button (Utils/runActions.js, user 2026-10-15): why, and
  * what to do about it.
  *
- * `reason` may be the backend's own text (`blockedReason`,
+ * `reason` may be the backend's own text (`submitBlockedReason`,
  * `cancelBlockedReason`), so it is set through `textContent` like
  * listFailureAlert - never `html`.
  *
