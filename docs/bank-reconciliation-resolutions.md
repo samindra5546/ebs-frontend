@@ -9,6 +9,77 @@ Current as of 2026-10-10.
 The tabs appear on **Bank Run Details** (`/bank-run-history/:id/details`) and
 under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
 
+## Run approval workflow (2026-10-15)
+
+What each run status allows (user, 2026-10-15). Every button is also usable
+only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
+`isRunDraft` and `runLockedNote`.
+
+| Status                        | Buttons (where)                                                   | Endpoint (`POST BankReconciliationRun/…`) | Flag                                   |
+| ----------------------------- | ----------------------------------------------------------------- | ----------------------------------------- | -------------------------------------- |
+| 1 Draft (preparer)            | Submit for Approval (Summary tab) · Re-Run, Cancel Run (run card) | `Submit` · `Start` · `Cancel`             | `canSubmit` · `canRerun` · `canCancel` |
+| 2 Pending Approval (approver) | Approve, Send Back (Summary tab)                                  | `Approve` · `SendBack`                    | `canApprove` · `canSendBack`           |
+| 3 Completed                   | none — approval is final: no reopening, no cancelling             | —                                         | —                                      |
+
+- **Line actions are open only in Draft.** In Pending Approval and Completed
+  every line action (Rectify, Choose GL, Accept Group, Create Voucher(s),
+  Possible Match, Mark Awaiting, Mark as Open Item) is hidden — the backend
+  answers 409 — and no modal can open. A grey badge beside "Reconciliation
+  Lines" says why ("Pending approval - lines cannot be changed" /
+  "Completed - approved and final"), and the Summary's yellow bars show the
+  same text instead of "Next:".
+- **Submit / Approve / Send Back** all send `{ runId, reason? }`
+  (`RunWorkflowRequestDto`, reason optional, max 1000) from a small modal
+  (`ReasonActionModal`): Submit and Approve take an **optional** note; **Send
+  Back requires a reason** on screen, so the preparer is told what to fix (the
+  DTO itself makes it optional). An empty note is left out. On success the
+  whole run is refreshed, so the status, the flags and every line action
+  follow.
+- **Run History:** Delete (= Cancel) is disabled on a run that is not a draft,
+  as well as on one the backend will not cancel; the help block says so.
+- **Approve / Send Back also need Approve Recon (7300)** on the menu
+  (`AccountingComponentCode.ApproveReconciliation`, 2026-10-15) — a role
+  without it sees "Submitted for approval …" but no buttons.
+- **All five run buttons show in every status** (user, 2026-10-15) — Re-Run
+  and Cancel Run on the run card; Submit for Approval, Send Back and Approve
+  in the Summary footer — so the user can see what the workflow offers.
+  - One that cannot be used now is **faded but still clickable**
+    (`components/RunActionButton.jsx`). It is `aria-disabled`, not `disabled`:
+    a disabled button takes no clicks and drops out of the Tab order.
+  - Its click opens "_X_ is not available" (`runActionUnavailableAlert`):
+    why, then **What you can do**. Examples: Re-Run on a pending run says to
+    ask the approver to send it back; Cancel Run on a run with posted
+    vouchers shows the backend's `cancelBlockedReason`.
+  - The reasons all come from `Utils/runActions.js` (`rerunAvailability`,
+    `cancelAvailability`, `submitAvailability`, `approveAvailability`,
+    `sendBackAvailability`), so the card and the footer cannot word the same
+    action differently. Status first, then the run's flags; the backend's
+    `blockedReason` / `cancelBlockedReason` is used as the reason when it
+    gives one.
+  - **A missing permission still HIDES the button** (Re-Run / Cancel Run
+    without 7100, Approve / Send Back without 7300): the user cannot fix a
+    permission, so there is nothing to explain — the app's usual rule.
+  - Line actions (Rectify, Possible Match, …) are unchanged: still hidden
+    outside Draft, with the lock badge.
+  - Run History's Delete is unchanged: still disabled, with its help block.
+- **Icons:** Re-Run `MdReplay`, Cancel Run `MdCancel`, Submit for Approval
+  `MdSend`, Send Back `MdUndo`, Approve `MdVerified`.
+- **Status bar** on the run card (`components/RunStatusBar.jsx`, 2026-10-15):
+  every `RunStatuses` member as a chevron step, in value order. Replaces the
+  status badge (kept only until the enum arrives).
+  - Each status has its own colour and icon (`TONE`, keyed on the enum
+    CODE): Draft info `MdEditNote`, Pending Approval warning
+    `MdHourglassTop`, Completed success `MdTaskAlt`, Rejected danger
+    `MdBlock`, Reopened secondary `MdLockOpen`. The icon is what tells them
+    apart without colour.
+  - **Current** step: solid in its own colour. Info / success / danger /
+    secondary are darkened to 60% under black with white text (all ≥ 4.5:1;
+    the raw info is about 2:1); warning stays amber with dark text.
+  - **Done** steps (earlier on the approval path): a light tint of their own
+    colour with a tick. **Later** steps: muted, their icon in their own
+    colour.
+- Reject / Reopen are gone from Swagger; Send Back is new.
+
 ## Ground rules (all tabs)
 
 - **Tabs** come from `GET BankReconciliationEnum/Buckets`. Each tab's lines come
@@ -19,7 +90,8 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   the frontend sends exactly the declared keys. `reason` / `remark` are capped at
   1000 characters. An optional remark left empty is **left out**, not sent as
   `""`.
-- **Only unresolved lines** (`isResolved: false`) get an action.
+- **Only unresolved lines** (`isResolved: false`) get an action, and only
+  while the run is a **Draft** (see Run approval workflow).
 - **Permission** (menu component codes, 2026-10-11):
 
   | Menu                             | Action                                | Code                                |
@@ -30,6 +102,7 @@ under the run result on **Bank Reconciliation** (`/bank-reconciliation`).
   | Bank Reconciliation, Run History | **Cancel Run** (2026-10-12)           | **Run Recon 7100**                  |
   | Run History                      | **Delete** a run (2026-10-12)         | **Run Recon 7100**                  |
   | Bank Reconciliation, Run History | **Re-Run** a draft run (2026-10-14)   | **Run Recon 7100**                  |
+  | Bank Reconciliation, Run History | **Approve / Send Back** (2026-10-15)  | **Approve Recon 7300**              |
   | Bank Reconciliation, Run History | every resolve action on a run's lines | **Resolve 7200** (was Update)       |
   | Bank Uploaded Statements         | open / download a statement           | View 0001 / Download 0005           |
   | Bank Uploaded Statements         | **Delete** a statement (2026-10-12)   | Delete 0004                         |
@@ -80,7 +153,7 @@ have no note.
 | Awaiting GL Entry (`Awaiting`)             | none                                                                                    | —                                                                                   | —                                                     |
 | Carried Items (hardcoded, not a bucket)    | none — read-only list of the account's carried items                                    | —                                                                                   | `CarriedItems` (GET)                                  |
 | Open Items (bucket 6)                      | tab commented out 2026-10-10                                                            | —                                                                                   | —                                                     |
-| Reconciliation Summary (frontend-only tab) | —                                                                                       | Submit for Approval (placeholder)                                                   | none yet                                              |
+| Reconciliation Summary (frontend-only tab) | —                                                                                       | Submit for Approval (Draft) · Approve, Send Back (Pending Approval)                 | Submit · Approve · SendBack                           |
 
 ## Match
 
@@ -534,13 +607,20 @@ statement vs resolution:
 - **Green — everything else:** matched lines, carried lines (shown with their
   carried-item type, e.g. Outstanding / Deposit in Transit), and resolved lines
   (shown with the recorded action).
-- **Submit for Approval:**
-  - Enabled only when the run's `canSubmit` is `true`; otherwise the run's
-    `blockedReason` is shown.
-  - The click handler is **empty**, because the approval endpoint is not live
-    yet.
-  - The yellow rule and `canSubmit` can disagree: today `canSubmit` blocks only
-    on unresolved mismatches, not on open bank-side findings.
+- **Page size 10** by default (2026-10-15), so the workflow buttons under the
+  list stay within easy reach.
+- **Under the list — the run's workflow** (`components/BankRunWorkflowActions.jsx`):
+  - Submit for Approval, Send Back and Approve are **always shown** (Send
+    Back / Approve only with 7300); the ones the status or flags do not allow
+    are faded and explain themselves on click (2026-10-15).
+  - **Draft:** Submit for Approval, usable on `canSubmit`; beside it the
+    backend's `blockedReason`, else how many lines are still open. The yellow
+    rule and `canSubmit` can disagree: `canSubmit` may block only on
+    unresolved mismatches, not on open bank-side findings.
+  - **Pending Approval:** "Submitted for approval on … by …", Send Back
+    (`canSendBack`) and Approve (`canApprove`).
+  - **Completed:** "Approved on … by … - this reconciliation is final."; every
+    button faded.
 
 ## Shared lookups
 
@@ -755,7 +835,9 @@ bankStatementUploadId, periodFrom, periodTo }` (the statement's own
 Used by Bank Run Details and by the run result on Bank Reconciliation.
 
 - **Re-Run** (2026-10-14) sits after the screen's own header buttons, before
-  Cancel Run — **on a Draft run only** (status code `Draft`).
+  Cancel Run. Usable on a Draft whose **`canRerun`** is not false; shown in
+  every status since 2026-10-15, faded with a "why" dialog otherwise (see
+  [Run approval workflow](#run-approval-workflow-2026-10-15)).
   - It is the same call as Run Reconciliation (user: "the re-run endpoint is
     same as run"): `POST BankReconciliationRun/Start` with the run's own
     `bankAccountId`, `bankStatementUploadId`, `periodFrom` and `periodTo`.
@@ -771,22 +853,21 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
     resolving lines, re-run to check that every line now matches and the
     difference is 0. So it is **not** blocked by vouchers already posted,
     unlike Cancel Run / Delete. More rules may come later.
-  - Hidden when the record lacks the account or the statement, which Start
-    needs. Permission: Run Recon 7100.
+  - Unavailable (faded, explained) when the record lacks the account or the
+    statement, which Start needs. Hidden only without Run Recon 7100.
 - **Cancel Run** (2026-10-12) sits after the screen's own header buttons.
   - It asks for a **Reason (required)**, then sends
     `POST BankReconciliationRun/Cancel` with exactly `{ runId, reason }`.
     Swagger: both required, reason 1–1000 characters, no other keys. The
     reason is trimmed, and a blank one is refused before any request.
-  - It shows on every run except **Completed**. **Cancelled** is hidden too,
-    so the button goes away once the backend adds that status.
-  - The backend decides whether any other status may be cancelled. A refusal
-    is shown inside the modal.
-  - **Disabled when the run record says it cannot be cancelled** (same rule as
-    the Run History Delete). The reason is the hover text. This takes effect
-    only if `BankReconciliationRun/{runId}` returns `canCancel` /
-    `cancelBlockedReason` the way `GetAll` rows do. Without them the button
-    stays enabled and the backend's refusal shows in the modal.
+  - **Usable on a Draft only** (2026-10-15 — Pending Approval and Completed
+    cannot be cancelled), and not on a draft the run record says cannot be
+    cancelled (`canCancel` false / `cancelBlockedReason`, the Run History
+    Delete rule). Since 2026-10-15 it is shown in every status: outside those
+    cases it is faded, and its click explains why and what to do
+    (`cancelAvailability`). The record rule takes effect only if
+    `BankReconciliationRun/{runId}` returns those keys the way `GetAll` rows
+    do; without them the backend's refusal shows in the modal.
   - The modal's buttons are **Keep Run** and **Cancel Run**.
   - Permission: Run Recon 7100, the same code as starting a run.
   - After a successful cancel:
@@ -826,7 +907,8 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
    own bank GL" version was tried and dropped: the backend refuses it with "A
    transaction cannot be settled against the bank account itself". Being
    re-confirmed.
-2. **Submit for Approval:** endpoint not live yet.
+2. ~~**Submit for Approval:** endpoint not live yet.~~ — live 2026-10-15
+   with Approve and Send Back (see Run approval workflow).
 3. **Open Items bucket 6:** parked — the tab is commented out (2026-10-10).
    If it comes back, the frontend needs the enum entry (its `code`),
    `Lines?bucket=6` accepting the value, and ideally an open-items count on the
@@ -883,20 +965,24 @@ All under `src/reconciliation/`:
 | `components/BankResolveLineModal.jsx`                | Mismatched modal: Choose GL, Rectify's and Create Voucher's two steps each, Accept Group                                                            |
 | `components/BankFindingResolveModal.jsx`             | Findings modal: Create Voucher(s), Mark Awaiting (one / bulk), Mark as Open Item (one / bulk), per-line results                                     |
 | `components/BankFindingSelection.jsx`                | Checkbox column, select-all, the selection bar (hint + bulk buttons, shared by both findings tabs)                                                  |
-| `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab and Submit for Approval                                                                                                  |
+| `components/BankReconSummaryList.jsx`                | Reconciliation Summary tab (page size 10)                                                                                                           |
+| `components/BankRunWorkflowActions.jsx`              | Submit / Approve / Send Back by status and flags, under the Summary                                                                                 |
+| `components/RunActionButton.jsx`                     | A run button that is always shown: faded + `aria-disabled` when unavailable, its click opening the "why" dialog                                     |
+| `Utils/runActions.js`                                | Whether each run action is available now, and if not why + what to do (`rerunAvailability`, `cancelAvailability`, `submitAvailability`, …)          |
+| `components/RunStatusBar.jsx`                        | The run's status as chevron steps, each status with its own colour and icon                                                                         |
 | `components/BankManualMatchModal.jsx`                | Possible Match: suggested lines via `LinesByIds`, exact-total rule, required remark, `MatchFindings` (one bank line + GL lines)                     |
 | `hooks/use-run-lines-by-ids.hook.js`                 | `POST BankReconciliationRun/LinesByIds { runId, ids }` as a query                                                                                   |
 | `components/BankCarriedItems.jsx`                    | Carried Items tab: the account's carried items, Open/Closed/All, age colour bands, refetch on every visit                                           |
 | `components/SettlementAccountField.jsx`              | The GL Account dropdown (`hooks/use-settlement-accounts.hook.js`) and, for a recon GL, Sub Ledger (`hooks/use-sub-ledger-options.hook.js`)          |
 | `Utils/resolveForm.js`                               | Shared modal rules: `SETTLEMENT_ACCOUNT_SCHEMA` / `_DEFAULTS`, `settlementAccountPayload()` (sends `subGlId` only when needed), remark limits       |
 | `components/CreatedVoucherNo.jsx`                    | "Voucher No: … [copy]" inside the modals                                                                                                            |
-| `Utils/alerts.js`                                    | `createdVouchersAlert()`: the success dialog with each voucher number to copy                                                                       |
+| `Utils/alerts.js`                                    | `createdVouchersAlert()`: the success dialog with each voucher number to copy; `runActionUnavailableAlert()`: why a run action is not available     |
 | `components/BankRunSummaryCard.jsx`                  | Run summary card: header, closing balances + Difference (side cards, count tiles and Run ID commented out); Cancel Run when given `onCancelled`     |
 | `components/BankRunCancelButton.jsx`                 | Cancel Run button (`BankReconciliationRun/Cancel`), gated on Run Recon 7100                                                                         |
 | `components/ReasonActionModal.jsx`                   | The reason-required modal behind Cancel Run and Delete statement: posts `buildPayload(reason)`, refusal inline                                      |
 | `pages/BankUploaded/BankUploaded.jsx`                | Uploaded Bank Statement List: View, Download, Delete (`BankStatementUpload/Cancel`)                                                                 |
 | `pages/BankRunHistory/BankRunHistory.jsx`            | Previous Bank Runs: View, Delete (`BankReconciliationRun/Cancel`)                                                                                   |
-| `Utils/cancelBlocked.js`                             | `isCancelBlocked()`: `canCancel` false or a `cancelBlockedReason` → Delete / Cancel Run disabled; `noteStyle()` for the explaining notes            |
+| `Utils/cancelBlocked.js`                             | `isCancelBlocked()`: `canCancel` false or a `cancelBlockedReason` → Delete disabled (Cancel Run: faded + explained); `noteStyle()` for the notes    |
 | `hooks/use-start-bank-run.hook.js`                   | Run Reconciliation from Bank Statement Details: confirm, `BankReconciliationRun/Start`, loader, refusal dialog, then `onStarted(runId)`             |
 | `pages/BankReconciliation/BankReconciliation.jsx`    | Upload form layout; a new upload clears the previous run; "Open Run Details" commented out                                                          |
 | `pages/BankReconciliation/BankUploadSummaryCard.jsx` | Upload summary card ("Upload another" commented out); also the header of Bank Statement Details (`showViewLines`, `facts`)                          |

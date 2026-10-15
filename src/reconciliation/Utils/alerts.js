@@ -144,6 +144,45 @@ export const bankRunFailureAlert = ({
   });
 
 /**
+ * Explains a run action that cannot be taken right now - the click handler of
+ * an "unavailable" run button (Utils/runActions.js, user 2026-10-15): why, and
+ * what to do about it.
+ *
+ * `reason` may be the backend's own text (`blockedReason`,
+ * `cancelBlockedReason`), so it is set through `textContent` like
+ * listFailureAlert - never `html`.
+ *
+ * @param action the button's label ("Re-Run", "Cancel Run", ...)
+ * @param reason why it cannot be taken
+ * @param next   what to do instead, or null when there is nothing to do
+ */
+export const runActionUnavailableAlert = ({ action, reason, next }) => {
+  const body = document.createElement('div');
+  body.className = 'text-start';
+  body.setAttribute('data-testid', 'bank-run-action-unavailable');
+
+  const why = document.createElement('div');
+  why.textContent = reason;
+  body.appendChild(why);
+
+  if (next) {
+    const heading = document.createElement('div');
+    heading.className = 'fw-bold mt-3 mb-1';
+    heading.textContent = 'What you can do';
+    const what = document.createElement('div');
+    what.textContent = next;
+    body.append(heading, what);
+  }
+
+  return Swal.fire({
+    title: `${action} is not available`,
+    html: body,
+    icon: 'info',
+    confirmButtonText: 'OK'
+  });
+};
+
+/**
  * A copy button for a Swal body: the voucher screens' copy icon, copying
  * `text` with their "Copied" toast. Inherits the text colour - `btn-link`'s
  * own is `--primary`, a light grey since the 2026-07 rebrand.

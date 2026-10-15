@@ -5,10 +5,11 @@ import { useMemo } from 'react';
 import { API } from '@reconciliation/api/endPoint';
 import BankRunCancelButton from '@reconciliation/components/BankRunCancelButton';
 import BankRunRerunButton from '@reconciliation/components/BankRunRerunButton';
+import RunStatusBar from '@reconciliation/components/RunStatusBar';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { bankRunIdOf } from '@reconciliation/Utils/bankReconLines';
-import { isCancelBlocked } from '@reconciliation/Utils/cancelBlocked';
+import { cancelAvailability } from '@reconciliation/Utils/runActions';
 
 // --- other modules ---
 import {
@@ -44,17 +45,6 @@ const STATUS_BADGE_CLASS = {
   Rejected: 'bg-danger text-white',
   Reopened: 'bg-secondary text-white'
 };
-
-/**
- * Statuses a run cannot be cancelled from, by RunStatuses CODE: an approved
- * run is final. `Cancelled` is not an enum member today (2026-10-12) - listed
- * so the button goes once the backend adds one. Every other status shows the
- * button and the backend has the last word; its refusal shows in the modal.
- */
-const NOT_CANCELLABLE_STATUS_CODES = new Set(['Completed', 'Cancelled']);
-
-/** The one status a run can be re-run from (user, 2026-10-14). */
-const RERUNNABLE_STATUS_CODE = 'Draft';
 
 /**
  * The line tallies. `accent` is a left border only, never a fill - see the
@@ -178,8 +168,10 @@ const Fact = ({ label, children }) => (
  * called once the backend has cancelled the run - each screen decides where
  * to go from there.
  *
- * `onRerun(newRunId, data)` turns on Re-Run (BankRunRerunButton) - for a
- * DRAFT run only (user, 2026-10-14) - and is called once Start has answered.
+ * `onRerun(newRunId, data)` turns on Re-Run (BankRunRerunButton), called once
+ * Start has answered. Both buttons show in EVERY status (user, 2026-10-15):
+ * when the run's status or flags do not allow one, it is faded and its click
+ * says why (Utils/runActions.js) - rather than appearing and disappearing.
  *
  * `extraFacts` (`[{ label, value }]`) and `notice` carry what the caller knows
  * and the record does not - e.g. what a just-finished Start reported about
@@ -233,12 +225,11 @@ const BankRunSummaryCard = ({
 
   const runLabel = [bankAccountLabel, period].filter(Boolean).join(' · ');
 
-  const canCancel =
-    Boolean(onCancelled) && !NOT_CANCELLABLE_STATUS_CODES.has(status.code);
-
-  // Re-Run is for a draft only (user, 2026-10-14) - matched on the status
-  // CODE, like the badge.
-  const canRerun = Boolean(onRerun) && status.code === RERUNNABLE_STATUS_CODE;
+  // Re-run and Cancel can only be TAKEN on a draft (approval workflow, user,
+  // 2026-10-15), but are shown whenever the screen offers them - outside a
+  // draft their click explains why (Utils/runActions.js).
+  const canCancel = Boolean(onCancelled);
+  const canRerun = Boolean(onRerun);
 
   const glWindow = [run?.glWindowFrom, run?.glWindowTo]
     .map((value) => dateFormatter(value))
@@ -257,11 +248,21 @@ const BankRunSummaryCard = ({
         <div>
           <div className="d-flex align-items-center flex-wrap gap-2 mb-1">
             <h5 className="mb-0">Reconciliation Summary</h5>
-            {status.name && (
-              <span
-                className={`badge ${STATUS_BADGE_CLASS[status.code] ?? 'bg-secondary text-white'}`}>
-                {status.name}
-              </span>
+            {/* Every run status as a step bar, the current one filled (user,
+                2026-10-15) - where the run is in the workflow at a glance.
+                The badge only until the RunStatuses enum has arrived. */}
+            {runStatusResponse?.data?.length ? (
+              <RunStatusBar
+                statuses={runStatusResponse.data}
+                current={run?.status}
+              />
+            ) : (
+              status.name && (
+                <span
+                  className={`badge ${STATUS_BADGE_CLASS[status.code] ?? 'bg-secondary text-white'}`}>
+                  {status.name}
+                </span>
+              )
             )}
             <span
               className={`badge ${run?.isBalanced ? 'bg-success text-white' : 'bg-danger text-white'}`}>
@@ -294,15 +295,10 @@ const BankRunSummaryCard = ({
                 runId={bankRunIdOf(run)}
                 runLabel={runLabel}
                 onCancelled={onCancelled}
-                // Only if the record carries canCancel / cancelBlockedReason,
-                // as GetAll rows do (2026-10-12); without them the backend's
-                // refusal shows in the modal.
-                blockedReason={
-                  isCancelBlocked(run)
-                    ? run?.cancelBlockedReason ||
-                      'This run cannot be cancelled.'
-                    : null
-                }
+                // Status, then canCancel / cancelBlockedReason when the record
+                // carries them; without them the backend's refusal shows in
+                // the modal.
+                availability={cancelAvailability(run)}
               />
             )}
           </div>

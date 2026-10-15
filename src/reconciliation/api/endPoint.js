@@ -146,6 +146,16 @@ export const API = {
   // Cancelled member), so the screen leaves the run once it succeeds and a
   // refusal shows the backend's reason.
   BANK_RECON_RUN_CANCEL: `${ApiPrefix}/BankReconciliationRun/Cancel`,
+  // The approval workflow (user, 2026-10-15) - all three POST exactly
+  // { runId, reason? } (Swagger's RunWorkflowRequestDto, `additionalProperties:
+  // false`, reason nullable, max 1000):
+  //   Submit   - Draft -> Pending Approval, the preparer's (`canSubmit`);
+  //   Approve  - Pending Approval -> Completed, final (`canApprove`);
+  //   SendBack - Pending Approval -> back to the preparer (`canSendBack`).
+  // Reject / Reopen are gone from Swagger.
+  BANK_RECON_RUN_SUBMIT: `${ApiPrefix}/BankReconciliationRun/Submit`,
+  BANK_RECON_RUN_APPROVE: `${ApiPrefix}/BankReconciliationRun/Approve`,
+  BANK_RECON_RUN_SEND_BACK: `${ApiPrefix}/BankReconciliationRun/SendBack`,
 
   //-------------------------------- Bank Reconciliation Resolution --------------------------------
   // Resolving a Mismatched line - one endpoint per kind of mismatch (see
