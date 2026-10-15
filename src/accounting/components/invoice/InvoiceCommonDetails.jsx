@@ -8,7 +8,6 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
 import { getSCEIndicator } from '@accounting/utils/constants';
-import { formatCurrencyLabel } from '@accounting/utils/currencyCatalog';
 import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import amountFormatter, {
@@ -124,7 +123,6 @@ const InvoiceCommonDetails = ({
    * the symbol from it makes both impossible.
    */
   const currencyCode = resolveCurrencyCode(currencyInformationCode);
-  const currencyLabel = formatCurrencyLabel(currencyCode);
 
   const usdConversionRate =
     voucherInfo?.moduleWiseTransactionDetails?.[0]?.usdConversionRate;
@@ -217,12 +215,12 @@ const InvoiceCommonDetails = ({
             <th
               scope="col"
               className="common-table-header-text fw-normal py-1 text-end">
-              Dr. Amount{currencyLabel ? ` (${currencyLabel})` : ''}
+              Debit{currencyCode ? ` (${currencyCode})` : ''}
             </th>
             <th
               scope="col"
               className="common-table-header-text fw-normal py-1 text-end">
-              Cr. Amount{currencyLabel ? ` (${currencyLabel})` : ''}
+              Credit{currencyCode ? ` (${currencyCode})` : ''}
             </th>
             <th scope="col" className="fs-6 fw-normal py-1">
               Description
@@ -257,7 +255,7 @@ const InvoiceCommonDetails = ({
                         ...(item?.dimensionNamesOrdered ?? [])
                       ]
                         .filter(Boolean)
-                        .join('  ➜  ')}
+                        .join(' > ')}
                     </td>
 
                     {showGlText && (

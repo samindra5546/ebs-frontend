@@ -141,7 +141,7 @@ const transactionPDFMaker = ({
       border: [false, false, false, false]
     },
     {
-      text: `Dr. Amount${currencyCode ? ` (${currencyCode})` : ''}`,
+      text: `Debit${currencyCode ? ` (${currencyCode})` : ''}`,
       bold: true,
       alignment: 'center',
       color: headerText,
@@ -149,7 +149,7 @@ const transactionPDFMaker = ({
       border: [false, false, false, false]
     },
     {
-      text: `Cr. Amount${currencyCode ? ` (${currencyCode})` : ''}`,
+      text: `Credit${currencyCode ? ` (${currencyCode})` : ''}`,
       bold: true,
       alignment: 'center',
       color: headerText,
@@ -382,9 +382,11 @@ const transactionPDFMaker = ({
             // under landscape's wider usable page area).
             // SL, Account No, Account Name, [GL Text], Sub Ledger, Dr, Cr,
             // Description. Portrait content width is ~515pt; the fixed columns
-            // come to 292 (348 with GL Text), leaving the Description star
-            // enough to wrap in either case.
-            widths: [14, 54, 68, ...(showGlText ? [56] : []), 68, 44, 44, '*'],
+            // come to 314 (370 with GL Text), leaving the Description star
+            // enough to wrap in either case. Account No is kept narrow and
+            // Debit/Credit wide so a long amount plus the currency code in
+            // the header fits without wrapping.
+            widths: [14, 54, 80, ...(showGlText ? [56] : []), 68, 65, 65, '*'],
             body: tableBody
           },
           layout: {
