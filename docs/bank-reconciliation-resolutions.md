@@ -749,6 +749,10 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 
 ### Upload summary card
 
+- **Rows Read and Rows Skipped are commented out** (user, 2026-10-15): they
+  confused users. The card shows Lines Imported, Lines With Reference and the
+  four amounts. Same card on Bank Reconciliation and Bank Statement Details;
+  the Uploaded list's own Rows Skipped column is unchanged.
 - **"Upload another" is commented out.** The form's **Clear** is now the only
   button that discards an upload and its run.
 - **A new successful upload clears the previous run itself.** Without this, the
@@ -861,11 +865,12 @@ bankStatementUploadId, periodFrom, periodTo }` (the statement's own
   or a `Get/{id}`, would make this one exact request.
 - **The card shows the figures it is given:**
   - opened from Bank Reconciliation's card, it gets the upload result: all
-    eight figures;
+    six figures it shows (Rows Read and Rows Skipped are commented out,
+    2026-10-15);
   - opened from the upload history list, it gets that list's row, which
-    carries only Lines Imported, Rows Skipped, Opening and Closing Balance. The
-    other four (Rows Read, Lines With Reference, Total Debit, Total Credit) are
-    not in `BankStatementUpload/GetAll`, so those tiles are not shown.
+    carries only Lines Imported, Opening and Closing Balance of those. The
+    other three (Lines With Reference, Total Debit, Total Credit) are not in
+    `BankStatementUpload/GetAll`, so those tiles are not shown.
 - **What a history row adds** (bank name, upload time, remarks when present)
   is one small line under the tiles.
 - **The account label** travels with the page from Bank Reconciliation; from
