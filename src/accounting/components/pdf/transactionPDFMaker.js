@@ -206,7 +206,7 @@ const transactionPDFMaker = ({
         ])
       ]
         .filter(Boolean)
-        .join('  ->  ');
+        .join(' > ');
 
       return {
         accNo: accNo || '',
