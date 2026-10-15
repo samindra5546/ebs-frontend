@@ -682,6 +682,35 @@ parent explicitly in `nginx.conf`.
 > `package.json`'s `build` script. An inline `NODE_OPTIONS` there **overrides**
 > any value set in the Dockerfile or CI, so keep it in that one place.
 
+### Release version
+
+The signed-in footer shows the build's release version — `v1.1.0`, with the
+full `git describe` id (`airastra/v1.1.0-16-ga012738e5`) in its tooltip. It is
+never edited by hand and never stored in the backend: the release tag *is* the
+version. CI passes it as a build arg, the Dockerfile exports it as
+`VITE_APP_VERSION`, and Vite inlines it ([`appVersion.js`](src/utilities/appVersion.js)).
+
+```yaml
+build-uat:
+  variables:
+    GIT_DEPTH: 0          # describe needs history reaching back to the tag
+  script:
+    - cp -a "$DEV_CONFIG_FILE" .
+    - docker build --build-arg APP_VERSION="$(git describe --tags --match 'airastra/v*' 2>/dev/null)" -t "$IMAGE_NAME:$TAG" .
+```
+
+- `--tags` — without it `git describe` only sees annotated tags, and not every
+  release tag here is annotated.
+- `--match '<client>/v*'` — UAT branches keep merging from `deployment-stage`,
+  so a bare describe can land on a nearer `stage/v*` tag.
+- No arg (or no matching tag) → no version is shown, including on the deployed
+  dev server (it is a production build). Only a local `npm run dev` shows
+  `vDevelopment`.
+- Shown only after login. The login, change-password and authenticator screens
+  deliberately omit it: a version on a public page fingerprints the build.
+- `deployment-prod/*` branches have no job file on `pipeline` (they fall
+  through to `default`), so whatever builds production must pass the same arg.
+
 ---
 
 ## End-to-end tests (Playwright)
