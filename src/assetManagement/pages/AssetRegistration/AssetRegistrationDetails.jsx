@@ -10,6 +10,7 @@ import {
   BsCardList,
   BsCart3,
   BsCashCoin,
+  BsClockHistory,
   BsFileEarmarkText,
   BsJournalText,
   BsLayers,
@@ -465,12 +466,26 @@ const AssetRegistrationDetails = () => {
           <div className="card">
             <div className="card-header d-flex justify-content-between align-items-center">
               <h4 className="card-title">Asset Registration Details</h4>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
+              <div className="d-flex gap-2">
+                {id && (
+                  <button
+                    type="button"
+                    className="btn btn-info btn-sm d-inline-flex align-items-center gap-2"
+                    onClick={() =>
+                      navigate('/asset-registration/other-cost-history', {
+                        state: { data: rowInfo }
+                      })
+                    }>
+                    <BsClockHistory size={16} /> Cost History
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+                  onClick={() => navigate(-1)}>
+                  <BsArrowLeft size={18} /> Back to List
+                </button>
+              </div>
             </div>
 
             <div className="card-body">{renderBody()}</div>

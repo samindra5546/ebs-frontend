@@ -34,6 +34,9 @@ const AssetRegistrationUpdate = lazy(
 const AssetRegistrationOtherCost = lazy(
   () => import('./pages/AssetRegistration/AssetRegistrationOtherCost')
 );
+const AssetOtherCostHistory = lazy(
+  () => import('./pages/AssetRegistration/AssetOtherCostHistory')
+);
 const DepreciationAmortizationScheduler = lazy(
   () =>
     import(
@@ -141,6 +144,10 @@ const AssetManagementRoutes = [
   {
     path: 'asset-registration/other-cost',
     element: <AssetRegistrationOtherCost />
+  },
+  {
+    path: 'asset-registration/other-cost-history',
+    element: <AssetOtherCostHistory />
   },
   {
     path: 'depreciation-amortization',
