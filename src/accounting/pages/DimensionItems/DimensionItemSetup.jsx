@@ -1,31 +1,35 @@
+// --- third-party packages ---
 import React, { useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { yupResolver } from '@hookform/resolvers/yup';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as XLSX from 'xlsx';
 
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
-
-import { API } from '@accounting/api/endpoints';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useDelete from '@accounting/hooks/use-delete';
 import useGET from '@accounting/hooks/use-get.hook';
-import useIsSearching from '@accounting/hooks/useIsSearching';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { FORM_TEXTS } from '@accounting/utils/formText';
 import { notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
 
+// --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
+// --- local ---
 import {
   buildDimensionItemFields,
   buildDimensionItemHeadings,
@@ -45,8 +49,12 @@ const DimensionItemSetup = () => {
     CompanyDimensions_DD
   } = API;
 
-  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
-    useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDownloadPermission
+  } = useAccessPermission();
 
   const [isAdd, setIsAdd] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -157,6 +165,24 @@ const DimensionItemSetup = () => {
     else addDimensionItem(payload);
   };
 
+  // Built in the browser from the rows already on screen - no export API.
+  const handleExport = () => {
+    const rows = (dimensionItemData?.data?.data ?? []).map((item) => ({
+      Dimension: dimensionNameById.get(item?.dimensionId) ?? '',
+      Name: item?.name ?? '',
+      Code: item?.code ?? '',
+      'Contact Info': item?.contactInfo ?? '',
+      Address: item?.address ?? '',
+      Status: item?.isActive ? 'Active' : 'Inactive'
+    }));
+    if (!rows.length) return;
+
+    const sheet = XLSX.utils.json_to_sheet(rows);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, 'Dimension Items');
+    XLSX.writeFile(workbook, 'Dimension Item List.xlsx');
+  };
+
   const handleAddBtn = () => {
     setEditableItem(DIMENSION_ITEM_FORM_DEFAULTS);
     setIsEditing(false);
@@ -217,6 +243,8 @@ const DimensionItemSetup = () => {
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
+              handleExport={handleExport}
+              enableExport={hasDownloadPermission}
             />
 
             {/*...................... Filter Component ......................*/}
