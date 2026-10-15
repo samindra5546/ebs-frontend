@@ -87,19 +87,21 @@ const COPY_BY_ACTION = {
     failure: 'The lines could not be marked as awaiting.'
   },
   // Mark as Open Item restored 2026-10-12 (user) - commented out 2026-10-10.
+  // Worded "Carried Item" since 2026-10-15 (user) - the line moves to the
+  // Carried Items tab. Still MarkOpenItem / MarkOpenItemBulk underneath.
   [FINDING_ACTION.MARK_OPEN_ITEM]: {
-    title: 'Mark as Open Item',
-    submit: 'Mark Open Item',
-    note: "Use this when the bank has not shown this GL entry yet and it is expected on next month's statement.",
-    success: 'The line was marked as an open item',
-    failure: 'The line could not be marked as an open item.'
+    title: 'Mark as Carried Item',
+    submit: 'Mark as Carried Item',
+    note: "Use this when the bank has not shown this GL entry yet and it is expected on next month's statement. It is carried to the next run.",
+    success: 'The line was marked as a carried item',
+    failure: 'The line could not be marked as a carried item.'
   },
   [FINDING_ACTION.MARK_OPEN_ITEM_BULK]: {
-    title: 'Mark as Open Items',
-    submit: 'Mark Open Items',
-    note: "Use this when the bank has not shown these GL entries yet and they are expected on next month's statement. Each one is marked as an open item.",
-    success: 'The lines were marked as open items',
-    failure: 'The lines could not be marked as open items.'
+    title: 'Mark as Carried Items',
+    submit: 'Mark as Carried Items',
+    note: "Use this when the bank has not shown these GL entries yet and they are expected on next month's statement. Each one is carried to the next run.",
+    success: 'The lines were marked as carried items',
+    failure: 'The lines could not be marked as carried items.'
   }
 };
 

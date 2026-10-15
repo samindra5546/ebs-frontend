@@ -4,6 +4,7 @@ import { Nav } from 'react-bootstrap';
 import {
   MdCompareArrows,
   MdEventRepeat,
+  MdHistory,
   MdHourglassEmpty,
   MdPostAdd
 } from 'react-icons/md';
@@ -12,17 +13,18 @@ import {
 import { API } from '@reconciliation/api/endPoint';
 import BankCarriedItems from '@reconciliation/components/BankCarriedItems';
 import BankFindingResolveModal from '@reconciliation/components/BankFindingResolveModal';
-import BankManualMatchModal from '@reconciliation/components/BankManualMatchModal';
-import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import {
   FINDING_SELECT_COLUMN,
   FindingSelectionBar,
   FindingSelectionProvider,
   useFindingSelection
 } from '@reconciliation/components/BankFindingSelection';
+import BankManualMatchModal from '@reconciliation/components/BankManualMatchModal';
 import BankReconSummaryList from '@reconciliation/components/BankReconSummaryList';
+import BankRunLogModal from '@reconciliation/components/BankRunLogModal';
 import BankRunPairedLines from '@reconciliation/components/BankRunPairedLines';
 import BucketRuleNote from '@reconciliation/components/BucketRuleNote';
+import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
@@ -35,6 +37,7 @@ import {
   runLockedNote
   // OPEN_ITEMS_BUCKET - Open Items tab commented out 2026-10-10, see below.
 } from '@reconciliation/Utils/bankReconLines';
+import { lineLogSubtitle } from '@reconciliation/Utils/runLogs';
 
 // --- other modules ---
 import DataTable from '@accounting/components/common/DataTable/DataTable';
@@ -213,9 +216,10 @@ const TAB_HINTS = {
 const SELECTION_HINTS = {
   [BUCKET_CODE.BANK_SIDE_FINDING]:
     'Statement lines with no GL entry. Create a voucher for a line or mark it as awaiting its GL entry from its row, or tick several to do either for all of them together.',
-  // Mark as Open Item restored 2026-10-12 (user), with a bulk version.
+  // Mark as Open Item restored 2026-10-12 (user), with a bulk version;
+  // worded "Carried Item" since 2026-10-15 (user).
   [BUCKET_CODE.GL_SIDE_FINDING]:
-    "GL entries the bank statement has not shown yet. Mark one as an open item from its row when you expect it on next month's statement, or tick several to mark them together."
+    "GL entries the bank statement has not shown yet. Mark one as a carried item from its row when you expect it on next month's statement, or tick several to mark them together."
 };
 
 /**
@@ -554,6 +558,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
   /** The finding modal that is open: `{ action, lines }`. */
   const [findingAction, setFindingAction] = useState(null);
 
+  /** The line whose activity log is open (user, 2026-10-15). */
+  const [logLine, setLogLine] = useState(null);
+
   /** A resolve makes the whole run stale - see useRefreshRun. */
   const refreshRun = useRefreshRun(runId, run?.bankAccountId);
 
@@ -602,9 +609,24 @@ const BankRunBucketTabs = ({ runId, run }) => {
     (tab) => tab.code === OPPOSITE_FINDING_CODE[activeCode]
   );
 
-  /** Per-row actions, for an open finding only. */
+  /**
+   * Per-row actions: the resolving ones for an open finding only, then the
+   * line's activity log on EVERY row, in every status (user, 2026-10-15) -
+   * reading it changes nothing.
+   */
   const findingActionIcons = useMemo(() => {
     const isOpen = (row) => !row?.original?.isResolved;
+
+    const logAction = {
+      icon: <MdHistory size={16} />,
+      tooltip: 'Line activity log',
+      bgColor: 'btn-secondary',
+      testId: 'bank-line-log',
+      // DataTable renders an action only when `isShow` says so - leaving it
+      // out hides the button.
+      isShow: () => true,
+      handler: (line) => setLogLine(line)
+    };
 
     /**
      * First on both findings tabs (2026-10-12): matching is the resolution to
@@ -632,7 +654,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         matchAction,
         {
           icon: <MdEventRepeat size={16} />,
-          tooltip: 'Mark as Open Item',
+          tooltip: 'Mark as Carried Item',
           bgColor: 'btn-primary',
           testId: 'bank-finding-mark-open-item',
           isShow: isOpen,
@@ -641,10 +663,11 @@ const BankRunBucketTabs = ({ runId, run }) => {
               action: FINDING_ACTION.MARK_OPEN_ITEM,
               lines: [line]
             })
-        }
+        },
+        logAction
       ];
     }
-    if (!canResolveFindings) return [];
+    if (!canResolveFindings) return [logAction];
     return [
       matchAction,
       {
@@ -670,7 +693,8 @@ const BankRunBucketTabs = ({ runId, run }) => {
             action: FINDING_ACTION.MARK_AWAITING,
             lines: [line]
           })
-      }
+      },
+      logAction
     ];
   }, [canResolveFindings, canMarkOpenItems, isGlSideTab]);
 
@@ -917,7 +941,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
                 hint={SELECTION_HINTS[activeCode]}
                 actions={[
                   {
-                    label: 'Mark as Open Items',
+                    label: 'Mark as Carried Items',
                     testId: 'bank-finding-mark-open-item-bulk',
                     onClick: (selectedLines) =>
                       setFindingAction({
@@ -950,6 +974,15 @@ const BankRunBucketTabs = ({ runId, run }) => {
           </FindingSelectionProvider>
         )}
       </div>
+
+      {logLine && (
+        <BankRunLogModal
+          runId={runId}
+          runLineId={logLine.id}
+          subtitle={lineLogSubtitle(logLine)}
+          onClose={() => setLogLine(null)}
+        />
+      )}
 
       {/* Never on a locked run, even if one was open when it got locked. */}
       {isRunOpen && findingAction?.action === FINDING_ACTION.MANUAL_MATCH && (

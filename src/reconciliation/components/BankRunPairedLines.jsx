@@ -6,8 +6,9 @@ import { MdCheck, MdSearch } from 'react-icons/md';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import BankLinesPager from '@reconciliation/components/BankLinesPager';
-import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import BankResolveLineModal from '@reconciliation/components/BankResolveLineModal';
+import BankRunLogButton from '@reconciliation/components/BankRunLogButton';
+import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
@@ -22,6 +23,7 @@ import {
   resolutionFor,
   settledGlLines
 } from '@reconciliation/Utils/bankReconLines';
+import { lineLogSubtitle } from '@reconciliation/Utils/runLogs';
 
 // --- other modules ---
 import Loading from '@accounting/components/common/Loading';
@@ -44,9 +46,10 @@ const SEARCH_DEBOUNCE_MS = 500;
 
 /**
  * Column count, for the explanation row that spans them all - plus one for
- * the Action column, which only the Mismatched tab has.
+ * the Action column, which only the Mismatched tab has. Includes Log, the
+ * last column (2026-10-15).
  */
-const BASE_COLUMN_COUNT = 15;
+const BASE_COLUMN_COUNT = 16;
 
 /**
  * A half-done two-step resolution (pendingStepFor), by the step left: the
@@ -275,8 +278,8 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   }, [search]);
 
   const columnCount = BASE_COLUMN_COUNT + (isMismatched ? 1 : 0);
-  /** Status, plus Action on Mismatched - the columns after the two halves. */
-  const trailingColumnCount = isMismatched ? 2 : 1;
+  /** Status, Action on Mismatched, then Log - the columns after the two halves. */
+  const trailingColumnCount = isMismatched ? 3 : 2;
 
   // Resolving has its own code, Resolve (7200) - it was Update until
   // 2026-10-11.
@@ -663,6 +666,16 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
               renderResolveButton(item, { testId: 'bank-line-resolve' })}
           </td>
         )}
+
+        {/* The line's activity log - every line, a group's members too, in
+            every status (user, 2026-10-15). */}
+        <td className="text-center">
+          <BankRunLogButton
+            runId={runId}
+            runLineId={item.line?.id}
+            subtitle={lineLogSubtitle(item.line)}
+          />
+        </td>
       </tr>
 
       {!inGroup && (item.explanation || item.line?.createdVoucherNo) && (
@@ -713,7 +726,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         data-pending-step={group.pendingStep || undefined}
         style={pending ? PENDING_GROUP_BOX_STYLE : GROUP_BOX_STYLE}>
         <tr>
-          {/* Everything but Status and Action - those two get their own
+          {/* Everything but Status, Action and Log - those get their own
               cells below, in their columns. */}
           <td
             colSpan={columnCount - trailingColumnCount}
@@ -788,6 +801,8 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
               })}
             </td>
           )}
+          {/* Log is per line - each member row below has its own. */}
+          <td style={headerStyle} />
         </tr>
         {group.members.map((item) =>
           renderLineRows(item, { inGroup: true, pending })
@@ -907,6 +922,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
               <Th align="end">GL Balance</Th>
               <Th align="center">Status</Th>
               {isMismatched && <Th align="center">Action</Th>}
+              <Th align="center">Log</Th>
             </tr>
           </thead>
           {renderBody()}
