@@ -1,9 +1,9 @@
 // --- third-party packages ---
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BsArrowLeft } from 'react-icons/bs';
+import { BsArrowLeft, BsClockHistory, BsLockFill } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
@@ -19,13 +19,22 @@ import {
 } from '@assetManagement/Utils/glAccountFilters';
 
 // --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
+import {
+  normalizePreviewVouchers,
+  toIsoOrNull
+} from '../AssetDisposal/AssetDisposal.config';
+import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
 import assetRegistrationOtherCostSchema from './assetRegistrationOtherCostSchema';
 
 const COST_GL_FILTERS = {
@@ -34,101 +43,299 @@ const COST_GL_FILTERS = {
   otherCostGlId: GL_FILTERS.expense
 };
 
+const COST_TYPES = [
+  {
+    key: 'installationCost',
+    lockKey: 'isInstallationCostLocked',
+    glKey: 'installationGlId',
+    title: 'Installation Cost'
+  },
+  {
+    key: 'carryingCost',
+    lockKey: 'isCarryingCostLocked',
+    glKey: 'carryingGlId',
+    title: 'Carrying Cost'
+  },
+  {
+    key: 'otherCost',
+    lockKey: 'isOtherCostLocked',
+    glKey: 'otherCostGlId',
+    title: 'Other Cost'
+  }
+];
+
+const toNumber = (value) => {
+  const num = Number(value);
+  return Number.isNaN(num) ? 0 : num;
+};
+
+const isLocked = (unit, type) =>
+  unit?.[type.lockKey] ?? toNumber(unit?.[type.key]) > 0;
+
+const fieldName = (key, unitId) => `${key}_${unitId}`;
+
+const validDateOrNull = (value) => {
+  if (!value) return null;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime()) || date.getFullYear() < 1900) return null;
+  return date;
+};
+
+const buildFormValues = (info, units, acquisitionDate = null) => ({
+  installationGlId: info?.installationGlId ?? '',
+  carryingGlId: info?.carryingGlId ?? '',
+  otherCostGlId: info?.otherCostGlId ?? '',
+  transDate: acquisitionDate,
+  remarks: '',
+  ...Object.fromEntries(
+    units.flatMap((unit) => [
+      [fieldName('location', unit.unitId), unit.location ?? ''],
+      [fieldName('remarks', unit.unitId), unit.remarks ?? ''],
+      ...COST_TYPES.map((type) => [
+        fieldName(type.key, unit.unitId),
+        isLocked(unit, type) ? String(toNumber(unit[type.key])) : ''
+      ])
+    ])
+  )
+});
+
+const CostTotalCard = ({ title, existing, added, children }) => (
+  <div className="border rounded p-3 h-100">
+    <h5 className="mb-3">{title}</h5>
+    <div className="d-flex justify-content-between small text-muted mb-1">
+      <span>Already booked</span>
+      <span>{amountFormatter(existing)}</span>
+    </div>
+    <div className="d-flex justify-content-between mb-3">
+      <span className="fw-semibold">New in this entry</span>
+      <span className="fw-bold">{amountFormatter(added)}</span>
+    </div>
+    {children}
+  </div>
+);
+
 const AssetRegistrationOtherCost = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const assetId = location.state?.data?.id;
+  const { userData } = useUserContext();
+  const rowInfo = location.state?.data ?? {};
+  const assetId = rowInfo?.id;
 
   const { MOTHER_MENU, ACTIVE_MENU } = BREADCRUMB_TEXT.assetRegistration;
 
-  // Units + cost totals both come from this single GET - nothing here is
-  // mock data.
-  const { data: costRes, isLoading: costLoading } = useGET(
+  const currencyCode = getActiveBranch()?.currencyCode ?? '';
+
+  const [previewVoucher, setPreviewVoucher] = useState(null);
+  const [pendingPayload, setPendingPayload] = useState(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [lastVoucherNo, setLastVoucherNo] = useState('');
+
+  const {
+    data: costRes,
+    isLoading: costLoading,
+    refetch: refetchCost
+  } = useGET(
     `${API.ASSET_REGISTRATION_GET_ASSET_DETAIL_COST}/${assetId}`,
     null,
     Boolean(assetId)
   );
   const INFO = costRes?.data ?? {};
-  const units = INFO.units ?? [];
+  const units = useMemo(() => INFO.units ?? [], [INFO.units]);
+
+  const { data: assetRes } = useGET(
+    `${API.ASSET_REGISTRATION_GET}/${assetId}`,
+    null,
+    Boolean(assetId)
+  );
+  const acquisitionDate = validDateOrNull(
+    assetRes?.data?.dateOfAcquisition ?? rowInfo?.dateOfAcquisition
+  );
 
   const { getOptions: getGlOptions, isLoading: isGlLoading } =
     useFilteredGlOptions(COST_GL_FILTERS);
 
+  const openCostFields = useMemo(
+    () =>
+      Object.fromEntries(
+        COST_TYPES.map((type) => [
+          type.glKey,
+          units
+            .filter((unit) => !isLocked(unit, type))
+            .map((unit) => fieldName(type.key, unit.unitId))
+        ])
+      ),
+    [units]
+  );
+
   const {
     control,
     watch,
-    setValue,
     reset,
-    handleSubmit,
     getValues,
+    setValue,
+    handleSubmit,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(assetRegistrationOtherCostSchema),
-    defaultValues: {
-      installationGlId: '',
-      carryingGlId: '',
-      otherCostGlId: '',
-      totalInstallationCost: 0,
-      totalCarryingCost: 0,
-      totalOtherCost: 0
-    }
+    defaultValues: buildFormValues({}, []),
+    context: { openCostFields, acquisitionDate }
   });
+
   useEffect(() => {
     if (!costRes?.data) return;
+    reset(
+      buildFormValues(costRes.data, costRes.data.units ?? [], acquisitionDate)
+    );
+  }, [costRes, reset]);
 
-    reset({
-      installationGlId: INFO.installationGlId ?? '',
-      carryingGlId: INFO.carryingGlId ?? '',
-      otherCostGlId: INFO.otherCostGlId ?? ''
+  const acquisitionTime = acquisitionDate?.getTime() ?? null;
+
+  useEffect(() => {
+    if (!acquisitionTime || getValues('transDate')) return;
+    setValue('transDate', new Date(acquisitionTime));
+  }, [acquisitionTime, getValues, setValue]);
+
+  const values = watch();
+
+  const totals = COST_TYPES.map((type) => {
+    const existing = units.reduce(
+      (sum, unit) =>
+        sum + (isLocked(unit, type) ? toNumber(unit[type.key]) : 0),
+      0
+    );
+    const added = (openCostFields[type.glKey] ?? []).reduce(
+      (sum, name) => sum + toNumber(values?.[name]),
+      0
+    );
+    return { ...type, existing, added };
+  });
+  const totalByKey = Object.fromEntries(totals.map((t) => [t.glKey, t]));
+  const newTotal = totals.reduce((sum, t) => sum + t.added, 0);
+  const existingTotal = totals.reduce((sum, t) => sum + t.existing, 0);
+
+  const buildPayload = (data) => ({
+    assetId,
+    transDate: toIsoOrNull(data.transDate),
+    installationGlId:
+      totalByKey.installationGlId.added > 0 ? data.installationGlId : null,
+    carryingGlId: totalByKey.carryingGlId.added > 0 ? data.carryingGlId : null,
+    otherCostGlId:
+      totalByKey.otherCostGlId.added > 0 ? data.otherCostGlId : null,
+    remarks: data.remarks?.trim() || null,
+    assetDetailCost: units.map((unit) => ({
+      assetDetailsId: unit.unitId,
+      location: data[fieldName('location', unit.unitId)]?.trim() ?? '',
+      ...Object.fromEntries(
+        COST_TYPES.map((type) => [
+          type.key,
+          isLocked(unit, type)
+            ? toNumber(unit[type.key])
+            : toNumber(data[fieldName(type.key, unit.unitId)])
+        ])
+      ),
+      remarks: data[fieldName('remarks', unit.unitId)]?.trim() ?? ''
+    }))
+  });
+
+  const hasTextChanges = (data) =>
+    units.some(
+      (unit) =>
+        (data[fieldName('location', unit.unitId)]?.trim() ?? '') !==
+          (unit.location ?? '').trim() ||
+        (data[fieldName('remarks', unit.unitId)]?.trim() ?? '') !==
+          (unit.remarks ?? '').trim()
+    );
+
+  const onSubmitSuccess = (message, response) => {
+    const voucherNo = response?.voucherNo ?? '';
+    setLastVoucherNo(voucherNo);
+    notifySuccess(
+      voucherNo
+        ? `${message || 'Additional cost saved'} (Voucher ${voucherNo})`
+        : message || 'Asset cost updated successfully'
+    );
+    setShowPreview(false);
+    setPreviewVoucher(null);
+    setPendingPayload(null);
+    refetchCost();
+  };
+
+  const { mutate: submitCost, isLoading: submitInProgress } = usePost(
+    API.ASSET_OTHER_COST_SUBMIT,
+    onSubmitSuccess
+  );
+
+  const onPreviewSuccess = (_message, response) => {
+    setPreviewVoucher(normalizePreviewVouchers(response)[0] ?? null);
+    setShowPreview(true);
+  };
+
+  const { mutate: previewCost, isLoading: previewInProgress } = usePost(
+    API.ASSET_OTHER_COST_PREVIEW,
+    onPreviewSuccess
+  );
+
+  useLoadingToast(previewInProgress, 'Preparing voucher...');
+  useLoadingToast(submitInProgress, 'Saving...');
+
+  const onSubmit = (data) => {
+    if (!units.length) {
+      notifyError('This asset has no units to update.');
+      return;
+    }
+    const payload = buildPayload(data);
+    if (newTotal > 0) {
+      setPendingPayload(payload);
+      previewCost(payload);
+      return;
+    }
+    if (hasTextChanges(data)) {
+      submitCost(payload);
+      return;
+    }
+    notifyError(
+      'Nothing to save. Enter a new cost or change a location / remarks.'
+    );
+  };
+
+  const handleConfirm = () => {
+    if (pendingPayload) submitCost(pendingPayload);
+  };
+
+  const handleHistory = () => {
+    navigate('/asset-registration/other-cost-history', {
+      state: { data: rowInfo }
     });
+  };
 
-    units.forEach((unit) => {
-      setValue(`location_${unit.unitId}`, unit.location ?? '');
-      setValue(`installationCost_${unit.unitId}`, unit.installationCost ?? '');
-      setValue(`carryingCost_${unit.unitId}`, unit.carryingCost ?? '');
-      setValue(`otherCost_${unit.unitId}`, unit.otherCost ?? '');
-      setValue(`remarks_${unit.unitId}`, unit.remarks ?? '');
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [costRes]);
-
-  const sumOf = (values) =>
-    values.reduce((total, value) => total + (Number(value) || 0), 0);
-
-  const installationValues = watch(
-    units.map((unit) => `installationCost_${unit.unitId}`)
-  );
-  const carryingValues = watch(
-    units.map((unit) => `carryingCost_${unit.unitId}`)
-  );
-  const otherValues = watch(units.map((unit) => `otherCost_${unit.unitId}`));
-
-  const totalInstallationCost = useMemo(
-    () => sumOf(installationValues),
-    [installationValues]
-  );
-  const totalCarryingCost = useMemo(
-    () => sumOf(carryingValues),
-    [carryingValues]
-  );
-  const totalOtherCost = useMemo(() => sumOf(otherValues), [otherValues]);
-
-  // Hidden, hydrating fields - `assetRegistrationOtherCostSchema`'s `.when()`
-  // reads these to conditionally require the matching GL field.
-  useEffect(() => {
-    setValue('totalInstallationCost', totalInstallationCost);
-  }, [totalInstallationCost, setValue]);
-  useEffect(() => {
-    setValue('totalCarryingCost', totalCarryingCost);
-  }, [totalCarryingCost, setValue]);
-  useEffect(() => {
-    setValue('totalOtherCost', totalOtherCost);
-  }, [totalOtherCost, setValue]);
-
-  const totalCost = useMemo(
-    () => totalInstallationCost + totalCarryingCost + totalOtherCost,
-    [totalInstallationCost, totalCarryingCost, totalOtherCost]
-  );
+  const renderCostInput = (type, unit) => {
+    const locked = isLocked(unit, type);
+    return (
+      <div
+        className="d-flex align-items-center gap-1"
+        style={{ maxWidth: '14rem' }}>
+        <div className="flex-grow-1">
+          <CommonInputFields
+            control={control}
+            noBottomMargin
+            type="text"
+            style={{ textAlign: 'right' }}
+            name={fieldName(type.key, unit.unitId)}
+            placeholder="0.00"
+            disabled={locked}
+            onChangeCustom={formatAmountInput}
+          />
+        </div>
+        {locked && (
+          <BsLockFill
+            className="text-muted flex-shrink-0"
+            size={12}
+            title="Already booked - cannot be changed"
+          />
+        )}
+      </div>
+    );
+  };
 
   const unitHeadings = [
     { label: 'Asset ID', key: 'unitCode' },
@@ -141,7 +348,8 @@ const AssetRegistrationOtherCost = () => {
             control={control}
             noBottomMargin
             type="text"
-            name={`location_${unit.unitId}`}
+            name={fieldName('location', unit.unitId)}
+            maxLength={200}
           />
         </div>
       )
@@ -155,57 +363,12 @@ const AssetRegistrationOtherCost = () => {
         </div>
       )
     },
-    {
-      label: 'Cost of Installation',
-      key: 'installationCost',
-      render: (_value, unit) => (
-        <div style={{ maxWidth: '14rem' }}>
-          <CommonInputFields
-            control={control}
-            noBottomMargin
-            type="text"
-            style={{ textAlign: 'right' }}
-            name={`installationCost_${unit.unitId}`}
-            disabled={Number(unit.installationCost) > 0}
-            onChangeCustom={formatAmountInput}
-          />
-        </div>
-      )
-    },
-    {
-      label: 'Carrying Cost',
-      key: 'carryingCost',
-      render: (_value, unit) => (
-        <div style={{ maxWidth: '14rem' }}>
-          <CommonInputFields
-            control={control}
-            noBottomMargin
-            type="text"
-            style={{ textAlign: 'right' }}
-            name={`carryingCost_${unit.unitId}`}
-            disabled={Number(unit.carryingCost) > 0}
-            onChangeCustom={formatAmountInput}
-          />
-        </div>
-      )
-    },
-    {
-      label: 'Other Cost',
-      key: 'otherCost',
-      render: (_value, unit) => (
-        <div style={{ maxWidth: '14rem' }}>
-          <CommonInputFields
-            control={control}
-            noBottomMargin
-            type="text"
-            style={{ textAlign: 'right' }}
-            name={`otherCost_${unit.unitId}`}
-            disabled={Number(unit.otherCost) > 0}
-            onChangeCustom={formatAmountInput}
-          />
-        </div>
-      )
-    },
+    ...COST_TYPES.map((type) => ({
+      label:
+        type.key === 'installationCost' ? 'Cost of Installation' : type.title,
+      key: type.key,
+      render: (_value, unit) => renderCostInput(type, unit)
+    })),
     {
       label: 'Remarks',
       key: 'remarks',
@@ -215,47 +378,15 @@ const AssetRegistrationOtherCost = () => {
             control={control}
             noBottomMargin
             type="text"
-            name={`remarks_${unit.unitId}`}
+            name={fieldName('remarks', unit.unitId)}
+            maxLength={1000}
           />
         </div>
       )
     }
   ];
 
-  const onSaveSuccess = (message) => {
-    notifySuccess(message || 'Asset cost updated successfully');
-    navigate(-1);
-  };
-
-  const { mutate: SaveAssetDetailCost, isLoading: saveInProgress } = usePost(
-    API.ASSET_REGISTRATION_SAVE_ASSET_DETAIL_COST,
-    onSaveSuccess
-  );
-
-  useLoadingToast(saveInProgress, 'Saving...');
-
-  const onSubmit = (data) => {
-    const payload = {
-      assetId,
-      transDate: new Date().toISOString(),
-      installationGlId: data.installationGlId || null,
-      carryingGlId: data.carryingGlId || null,
-      otherCostGlId: data.otherCostGlId || null,
-      assetDetailCost: units.map((unit) => ({
-        assetDetailsId: unit.unitId,
-        location: getValues(`location_${unit.unitId}`) || '',
-        installationCost: Number(
-          getValues(`installationCost_${unit.unitId}`) || 0
-        ),
-        carryingCost: Number(getValues(`carryingCost_${unit.unitId}`) || 0),
-        otherCost: Number(getValues(`otherCost_${unit.unitId}`) || 0),
-        remarks: getValues(`remarks_${unit.unitId}`) || ''
-      }))
-    };
-    // console.log("🚀 ~ onSubmit ~ payload:", payload)
-
-    SaveAssetDetailCost(payload);
-  };
+  const inProgress = previewInProgress || submitInProgress;
 
   return (
     <>
@@ -275,137 +406,114 @@ const AssetRegistrationOtherCost = () => {
                   Editing: {INFO.assetCode} — {INFO.assetName}
                 </small>
               </div>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
+              <div className="d-flex gap-2">
+                <button
+                  type="button"
+                  className="btn btn-info btn-sm d-inline-flex align-items-center gap-2"
+                  onClick={handleHistory}>
+                  <BsClockHistory size={16} /> Cost History
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+                  onClick={() => navigate(-1)}>
+                  <BsArrowLeft size={18} /> Back to List
+                </button>
+              </div>
             </div>
 
             <div className="card-body">
+              {lastVoucherNo && (
+                <div
+                  className="rounded border p-2 mb-3 small"
+                  style={{ background: 'var(--table-row-muted-bg)' }}>
+                  Last entry saved with voucher <strong>{lastVoucherNo}</strong>{' '}
+                  (Unposted). The saved costs are now locked below.
+                </div>
+              )}
+
               <form onSubmit={handleSubmit(onSubmit)}>
                 <div className="row">
-                  <div className="col-lg-3 mb-3">
-                    <div className="border rounded p-3 h-100">
-                      <h5 className="mb-4">Total Installation Cost</h5>
-                      <Form.Group className="mb-3">
-                        <Form.Control
-                          value={totalInstallationCost.toFixed(2)}
-                          disabled
-                          readOnly
-                        />
-                      </Form.Group>
-                      <CommonInputFields
-                        control={control}
-                        errors={errors}
-                        name="installationGlId"
-                        type="searchableDropdown"
-                        floatingLabel
-                        label="GL Name & Code"
-                        options={getGlOptions(
-                          'installationGlId',
-                          watch('installationGlId')
-                        )}
-                        labelKey="displayLabel"
-                        valueKey="id"
-                        placeholder={glPlaceholder(
-                          isGlLoading,
-                          getGlOptions(
-                            'installationGlId',
-                            watch('installationGlId')
-                          )
-                        )}
-                        required={totalInstallationCost > 0}
-                        readOnly={!(totalInstallationCost > 0)}
-                      />
-                    </div>
-                  </div>
+                  {totals.map((type) => {
+                    const options = getGlOptions(type.glKey, watch(type.glKey));
+                    return (
+                      <div className="col-lg-3 col-md-6 mb-3" key={type.glKey}>
+                        <CostTotalCard
+                          title={`Total ${type.title}`}
+                          existing={type.existing}
+                          added={type.added}>
+                          <CommonInputFields
+                            control={control}
+                            errors={errors}
+                            name={type.glKey}
+                            type="searchableDropdown"
+                            floatingLabel
+                            label="GL Name & Code"
+                            options={options}
+                            labelKey="displayLabel"
+                            valueKey="id"
+                            placeholder={glPlaceholder(isGlLoading, options)}
+                            required={type.added > 0}
+                            readOnly={!(type.added > 0)}
+                          />
+                        </CostTotalCard>
+                      </div>
+                    );
+                  })}
 
-                  <div className="col-lg-3 mb-3">
-                    <div className="border rounded p-3 h-100">
-                      <h5 className="mb-4">Total Carrying Cost</h5>
-                      <Form.Group className="mb-3">
-                        <Form.Control
-                          value={totalCarryingCost.toFixed(2)}
-                          disabled
-                          readOnly
-                        />
-                      </Form.Group>
-                      <CommonInputFields
-                        control={control}
-                        errors={errors}
-                        name="carryingGlId"
-                        type="searchableDropdown"
-                        floatingLabel
-                        label="GL Name & Code"
-                        options={getGlOptions(
-                          'carryingGlId',
-                          watch('carryingGlId')
-                        )}
-                        labelKey="displayLabel"
-                        valueKey="id"
-                        placeholder={glPlaceholder(
-                          isGlLoading,
-                          getGlOptions('carryingGlId', watch('carryingGlId'))
-                        )}
-                        required={totalCarryingCost > 0}
-                        readOnly={!(totalCarryingCost > 0)}
-                      />
-                    </div>
+                  <div className="col-lg-3 col-md-6 mb-3">
+                    <CostTotalCard
+                      title="All Total Cost"
+                      existing={existingTotal}
+                      added={newTotal}>
+                      <small className="text-muted">
+                        Only the new amounts go into this entry&apos;s voucher.
+                      </small>
+                    </CostTotalCard>
                   </div>
+                </div>
 
-                  <div className="col-lg-3 mb-3">
-                    <div className="border rounded p-3 h-100">
-                      <h5 className="mb-4">Total Other Cost</h5>
-                      <Form.Group className="mb-3">
-                        <Form.Control
-                          value={totalOtherCost.toFixed(2)}
-                          disabled
-                          readOnly
-                        />
-                      </Form.Group>
-                      <CommonInputFields
-                        control={control}
-                        errors={errors}
-                        name="otherCostGlId"
-                        type="searchableDropdown"
-                        floatingLabel
-                        label="GL Name & Code"
-                        options={getGlOptions(
-                          'otherCostGlId',
-                          watch('otherCostGlId')
-                        )}
-                        labelKey="displayLabel"
-                        valueKey="id"
-                        placeholder={glPlaceholder(
-                          isGlLoading,
-                          getGlOptions('otherCostGlId', watch('otherCostGlId'))
-                        )}
-                        required={totalOtherCost > 0}
-                        readOnly={!(totalOtherCost > 0)}
-                      />
-                    </div>
+                <div className="row">
+                  <div className="col-lg-3 col-md-6">
+                    <CommonInputFields
+                      control={control}
+                      errors={errors}
+                      name="transDate"
+                      type="datePicker"
+                      floatingLabel
+                      label="Transaction Date"
+                      min={acquisitionDate}
+                      required
+                    />
+                    {acquisitionDate && (
+                      <small className="text-muted d-block mt-n2 mb-3">
+                        On or after the acquisition date (
+                        {formatDate(acquisitionDate)})
+                      </small>
+                    )}
                   </div>
-
-                  <div className="col-lg-3 mb-3">
-                    <div className="border rounded p-3 h-100">
-                      <h5 className="mb-4"> All Total Cost (auto)</h5>
-                      <Form.Group className="mb-3">
-                        <Form.Control
-                          value={totalCost.toFixed(2)}
-                          disabled
-                          readOnly
-                        />
-                      </Form.Group>
-                    </div>
+                  <div className="col-lg-9 col-md-6">
+                    <CommonInputFields
+                      control={control}
+                      errors={errors}
+                      name="remarks"
+                      type="text"
+                      floatingLabel
+                      label="Remarks"
+                      placeholder="e.g. Installation by vendor X"
+                      maxLength={1000}
+                    />
                   </div>
                 </div>
 
                 <div className="border rounded p-3">
-                  <h5 className="mb-4">
+                  <h5 className="mb-1">
                     Update Individual Units — {INFO.assetName}
                   </h5>
+                  <small className="text-muted d-block mb-3">
+                    A cost that is already booked is locked and cannot be
+                    changed here.
+                  </small>
 
                   <CommonTable
                     headings={unitHeadings}
@@ -422,14 +530,11 @@ const AssetRegistrationOtherCost = () => {
                     type="button"
                     variant="danger"
                     onClick={() => navigate(-1)}
-                    disabled={saveInProgress}>
+                    disabled={inProgress}>
                     Cancel
                   </Button>
-                  <Button
-                    type="submit"
-                    variant="success"
-                    disabled={saveInProgress}>
-                    Save
+                  <Button type="submit" variant="success" disabled={inProgress}>
+                    {newTotal > 0 ? 'Preview' : 'Save'}
                   </Button>
                 </div>
               </form>
@@ -437,6 +542,20 @@ const AssetRegistrationOtherCost = () => {
           </div>
         </div>
       </div>
+
+      <AssetDisposalVoucherPreviewModal
+        show={showPreview}
+        onClose={() => setShowPreview(false)}
+        voucher={previewVoucher}
+        currencyCode={currencyCode}
+        userName={userData?.userName ?? ''}
+        onConfirm={handleConfirm}
+        inProgress={submitInProgress}
+        title="Additional Cost Voucher Preview"
+        pdfFileName="Asset Additional Cost Voucher"
+        emptyMessage="No voucher was generated for these costs."
+        confirmLabel="Confirm"
+      />
     </>
   );
 };

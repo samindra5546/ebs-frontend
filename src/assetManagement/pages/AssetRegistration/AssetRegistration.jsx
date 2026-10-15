@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import React, { useEffect, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { BsEye, BsFiletypePdf } from 'react-icons/bs';
+import { BsClockHistory, BsEye, BsFiletypePdf } from 'react-icons/bs';
 import { FaList } from 'react-icons/fa';
 import { MdAdd, MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -111,6 +111,10 @@ const AssetRegistration = () => {
     navigate('other-cost', { state: { data: row, mode: 'update' } });
   };
 
+  const handleCostHistory = (row) => {
+    navigate('other-cost-history', { state: { data: row } });
+  };
+
   // Barcode - icon only for now, no route wired yet.
   const handleShowBarcode = () => {};
 
@@ -138,6 +142,14 @@ const AssetRegistration = () => {
       tooltip: 'Individual',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.UpdateIndividualAssetCost
+    },
+    {
+      icon: <BsClockHistory color="white" size={14} />,
+      handler: handleCostHistory,
+      bgColor: 'btn-secondary',
+      tooltip: 'Cost History',
+      tooltipPlacement: 'bottom',
+      componentCode: AccountingComponentCode.View
     }
     // {
     //   icon: <BsUpcScan color="white" size={14} />,
