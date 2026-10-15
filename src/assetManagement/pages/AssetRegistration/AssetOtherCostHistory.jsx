@@ -1,6 +1,7 @@
 // --- third-party packages ---
 import React, { useEffect, useMemo, useState } from 'react';
-import { BsEye } from 'react-icons/bs';
+import { BsArrowLeft, BsEye, BsPlusLg } from 'react-icons/bs';
+import { MdFilterList } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
@@ -13,7 +14,6 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
@@ -190,8 +190,14 @@ const AssetOtherCostHistory = () => {
 
   const handleAddCost = () => {
     navigate('/asset-registration/other-cost', {
-      state: { data: asset, mode: 'update' }
+      state: { data: asset, mode: 'update' },
+      replace: true
     });
+  };
+
+  const toggleFilters = () => {
+    if (searchLayout) refetch();
+    setSearchLayout((open) => !open);
   };
 
   const title = assetId
@@ -209,21 +215,40 @@ const AssetOtherCostHistory = () => {
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
         subMenus={['Cost History']}
-        isBack
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <CommonCardHeader
-              title={title}
-              handleAdd={handleAddCost}
-              setSearchLayout={setSearchLayout}
-              searchlayout={searchLayout}
-              refetch={refetch}
-              disabledFilter={!hasViewPermission}
-              disabledAdd={!assetId || !canAddCost}
-            />
+            <div className="card-header d-flex justify-content-between align-items-center">
+              <h4 className="card-title">{title}</h4>
+              <div className="d-flex gap-2">
+                {hasViewPermission && (
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm d-inline-flex align-items-center gap-2"
+                    onClick={toggleFilters}
+                    aria-expanded={searchLayout}>
+                    <MdFilterList size={18} />
+                    {searchLayout ? 'Close Filters' : 'Filters'}
+                  </button>
+                )}
+                {assetId && canAddCost && (
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm d-inline-flex align-items-center gap-2"
+                    onClick={handleAddCost}>
+                    <BsPlusLg size={14} /> Add Cost
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
+                  onClick={() => navigate('/asset-registration')}>
+                  <BsArrowLeft size={18} /> Back to List
+                </button>
+              </div>
+            </div>
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields

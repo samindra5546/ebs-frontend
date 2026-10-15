@@ -304,7 +304,8 @@ const AssetRegistrationOtherCost = () => {
 
   const handleHistory = () => {
     navigate('/asset-registration/other-cost-history', {
-      state: { data: rowInfo }
+      state: { data: rowInfo },
+      replace: true
     });
   };
 
@@ -416,7 +417,7 @@ const AssetRegistrationOtherCost = () => {
                 <button
                   type="button"
                   className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                  onClick={() => navigate(-1)}>
+                  onClick={() => navigate('/asset-registration')}>
                   <BsArrowLeft size={18} /> Back to List
                 </button>
               </div>
