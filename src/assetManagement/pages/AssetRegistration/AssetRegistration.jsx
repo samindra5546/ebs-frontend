@@ -144,9 +144,9 @@ const AssetRegistration = () => {
       componentCode: AccountingComponentCode.UpdateIndividualAssetCost
     },
     {
-      icon: <BsClockHistory color="white" size={14} />,
+      icon: <BsClockHistory size={16} />,
       handler: handleCostHistory,
-      bgColor: 'btn-secondary',
+      bgColor: 'btn-primary',
       tooltip: 'Cost History',
       tooltipPlacement: 'bottom',
       componentCode: AccountingComponentCode.View
