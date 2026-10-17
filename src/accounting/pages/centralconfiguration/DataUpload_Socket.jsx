@@ -17,6 +17,8 @@ import * as XLSX from 'xlsx';
 import * as yup from 'yup';
 
 // --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import ColumnMapping from '@accounting/components/centralconfiguration/data-upload/ColumnMapping';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import TableLoaderSkeleton, {
@@ -46,6 +48,7 @@ export default function DataUpload() {
     handleSubmit,
     control,
     reset,
+    getValues,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
@@ -65,6 +68,32 @@ export default function DataUpload() {
     control: control,
     name: 'excelTypeId'
   });
+
+  const selectedFiles = useWatch({ control: control, name: 'files' });
+
+  // Column matching: the file's own headers vs the system's, mapped by the user.
+  // `key` remounts the table so a fresh response replaces earlier selections.
+  const [columnHeaderData, setColumnHeaderData] = useState(null);
+  const [columnHeaderKey, setColumnHeaderKey] = useState(0);
+
+  const { mutate: fetchColumnHeader, isLoading: isMatchingColumns } = usePost(
+    `${API.GetColumnHeader}?fileId=${selectedExcelTypeId}`,
+    (_message, data) => {
+      setColumnHeaderData(data);
+      setColumnHeaderKey((k) => k + 1);
+    },
+    undefined,
+    true
+  );
+
+  const handleMatchColumns = () => {
+    const file = getValues('files')?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('formFile', file);
+    fetchColumnHeader(formData);
+  };
 
   const { data: { data: apiExcelTypes = [] } = {} } = useGET(
     'api/DataUpload/GetDropdownForExcel'
@@ -137,6 +166,7 @@ export default function DataUpload() {
   const handleReset = () => {
     reset();
     setFileError(null);
+    setColumnHeaderData(null);
     // Also the manual escape hatch: Clear stays enabled while uploading, so a
     // run whose socket never reports back can be released.
     endUpload();
@@ -534,6 +564,19 @@ export default function DataUpload() {
                         </Button>
 
                         <Button
+                          type="button"
+                          variant="primary"
+                          onClick={handleMatchColumns}
+                          disabled={
+                            isDisabled ||
+                            isMatchingColumns ||
+                            !selectedExcelTypeId ||
+                            !selectedFiles?.[0]
+                          }>
+                          {isMatchingColumns ? 'Matching...' : 'Match Column'}
+                        </Button>
+
+                        <Button
                           type="submit"
                           variant="success"
                           disabled={isDisabled}>
@@ -545,6 +588,14 @@ export default function DataUpload() {
                 </form>
               </div>
             </div>
+
+            {columnHeaderData && (
+              <ColumnMapping
+                key={columnHeaderKey}
+                fileTypeId={selectedExcelTypeId}
+                columnHeaderData={columnHeaderData}
+              />
+            )}
 
             {/* Error Log Table */}
             {errorLogId && showErrTable && (
