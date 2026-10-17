@@ -1,28 +1,31 @@
+// --- third-party packages ---
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import DataTable from '@accounting/components/common/DataTable/DataTable';
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { getFormattedFileName } from '@accounting/utils/commonFunc';
-import amountFormatter from '@accounting/utils/other-text';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { exportStyledXL } from '@accounting/utils/exportXL';
-import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
-
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-
+// --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import amountFormatter from '@accounting/utils/other-text';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+
+// --- local ---
 import {
   getColumns,
   getSearchFields,
@@ -104,7 +107,7 @@ const AssetDetailsReport = () => {
       item?.assetName ?? '',
       item?.glName ?? '',
       item?.parentGl ?? '',
-      item?.assetCode ?? '',
+      item?.unitCode ?? '',
       amountFormatter(item?.costPerUnit),
       amountFormatter(item?.basePrice),
       item?.paymentModeName ?? '',
@@ -154,7 +157,7 @@ const AssetDetailsReport = () => {
     { key: 'assetName', label: 'Asset Name', width: 25 },
     { key: 'glName', label: 'GL Name', width: 20 },
     { key: 'parentGl', label: 'Parent GL', width: 22 },
-    { key: 'assetCode', label: 'Asset Code', width: 15 },
+    { key: 'unitCode', label: 'Unit Code', width: 18 },
     {
       key: 'costPerUnit',
       label: 'Cost/Unit',
