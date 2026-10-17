@@ -1,12 +1,15 @@
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
 import get from 'lodash/get';
-import { API } from '@/accounting/api/endpoints';
-import useGET from '@/accounting/hooks/use-get.hook';
-import formatDate from '@/accounting/utils/formatDate';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
 import {
   buildReconDropdownUrl,
   hasReconDropdown
-} from '@/accounting/components/GLmodule/Helpers365/reconDropdownUrl';
+} from '@accounting/components/GLmodule/Helpers365/reconDropdownUrl';
+import useGET from '@accounting/hooks/use-get.hook';
+import formatDate from '@accounting/utils/formatDate';
 
 /**
  * Owns the chart-of-accounts (GL) list for voucher entry.
@@ -91,6 +94,12 @@ export default function useVoucherAccounts({
     setValue(`${index}.accName`, obj?.accName || '', { shouldDirty: true });
     // GetGlForVoucherEntry returns the account id as `chartOfAccountId` (not `id`)
     setValue(`${index}.chartofAccountId`, obj?.chartOfAccountId || '', {
+      shouldDirty: true
+    });
+    setValue(`${index}.currentBalance`, obj?.currentBalance ?? '', {
+      shouldDirty: true
+    });
+    setValue(`${index}.currentAccTypeId`, obj?.accTypeId ?? '', {
       shouldDirty: true
     });
 

@@ -3,9 +3,12 @@ import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdAttachFile, MdRemoveCircle } from 'react-icons/md';
 
 // --- @accounting module ---
-import CommonInputFields from '@/accounting/components/common/CommonInputFields';
-import OverlayInput from '@/accounting/components/GLmodule/Helpers365/OverlayInput';
-import { allowOnlyNumber } from '@/accounting/utils/commonFunc';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import OverlayInput from '@accounting/components/GLmodule/Helpers365/OverlayInput';
+import { allowOnlyNumber } from '@accounting/utils/commonFunc';
+
+// --- local ---
+import CurrentBalance from './CurrentBalance';
 
 // limit amount inputs to 13 integer + 2 decimal digits (one decimal point)
 const formatAmountInput = (e) => {
@@ -110,6 +113,7 @@ export default function EntryRow({
               optionMaxHeight={'200px'}
             />
           </div>
+          <CurrentBalance watch={watch} base={base} />
         </div>
       </td>
 
