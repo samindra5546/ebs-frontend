@@ -8,6 +8,7 @@ import { API } from '@accounting/api/endpoints';
 import { journalDetailSingleRow } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { VOUCHER_RULE_ERROR_KEY } from '@accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 import useVoucherRateFields from '@accounting/components/GLmodule/Helpers365/useVoucherRateFields';
+import PreviewInvoiceAttachments from '@accounting/components/invoice/PreviewInvoiceAttachments';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { postingKeyTypesMap } from '@accounting/utils/constants';
@@ -15,15 +16,16 @@ import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
 
 // --- other modules ---
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { REQUISITION_BASE_URL } from '@/constants/ServerEndpoints';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
+import requisitionAPI from '@requisition/helpers/requisitionAPI';
 
 // --- local ---
 import BankChequeSection from './components/BankChequeSection';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
-import RequisitionAttachments from './components/RequisitionAttachments';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 import { buildVoucherSections } from './config/voucherSections';
 import useDimensionsField from './hooks/useDimensionsField';
@@ -311,8 +313,9 @@ const Journals = ({
     fetchAccountDetails
   });
 
-  const { requisitionOptions, requisitionAttachments, attachmentsLoading } =
-    useRequisitionLink({ control });
+  const { requisitionOptions, requisitionAttachments } = useRequisitionLink({
+    control
+  });
 
   // #endregion
 
@@ -585,12 +588,16 @@ const Journals = ({
                 </div>
               )}
 
-              {section?.name === 'generalInfo' && (
-                <RequisitionAttachments
-                  files={requisitionAttachments}
-                  isLoading={attachmentsLoading}
-                />
-              )}
+              {section?.name === 'generalInfo' &&
+                requisitionAttachments.length > 0 && (
+                  <PreviewInvoiceAttachments
+                    title="Requisition Attachments"
+                    files={requisitionAttachments}
+                    fileBaseUrl={REQUISITION_BASE_URL}
+                    axiosInstance={requisitionAPI}
+                    hideDeleteBtn
+                  />
+                )}
 
               {/* {section?.name === 'templateSelection' && (
                 <TemplateSelect
