@@ -13,10 +13,12 @@ import { useForm, useWatch } from 'react-hook-form';
 import { BsFileEarmarkExcel } from 'react-icons/bs';
 import { MdDelete, MdDownload } from 'react-icons/md';
 import Swal from 'sweetalert2';
-import * as XLSX from 'xlsx';
+// import * as XLSX from 'xlsx'; // only used by the commented-out header check
 import * as yup from 'yup';
 
 // --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import ColumnMapping from '@accounting/components/centralconfiguration/data-upload/ColumnMapping';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import TableLoaderSkeleton, {
@@ -46,6 +48,7 @@ export default function DataUpload() {
     handleSubmit,
     control,
     reset,
+    getValues,
     formState: { errors }
   } = useForm({
     mode: 'onChange',
@@ -66,6 +69,45 @@ export default function DataUpload() {
     name: 'excelTypeId'
   });
 
+  const selectedFiles = useWatch({ control: control, name: 'files' });
+
+  // Column matching: the file's own headers vs the system's, mapped by the user.
+  // `key` remounts the table so a fresh response replaces earlier selections.
+  const [columnHeaderData, setColumnHeaderData] = useState(null);
+  const [columnHeaderKey, setColumnHeaderKey] = useState(0);
+
+  // Set once the mapping is saved: the table goes away and Match Column stays
+  // off until the user picks a different file or Excel type.
+  const [isMappingSaved, setIsMappingSaved] = useState(false);
+
+  useEffect(() => {
+    setIsMappingSaved(false);
+  }, [selectedFiles, selectedExcelTypeId]);
+
+  const handleMappingSaved = () => {
+    setColumnHeaderData(null);
+    setIsMappingSaved(true);
+  };
+
+  const { mutate: fetchColumnHeader, isLoading: isMatchingColumns } = usePost(
+    `${API.GetColumnHeader}?fileId=${selectedExcelTypeId}`,
+    (_message, data) => {
+      setColumnHeaderData(data);
+      setColumnHeaderKey((k) => k + 1);
+    },
+    undefined,
+    true
+  );
+
+  const handleMatchColumns = () => {
+    const file = getValues('files')?.[0];
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('formFile', file);
+    fetchColumnHeader(formData);
+  };
+
   const { data: { data: apiExcelTypes = [] } = {} } = useGET(
     'api/DataUpload/GetDropdownForExcel'
   );
@@ -78,26 +120,28 @@ export default function DataUpload() {
     ...apiExcelTypes
   ];
 
-  const { data: { data: selectedExcelColumnHeader } = {} } = useGET(
-    'api/DataUpload/GetColumnHeader',
-    { fileId: selectedExcelTypeId },
-    !!selectedExcelTypeId && parseInt(selectedExcelTypeId) !== 99999
-  );
+  // Disabled for now: the upload no longer checks the file's headers against
+  // this GET, it goes straight to the server (see onSubmit).
+  // const { data: { data: selectedExcelColumnHeader } = {} } = useGET(
+  //   'api/DataUpload/GetColumnHeader',
+  //   { fileId: selectedExcelTypeId },
+  //   !!selectedExcelTypeId && parseInt(selectedExcelTypeId) !== 99999
+  // );
 
-  const checkColumns = (header) => {
-    if (!Array.isArray(selectedExcelColumnHeader) || !Array.isArray(header)) {
-      return false;
-    }
-
-    if (selectedExcelColumnHeader.length !== header.length) {
-      return false;
-    }
-
-    const isValid = selectedExcelColumnHeader?.every((col, index) => {
-      return col?.name?.toLowerCase() === header?.[index]?.toLowerCase();
-    });
-    return isValid;
-  };
+  // const checkColumns = (header) => {
+  //   if (!Array.isArray(selectedExcelColumnHeader) || !Array.isArray(header)) {
+  //     return false;
+  //   }
+  //
+  //   if (selectedExcelColumnHeader.length !== header.length) {
+  //     return false;
+  //   }
+  //
+  //   const isValid = selectedExcelColumnHeader?.every((col, index) => {
+  //     return col?.name?.toLowerCase() === header?.[index]?.toLowerCase();
+  //   });
+  //   return isValid;
+  // };
 
   const { downloadExcel, isLoading: excelDownloading } = useExcelDownload();
 
@@ -137,6 +181,7 @@ export default function DataUpload() {
   const handleReset = () => {
     reset();
     setFileError(null);
+    setColumnHeaderData(null);
     // Also the manual escape hatch: Clear stays enabled while uploading, so a
     // run whose socket never reports back can be released.
     endUpload();
@@ -239,49 +284,63 @@ export default function DataUpload() {
     // start reporting.
     beginUpload();
 
-    // Read File
-    const reader = new FileReader();
+    // Direct upload: the local header check is switched off for now (the old
+    // FileReader + XLSX parse + checkColumns flow is kept below, commented out).
+    setFileError(null);
 
-    // There was no onerror handler at all - an unreadable file simply did
-    // nothing. Now that the button latches on it, it has to release too.
-    reader.onerror = () => {
-      endUpload();
-      setFileError('Could not read the selected file. Please try again.');
-    };
+    const formData = new FormData();
+    formData.append('file', file);
 
-    reader.onload = async (e) => {
-      const data = new Uint8Array(e.target.result);
-      const workbook = XLSX.read(data, { type: 'array' });
-      const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-      const sheetData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+    // A new server run starts here - drop the previous run's socket state
+    // (and its error-log page) so this one is judged on its own frames.
+    resetProgress();
+    setPage(1);
 
-      // Match Heading
-      const headerRow = sheetData[0];
-      const isValid =
-        checkColumns(headerRow) || parseInt(selectedExcelTypeId) === 99999;
+    fileUploadMutation(formData);
 
-      if (isValid) {
-        setFileError(null);
-
-        const formData = new FormData();
-        formData.append('file', file);
-
-        // setStartConnection(true);
-
-        // A new server run starts here - drop the previous run's socket state
-        // (and its error-log page) so this one is judged on its own frames.
-        resetProgress();
-        setPage(1);
-
-        fileUploadMutation(formData);
-      } else {
-        setFileError(
-          'Invalid column structure. please check your local file column header with provided one.'
-        );
-        endUpload();
-      }
-    };
-    reader.readAsArrayBuffer(file);
+    // // Read File
+    // const reader = new FileReader();
+    //
+    // // There was no onerror handler at all - an unreadable file simply did
+    // // nothing. Now that the button latches on it, it has to release too.
+    // reader.onerror = () => {
+    //   endUpload();
+    //   setFileError('Could not read the selected file. Please try again.');
+    // };
+    //
+    // reader.onload = async (e) => {
+    //   const data = new Uint8Array(e.target.result);
+    //   const workbook = XLSX.read(data, { type: 'array' });
+    //   const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+    //   const sheetData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+    //
+    //   // Match Heading
+    //   const headerRow = sheetData[0];
+    //   const isValid =
+    //     checkColumns(headerRow) || parseInt(selectedExcelTypeId) === 99999;
+    //
+    //   if (isValid) {
+    //     setFileError(null);
+    //
+    //     const formData = new FormData();
+    //     formData.append('file', file);
+    //
+    //     // setStartConnection(true);
+    //
+    //     // A new server run starts here - drop the previous run's socket state
+    //     // (and its error-log page) so this one is judged on its own frames.
+    //     resetProgress();
+    //     setPage(1);
+    //
+    //     fileUploadMutation(formData);
+    //   } else {
+    //     setFileError(
+    //       'Invalid column structure. please check your local file column header with provided one.'
+    //     );
+    //     endUpload();
+    //   }
+    // };
+    // reader.readAsArrayBuffer(file);
   };
 
   const headings = [
@@ -524,7 +583,7 @@ export default function DataUpload() {
 
                     <div className="col-xl-12">
                       <hr />
-                      <div className="d-flex justify-content-end gap-3">
+                      <div className="d-flex justify-content-between gap-3">
                         <Button
                           type="button"
                           variant="danger"
@@ -533,18 +592,43 @@ export default function DataUpload() {
                           Clear
                         </Button>
 
-                        <Button
-                          type="submit"
-                          variant="success"
-                          disabled={isDisabled}>
-                          {isDisabled ? 'Uploading...' : 'Upload'}
-                        </Button>
+                        <div className="d-flex gap-3">
+                          <Button
+                            type="button"
+                            variant="primary"
+                            onClick={handleMatchColumns}
+                            disabled={
+                              isDisabled ||
+                              isMatchingColumns ||
+                              isMappingSaved ||
+                              !selectedExcelTypeId ||
+                              !selectedFiles?.[0]
+                            }>
+                            {isMatchingColumns ? 'Matching...' : 'Match Column'}
+                          </Button>
+
+                          <Button
+                            type="submit"
+                            variant="success"
+                            disabled={isDisabled || !isMappingSaved}>
+                            {isDisabled ? 'Processing...' : 'Process'}
+                          </Button>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </form>
               </div>
             </div>
+
+            {columnHeaderData && (
+              <ColumnMapping
+                key={columnHeaderKey}
+                fileTypeId={selectedExcelTypeId}
+                columnHeaderData={columnHeaderData}
+                onSaved={handleMappingSaved}
+              />
+            )}
 
             {/* Error Log Table */}
             {errorLogId && showErrTable && (

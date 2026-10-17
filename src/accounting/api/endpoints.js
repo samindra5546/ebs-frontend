@@ -751,5 +751,9 @@ export const API = {
   DashboardRevenueVsExpense: `${ApiPrefix}/Dashboard/GetRevenueVSExpenseSummary`,
   DashboardProfitAndLoss: `${ApiPrefix}/Dashboard/GetProfitAndLossSummary`,
   DashboardExpenseBreakdown: `${ApiPrefix}/Dashboard/GetExpenseBreakdown`,
-  DashboardUnpostedTransactionCount: `${ApiPrefix}/Dashboard/GetUnpostedTransactionCount`
+  DashboardUnpostedTransactionCount: `${ApiPrefix}/Dashboard/GetUnpostedTransactionCount`,
+
+  //-------------------------------- Data Upload --------------------------------
+  GetColumnHeader: `${ApiPrefix}/DataUpload/GetColumnHeader`, // post (multipart, ?fileId=)
+  SaveColumnMapping: `${ApiPrefix}/DataUpload/columnMappingOrderSave` // post
 };
