@@ -105,6 +105,16 @@ const glSideValueOf = (sidesResponse) => {
   return member?.value ?? null;
 };
 
+const sumOf = (items) =>
+  [...items].reduce((total, item) => total + toPoisha(item?.amount), 0);
+
+const togglePick = (item, checked) => (previous) => {
+  const next = new Map(previous);
+  if (checked) next.set(String(item.id), item);
+  else next.delete(String(item.id));
+  return next;
+};
+
 const dateRange = (from, to) =>
   [from, to]
     .map((value) => dateFormatter(value))
@@ -166,12 +176,10 @@ const SearchBox = ({ value, onChange, placeholder, testId }) => (
 );
 
 /**
- * One pickable entry - a tick-box, or a radio when only one may be picked -
- * with its summary. A resolved one is shown but cannot be picked.
+ * One pickable entry - a tick-box with its summary. A resolved one is shown
+ * but cannot be picked.
  */
 const PickRow = ({
-  type,
-  name,
   checked,
   disabled,
   blockedNote,
@@ -189,8 +197,7 @@ const PickRow = ({
     }}
     data-testid={testId}>
     <input
-      type={type}
-      name={name}
+      type="checkbox"
       className="form-check-input mt-1 flex-shrink-0"
       checked={checked}
       disabled={disabled}
@@ -226,19 +233,19 @@ const lineName = (item) =>
  *                      excludeRunId=<this run>&isClosed=false`), searched and
  *                      paged.
  *
- * `BankReconciliationResolution/MatchFindings` always pairs ONE bank line of
- * this run with GL pieces - this run's GL lines and/or earlier carried GL
- * items: `{ bankRunLineId, glRunLineIds?, carriedItemIds?, remark }`.
+ * `BankReconciliationResolution/MatchFindings` pairs bank lines of this run
+ * with GL pieces - this run's GL lines and/or earlier carried GL items:
+ * `{ bankRunLineIds, glRunLineIds?, carriedItemIds?, remark }`.
  *  - from a bank line: that line + the GL lines ticked in tabs 1-2 + the
  *    carried items ticked in tab 3;
- *  - from a GL entry: the ONE bank line picked in tab 1 or 2 (a radio - the
- *    DTO has a single bank line) + this GL entry + the carried items ticked in
- *    tab 3. Tab 3 lists GL-side items from both directions (user's choice,
- *    2026-10-14) - the pieces the DTO can carry.
+ *  - from a GL entry: the bank lines ticked in tabs 1-2 + this GL entry + the
+ *    carried items ticked in tab 3 (several bank lines - 2026-10-17). Tab 3
+ *    lists GL-side items from both directions (user's choice, 2026-10-14) -
+ *    the pieces the DTO can carry.
  *
  * Picks survive switching tabs and pages (kept with their rows) and are listed
  * under the totals with a remove button. Match is enabled only when the bank
- * amount equals the GL total exactly. Any answer refreshes the run.
+ * total equals the GL total exactly. Any answer refreshes the run.
  */
 const BankManualMatchModal = ({
   line,
@@ -376,38 +383,22 @@ const BankManualMatchModal = ({
   /** Carried items picked in tab 3, by id. */
   const [carriedPicks, setCarriedPicks] = useState(() => new Map());
 
-  /** A GL entry is matched to ONE bank line, so picking replaces. */
-  const pickLine = (item, checked) =>
-    setLinePicks((previous) => {
-      const id = String(item.id);
-      if (isGlSource) return checked ? new Map([[id, item]]) : new Map();
-      const next = new Map(previous);
-      if (checked) next.set(id, item);
-      else next.delete(id);
-      return next;
-    });
-
+  const pickLine = (item, checked) => setLinePicks(togglePick(item, checked));
   const pickCarried = (item, checked) =>
-    setCarriedPicks((previous) => {
-      const next = new Map(previous);
-      if (checked) next.set(String(item.id), item);
-      else next.delete(String(item.id));
-      return next;
-    });
+    setCarriedPicks(togglePick(item, checked));
 
-  // --- Totals: one bank amount against the GL pieces -------------------------
-  const sumOf = (items) =>
-    [...items].reduce((total, item) => total + toPoisha(item?.amount), 0);
+  // --- Totals: the bank side against the GL side ------------------------------
+  const pickedLines = [...linePicks.values()];
+  const bankLines = isGlSource ? pickedLines : [line];
+  const glLines = isGlSource ? [line] : pickedLines;
+  const glPieces = [...glLines, ...carriedPicks.values()];
 
-  const bankPick = isGlSource ? ([...linePicks.values()][0] ?? null) : null;
-  let bankAmount = toPoisha(line?.amount);
-  if (isGlSource) bankAmount = bankPick ? toPoisha(bankPick.amount) : null;
-  const glAmount =
-    (isGlSource ? toPoisha(line?.amount) : sumOf(linePicks.values())) +
-    sumOf(carriedPicks.values());
-  const glCount = (isGlSource ? 1 : linePicks.size) + carriedPicks.size;
+  const bankCount = bankLines.length;
+  const glCount = glPieces.length;
+  const bankAmount = bankCount ? sumOf(bankLines) : null;
+  const glAmount = sumOf(glPieces);
   const difference = bankAmount == null ? null : bankAmount - glAmount;
-  const isBalanced = bankAmount != null && glCount > 0 && difference === 0;
+  const isBalanced = bankCount > 0 && glCount > 0 && difference === 0;
   const pickCount = linePicks.size + carriedPicks.size;
 
   // --- Submit ------------------------------------------------------------------
@@ -446,10 +437,10 @@ const BankManualMatchModal = ({
   const onSubmit = (values) => {
     if (!isBalanced) return;
     setFailure(null);
-    const glRunLineIds = isGlSource ? [line.id] : [...linePicks.keys()];
+    const glRunLineIds = glLines.map((item) => item.id);
     const carriedItemIds = [...carriedPicks.keys()];
     match({
-      bankRunLineId: isGlSource ? bankPick.id : line.id,
+      bankRunLineIds: bankLines.map((item) => item.id),
       ...(glRunLineIds.length ? { glRunLineIds } : {}),
       ...(carriedItemIds.length ? { carriedItemIds } : {}),
       remark: values.remark.trim()
@@ -463,9 +454,6 @@ const BankManualMatchModal = ({
       return (
         <PickRow
           key={id}
-          // One bank line per match, so a choice from a GL entry.
-          type={isGlSource ? 'radio' : 'checkbox'}
-          name={isGlSource ? 'bank-match-choice' : undefined}
           checked={linePicks.has(id)}
           disabled={Boolean(item?.isResolved) || saving}
           blockedNote={item?.isResolved ? 'Already resolved' : null}
@@ -586,7 +574,6 @@ const BankManualMatchModal = ({
           return (
             <PickRow
               key={id}
-              type="checkbox"
               checked={carriedPicks.has(id)}
               disabled={saving}
               onChange={(checked) => pickCarried(item, checked)}
@@ -673,7 +660,9 @@ const BankManualMatchModal = ({
               data-testid="bank-match-totals">
               <div className="d-flex justify-content-between gap-2">
                 <span className="text-muted">
-                  {isGlSource ? 'Bank line picked' : 'Bank line amount'}
+                  {isGlSource
+                    ? `Bank total (${bankCount} line${bankCount === 1 ? '' : 's'})`
+                    : 'Bank line amount'}
                 </span>
                 <span className="fw-semibold">
                   {bankAmount == null ? '-' : amountFormatter(bankAmount / 100)}
@@ -700,10 +689,10 @@ const BankManualMatchModal = ({
             </div>
 
             <p className="fs-12 text-muted mt-2 mb-2">
-              {isBalanced && 'Balanced - the bank line equals the GL total.'}
+              {isBalanced && 'Balanced - the bank total equals the GL total.'}
               {!isBalanced &&
                 (isGlSource
-                  ? 'Pick ONE bank line (Suggested or All Findings) - picking another replaces it. Earlier GL items ticked under Carried Items are added to this GL entry.'
+                  ? 'Tick bank lines (Suggested or All Findings) whose total equals this GL entry plus any earlier GL items ticked under Carried Items.'
                   : 'Tick GL entries (Suggested or All Findings) and/or earlier GL items (Carried Items) whose total equals this amount.')}{' '}
               {/* One set of picks behind both line tabs (2026-10-15). */}A line
               picked in one tab shows as picked in the others.
