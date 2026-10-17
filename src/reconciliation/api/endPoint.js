@@ -211,10 +211,11 @@ export const API = {
   // findings ticked with the checkboxes (user, 2026-10-12). Same
   // ResolveLinesRequestDto as MarkAwaitingBulk; its answer is not documented.
   BANK_RECON_RESOLVE_MARK_OPEN_ITEM_BULK: `${ApiPrefix}/BankReconciliationResolution/MarkOpenItemBulk`,
-  // POST JSON - exactly { bankRunLineId, glRunLineIds (min 1), remark }
-  // (Swagger's MatchFindingsRequestDto, `additionalProperties: false`; remark
-  // REQUIRED, 1-1000). Matches findings across the two sides (user,
-  // 2026-10-13): ONE bank-side line with one or more GL-side lines, picked
+  // POST JSON - exactly { bankRunLineIds (min 1), glRunLineIds?,
+  // carriedItemIds?, remark } (Swagger's MatchFindingsRequestDto,
+  // `additionalProperties: false`; remark REQUIRED, 1-1000). Matches findings
+  // across the two sides (user, 2026-10-13; several bank lines 2026-10-17):
+  // one or more bank-side lines with one or more GL-side lines, picked
   // from a line's `possibleMatchLineIds` - from either findings tab. The
   // answer is not documented; read like the other resolves (`message`,
   // refusals in `data.failures`). Replaced the assumed `ManualMatch`
