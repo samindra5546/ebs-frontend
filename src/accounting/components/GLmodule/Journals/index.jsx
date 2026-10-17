@@ -3,22 +3,23 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // import { useLocation } from 'react-router-dom';
 
 // --- @accounting module ---
-// import SearchModal from '@/accounting/components/common/SearchModal';
-import { API } from '@/accounting/api/endpoints';
-import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
-import { VOUCHER_RULE_ERROR_KEY } from '@/accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
-import useVoucherRateFields from '@/accounting/components/GLmodule/Helpers365/useVoucherRateFields';
-import useGET from '@/accounting/hooks/use-get.hook';
-import useAccessPermission from '@/accounting/hooks/useAccessPermission';
-import { postingKeyTypesMap } from '@/accounting/utils/constants';
-import { blockImplicitSubmit } from '@/accounting/utils/focusUtils';
+// import SearchModal from '@accounting/components/common/SearchModal';
+import { API } from '@accounting/api/endpoints';
+import { journalDetailSingleRow } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import { VOUCHER_RULE_ERROR_KEY } from '@accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
+import useVoucherRateFields from '@accounting/components/GLmodule/Helpers365/useVoucherRateFields';
+import PreviewInvoiceAttachments from '@accounting/components/invoice/PreviewInvoiceAttachments';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { postingKeyTypesMap } from '@accounting/utils/constants';
+import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
 
 // --- other modules ---
-// import { API as ReqAPI } from '@/requisition/api/endpoints';
-// import RequisitionUseGet from '@/requisition/hooks/useGet';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { REQUISITION_BASE_URL } from '@/constants/ServerEndpoints';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
+import requisitionAPI from '@requisition/helpers/requisitionAPI';
 
 // --- local ---
 import BankChequeSection from './components/BankChequeSection';
@@ -30,10 +31,12 @@ import { buildVoucherSections } from './config/voucherSections';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
 import useReconDropdown from './hooks/useReconDropdown';
+import useRequisitionLink from './hooks/useRequisitionLink';
 import useVoucherAccounts from './hooks/useVoucherAccounts';
 import useVoucherSubmit from './hooks/useVoucherSubmit';
 import useVoucherTemplates from './hooks/useVoucherTemplates';
 import useVoucherTotals from './hooks/useVoucherTotals';
+import headerStyles from './components/VoucherHeader.module.css';
 import styles from '../Journals.module.css';
 
 const Journals = ({
@@ -310,19 +313,9 @@ const Journals = ({
     fetchAccountDetails
   });
 
-  //requisition
-  // const { data: requisitionList } = RequisitionUseGet({
-  //   apiEndpoint: API.get_requisition_dropdown__url
-  // });
-  // const requisitionListDD = requisitionList?.data?.map((item) => ({
-  //   code: `${item?.code} (${item?.name})`,
-  //   id: `${item?.code}`
-  // }));
-
-  // const { data: ReqAttachments } = RequisitionUseGet({
-  //   apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${reqID}`,
-  //   isEnable: Boolean(reqID)
-  // });
+  const { requisitionOptions, requisitionAttachments } = useRequisitionLink({
+    control
+  });
 
   // #endregion
 
@@ -430,25 +423,14 @@ const Journals = ({
     bankDropOptions,
     branchDropOptions,
     dimensionFields,
-    templateDropOptions
+    templateDropOptions,
+    requisitionOptions
   });
 
   //#endregion
 
   // -------------------- form management functions --------------------
   //#region
-  // useEffect(() => {
-  //   setReqAttachments(ReqAttachments?.data);
-  // }, [ReqAttachments]);
-
-  // useEffect(() => {
-  //   if (watch('requisitionId')) {
-  //     const ReqID = requisitionList?.data?.find(
-  //       (item) => item.code === getValues('requisitionId')
-  //     )?.id;
-  //     setReqID(ReqID);
-  //   }
-  // }, [watch('requisitionId')]);
 
   const passDate = watch('passDate');
   const expireDate = watch('expireDate');
@@ -576,7 +558,7 @@ const Journals = ({
                 marginBottom: '0.25rem'
               }}>
               {section?.name === 'generalInfo' && (
-                <div className="d-flex flex-wrap gap-3">
+                <div className={headerStyles['header-grid']}>
                   <VoucherHeaderForm
                     section={section}
                     control={control}
@@ -605,6 +587,17 @@ const Journals = ({
                   />
                 </div>
               )}
+
+              {section?.name === 'generalInfo' &&
+                requisitionAttachments.length > 0 && (
+                  <PreviewInvoiceAttachments
+                    title="Requisition Attachments"
+                    files={requisitionAttachments}
+                    fileBaseUrl={REQUISITION_BASE_URL}
+                    axiosInstance={requisitionAPI}
+                    hideDeleteBtn
+                  />
+                )}
 
               {/* {section?.name === 'templateSelection' && (
                 <TemplateSelect
