@@ -1,5 +1,6 @@
-import formatDate from '../../../accounting/utils/formatDate';
-import amountFormatter from '../../../accounting/utils/other-text';
+// --- other modules ---
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
 
 export const STATUS_FILTER_OPTIONS = [
   { label: 'Active', value: 1 },
@@ -10,7 +11,7 @@ export const PDF_HEADER = [
   'Asset Name',
   'GL Name',
   'Parent GL',
-  'Asset Code',
+  'Unit Code',
   'Cost/Unit',
   'Base Price',
   'Payment Mode',
@@ -40,7 +41,7 @@ export const PDF_COLUMN_WIDTHS = [
   '*', // Asset Name
   '*', // GL Name
   '*', // Parent GL
-  37, // Asset Code
+  55, // Unit Code
   48, // Cost/Unit
   48, // Base Price
   35, // Payment Mode
@@ -72,7 +73,7 @@ export const getColumns = (page, size) => [
   { header: 'Asset Name', accessorKey: 'assetName' },
   { header: 'GL Name', accessorKey: 'glName' },
   { header: 'Parent GL', accessorKey: 'parentGl' },
-  { header: 'Asset Code', accessorKey: 'assetCode' },
+  { header: 'Unit Code', accessorKey: 'unitCode' },
   {
     header: 'Cost/Unit',
     accessorKey: 'costPerUnit',
