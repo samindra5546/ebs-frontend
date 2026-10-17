@@ -7,7 +7,7 @@ import Select from 'react-select';
 import { API } from '@accounting/api/endpoints';
 import CommonTable from '@accounting/components/common/CommonTable';
 import usePost from '@accounting/hooks/use-post.hook';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
 const STATUS_META = {
   Match: { label: 'Match', bg: 'success' },
@@ -88,14 +88,34 @@ export default function ColumnMapping({
         .map((m) => [m.userUploadColumn, m])
     );
 
-    return (columnHeaderData?.uploadedHeaders ?? []).map((h) => ({
+    const uploadedRows = (columnHeaderData?.uploadedHeaders ?? []).map((h) => ({
       id: h.header,
       header: h.header,
       name: h.name,
       systemOrder: matchByColumn[h.header]?.systemOrder ?? null,
       status: matchByColumn[h.header]?.status ?? 'NotMatch'
     }));
+
+    // A system header can have NO uploaded column at all (the file has fewer
+    // columns than the system expects), so it never shows up in
+    // `uploadedHeaders`. `headerMatches` has one entry per system header, so a
+    // row is added for each entry that carries no uploaded column. These rows
+    // are not editable - the file itself has to change (see `missingRows`).
+    const missingRows = (columnHeaderData?.headerMatches ?? [])
+      .filter((m) => !m?.userUploadColumn)
+      .map((m) => ({
+        id: `missing-${m.systemOrder}`,
+        header: null,
+        name: null,
+        isMissing: true,
+        systemOrder: m.systemOrder ?? null,
+        status: m.status ?? 'NotMatch'
+      }));
+
+    return [...uploadedRows, ...missingRows];
   }, [columnHeaderData, isMapped]);
+
+  const missingRows = rows.filter((row) => row.isMissing);
 
   const [selected, setSelected] = useState(() =>
     Object.fromEntries(rows.map((row) => [row.id, row.systemOrder]))
@@ -114,27 +134,61 @@ export default function ColumnMapping({
   );
 
   const handleSave = () => {
-    saveMapping({
-      fileTypeId,
-      columnMappings: rows
-        .filter((row) => selected[row.id] != null)
-        .map((row) => ({
-          userUploadColumnHeader: row.header,
-          userUploadColumnName: row.name,
-          systemColumnHeader: selected[row.id]
-        }))
-    });
+    // A system column with no uploaded column at all: the file itself has to
+    // change, so say so in a toast and send nothing.
+    if (missingRows.length > 0) {
+      const names = missingRows
+        .map(
+          (row) => systemHeaders.find((s) => s.order === row.systemOrder)?.name
+        )
+        .filter(Boolean)
+        .join(', ');
+      notifyError(
+        `Your file has no column for: ${names}. Add the missing column(s) to your file and upload it again.`
+      );
+      return;
+    }
+
+    const columnMappings = rows
+      .filter((row) => !row.isMissing && selected[row.id] != null)
+      .map((row) => ({
+        userUploadColumnHeader: row.header,
+        userUploadColumnName: row.name,
+        systemColumnHeader: selected[row.id]
+      }));
+
+    // A fresh match must cover every system column exactly once: as many
+    // mappings as system headers, no system header used twice. (A saved
+    // mapping is exempt - its rows come from the saved list, which the user
+    // cannot add to here.)
+    if (!isMapped) {
+      const distinct = new Set(columnMappings.map((m) => m.systemColumnHeader));
+      if (
+        columnMappings.length !== systemHeaders.length ||
+        distinct.size !== systemHeaders.length
+      ) {
+        notifyError(
+          `Every system column must be mapped to exactly one column in your file before saving (${distinct.size} of ${systemHeaders.length} mapped).`
+        );
+        return;
+      }
+    }
+
+    saveMapping({ fileTypeId, columnMappings });
   };
 
   const headings = [
     {
       label: 'User Uploaded Column',
       key: 'name',
-      render: (value, row) => (
-        <>
-          {value} <span className="text-muted fs-12">({row.header})</span>
-        </>
-      )
+      render: (value, row) =>
+        row.isMissing ? (
+          <span className="text-muted">—</span>
+        ) : (
+          <>
+            {value} <span className="text-muted fs-12">({row.header})</span>
+          </>
+        )
     },
     {
       label: 'System Column',
@@ -157,7 +211,9 @@ export default function ColumnMapping({
             onChange={(o) =>
               setSelected((prev) => ({ ...prev, [row.id]: o?.order ?? null }))
             }
-            isClearable
+            // A row with no uploaded column cannot be edited here.
+            isDisabled={row.isMissing}
+            isClearable={!row.isMissing}
             placeholder="-- Select system column --"
             menuPortalTarget={document.body}
             menuPosition="fixed"
