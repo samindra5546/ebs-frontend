@@ -26,6 +26,42 @@ export const isAdvanceRequisitionType = (requisitionTypes, requisitionTypeId) =>
 };
 
 /**
+ * "Payment" requisitions carry the same Payment For + Partner pair as Advance
+ * ones (but not the Advance-only Advance Purpose). Matched on the type NAME,
+ * like Advance - change the pattern here if the type is ever renamed.
+ */
+export const PAYMENT_TYPE_PATTERN = /payment/i;
+
+export const isPaymentRequisitionType = (
+  requisitionTypes,
+  requisitionTypeId
+) => {
+  if (
+    requisitionTypeId === undefined ||
+    requisitionTypeId === null ||
+    requisitionTypeId === ''
+  ) {
+    return false;
+  }
+
+  const type = requisitionTypes?.find(
+    (option) => String(option?.id) === String(requisitionTypeId)
+  );
+
+  return PAYMENT_TYPE_PATTERN.test(type?.name ?? '');
+};
+
+/**
+ * Does this requisition type carry Payment For + Partner? Advance and Payment
+ * do; everything else (e.g. Purchase) does not. Use this wherever those two
+ * fields are shown, required or sent - and `isAdvanceRequisitionType` for what
+ * is Advance-only.
+ */
+export const isPartnerRequisitionType = (requisitionTypes, requisitionTypeId) =>
+  isAdvanceRequisitionType(requisitionTypes, requisitionTypeId) ||
+  isPaymentRequisitionType(requisitionTypes, requisitionTypeId);
+
+/**
  * Where each Partner Type (GetDropdownForReconGLFor id) loads its partners
  * from - the same endpoints the voucher's S / C / E dropdown uses
  * (`Helpers365/reconDropdownUrl.js`), but WITHOUT `reconGlId`: a requisition is

@@ -9,7 +9,10 @@ import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
-import { isAdvanceRequisitionType } from '@requisition/utils/requisitionPartner';
+import {
+  isAdvanceRequisitionType,
+  isPartnerRequisitionType
+} from '@requisition/utils/requisitionPartner';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
 import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
 
@@ -294,16 +297,25 @@ export default function RequisitionCreateOrUpdate({
     const _requisitionDetails =
       requisitionDetails?.length > 0 ? requisitionDetails : null;
 
-    // Partner fields belong to "Advance" requisitions only. For any other type
-    // the keys are omitted entirely, so their payload is exactly what it was -
-    // and a partner picked and then abandoned by switching type is never sent.
-    const partnerPayload = isAdvanceRequisitionType(
+    // Payment For (`partnerType`) + Partner belong to "Advance" and "Payment"
+    // requisitions. For any other type the keys are omitted entirely, so their
+    // payload is exactly what it was - and a partner picked and then abandoned
+    // by switching type is never sent.
+    // `advancePurposeId` is Advance-only, and optional: the key is left out
+    // when no purpose is chosen, rather than sent as null / ''.
+    const partnerPayload = isPartnerRequisitionType(
       requisitionTypeOptions,
       data?.requisitionType
     )
       ? {
           partnerType: toPositiveIntOrNull(data?.partnerType),
-          partnerId: data?.partnerId
+          partnerId: data?.partnerId,
+          ...(isAdvanceRequisitionType(
+            requisitionTypeOptions,
+            data?.requisitionType
+          ) && data?.advancePurposeId
+            ? { advancePurposeId: data.advancePurposeId }
+            : {})
         }
       : {};
 
