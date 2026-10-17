@@ -83,7 +83,9 @@ export default function ColumnMapping({ fileTypeId, columnHeaderData }) {
     Object.fromEntries(rows.map((row) => [row.id, row.systemOrder]))
   );
 
-  const usedOrders = new Set(Object.values(selected).filter((o) => o != null));
+  // Disabled for now: used with `isOptionDisabled` below to stop two file
+  // columns mapping to the same system column.
+  // const usedOrders = new Set(Object.values(selected).filter((o) => o != null));
 
   const { mutate: saveMapping, isLoading: isSaving } = usePost(
     API.SaveColumnMapping,
@@ -128,9 +130,9 @@ export default function ColumnMapping({ fileTypeId, columnHeaderData }) {
             value={value}
             getOptionLabel={(o) => o.name}
             getOptionValue={(o) => o.order}
-            isOptionDisabled={(o) =>
-              usedOrders.has(o.order) && o.order !== value?.order
-            }
+            // isOptionDisabled={(o) =>
+            //   usedOrders.has(o.order) && o.order !== value?.order
+            // }
             onChange={(o) =>
               setSelected((prev) => ({ ...prev, [row.id]: o?.order ?? null }))
             }
