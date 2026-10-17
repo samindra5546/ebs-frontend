@@ -56,14 +56,32 @@ function SystemColumnSelect(props) {
 
 // The status is the server's original verdict; it deliberately does not follow
 // later dropdown edits.
-export default function ColumnMapping({ fileTypeId, columnHeaderData }) {
+export default function ColumnMapping({
+  fileTypeId,
+  columnHeaderData,
+  onSaved
+}) {
   const systemHeaders = useMemo(
     () => columnHeaderData?.systemHeaders ?? [],
     [columnHeaderData]
   );
 
-  // Matches are keyed by the uploaded column letter ("A", "B", ...).
+  const isMapped = !!columnHeaderData?.isMapped;
+
+  // Already saved: the saved mapping is the whole source of truth (names,
+  // letters and system orders), so `uploadedHeaders` is not consulted. There is
+  // no status either - nothing was matched on this run.
+  // Otherwise matches are keyed by the uploaded column letter ("A", "B", ...).
   const rows = useMemo(() => {
+    if (isMapped) {
+      return (columnHeaderData?.columnMappings ?? []).map((m) => ({
+        id: m.userUploadColumnHeader,
+        header: m.userUploadColumnHeader,
+        name: m.userUploadColumnName,
+        systemOrder: m.systemColumnHeader ?? null
+      }));
+    }
+
     const matchByColumn = Object.fromEntries(
       (columnHeaderData?.headerMatches ?? [])
         .filter((m) => m?.userUploadColumn)
@@ -77,7 +95,7 @@ export default function ColumnMapping({ fileTypeId, columnHeaderData }) {
       systemOrder: matchByColumn[h.header]?.systemOrder ?? null,
       status: matchByColumn[h.header]?.status ?? 'NotMatch'
     }));
-  }, [columnHeaderData]);
+  }, [columnHeaderData, isMapped]);
 
   const [selected, setSelected] = useState(() =>
     Object.fromEntries(rows.map((row) => [row.id, row.systemOrder]))
@@ -89,7 +107,10 @@ export default function ColumnMapping({ fileTypeId, columnHeaderData }) {
 
   const { mutate: saveMapping, isLoading: isSaving } = usePost(
     API.SaveColumnMapping,
-    (message) => notifySuccess(message)
+    (message) => {
+      notifySuccess(message);
+      onSaved?.();
+    }
   );
 
   const handleSave = () => {
@@ -107,7 +128,7 @@ export default function ColumnMapping({ fileTypeId, columnHeaderData }) {
 
   const headings = [
     {
-      label: 'Your File Column',
+      label: 'User Uploaded Column',
       key: 'name',
       render: (value, row) => (
         <>
@@ -144,19 +165,23 @@ export default function ColumnMapping({ fileTypeId, columnHeaderData }) {
         );
       }
     },
-    {
-      label: 'Status',
-      key: 'status',
-      className: 'text-center',
-      render: (value) => {
-        const meta = STATUS_META[value] ?? STATUS_META.NotMatch;
-        return (
-          <Badge bg={meta.bg} text={meta.text}>
-            {meta.label}
-          </Badge>
-        );
-      }
-    }
+    ...(isMapped
+      ? []
+      : [
+          {
+            label: 'Status',
+            key: 'status',
+            className: 'text-center',
+            render: (value) => {
+              const meta = STATUS_META[value] ?? STATUS_META.NotMatch;
+              return (
+                <Badge bg={meta.bg} text={meta.text}>
+                  {meta.label}
+                </Badge>
+              );
+            }
+          }
+        ])
   ];
 
   return (
