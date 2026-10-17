@@ -5,7 +5,7 @@ import { MdCheckCircle, MdError } from 'react-icons/md';
 
 // --- @revenue module ---
 import { API } from '@revenue/api/endPoint';
-import FileDownloadButton from '@revenue/components/FileDownloadButton';
+import MultiFileDownloadButton from '@revenue/components/MultiFileDownloadButton';
 import StatusPill, { importStatusTone } from '@revenue/components/StatusPill';
 import useGET from '@revenue/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@revenue/Utils/breadcrumbText';
@@ -223,8 +223,8 @@ function RevenueTransactionLog() {
         enableGlobalFilter: false,
         enableColumnFilter: false,
         cell: ({ row }) => (
-          <FileDownloadButton
-            fileKey={row.original?.s3Path}
+          <MultiFileDownloadButton
+            s3Path={row.original?.s3Path}
             fileName={row.original?.fileName}
           />
         )
