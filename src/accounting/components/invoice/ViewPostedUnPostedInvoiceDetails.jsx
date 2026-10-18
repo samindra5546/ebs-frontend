@@ -23,6 +23,7 @@ import InvoiceCommonDetails from './InvoiceCommonDetails';
 import LogTimeline from './LogTimeline';
 import { groupAttachmentsByRow } from './normalizeAttachment';
 import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
+import panelStyles from './VoucherDetailsPanels.module.css';
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
@@ -135,13 +136,38 @@ export default function ViewPostedUnPostedInvoiceDetails({
           // transactionMasterId={transactionMasterId}
         />
 
-        <PreviewInvoiceAttachments
-          hideDeleteBtn={true}
-          title="Voucher Attachments"
-          groups={groupAttachmentsByRow(cModuleWiseTransactionDetails)}
-        />
+        <div className={panelStyles.panels}>
+          <PreviewInvoiceAttachments
+            hideDeleteBtn={true}
+            title="Voucher Attachments"
+            groups={groupAttachmentsByRow(cModuleWiseTransactionDetails)}
+          />
 
-        <div className="d-flex justify-content-center gap-2 my-2">
+          <PreviewInvoiceAttachments
+            hideDeleteBtn
+            title={
+              requisitionNo
+                ? `Requisition Attachments - ${requisitionNo}`
+                : 'Requisition Attachments'
+            }
+            files={requisitionAttachments}
+            fileBaseUrl={REQUISITION_BASE_URL}
+            axiosInstance={requisitionAPI}
+          />
+
+          {showActivityLog && (
+            <LogTimeline
+              direction="vertical"
+              url={
+                transNo
+                  ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
+                  : null
+              }
+            />
+          )}
+        </div>
+
+        <div className="d-flex justify-content-center gap-2 mt-2">
           {/* Maker: Post only when Approved */}
           {tabKey !== 'postedTab' && showPostBtn && (
             <form onSubmit={handleSubmit(_handlePostTransaction)}>
@@ -169,7 +195,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           )}
         </div>
 
-        <div className="text-center my-2">
+        <div className="text-center">
           {tabKey === 'postedTab' && !disabledNarration && (
             <form onSubmit={handleSubmit(onSubmit)}>
               <Button type="submit" variant="primary" className="mt-2">
@@ -178,29 +204,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
             </form>
           )}
         </div>
-
-        <PreviewInvoiceAttachments
-          hideDeleteBtn
-          title={
-            requisitionNo
-              ? `Requisition Attachments - ${requisitionNo}`
-              : 'Requisition Attachments'
-          }
-          files={requisitionAttachments}
-          fileBaseUrl={REQUISITION_BASE_URL}
-          axiosInstance={requisitionAPI}
-        />
-
-        {showActivityLog && (
-          <LogTimeline
-            direction="vertical"
-            url={
-              transNo
-                ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
-                : null
-            }
-          />
-        )}
       </div>
     </div>
   );
