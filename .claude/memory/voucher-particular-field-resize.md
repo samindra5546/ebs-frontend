@@ -1,4 +1,10 @@
-# Particular Field Drag-to-Resize (Batch + Single Voucher)
+# Particular Field Drag-to-Resize (Batch voucher only now)
+
+> **Single voucher dropped this 2026-10-17.** Its header is now a CSS grid
+> (`Journals/components/VoucherHeader.module.css`: 4 / 2 / 1 columns at
+> >=1200 / >=576 / <576px) with Particular on its own full-width row, so the
+> drag handle (and its extra Tab stop) is gone from `VoucherHeaderForm.jsx`.
+> Batch (`VoucherAccordionItem.jsx`) still has everything described below.
 
 ## Files
 - `src/accounting/components/GLmodule/Helpers365/VoucherAccordionItem.jsx` (batch voucher header row)

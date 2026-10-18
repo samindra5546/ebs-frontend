@@ -1,11 +1,17 @@
+// --- third-party packages ---
 import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import { BiInfoCircle } from 'react-icons/bi';
-import CommonInputFields from '@/accounting/components/common/CommonInputFields';
+
+// --- @accounting module ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { rateFieldName } from '@accounting/components/GLmodule/Helpers365/rateInformation';
 import {
   allowOnlyNumber,
   handleDecimalInputs
-} from '@/accounting/utils/commonFunc';
-import { rateFieldName } from '@/accounting/components/GLmodule/Helpers365/rateInformation';
+} from '@accounting/utils/commonFunc';
+
+// --- local ---
+import styles from './VoucherHeader.module.css';
 
 /**
  * Rate information for the single voucher: Rate Type plus one "1 USD = X" input
@@ -31,12 +37,15 @@ export default function CurrencyRateSection({
   handleRateEdited,
   getHelpingText
 }) {
+  const isRateModified = !!watch('isRateModified');
+  const lastCurrencyId = rateCurrencies?.at(-1)?.id;
+
   return (
     <>
       {/* Only a choice when the company maintains separate IATA rates -
           otherwise useVoucherRateFields.js pins the voucher to Bank. */}
       {showRateType && (
-        <div style={{ flex: '1 1 200px', minWidth: '200px' }}>
+        <div className={styles['header-field']}>
           <CommonInputFields
             label="Rate Type"
             floatingLabel
@@ -60,7 +69,7 @@ export default function CurrencyRateSection({
           dollar, so "1 USD = USD" is a fixed 1); the branch's own currency is in
           here and editable like the rest. */}
       {rateCurrencies?.map((currency) => (
-        <div key={currency?.id} style={{ flex: '1 1 200px', minWidth: '200px' }}>
+        <div key={currency?.id} className={styles['header-field']}>
           <CommonInputFields
             label={`1 USD = ${currency?.code ?? ''}`}
             floatingLabel
@@ -80,23 +89,20 @@ export default function CurrencyRateSection({
               handleDecimalInputs(e);
             }}
           />
+          {isRateModified && currency?.id === lastCurrencyId && (
+            <span className={styles['rate-modified-icon']}>
+              <OverlayTrigger
+                overlay={
+                  <Tooltip className="custom-tooltip-style">
+                    Currency rate modified
+                  </Tooltip>
+                }>
+                <BiInfoCircle color="red" size={18} />
+              </OverlayTrigger>
+            </span>
+          )}
         </div>
       ))}
-
-      {!!watch('isRateModified') && (
-        <div
-          className="d-flex align-items-center mt-4"
-          style={{ flex: '0 0 auto' }}>
-          <OverlayTrigger
-            overlay={
-              <Tooltip className="custom-tooltip-style">
-                Currency rate modified
-              </Tooltip>
-            }>
-            <BiInfoCircle color="red" size={26} />
-          </OverlayTrigger>
-        </div>
-      )}
     </>
   );
 }

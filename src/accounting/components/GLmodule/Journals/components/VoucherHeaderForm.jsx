@@ -1,23 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+// --- third-party packages ---
+import { useEffect } from 'react';
 import { useWatch } from 'react-hook-form';
-import CommonInputFields from '@/accounting/components/common/CommonInputFields';
+
+// --- @accounting module ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import {
   fnIsVoucherDateAllowed,
   fnMaxValueDate,
   fnMinValueDate
-} from '@/accounting/components/GLmodule/Helpers365/VoucherCommonFunction';
+} from '@accounting/components/GLmodule/Helpers365/VoucherCommonFunction';
 
-const FIELD_MIN_WIDTH = 200;
-// Native <textarea> `resize` doesn't reliably reflow flex siblings when
-// dragged (a well-known browser quirk - the resize handle grows the box
-// independently of the flex algorithm's live redistribution). So the
-// Particular field's width is driven by this custom drag handle instead:
-// it sets an explicit flex-basis in px, while every sibling field stays
-// `flex: 1` and shrinks/grows to fill whatever's left - genuine flex
-// reflow, not the native (and unreliable) resize handle. Mirrors the same
-// setup in VoucherAccordionItem.jsx (batch voucher).
-const PARTICULAR_MIN_WIDTH = FIELD_MIN_WIDTH;
-const PARTICULAR_MAX_WIDTH = 640;
+// --- local ---
+import styles from './VoucherHeader.module.css';
 
 /**
  * General information header: voucher type, date, PO number, reference, payment mode.
@@ -35,9 +29,6 @@ export default function VoucherHeaderForm({
   setValue,
   isEditMode = false
 }) {
-  const [particularWidth, setParticularWidth] = useState(PARTICULAR_MAX_WIDTH);
-  const dragState = useRef({ startX: 0, startWidth: 0 });
-
   const transDate = useWatch({ control, name: 'transDate' });
 
   /**
@@ -61,41 +52,6 @@ export default function VoucherHeaderForm({
 
     setValue('transDate', null);
   }, [isEditMode, yearInfo, transDate, setValue]);
-
-  const stopResizingParticular = () => {
-    document.removeEventListener('mousemove', handleParticularResize);
-    document.removeEventListener('mouseup', stopResizingParticular);
-  };
-
-  const handleParticularResize = (e) => {
-    const delta = e.clientX - dragState.current.startX;
-    const next = Math.min(
-      Math.max(dragState.current.startWidth + delta, PARTICULAR_MIN_WIDTH),
-      PARTICULAR_MAX_WIDTH
-    );
-    setParticularWidth(next);
-  };
-
-  const startResizingParticular = (e) => {
-    e.preventDefault();
-    dragState.current = { startX: e.clientX, startWidth: particularWidth };
-    document.addEventListener('mousemove', handleParticularResize);
-    document.addEventListener('mouseup', stopResizingParticular);
-  };
-
-  const handleParticularResizeKeyDown = (e) => {
-    const step = 20;
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      setParticularWidth((w) => Math.max(w - step, PARTICULAR_MIN_WIDTH));
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      setParticularWidth((w) => Math.min(w + step, PARTICULAR_MAX_WIDTH));
-    }
-  };
-
-  // Safety net in case this form unmounts mid-drag.
-  useEffect(() => stopResizingParticular, []);
 
   return (
     <>
@@ -127,19 +83,9 @@ export default function VoucherHeaderForm({
           return (
             <div
               key={field?.name}
-              style={
-                isParticular
-                  ? {
-                      flex: `0 0 ${particularWidth}px`,
-                      minWidth: `${PARTICULAR_MIN_WIDTH}px`,
-                      maxWidth: '100%',
-                      position: 'relative'
-                    }
-                  : {
-                      flex: `1 1 ${FIELD_MIN_WIDTH}px`,
-                      minWidth: `${FIELD_MIN_WIDTH}px`
-                    }
-              }>
+              className={`${styles['header-field']} ${
+                isParticular ? styles['header-field-full'] : ''
+              }`}>
               <CommonInputFields
                 errors={errors}
                 control={control}
@@ -166,7 +112,9 @@ export default function VoucherHeaderForm({
                   field?.type === 'textarea') && {
                   rows: field?.rows ?? 1
                 })}
-                {...(isParticular && { style: { resize: 'none' } })}
+                {...(isParticular && {
+                  style: { resize: 'vertical', minHeight: 0 }
+                })}
                 {...(field?.type === 'dropdown' && {
                   dataLabel: field?.dataLabel,
                   dataValue: field?.dataValue,
@@ -193,30 +141,6 @@ export default function VoucherHeaderForm({
                   }
                 })}
               />
-
-              {isParticular && (
-                <div
-                  role="separator"
-                  aria-label="Resize Particular field"
-                  aria-orientation="vertical"
-                  aria-valuemin={PARTICULAR_MIN_WIDTH}
-                  aria-valuemax={PARTICULAR_MAX_WIDTH}
-                  aria-valuenow={particularWidth}
-                  tabIndex={0}
-                  onMouseDown={startResizingParticular}
-                  onKeyDown={handleParticularResizeKeyDown}
-                  title="Drag to resize"
-                  style={{
-                    position: 'absolute',
-                    top: 0,
-                    right: '-0.375rem',
-                    width: '0.75rem',
-                    height: '100%',
-                    cursor: 'col-resize',
-                    zIndex: 2
-                  }}
-                />
-              )}
             </div>
           );
         })}
