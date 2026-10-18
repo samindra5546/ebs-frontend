@@ -1,0 +1,22 @@
+.panels {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.panels > :global(.accordion) {
+  margin: 0 !important;
+}
+
+.panels :global(.accordion-button) {
+  padding: 0.6rem 1rem;
+}
+
+.panels :global(.accordion-button) span {
+  font-size: 0.95rem !important;
+}
+
+.panels:empty {
+  display: none;
+}

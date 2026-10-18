@@ -1,19 +1,29 @@
+// --- third-party packages ---
+import { useMemo } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { Fragment } from 'react';
-import { notifySuccess } from '../../utils/customToast';
-import { ActionTypeNames } from '../../utils/constants';
-import { API } from '../../api/endpoints';
-import usePost from '../../hooks/use-post.hook';
-import CommonTooltip from '../common/CommonTooltip';
-import transactionPDFMaker from '../pdf/transactionPDFMaker';
+import { toast } from 'react-toastify';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
+import usePost from '@accounting/hooks/use-post.hook';
+import { ActionTypeNames } from '@accounting/utils/constants';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+
+// --- other modules ---
+import { REQUISITION_BASE_URL } from '@/constants/ServerEndpoints';
+import requisitionAPI from '@requisition/helpers/requisitionAPI';
+
+// --- local ---
 import InvoiceCommonDetails from './InvoiceCommonDetails';
-import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
-import { groupAttachmentsByRow } from './normalizeAttachment';
-import { checkForConfirmation } from '../../utils/other-text';
 import LogTimeline from './LogTimeline';
+import { groupAttachmentsByRow } from './normalizeAttachment';
+import PreviewInvoiceAttachments from './PreviewInvoiceAttachments';
+import panelStyles from './VoucherDetailsPanels.module.css';
 
 export default function ViewPostedUnPostedInvoiceDetails({
   closebtn = () => {},
@@ -34,6 +44,12 @@ export default function ViewPostedUnPostedInvoiceDetails({
   const { Pending, Approved } = ActionTypeNames;
   const voucherStatus = voucherInfo?.status;
   const transNo = voucherInfo?.documentNumber;
+  const requisitionNo = voucherInfo?.requisitionNo;
+
+  const requisitionAttachments = useMemo(
+    () => (attachmentFiles ?? []).filter((file) => !file?.transactionNo),
+    [attachmentFiles]
+  );
 
   // add transaction success function
   const onSuccess = (message) => {
@@ -120,23 +136,38 @@ export default function ViewPostedUnPostedInvoiceDetails({
           // transactionMasterId={transactionMasterId}
         />
 
-        {/* `attachmentFiles` is the requisition-sourced list; the regular
-            voucher attachments are row-wise and come from the same details
-            array this view already renders. */}
+        <div className={panelStyles.panels}>
+          <PreviewInvoiceAttachments
+            hideDeleteBtn={true}
+            title="Voucher Attachments"
+            groups={groupAttachmentsByRow(cModuleWiseTransactionDetails)}
+          />
 
-        {/* <PreviewInvoiceAttachments
-          hideDeleteBtn={true}
-          title="Requisition Attachments"
-          files={attachmentFiles}
-        /> */}
+          <PreviewInvoiceAttachments
+            hideDeleteBtn
+            title={
+              requisitionNo
+                ? `Requisition Attachments - ${requisitionNo}`
+                : 'Requisition Attachments'
+            }
+            files={requisitionAttachments}
+            fileBaseUrl={REQUISITION_BASE_URL}
+            axiosInstance={requisitionAPI}
+          />
 
-        <PreviewInvoiceAttachments
-          hideDeleteBtn={true}
-          title="Voucher Attachments"
-          groups={groupAttachmentsByRow(cModuleWiseTransactionDetails)}
-        />
+          {showActivityLog && (
+            <LogTimeline
+              direction="vertical"
+              url={
+                transNo
+                  ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
+                  : null
+              }
+            />
+          )}
+        </div>
 
-        <div className="d-flex justify-content-center gap-2 my-2">
+        <div className="d-flex justify-content-center gap-2 mt-2">
           {/* Maker: Post only when Approved */}
           {tabKey !== 'postedTab' && showPostBtn && (
             <form onSubmit={handleSubmit(_handlePostTransaction)}>
@@ -150,10 +181,10 @@ export default function ViewPostedUnPostedInvoiceDetails({
           {tabKey !== 'postedTab' && isChecker && (
             <>
               {voucherStatus === Pending && onApprove && (
-                  <Button variant="success" onClick={onApprove}>
-                    Approve
-                  </Button>
-                )}
+                <Button variant="success" onClick={onApprove}>
+                  Approve
+                </Button>
+              )}
               {(voucherStatus === Pending || voucherStatus === Approved) &&
                 onReject && (
                   <Button variant="danger" onClick={onReject}>
@@ -164,7 +195,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           )}
         </div>
 
-        <div className="text-center my-2">
+        <div className="text-center">
           {tabKey === 'postedTab' && !disabledNarration && (
             <form onSubmit={handleSubmit(onSubmit)}>
               <Button type="submit" variant="primary" className="mt-2">
@@ -173,17 +204,6 @@ export default function ViewPostedUnPostedInvoiceDetails({
             </form>
           )}
         </div>
-
-        {showActivityLog && (
-          <LogTimeline
-            direction="vertical"
-            url={
-              transNo
-                ? `${API.GetTransactionLog}?PageNumber=1&PageSize=200&transNo=${transNo}`
-                : null
-            }
-          />
-        )}
       </div>
     </div>
   );

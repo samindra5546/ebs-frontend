@@ -142,7 +142,8 @@ export function buildVoucherSections({
   bankDropOptions,
   branchDropOptions,
   dimensionFields,
-  templateDropOptions
+  templateDropOptions,
+  requisitionOptions
 }) {
   const generalSection = [
     {
@@ -170,11 +171,22 @@ export function buildVoucherSections({
           floatingLabel: true
         },
         {
+          label: 'Requisition',
+          name: 'requisitionId',
+          type: 'searchableDropdown',
+          options: requisitionOptions,
+          dataLabel: 'name',
+          dataValue: 'id',
+          required: false,
+          isClearable: true,
+          floatingLabel: true
+        },
+        {
           label: 'Particular',
           name: 'genParticular',
           type: 'htmlTextarea',
           placeholder: 'Enter Particular',
-          rows: 1,
+          rows: 2,
           required: true,
           floatingLabel: true
         }
