@@ -93,6 +93,19 @@ const LOCKED_LENGTHS = {
 // own 4-digit minimum is the only lower bound.
 const TOTAL_LENGTH_MAX = 22;
 
+// A segment longer than this is not previewed: rendering that many
+// placeholder zeros overflows the page (and a mistyped huge length would make
+// `'0'.repeat()` build an enormous string). Such a length is already invalid
+// against the total-length limit, so nothing useful is lost.
+const PREVIEW_MAX_SEGMENT_LENGTH = 100;
+
+// Character count of the voucher number for these rows, computed from the
+// lengths alone - same value as the rendered preview's length, without
+// building the string.
+const getVoucherNumberLength = (includedRows) =>
+  includedRows.reduce((sum, row) => sum + getEffectiveLength(row), 0) +
+  Math.max(includedRows.length - 1, 0);
+
 // Largest Sequence Number the total can hold:
 //   22 - (lengths of the other included segments) - separators
 // Hyphens sit only BETWEEN segments, so N segments carry N-1 of them. A
@@ -252,6 +265,30 @@ const VoucherNumberFormat = () => {
   // and drag-reorder - `replace()` (used by both reorder and cancel) updates
   // this too, since it's the same underlying RHF store.
   const watchedSegments = useWatch({ control, name: 'segments' }) ?? [];
+  // Unticking Date Format clears its picked format and length, so re-ticking
+  // starts from "nothing selected" instead of resurrecting the old pick.
+  // Edit mode only - view mode must keep showing what was saved.
+  const dateFormatIndex = watchedSegments.findIndex(
+    (row) => row?.id === FINANCIAL_YEAR_ID
+  );
+  const isDateFormatEnabled = !!watchedSegments[dateFormatIndex]?.enabled;
+  const hasDateFormatValue =
+    !!watchedSegments[dateFormatIndex]?.format ||
+    !!Number(watchedSegments[dateFormatIndex]?.length);
+  useEffect(() => {
+    if (effectiveViewMode || dateFormatIndex < 0) return;
+    if (!isDateFormatEnabled && hasDateFormatValue) {
+      setValue(`segments.${dateFormatIndex}.format`, '', { shouldDirty: true });
+      setValue(`segments.${dateFormatIndex}.length`, 0, { shouldDirty: true });
+    }
+  }, [
+    effectiveViewMode,
+    dateFormatIndex,
+    isDateFormatEnabled,
+    hasDateFormatValue,
+    setValue
+  ]);
+
   const includedSegments = watchedSegments.filter(
     (row) => row?.enabled && (isMultiBranch || row?.id !== BRANCH_CODE_ID)
   );
@@ -259,7 +296,12 @@ const VoucherNumberFormat = () => {
   // preview string itself, hyphens included - not just a sum of segment
   // lengths, so it matches what the real voucher number will look like.
   const maxSequenceLength = getMaxSequenceLength(includedSegments);
-  const derivedPreview = includedSegments.map(getPreviewSegmentText).join('-');
+  const isPreviewSuppressed = includedSegments.some(
+    (row) => getEffectiveLength(row) > PREVIEW_MAX_SEGMENT_LENGTH
+  );
+  const derivedPreview = isPreviewSuppressed
+    ? ''
+    : includedSegments.map(getPreviewSegmentText).join('-');
   // View mode shows the backend's own saved preview verbatim; edit mode
   // shows the live, re-derived one so it reacts to in-progress changes.
   const voucherPreview =
@@ -271,7 +313,9 @@ const VoucherNumberFormat = () => {
   const totalLength =
     effectiveViewMode && savedLength != null
       ? savedLength
-      : voucherPreview.length;
+      : isPreviewSuppressed
+        ? getVoucherNumberLength(includedSegments)
+        : voucherPreview.length;
   const isTotalLengthInvalid = totalLength > TOTAL_LENGTH_MAX;
 
   // The sequence's max depends on OTHER rows, so RHF would not re-run its
@@ -563,7 +607,7 @@ const VoucherNumberFormat = () => {
                   />
                   {item.id === SEQUENCE_NUMBER_ID && (
                     <div className="text-muted small mt-1">
-                      Max {Math.max(maxSequenceLength, 0)}
+                      Max = {Math.max(maxSequenceLength, 0)}
                     </div>
                   )}
                   {fieldState.error && (
