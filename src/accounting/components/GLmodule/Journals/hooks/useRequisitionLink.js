@@ -6,8 +6,23 @@ import { useWatch } from 'react-hook-form';
 import { API as ReqAPI } from '@requisition/api/endpoints';
 import RequisitionUseGet from '@requisition/hooks/useGet';
 
-export default function useRequisitionLink({ control }) {
+export default function useRequisitionLink({
+  control,
+  savedRequisitionNo = null,
+  savedVoucherAttachments = []
+}) {
   const selectedCode = useWatch({ control, name: 'requisitionId' });
+
+  const savedRequisitionAttachments = useMemo(
+    () =>
+      (savedVoucherAttachments ?? []).filter((file) => !file?.transactionNo),
+    [savedVoucherAttachments]
+  );
+
+  const canReuseSaved =
+    !!savedRequisitionNo &&
+    selectedCode === savedRequisitionNo &&
+    Array.isArray(savedVoucherAttachments);
 
   const { data: requisitionList } = RequisitionUseGet({
     apiEndpoint: ReqAPI.GET_REQUISITION_DROPDOWN__URL
@@ -35,12 +50,14 @@ export default function useRequisitionLink({ control }) {
   const { data: attachmentResponse, isFetching: attachmentsLoading } =
     RequisitionUseGet({
       apiEndpoint: `${ReqAPI.GET_ATTACHMENT_BY_ID}/${selectedRequisitionId}`,
-      isEnable: Boolean(selectedRequisitionId)
+      isEnable: Boolean(selectedRequisitionId) && !canReuseSaved
     });
 
-  const requisitionAttachments = selectedRequisitionId
-    ? (attachmentResponse?.data ?? [])
-    : [];
+  const requisitionAttachments = canReuseSaved
+    ? savedRequisitionAttachments
+    : selectedRequisitionId
+      ? (attachmentResponse?.data ?? [])
+      : [];
 
   return { requisitionOptions, requisitionAttachments, attachmentsLoading };
 }

@@ -314,7 +314,11 @@ const Journals = ({
   });
 
   const { requisitionOptions, requisitionAttachments } = useRequisitionLink({
-    control
+    control,
+    savedRequisitionNo: hasInvoiceId ? invoiceEditData?.requisitionNo : null,
+    savedVoucherAttachments: hasInvoiceId
+      ? invoiceEditData?.voucherAttachments
+      : undefined
   });
 
   // #endregion
