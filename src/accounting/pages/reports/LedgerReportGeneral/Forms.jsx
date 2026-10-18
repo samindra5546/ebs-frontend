@@ -8,14 +8,17 @@ import {
   AccordionItem,
   Button,
   Col,
+  Form,
   Row
 } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonInputFields, {
+  CustomFieldLayout
+} from '@accounting/components/common/CommonInputFields';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import {
@@ -35,6 +38,32 @@ import { getActiveBranch } from '@/utilities/localStorage';
 // --- local ---
 import useBranches from '../useBranches';
 import styles from './Forms.module.css';
+
+const ToggleRadioField = ({ field, control, errors }) => (
+  <CustomFieldLayout
+    name={field?.name}
+    label={field?.label}
+    labelCol={field?.labelCol}
+    errors={errors}
+    noBottomMargin>
+    <Controller
+      name={field?.name}
+      control={control}
+      render={({ field: { value, onChange } }) => (
+        <div className="d-flex gap-3 flex-wrap radio-option-group">
+          <Form.Check
+            id={`${field?.name}-true`}
+            type="radio"
+            label={field?.text}
+            checked={value === true}
+            onClick={() => onChange(value !== true)}
+            onChange={() => {}}
+          />
+        </div>
+      )}
+    />
+  </CustomFieldLayout>
+);
 
 const Forms = ({
   sections,
@@ -132,7 +161,8 @@ const Forms = ({
   } = useForm({
     resolver: yupResolver(validationSchema),
     defaultValues: {
-      isWithRectifyingEntries: false
+      isWithRectifyingEntries: false,
+      isWithUnposted: false
     }
   });
 
@@ -446,6 +476,7 @@ const Forms = ({
       // reconGlIds: data?.reconGlIds?.map((item) => item?.value),
       oppositeAccountId:
         data?.oppositeAccountId?.value ?? data?.oppositeAccountId,
+      isWithUnposted: data?.isWithUnposted || null,
       filteringAccountType: currentType
     };
 
@@ -558,6 +589,18 @@ const Forms = ({
                   return field;
                 })
                 ?.map((field) => {
+                  if (field?.type === 'toggleRadio') {
+                    return (
+                      <div key={field?.name} className={styles.spanTwoColumns}>
+                        <ToggleRadioField
+                          field={field}
+                          control={control}
+                          errors={errors}
+                        />
+                      </div>
+                    );
+                  }
+
                   const inputField = (
                     <CommonInputFields
                       key={field?.name}

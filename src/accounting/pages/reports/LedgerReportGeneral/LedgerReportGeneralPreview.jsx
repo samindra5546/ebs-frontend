@@ -250,7 +250,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           accountType: null,
           narration: '',
           dimensionItem: '',
-          isWithRectifyingEntries: false
+          isWithRectifyingEntries: false,
+          isWithUnposted: null
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
