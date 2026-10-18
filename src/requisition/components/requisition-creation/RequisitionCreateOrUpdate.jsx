@@ -310,6 +310,8 @@ export default function RequisitionCreateOrUpdate({
       ? {
           partnerType: toPositiveIntOrNull(data?.partnerType),
           partnerId: data?.partnerId,
+          // Optional Purchase Reference; null when none is chosen.
+          requisitionRefId: data?.requisitionRefId || null,
           ...(isAdvanceRequisitionType(
             requisitionTypeOptions,
             data?.requisitionType

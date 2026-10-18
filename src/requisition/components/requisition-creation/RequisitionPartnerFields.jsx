@@ -18,6 +18,9 @@ import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useGET from '@accounting/hooks/use-get.hook';
 import { reconGlTypes } from '@accounting/utils/constants';
 
+// Module-level so the query key keeps a stable identity across renders.
+const PURCHASE_REFERENCE_PARAMS = { requisitionType: 1 };
+
 /**
  * Partner Type + Partner, shown only while the selected requisition type is an
  * "Advance" one.
@@ -95,6 +98,18 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
     [advancePurposeRes]
   );
 
+  // Purchase Reference: approved requisitions of the Purchase type
+  // (`requisitionType` = 1 is the backend's id for Purchase).
+  const { data: purchaseRefRes } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
+    queryParams: PURCHASE_REFERENCE_PARAMS,
+    isEnable: isPartnerType
+  });
+  const purchaseRefOptions = useMemo(
+    () => purchaseRefRes?.data ?? [],
+    [purchaseRefRes]
+  );
+
   // Label only - `partnerType` / `partnerId` and the payload are untouched. The
   // Partner label is the chosen Partner Type's own name, except Vendor, which
   // reads "Supplier"; nothing chosen yet keeps the generic "Partner".
@@ -110,6 +125,40 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
 
   return (
     <>
+     <div className="col-xs-12 col-lg-6">
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          type="searchableDropdown"
+          name="requisitionRefId"
+          label="Purchase Reference"
+          placeholder="Select Purchase Reference"
+          options={purchaseRefOptions}
+          labelKey="name"
+          valueKey="id"
+          isClearable
+        />
+      </div>
+        {isAdvance && (
+        <div className="col-xs-12 col-lg-6">
+          <CommonInputFields
+            control={control}
+            errors={errors}
+            type="searchableDropdown"
+            name="advancePurposeId"
+            label="Advance Purpose"
+            placeholder="Select Advance Purpose"
+            options={advancePurposeOptions}
+            labelKey="name"
+            valueKey="id"
+            // Not required for now (no options until the endpoint is set).
+            // When it becomes mandatory: add `required` here and an
+            // `advancePurposeId` rule to the schema's advance-partner-required
+            // test.
+            isClearable
+          />
+        </div>
+      )}
       <div className="col-xs-12 col-lg-6">
         <CommonInputFields
           control={control}
@@ -146,26 +195,9 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
         />
       </div>
 
-      {isAdvance && (
-        <div className="col-xs-12 col-lg-6">
-          <CommonInputFields
-            control={control}
-            errors={errors}
-            type="searchableDropdown"
-            name="advancePurposeId"
-            label="Advance Purpose"
-            placeholder="Select Advance Purpose"
-            options={advancePurposeOptions}
-            labelKey="name"
-            valueKey="id"
-            // Not required for now (no options until the endpoint is set).
-            // When it becomes mandatory: add `required` here and an
-            // `advancePurposeId` rule to the schema's advance-partner-required
-            // test.
-            isClearable
-          />
-        </div>
-      )}
+     
+
+    
     </>
   );
 });
