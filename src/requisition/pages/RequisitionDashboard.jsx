@@ -537,9 +537,15 @@ function RequisitionDashboard() {
       render: (value) => value || '-'
     },
     {
-      label: 'Partner',
+      label: 'Partner Name',
       className: '',
       key: 'partnerName',
+      render: (value) => value || '-'
+    },
+    {
+      label: 'Purchase Reference',
+      className: '',
+      key: 'requisitionRefName',
       render: (value) => value || '-'
     },
     {
