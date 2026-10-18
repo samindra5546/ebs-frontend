@@ -27,8 +27,7 @@ export default function useRequisitionLink({ control }) {
   const selectedRequisitionId = useMemo(
     () =>
       selectedCode
-        ? requisitionList?.data?.find((item) => item?.code === selectedCode)
-            ?.id
+        ? requisitionList?.data?.find((item) => item?.code === selectedCode)?.id
         : null,
     [requisitionList, selectedCode]
   );

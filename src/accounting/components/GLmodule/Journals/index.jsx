@@ -588,17 +588,6 @@ const Journals = ({
                 </div>
               )}
 
-              {section?.name === 'generalInfo' &&
-                requisitionAttachments.length > 0 && (
-                  <PreviewInvoiceAttachments
-                    title="Requisition Attachments"
-                    files={requisitionAttachments}
-                    fileBaseUrl={REQUISITION_BASE_URL}
-                    axiosInstance={requisitionAPI}
-                    hideDeleteBtn
-                  />
-                )}
-
               {/* {section?.name === 'templateSelection' && (
                 <TemplateSelect
                   section={section}
@@ -668,6 +657,18 @@ const Journals = ({
               )}
             </fieldset>
           ))}
+
+        {requisitionAttachments.length > 0 && (
+          <div style={{ padding: '0.25rem', marginBottom: '0.25rem' }}>
+            <PreviewInvoiceAttachments
+              title="Requisition Attachments"
+              files={requisitionAttachments}
+              fileBaseUrl={REQUISITION_BASE_URL}
+              axiosInstance={requisitionAPI}
+              hideDeleteBtn
+            />
+          </div>
+        )}
 
         <FormActions
           watch={watch}
