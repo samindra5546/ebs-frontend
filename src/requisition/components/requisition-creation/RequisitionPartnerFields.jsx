@@ -7,7 +7,9 @@ import { API as REQUISITION_API } from '@requisition/api/endpoints';
 import useRequisitionGET from '@requisition/hooks/useGet';
 import {
   isAdvanceRequisitionType,
+  isPartnerRequisitionType,
   mapPartnerOption,
+  getPartnerLabel,
   hasPartnerDropdown,
   PARTNER_DROPDOWN
 } from '@requisition/utils/requisitionPartner';
@@ -15,6 +17,10 @@ import {
 // --- other modules ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useGET from '@accounting/hooks/use-get.hook';
+import { reconGlTypes } from '@accounting/utils/constants';
+
+// Module-level so the query key keeps a stable identity across renders.
+const PURCHASE_REFERENCE_PARAMS = { requisitionType: 1 };
 
 /**
  * Partner Type + Partner, shown only while the selected requisition type is an
@@ -42,17 +48,23 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
   const partnerType = useWatch({ control, name: 'partnerType' });
   const { errors } = useFormState({
     control,
-    name: ['partnerType', 'partnerId']
+    name: ['partnerType', 'partnerId', 'advancePurposeId']
   });
 
+  // Payment For + Partner belong to Advance AND Payment requisitions; Advance
+  // Purpose is Advance-only.
   const isAdvance = isAdvanceRequisitionType(requisitionTypes, requisitionType);
+  const isPartnerType = isPartnerRequisitionType(
+    requisitionTypes,
+    requisitionType
+  );
 
   // Partner Types come from the REQUISITION service
   // (api/Requisition/DropdownForPartnerTypes); the partner list below still
   // loads from the accounting service.
   const { data: partnerTypeRes } = useRequisitionGET({
     apiEndpoint: REQUISITION_API.GET_PARTNER_TYPE_DROPDOWN__URL,
-    isEnable: isAdvance
+    isEnable: isPartnerType
   });
   const partnerTypeOptions = useMemo(
     () =>
@@ -66,25 +78,90 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
   const { data: partnerRes } = useGET(
     partnerSource?.endpoint,
     partnerSource?.params,
-    isAdvance && Boolean(partnerSource)
+    isPartnerType && Boolean(partnerSource)
   );
   const partnerOptions = useMemo(
     () => (partnerRes?.data ?? []).map(mapPartnerOption),
     [partnerRes]
   );
 
-  if (!isAdvance) return null;
+  // Advance Purpose comes from the requisition service. The endpoint is empty
+  // until the backend route exists; while it is, nothing is requested and the
+  // dropdown simply has no options.
+  const advancePurposeEndpoint =
+    REQUISITION_API.GET_ADVANCE_PURPOSE_DROPDOWN__URL;
+  const { data: advancePurposeRes } = useRequisitionGET({
+    apiEndpoint: advancePurposeEndpoint,
+    isEnable: isAdvance && Boolean(advancePurposeEndpoint)
+  });
+  const advancePurposeOptions = useMemo(
+    () => advancePurposeRes?.data ?? [],
+    [advancePurposeRes]
+  );
+
+  // Purchase Reference: approved requisitions of the Purchase type
+  // (`requisitionType` = 1 is the backend's id for Purchase).
+  const { data: purchaseRefRes } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
+    queryParams: PURCHASE_REFERENCE_PARAMS,
+    isEnable: isPartnerType
+  });
+  const purchaseRefOptions = useMemo(
+    () => purchaseRefRes?.data ?? [],
+    [purchaseRefRes]
+  );
+
+  // Label only - `partnerType` / `partnerId` and the payload are untouched. The
+  // Partner label is the chosen Partner Type's own name, except Vendor, which
+  // reads "Supplier"; nothing chosen yet keeps the generic "Partner".
+  const partnerLabel = getPartnerLabel(partnerTypeOptions, partnerType);
+
+  if (!isPartnerType) return null;
 
   return (
     <>
+     <div className="col-xs-12 col-lg-6">
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          type="searchableDropdown"
+          name="requisitionRefId"
+          label="Purchase Reference"
+          placeholder="Select Purchase Reference"
+          options={purchaseRefOptions}
+          labelKey="name"
+          valueKey="id"
+          isClearable
+        />
+      </div>
+        {isAdvance && (
+        <div className="col-xs-12 col-lg-6">
+          <CommonInputFields
+            control={control}
+            errors={errors}
+            type="searchableDropdown"
+            name="advancePurposeId"
+            label="Advance Purpose"
+            placeholder="Select Advance Purpose"
+            options={advancePurposeOptions}
+            labelKey="name"
+            valueKey="id"
+            // Not required for now (no options until the endpoint is set).
+            // When it becomes mandatory: add `required` here and an
+            // `advancePurposeId` rule to the schema's advance-partner-required
+            // test.
+            isClearable
+          />
+        </div>
+      )}
       <div className="col-xs-12 col-lg-6">
         <CommonInputFields
           control={control}
           errors={errors}
           type="searchableDropdown"
           name="partnerType"
-          label="Partner Type"
-          placeholder="Select Partner Type"
+          label="Payment For"
+          placeholder="Select Payment For"
           options={partnerTypeOptions}
           labelKey="name"
           valueKey="id"
@@ -102,8 +179,8 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
           errors={errors}
           type="searchableDropdown"
           name="partnerId"
-          label="Partner"
-          placeholder="Select Partner"
+          label={partnerLabel}
+          placeholder={`Select ${partnerLabel}`}
           options={partnerOptions}
           labelKey="name"
           valueKey="id"
@@ -112,6 +189,10 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
           disabled={!partnerSource}
         />
       </div>
+
+     
+
+    
     </>
   );
 });

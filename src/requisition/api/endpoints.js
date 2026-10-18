@@ -22,6 +22,13 @@ export const API = {
   // -- requisition --
   GET_REQUISITION_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForRequisitionTypes`,
   GET_PARTNER_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForPartnerTypes`,
+  // Advance Purpose dropdown ({ id, name } rows). Empty until the backend
+  // route exists: while it is empty the dropdown makes no request and lists no
+  // options. Set the URL here and it fills in, nothing else to change.
+  GET_ADVANCE_PURPOSE_DROPDOWN__URL: '',
+  // Approved requisitions to reference (Purchase Reference); send
+  // `requisitionType` as the query param.
+  GET_APPROVED_REQUISITION_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForApprovedRequisition`,
   GET_REQUISITION_PRIORITY_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForPriority`,
   GET_REQUISITION_REPORT: `${REQUISITION__BASE_API_URL}/RequisitionReport`,
 

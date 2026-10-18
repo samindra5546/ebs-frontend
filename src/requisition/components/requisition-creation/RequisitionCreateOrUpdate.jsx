@@ -9,7 +9,10 @@ import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
-import { isAdvanceRequisitionType } from '@requisition/utils/requisitionPartner';
+import {
+  isAdvanceRequisitionType,
+  isPartnerRequisitionType
+} from '@requisition/utils/requisitionPartner';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
 import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
 
@@ -168,6 +171,13 @@ export default function RequisitionCreateOrUpdate({
     (field) => field?.name === 'requisitionType'
   )?.options;
 
+  // Same query as RequisitionPartnerFields (shared React Query key, one
+  // request); here only so the schema's "<Partner> is required" message can use
+  // the same dynamic label as the field.
+  const { data: partnerTypeRes } = useGET({
+    apiEndpoint: API.GET_PARTNER_TYPE_DROPDOWN__URL
+  });
+
   // form hook
   const {
     register,
@@ -180,7 +190,10 @@ export default function RequisitionCreateOrUpdate({
     // Form CONTEXT, not a resolver option: @hookform/resolvers overwrites a
     // resolver-level `context` with this one. RHF re-reads it on every render,
     // so it is current once the types finish loading.
-    context: { requisitionTypes: requisitionTypeOptions },
+    context: {
+      requisitionTypes: requisitionTypeOptions,
+      partnerTypes: partnerTypeRes?.data
+    },
     defaultValues: isEditing
       ? _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
@@ -294,16 +307,27 @@ export default function RequisitionCreateOrUpdate({
     const _requisitionDetails =
       requisitionDetails?.length > 0 ? requisitionDetails : null;
 
-    // Partner fields belong to "Advance" requisitions only. For any other type
-    // the keys are omitted entirely, so their payload is exactly what it was -
-    // and a partner picked and then abandoned by switching type is never sent.
-    const partnerPayload = isAdvanceRequisitionType(
+    // Payment For (`partnerType`) + Partner belong to "Advance" and "Payment"
+    // requisitions. For any other type the keys are omitted entirely, so their
+    // payload is exactly what it was - and a partner picked and then abandoned
+    // by switching type is never sent.
+    // `advancePurposeId` is Advance-only, and optional: the key is left out
+    // when no purpose is chosen, rather than sent as null / ''.
+    const partnerPayload = isPartnerRequisitionType(
       requisitionTypeOptions,
       data?.requisitionType
     )
       ? {
           partnerType: toPositiveIntOrNull(data?.partnerType),
-          partnerId: data?.partnerId
+          partnerId: data?.partnerId,
+          // Optional Purchase Reference; null when none is chosen.
+          requisitionRefId: data?.requisitionRefId || null,
+          ...(isAdvanceRequisitionType(
+            requisitionTypeOptions,
+            data?.requisitionType
+          ) && data?.advancePurposeId
+            ? { advancePurposeId: data.advancePurposeId }
+            : {})
         }
       : {};
 
