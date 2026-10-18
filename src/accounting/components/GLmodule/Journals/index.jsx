@@ -26,6 +26,7 @@ import BankChequeSection from './components/BankChequeSection';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
+import TemplateSelect from './components/TemplateSelect';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 import { buildVoucherSections } from './config/voucherSections';
 import useDimensionsField from './hooks/useDimensionsField';
@@ -592,14 +593,14 @@ const Journals = ({
                 </div>
               )}
 
-              {/* {section?.name === 'templateSelection' && (
+              {section?.name === 'templateSelection' && (
                 <TemplateSelect
                   section={section}
                   control={control}
                   errors={errors}
                   handleTemplateChange={handleTemplateChange}
                 />
-              )} */}
+              )}
 
               {section?.name === 'journalDetails' && (
                 <EntryTable
