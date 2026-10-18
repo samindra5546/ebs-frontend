@@ -2,10 +2,10 @@
 import * as yup from 'yup';
 
 // --- @requisition module ---
-import { isPartnerRequisitionType } from '@requisition/utils/requisitionPartner';
-
-// --- other modules ---
-import { reconGlTypes } from '@accounting/utils/constants';
+import {
+  getPartnerLabel,
+  isPartnerRequisitionType
+} from '@requisition/utils/requisitionPartner';
 
 const notifySchema = yup.object().shape({
   value: yup.string().required('Notify email is required')
@@ -95,10 +95,10 @@ export const RequisitionCreateSchema = RequisitionSchema.shape({
     // Messages follow the on-screen labels (Partner Type reads "Payment For";
     // the Partner field reads "Supplier" for a Vendor). Labels only - the field
     // names and payload keys are unchanged.
-    const partnerLabel =
-      parseInt(values?.partnerType) === reconGlTypes.Vendor
-        ? 'Supplier'
-        : 'Partner';
+    const partnerLabel = getPartnerLabel(
+      this.options?.context?.partnerTypes,
+      values?.partnerType
+    );
 
     const errors = [];
     if (!values?.partnerType) {

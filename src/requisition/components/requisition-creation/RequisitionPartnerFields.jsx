@@ -9,6 +9,7 @@ import {
   isAdvanceRequisitionType,
   isPartnerRequisitionType,
   mapPartnerOption,
+  getPartnerLabel,
   hasPartnerDropdown,
   PARTNER_DROPDOWN
 } from '@requisition/utils/requisitionPartner';
@@ -113,13 +114,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
   // Label only - `partnerType` / `partnerId` and the payload are untouched. The
   // Partner label is the chosen Partner Type's own name, except Vendor, which
   // reads "Supplier"; nothing chosen yet keeps the generic "Partner".
-  const selectedPartnerTypeName = partnerTypeOptions.find(
-    (option) => String(option?.id) === String(partnerType)
-  )?.name;
-  const partnerLabel =
-    parseInt(partnerType) === reconGlTypes.Vendor
-      ? 'Supplier'
-      : (selectedPartnerTypeName ?? 'Partner');
+  const partnerLabel = getPartnerLabel(partnerTypeOptions, partnerType);
 
   if (!isPartnerType) return null;
 

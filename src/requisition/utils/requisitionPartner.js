@@ -97,3 +97,16 @@ export const mapPartnerOption = (item) => ({
   code: item?.code,
   name: item?.code ? `${item?.name} (${item?.code})` : item?.name
 });
+
+/**
+ * Label of the Partner field: the chosen Partner Type's own name, except Vendor,
+ * which reads "Supplier"; nothing chosen yet keeps the generic "Partner". Shared
+ * by the field and its "<label> is required" message so they cannot disagree.
+ */
+export const getPartnerLabel = (partnerTypeOptions, partnerType) => {
+  if (parseInt(partnerType) === reconGlTypes.Vendor) return 'Supplier';
+  const name = partnerTypeOptions?.find(
+    (option) => String(option?.id) === String(partnerType)
+  )?.name;
+  return name ?? 'Partner';
+};

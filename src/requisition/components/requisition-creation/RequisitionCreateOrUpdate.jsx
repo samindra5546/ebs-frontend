@@ -171,6 +171,13 @@ export default function RequisitionCreateOrUpdate({
     (field) => field?.name === 'requisitionType'
   )?.options;
 
+  // Same query as RequisitionPartnerFields (shared React Query key, one
+  // request); here only so the schema's "<Partner> is required" message can use
+  // the same dynamic label as the field.
+  const { data: partnerTypeRes } = useGET({
+    apiEndpoint: API.GET_PARTNER_TYPE_DROPDOWN__URL
+  });
+
   // form hook
   const {
     register,
@@ -183,7 +190,10 @@ export default function RequisitionCreateOrUpdate({
     // Form CONTEXT, not a resolver option: @hookform/resolvers overwrites a
     // resolver-level `context` with this one. RHF re-reads it on every render,
     // so it is current once the types finish loading.
-    context: { requisitionTypes: requisitionTypeOptions },
+    context: {
+      requisitionTypes: requisitionTypeOptions,
+      partnerTypes: partnerTypeRes?.data
+    },
     defaultValues: isEditing
       ? _requisitionData?.requisitionDetails?.length > 0
         ? _requisitionData
