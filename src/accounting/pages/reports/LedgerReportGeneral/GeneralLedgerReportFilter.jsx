@@ -209,7 +209,8 @@ const GeneralLedgerReportFilter = ({
           chartOfAccountName: initialFiltering?.chartOfAccountName ?? null,
           dateFilter: initialFiltering?.dateFilter ?? '',
           voucherCategoryId: initialFiltering?.voucherCategoryId ?? null,
-          referenceCode: initialFiltering?.referenceCode ?? null
+          referenceCode: initialFiltering?.referenceCode ?? null,
+          isWithUnposted: initialFiltering?.isWithUnposted ?? false
         }
       }
     ],
@@ -428,6 +429,21 @@ const GeneralLedgerReportFilter = ({
     ]
   };
 
+  const glOtherInformationSection = {
+    ...otherInformationSection,
+    fields: [
+      ...otherInformationSection.fields,
+      {
+        label: 'Unposted Entries',
+        name: 'isWithUnposted',
+        type: 'toggleRadio',
+        text: 'With Unposted Entries',
+        spanTwoColumns: true,
+        labelCol: 2
+      }
+    ]
+  };
+
   return (
     <div className="mt-1">
       <Tabs
@@ -444,7 +460,7 @@ const GeneralLedgerReportFilter = ({
           title={accountTypeMap?.get(postingKeyTypes?.GL)?.tabTitle}>
           <Forms
             key={currentType + '-' + documentTypesList.length}
-            sections={[glSection, dateRangeSection, otherInformationSection]}
+            sections={[glSection, dateRangeSection, glOtherInformationSection]}
             setFields={setFields}
             currentType={currentType}
             accountTypeList={accountTypeList}
