@@ -275,6 +275,11 @@ const VoucherNumberFormat = () => {
   const hasDateFormatValue =
     !!watchedSegments[dateFormatIndex]?.format ||
     !!Number(watchedSegments[dateFormatIndex]?.length);
+  // Ticked Date Format needs a picked format; unticked, it is not required.
+  const isDateFormatMissing =
+    !effectiveViewMode &&
+    isDateFormatEnabled &&
+    !watchedSegments[dateFormatIndex]?.format;
   useEffect(() => {
     if (effectiveViewMode || dateFormatIndex < 0) return;
     if (!isDateFormatEnabled && hasDateFormatValue) {
@@ -485,6 +490,11 @@ const VoucherNumberFormat = () => {
                   }
                   noBottomMargin
                 />
+                {isFinancialYearIncluded && !watchedSegments[index]?.format && (
+                  <div className="text-danger small mt-1">
+                    Date format is required
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -542,6 +552,15 @@ const VoucherNumberFormat = () => {
             control={control}
             rules={{
               validate: (value) => {
+                // The format dropdown has no `rules` support, so its
+                // "required when ticked" check lives on this always-registered
+                // sibling field - it still blocks submit like any other rule.
+                if (isFinancialYear) {
+                  const row = getValues(`segments.${index}`);
+                  return row?.enabled && !row?.format
+                    ? 'Date format is required'
+                    : true;
+                }
                 if (!isEditableLength) return true;
                 if (value === '' || value === null || value === undefined) {
                   return 'Length is required';
@@ -730,7 +749,9 @@ const VoucherNumberFormat = () => {
                   <Button
                     type="submit"
                     variant="success"
-                    disabled={isSaving || isTotalLengthInvalid}>
+                    disabled={
+                      isSaving || isTotalLengthInvalid || isDateFormatMissing
+                    }>
                     {savedSegments?.length > 0 ? 'Update' : 'Save'}
                   </Button>
                 </div>
