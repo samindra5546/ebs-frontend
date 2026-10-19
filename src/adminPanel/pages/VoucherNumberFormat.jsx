@@ -70,15 +70,16 @@ const LABELS_BY_ID = {
   [BRANCH_CODE_ID]: 'Branch Code'
 };
 
-// Per-segment length bounds. Sequence Number is the only segment with a
-// fixed business-required range (4-6 digits) - everything else just needs a
-// positive length.
-const LENGTH_CONSTRAINTS = {
-  [SEQUENCE_NUMBER_ID]: { min: 4, max: 6 }
-};
+// Per-segment length bounds. Sequence Number has a fixed minimum of 4 digits;
+// its maximum is not a constant - it is whatever room the other included
+// segments leave in the total (see getMaxSequenceLength). Everything else
+// just needs a positive length.
+const SEQUENCE_MIN_LENGTH = 4;
 
-const getLengthBounds = (id) =>
-  LENGTH_CONSTRAINTS[id] ?? { min: 1, max: undefined };
+const getLengthBounds = (id, maxSequenceLength) =>
+  id === SEQUENCE_NUMBER_ID
+    ? { min: SEQUENCE_MIN_LENGTH, max: maxSequenceLength }
+    : { min: 1, max: undefined };
 
 // Voucher Type and Branch Code are always fixed-width codes - their length
 // is never user-editable, in view mode or edit mode.
@@ -87,11 +88,40 @@ const LOCKED_LENGTHS = {
   [BRANCH_CODE_ID]: 3
 };
 
-// The whole voucher number (all enabled segments concatenated) has to stay
-// within a sane range - short enough to be readable, long enough to be
-// meaningfully unique.
-const TOTAL_LENGTH_MIN = 7;
+// The whole voucher number (all enabled segments concatenated) must not be
+// longer than this. There is deliberately no minimum - the Sequence Number's
+// own 4-digit minimum is the only lower bound.
 const TOTAL_LENGTH_MAX = 22;
+
+// A segment longer than this is not previewed: rendering that many
+// placeholder zeros overflows the page (and a mistyped huge length would make
+// `'0'.repeat()` build an enormous string). Such a length is already invalid
+// against the total-length limit, so nothing useful is lost.
+const PREVIEW_MAX_SEGMENT_LENGTH = 100;
+
+// Character count of the voucher number for these rows, computed from the
+// lengths alone - same value as the rendered preview's length, without
+// building the string.
+const getVoucherNumberLength = (includedRows) =>
+  includedRows.reduce((sum, row) => sum + getEffectiveLength(row), 0) +
+  Math.max(includedRows.length - 1, 0);
+
+// Largest Sequence Number the total can hold:
+//   22 - (lengths of the other included segments) - separators
+// Hyphens sit only BETWEEN segments, so N segments carry N-1 of them. A
+// segment that is unticked, hidden, or has no length yet counts as 0 and adds
+// no separator.
+const getMaxSequenceLength = (includedRows) => {
+  const others = includedRows.filter(
+    (row) => row?.id !== SEQUENCE_NUMBER_ID && getEffectiveLength(row) > 0
+  );
+  const othersLength = others.reduce(
+    (sum, row) => sum + getEffectiveLength(row),
+    0
+  );
+  // others.length separators = (others + the sequence) - 1
+  return TOTAL_LENGTH_MAX - othersLength - others.length;
+};
 
 // A row's real length isn't always `row.length` as typed - locked segments
 
@@ -196,11 +226,12 @@ const VoucherNumberFormat = () => {
     [savedSegments]
   );
 
-  const { control, handleSubmit, getValues, setValue, reset } = useForm({
-    mode: 'onChange',
-    defaultValues: { segments: DEFAULT_SEGMENTS },
-    values: savedFormValues
-  });
+  const { control, handleSubmit, getValues, setValue, reset, trigger } =
+    useForm({
+      mode: 'onChange',
+      defaultValues: { segments: DEFAULT_SEGMENTS },
+      values: savedFormValues
+    });
 
   const { fields, replace } = useFieldArray({
     control,
@@ -234,13 +265,48 @@ const VoucherNumberFormat = () => {
   // and drag-reorder - `replace()` (used by both reorder and cancel) updates
   // this too, since it's the same underlying RHF store.
   const watchedSegments = useWatch({ control, name: 'segments' }) ?? [];
+  // Unticking Date Format clears its picked format and length, so re-ticking
+  // starts from "nothing selected" instead of resurrecting the old pick.
+  // Edit mode only - view mode must keep showing what was saved.
+  const dateFormatIndex = watchedSegments.findIndex(
+    (row) => row?.id === FINANCIAL_YEAR_ID
+  );
+  const isDateFormatEnabled = !!watchedSegments[dateFormatIndex]?.enabled;
+  const hasDateFormatValue =
+    !!watchedSegments[dateFormatIndex]?.format ||
+    !!Number(watchedSegments[dateFormatIndex]?.length);
+  // Ticked Date Format needs a picked format; unticked, it is not required.
+  const isDateFormatMissing =
+    !effectiveViewMode &&
+    isDateFormatEnabled &&
+    !watchedSegments[dateFormatIndex]?.format;
+  useEffect(() => {
+    if (effectiveViewMode || dateFormatIndex < 0) return;
+    if (!isDateFormatEnabled && hasDateFormatValue) {
+      setValue(`segments.${dateFormatIndex}.format`, '', { shouldDirty: true });
+      setValue(`segments.${dateFormatIndex}.length`, 0, { shouldDirty: true });
+    }
+  }, [
+    effectiveViewMode,
+    dateFormatIndex,
+    isDateFormatEnabled,
+    hasDateFormatValue,
+    setValue
+  ]);
+
   const includedSegments = watchedSegments.filter(
     (row) => row?.enabled && (isMultiBranch || row?.id !== BRANCH_CODE_ID)
   );
   // Total is the ACTUAL voucher number's character count - the rendered
   // preview string itself, hyphens included - not just a sum of segment
   // lengths, so it matches what the real voucher number will look like.
-  const derivedPreview = includedSegments.map(getPreviewSegmentText).join('-');
+  const maxSequenceLength = getMaxSequenceLength(includedSegments);
+  const isPreviewSuppressed = includedSegments.some(
+    (row) => getEffectiveLength(row) > PREVIEW_MAX_SEGMENT_LENGTH
+  );
+  const derivedPreview = isPreviewSuppressed
+    ? ''
+    : includedSegments.map(getPreviewSegmentText).join('-');
   // View mode shows the backend's own saved preview verbatim; edit mode
   // shows the live, re-derived one so it reacts to in-progress changes.
   const voucherPreview =
@@ -252,9 +318,21 @@ const VoucherNumberFormat = () => {
   const totalLength =
     effectiveViewMode && savedLength != null
       ? savedLength
-      : voucherPreview.length;
-  const isTotalLengthInvalid =
-    totalLength < TOTAL_LENGTH_MIN || totalLength > TOTAL_LENGTH_MAX;
+      : isPreviewSuppressed
+        ? getVoucherNumberLength(includedSegments)
+        : voucherPreview.length;
+  const isTotalLengthInvalid = totalLength > TOTAL_LENGTH_MAX;
+
+  // The sequence's max depends on OTHER rows, so RHF would not re-run its
+  // validate on its own when one of them changes - re-check it whenever the
+  // cap moves while editing.
+  useEffect(() => {
+    if (effectiveViewMode) return;
+    const sequenceIndex = getValues('segments')?.findIndex(
+      (row) => row?.id === SEQUENCE_NUMBER_ID
+    );
+    if (sequenceIndex >= 0) trigger(`segments.${sequenceIndex}.length`);
+  }, [maxSequenceLength, effectiveViewMode, getValues, trigger]);
 
   const onSuccess = (message) => {
     notifySuccess(message);
@@ -314,12 +392,9 @@ const VoucherNumberFormat = () => {
       .map(getPreviewSegmentText)
       .join('-');
 
-    if (
-      submitPreview.length < TOTAL_LENGTH_MIN ||
-      submitPreview.length > TOTAL_LENGTH_MAX
-    ) {
+    if (submitPreview.length > TOTAL_LENGTH_MAX) {
       notifyError(
-        `Total length of the voucher number must be between ${TOTAL_LENGTH_MIN} and ${TOTAL_LENGTH_MAX} (currently ${submitPreview.length}).`
+        `Total length of the voucher number cannot be more than ${TOTAL_LENGTH_MAX} (currently ${submitPreview.length}).`
       );
       return;
     }
@@ -415,6 +490,11 @@ const VoucherNumberFormat = () => {
                   }
                   noBottomMargin
                 />
+                {isFinancialYearIncluded && !watchedSegments[index]?.format && (
+                  <div className="text-danger small mt-1">
+                    Date format is required
+                  </div>
+                )}
               </div>
             </div>
           );
@@ -453,7 +533,7 @@ const VoucherNumberFormat = () => {
         const isFinancialYear = item.id === FINANCIAL_YEAR_ID;
         const isEditableLength =
           !isLocked && !isFinancialYear && !effectiveViewMode;
-        const { min, max } = getLengthBounds(item.id);
+        const { min, max } = getLengthBounds(item.id, maxSequenceLength);
 
         // Every row's length shares ONE array-index-keyed RHF path
         // (`segments.<index>.length`), and rows swap which index they sit at
@@ -472,12 +552,24 @@ const VoucherNumberFormat = () => {
             control={control}
             rules={{
               validate: (value) => {
+                // The format dropdown has no `rules` support, so its
+                // "required when ticked" check lives on this always-registered
+                // sibling field - it still blocks submit like any other rule.
+                if (isFinancialYear) {
+                  const row = getValues(`segments.${index}`);
+                  return row?.enabled && !row?.format
+                    ? 'Date format is required'
+                    : true;
+                }
                 if (!isEditableLength) return true;
                 if (value === '' || value === null || value === undefined) {
                   return 'Length is required';
                 }
                 const numeric = Number(value);
                 if (Number.isNaN(numeric)) return 'Length must be a number';
+                if (max != null && max < min) {
+                  return `No room for a ${min}-digit sequence - shorten the other segments`;
+                }
                 if (numeric < min || (max != null && numeric > max)) {
                   return max != null
                     ? `Value must be ${min}-${max}`
@@ -504,7 +596,9 @@ const VoucherNumberFormat = () => {
                   <input
                     type="number"
                     className="form-control form-control-sm text-center fs-5"
-                    value={field.value ?? ''}
+                    // Blank until a format is picked, then the picked format's
+                    // own length - never the stored default (2).
+                    value={watchedSegments[index]?.format?.length || ''}
                     placeholder="-"
                     disabled
                     readOnly
@@ -530,6 +624,11 @@ const VoucherNumberFormat = () => {
                     }}
                     onBlur={field.onBlur}
                   />
+                  {item.id === SEQUENCE_NUMBER_ID && (
+                    <div className="text-muted small mt-1">
+                      Max = {Math.max(maxSequenceLength, 0)}
+                    </div>
+                  )}
                   {fieldState.error && (
                     <div className="text-danger small mt-1">
                       {fieldState.error.message}
@@ -629,8 +728,7 @@ const VoucherNumberFormat = () => {
                   <span>(with separators)</span>
                   {isTotalLengthInvalid && (
                     <div className="text-danger small">
-                      Total length must be between {TOTAL_LENGTH_MIN} and{' '}
-                      {TOTAL_LENGTH_MAX}.
+                      Total length cannot be more than {TOTAL_LENGTH_MAX}.
                     </div>
                   )}
                 </div>
@@ -651,7 +749,9 @@ const VoucherNumberFormat = () => {
                   <Button
                     type="submit"
                     variant="success"
-                    disabled={isSaving || isTotalLengthInvalid}>
+                    disabled={
+                      isSaving || isTotalLengthInvalid || isDateFormatMissing
+                    }>
                     {savedSegments?.length > 0 ? 'Update' : 'Save'}
                   </Button>
                 </div>
