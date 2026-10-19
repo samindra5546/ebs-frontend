@@ -2,7 +2,11 @@
 import * as yup from 'yup';
 
 // --- @requisition module ---
-import { isAdvanceRequisitionType } from '@requisition/utils/requisitionPartner';
+import {
+  getPartnerLabel,
+  isAdvanceRequisitionType,
+  isPartnerRequisitionType
+} from '@requisition/utils/requisitionPartner';
 
 const notifySchema = yup.object().shape({
   value: yup.string().required('Notify email is required')
@@ -75,8 +79,10 @@ const RequisitionSchema = yup.object({
 export const RequisitionCreateSchema = RequisitionSchema.shape({
   requisitionDetails: yup.array().of(requisitionDetailsSchema)
 }).test({
-  // Partner Type + Partner are required only for an "Advance" requisition.
-  // Object-level test (it reads requisitionType AND both partner fields) that
+  // Payment For (partnerType) + Partner are required for "Advance" and
+  // "Payment" requisitions; Advance Purpose is required for "Advance" only (the
+  // only type that shows it).
+  // Object-level test (it reads requisitionType AND the partner fields) that
   // raises one error PER field, so each message prints under its own dropdown
   // and clears natively when the field is filled. The type NAMES arrive as RHF
   // form `context` (`requisitionTypes`); with no context it fails open.
@@ -84,22 +90,45 @@ export const RequisitionCreateSchema = RequisitionSchema.shape({
   test: function (values) {
     const requisitionTypes = this.options?.context?.requisitionTypes;
     if (!requisitionTypes) return true;
-    if (!isAdvanceRequisitionType(requisitionTypes, values?.requisitionType)) {
+    if (!isPartnerRequisitionType(requisitionTypes, values?.requisitionType)) {
       return true;
     }
+
+    // Messages follow the on-screen labels (Partner Type reads "Payment For";
+    // the Partner field reads "Supplier" for a Vendor). Labels only - the field
+    // names and payload keys are unchanged.
+    const partnerLabel = getPartnerLabel(
+      this.options?.context?.partnerTypes,
+      values?.partnerType
+    );
 
     const errors = [];
     if (!values?.partnerType) {
       errors.push(
         this.createError({
           path: 'partnerType',
-          message: 'Partner Type is required'
+          message: 'Payment For is required'
         })
       );
     }
     if (!values?.partnerId) {
       errors.push(
-        this.createError({ path: 'partnerId', message: 'Partner is required' })
+        this.createError({
+          path: 'partnerId',
+          message: `${partnerLabel} is required`
+        })
+      );
+    }
+
+    if (
+      isAdvanceRequisitionType(requisitionTypes, values?.requisitionType) &&
+      !values?.advancePurpose
+    ) {
+      errors.push(
+        this.createError({
+          path: 'advancePurpose',
+          message: 'Advance Purpose is required'
+        })
       );
     }
 

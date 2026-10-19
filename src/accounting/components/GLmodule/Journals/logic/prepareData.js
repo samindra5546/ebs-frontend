@@ -1,6 +1,21 @@
 // --- @accounting module ---
 import { reconGlTypes } from '@accounting/utils/constants';
 
+const PARTY_FIELD_BY_RECON_TYPE = {
+  [reconGlTypes.Vendor]: 'supplierId',
+  [reconGlTypes.Customer]: 'customerId',
+  [reconGlTypes.Bank]: 'bankAccountId',
+  [reconGlTypes.Employee]: 'employeeId',
+  [reconGlTypes.Feeder]: 'feederId'
+};
+
+// A row loaded from a saved template still carries the party id it was saved
+// with. Changing the row to another party type only writes the NEW id field, so
+// the old one has to be cleared or both are sent (e.g. employeeId + supplierId).
+const clearedPartyIds = Object.fromEntries(
+  Object.values(PARTY_FIELD_BY_RECON_TYPE).map((field) => [field, null])
+);
+
 /**
  * Normalises the form data for template save/update.
  *
@@ -17,17 +32,13 @@ export const prepareData = (formData) => {
   const detailsArr = data?.transactionDetailsGlobals?.map((row) => {
     if (row?.isReconGL) {
       const scbID = row?.scbId;
-      const updatedRow = { ...row, chartofAccountId: null };
-
-      const fieldMap = {
-        [reconGlTypes.Vendor]: 'supplierId',
-        [reconGlTypes.Customer]: 'customerId',
-        [reconGlTypes.Bank]: 'bankAccountId',
-        [reconGlTypes.Employee]: 'employeeId',
-        [reconGlTypes.Feeder]: 'feederId'
+      const updatedRow = {
+        ...row,
+        ...clearedPartyIds,
+        chartofAccountId: null
       };
 
-      const targetField = fieldMap[row.reconGlFor];
+      const targetField = PARTY_FIELD_BY_RECON_TYPE[row.reconGlFor];
       if (targetField) {
         updatedRow[targetField] = scbID;
       }
@@ -37,6 +48,7 @@ export const prepareData = (formData) => {
 
     return {
       ...row,
+      ...clearedPartyIds,
       reconGlId: null
     };
   });

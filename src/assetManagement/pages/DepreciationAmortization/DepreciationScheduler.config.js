@@ -133,6 +133,11 @@ export const getRunHistorySearchFields = () => [
 const dash = (value) =>
   value === null || value === undefined || value === '' ? '-' : value;
 
+const formatRate = (value) =>
+  value === null || value === undefined || value === ''
+    ? '-'
+    : Number(value).toFixed(2);
+
 export const RUN_HISTORY_HIDDEN_COLUMNS = [
   'assetDepreciationCode',
   'statusName'
@@ -169,6 +174,13 @@ export const getRunHistoryColumns = ({ page, size }) => [
   },
   { header: 'Method', accessorKey: 'methodLabel' },
   {
+    header: 'Depreciation Rate',
+    id: 'depreciationRate',
+    accessorFn: (row) => Number(row?.depreciationRate) || 0,
+    cell: ({ row }) => formatRate(row.original?.depreciationRate),
+    meta: { align: 'center' }
+  },
+  {
     header: 'Assets Processed',
     id: 'assetsProcessed',
     accessorFn: (row) => Number(row?.assetsProcessed) || 0,
@@ -194,6 +206,7 @@ export const runHistoryExportColumns = (item) => ({
   Period: item?.periodLabel,
   'Run Date/Time': formatDateWithTime12H(item?.runStartedAt),
   Method: item?.methodLabel,
+  'Depreciation Rate (%)': formatRate(item?.depreciationRate),
   'Assets Processed': item?.assetsProcessed,
   'Total Depreciation': item?.totalDepreciation
 });

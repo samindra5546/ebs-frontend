@@ -1,10 +1,13 @@
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { journalDetailSingleRow } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { API } from '@/accounting/api/endpoints';
-import useGET from '@/accounting/hooks/use-get.hook';
-import usePost from '@/accounting/hooks/use-post.hook';
-import usePut from '@/accounting/hooks/use-put.hook';
-import accountingAxiosInstance from '@/accounting/utils/accountingAxiosInstance';
-import { journalDetailSingleRow } from '@/accounting/components/GLmodule/Helpers365/initialConfiguration';
+
+// --- local ---
 import { checkCrDrAmount } from '../logic/checkCrDrAmount';
 import { prepareData } from '../logic/prepareData';
 
@@ -57,7 +60,12 @@ export default function useVoucherTemplates({
             ? item?.reconGlId
             : item?.chartofAccountId;
         const scbId =
-          item?.supplierId ?? item?.customerId ?? item?.bankAccountId ?? null;
+          item?.supplierId ??
+          item?.customerId ??
+          item?.bankAccountId ??
+          item?.employeeId ??
+          item?.feederId ??
+          null;
 
         return {
           ...item,
@@ -149,6 +157,8 @@ export default function useVoucherTemplates({
         customerId,
         supplierId,
         bankAccountId,
+        employeeId,
+        feederId,
         serialNo,
         accParticular,
         drAmount,
@@ -160,6 +170,8 @@ export default function useVoucherTemplates({
         customerId: customerId || null,
         supplierId: supplierId || null,
         bankAccountId: bankAccountId || null,
+        employeeId: employeeId || null,
+        feederId: feederId || null,
         serialNo,
         accParticular,
         drCrAmount: checkCrDrAmount({ drAmount, crAmount })
@@ -198,6 +210,8 @@ export default function useVoucherTemplates({
         customerId,
         supplierId,
         bankAccountId,
+        employeeId,
+        feederId,
         serialNo,
         accParticular,
 
@@ -210,6 +224,8 @@ export default function useVoucherTemplates({
         customerId: customerId || null,
         supplierId: supplierId || null,
         bankAccountId: bankAccountId || null,
+        employeeId: employeeId || null,
+        feederId: feederId || null,
         serialNo,
         accParticular,
         drCrAmount: checkCrDrAmount({ drAmount, crAmount })

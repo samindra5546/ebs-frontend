@@ -51,6 +51,17 @@ const headings = [
 //   { label: 'Approval Status', className: 'w-33', key: 'approverStatusName' }
 // ];
 
+// Header fields the approver sees read-only, besides `formFields`.
+const APPROVAL_EXTRA_FIELDS = [
+  { name: 'partnerTypeName', label: 'Payment For' },
+  { name: 'partnerName', label: 'Partner' },
+  { name: 'requisitionRefName', label: 'Purchase Reference' },
+  { name: 'advancePurposeName', label: 'Advance Purpose' }
+];
+
+const hasDisplayValue = (value) =>
+  value !== undefined && value !== null && String(value).trim() !== '';
+
 // main component
 export default function RequisitionApprovalCreate({
   formFields,
@@ -473,6 +484,26 @@ export default function RequisitionApprovalCreate({
                       />
                     )}
                   </div>
+                </div>
+              ))}
+
+              {/* Read-only, like every other field on this screen: shown only
+                  when the requisition has them (Payment For / Partner for
+                  Advance and Payment, Purchase Reference when linked, Advance
+                  Purpose for Advance). They read the display names the GET
+                  response already carries, so nothing is submitted for them. */}
+              {APPROVAL_EXTRA_FIELDS.filter(({ name }) =>
+                hasDisplayValue(requisitionData?.[name])
+              ).map(({ name, label }) => (
+                <div key={name} className="col-xs-12 col-lg-6">
+                  <CommonInputFields
+                    control={control}
+                    type="text"
+                    name={name}
+                    label={label}
+                    disabled
+                    errors={errors}
+                  />
                 </div>
               ))}
             </div>

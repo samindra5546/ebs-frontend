@@ -111,6 +111,20 @@ export default function RequisitionViewDetails({
           </Field>
         )}
 
+        {/* Only when the requisition is linked to a Purchase requisition. */}
+        {hasText(data?.requisitionRefName) && (
+          <Field label="Purchase Reference">
+            <Text value={data?.requisitionRefName} />
+          </Field>
+        )}
+
+        {/* Only "Advance" requisitions carry a purpose. */}
+        {hasText(data?.advancePurposeName) && (
+          <Field label="Advance Purpose">
+            <Text value={data?.advancePurposeName} />
+          </Field>
+        )}
+
         <hr className={styles.divider} />
 
         <Field label="Approver" full>
