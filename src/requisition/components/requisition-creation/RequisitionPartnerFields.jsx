@@ -142,9 +142,10 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
             options={advancePurposeOptions}
             labelKey="name"
             valueKey="id"
-            // Not required. When it becomes mandatory: add `required` here and
-            // an `advancePurpose` rule to the schema's advance-partner-required
-            // test.
+            // Required whenever it is shown (Advance only); the rule itself is
+            // the `advancePurpose` check in the schema's
+            // advance-partner-required test.
+            required
             isClearable
           />
         </div>
