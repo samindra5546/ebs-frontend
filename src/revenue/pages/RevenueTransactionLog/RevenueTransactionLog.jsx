@@ -171,10 +171,10 @@ function RevenueTransactionLog() {
   // Unauthorized page: without the menu it stays plain text.
   const canOpenBatchVouchers = isActionValidForUser(BATCH_VOUCHER_LIST_PATH);
 
-  // The batch list filters by batch code over the batch's own process date
+  // The batch list filters by batch code over the batch's own transaction date
   // (from = to), and its search runs on arrival.
   const openBatchVouchers = (item) => {
-    const day = formatDate(item?.processDate);
+    const day = formatDate(item?.transactionDate);
     navigateTo(BATCH_VOUCHER_LIST_PATH, {
       targetFilterKey: BATCH_VOUCHER_LIST_FILTER_KEY,
       targetFilters: { batchCode: item?.batchCode, fromDate: day, toDate: day },
@@ -213,11 +213,14 @@ function RevenueTransactionLog() {
       plainColumn('Process Date', 'processDate', {
         cell: ({ getValue }) => formatDateWithTime12H(getValue())
       }),
-      plainColumn('Failed Message', 'failedMessage', {
-        cell: ({ getValue }) => getValue() || '-'
+      plainColumn('Transaction Date', 'transactionDate', {
+        size: 110,
+        minSize: 110,
+        cell: ({ getValue }) =>
+          getValue() ? formatDateWithTime12H(getValue()) : '-'
       }),
       {
-        header: 'Download',
+        header: 'File Download',
         id: 'download',
         enableSorting: false,
         enableGlobalFilter: false,
@@ -227,6 +230,17 @@ function RevenueTransactionLog() {
             s3Path={row.original?.s3Path}
             fileName={row.original?.fileName}
           />
+        )
+      },
+      {
+        header: 'Error Log Download',
+        id: 'failedDownload',
+        enableSorting: false,
+        enableGlobalFilter: false,
+        enableColumnFilter: false,
+        // Disabled by the button itself while `errorFileS3Path` is null/empty.
+        cell: ({ row }) => (
+          <MultiFileDownloadButton s3Path={row.original?.errorFileS3Path} />
         )
       }
     ],
