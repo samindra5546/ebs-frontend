@@ -111,6 +111,13 @@ export default function RequisitionViewDetails({
           </Field>
         )}
 
+        {/* Only when the requisition is linked to a Purchase requisition. */}
+        {hasText(data?.requisitionRefName) && (
+          <Field label="Purchase Reference">
+            <Text value={data?.requisitionRefName} />
+          </Field>
+        )}
+
         <hr className={styles.divider} />
 
         <Field label="Approver" full>

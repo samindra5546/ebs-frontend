@@ -53,6 +53,77 @@ const getTotalAmount = (dataArr) =>
 const resolveCurrencyCode = (dataArr) =>
   dataArr?.totalAmountCurrency || getActiveBranch()?.currencyCode || '';
 
+const hasText = (value) =>
+  value !== undefined && value !== null && String(value).trim() !== '';
+
+// Partner Type / Partner (Advance & Payment) and Purchase Reference only
+// appear when the requisition has them, same as the View screen. Shared by the
+// single and the multi-requisition PDF so the two cannot drift.
+const buildPartnerAndReferenceRows = (dataArr) => [
+  ...(hasText(dataArr?.partnerTypeName) || hasText(dataArr?.partnerName)
+    ? [
+        [
+          {
+            text: `Partner Type`,
+            alignment: 'left',
+            colSpan: 2,
+            noWrap: true
+          },
+          {},
+          {
+            text: `${dataArr?.partnerTypeName ?? ''}`,
+            alignment: 'center',
+            colSpan: 4
+          },
+          {},
+          {},
+          {},
+          {
+            text: `Partner`,
+            alignment: 'left',
+            colSpan: 2
+          },
+          {},
+          {
+            text: `${dataArr?.partnerName ?? ''}`,
+            alignment: 'center',
+            colSpan: 4
+          },
+          {},
+          {},
+          {}
+        ]
+      ]
+    : []),
+  ...(hasText(dataArr?.requisitionRefName)
+    ? [
+        [
+          {
+            text: `Purchase Reference`,
+            alignment: 'left',
+            colSpan: 2,
+            noWrap: true
+          },
+          {},
+          {
+            text: `${dataArr?.requisitionRefName}`,
+            alignment: 'left',
+            colSpan: 10
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      ]
+    : []),
+];
+
 const getDefinition = (apiData) => {
   const dataArr = apiData ?? {};
 
@@ -499,6 +570,7 @@ const getDefinition = (apiData) => {
           {},
           {}
         ],
+        ...buildPartnerAndReferenceRows(dataArr),
         [
           {
             text: `Approver`,
@@ -1080,6 +1152,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               {},
               {}
             ],
+            ...buildPartnerAndReferenceRows(dataArr),
             [
               {
                 text: `Approver`,
