@@ -25,7 +25,7 @@ export default function useRequisitionLink({
     Array.isArray(savedVoucherAttachments);
 
   const { data: requisitionList } = RequisitionUseGet({
-    apiEndpoint: ReqAPI.GET_REQUISITION_DROPDOWN__URL
+    apiEndpoint: ReqAPI.GET_APPROVED_REQUISITION_DROPDOWN__URL
   });
 
   const requisitionOptions = useMemo(
