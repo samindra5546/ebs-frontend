@@ -96,25 +96,39 @@ export default function ColumnMapping({
       status: matchByColumn[h.header]?.status ?? 'NotMatch'
     }));
 
-    // A system header can have NO uploaded column at all (the file has fewer
-    // columns than the system expects), so it never shows up in
-    // `uploadedHeaders`. `headerMatches` has one entry per system header, so a
-    // row is added for each entry that carries no uploaded column. These rows
-    // are not editable - the file itself has to change (see `missingRows`).
+    // Fewer file columns than the system expects: the unmatched system headers
+    // (`headerMatches` entries with no uploaded column) get a row of their own
+    // saying the file has nothing for them. The reverse case - extra file
+    // columns the system does not know - is already an uploaded row with no
+    // system match and an empty select.
+    // Uploaded rows still without a system match can be mapped by hand to an
+    // unmatched system header (e.g. a renamed column), so that many of the
+    // unmatched system headers are NOT shown as missing; only the surplus is.
+    // Without this, the same system column appeared twice: once on the
+    // editable uploaded row and again on a disabled one.
+    const unmatchedUploadedCount = uploadedRows.filter(
+      (row) => row.systemOrder == null
+    ).length;
     const missingRows = (columnHeaderData?.headerMatches ?? [])
       .filter((m) => !m?.userUploadColumn)
+      .sort((x, y) => x.systemOrder - y.systemOrder)
+      .slice(unmatchedUploadedCount)
       .map((m) => ({
         id: `missing-${m.systemOrder}`,
         header: null,
         name: null,
         isMissing: true,
-        systemOrder: m.systemOrder ?? null,
+        // Deliberately blank: which system column is missing cannot be named
+        // when several are unmatched (the user may still map a file column to
+        // any of them), so the row shows no system column at all.
+        systemOrder: null,
         status: m.status ?? 'NotMatch'
       }));
 
     return [...uploadedRows, ...missingRows];
   }, [columnHeaderData, isMapped]);
 
+  // Rows whose system column has no uploaded column in the file at all.
   const missingRows = rows.filter((row) => row.isMissing);
 
   const [selected, setSelected] = useState(() =>
@@ -134,17 +148,11 @@ export default function ColumnMapping({
   );
 
   const handleSave = () => {
-    // A system column with no uploaded column at all: the file itself has to
-    // change, so say so in a toast and send nothing.
+    // A system column with no uploaded column at all: there is nothing to map,
+    // so the file itself has to change. Say so in a toast and send nothing.
     if (missingRows.length > 0) {
-      const names = missingRows
-        .map(
-          (row) => systemHeaders.find((s) => s.order === row.systemOrder)?.name
-        )
-        .filter(Boolean)
-        .join(', ');
       notifyError(
-        `Your file has no column for: ${names}. Add the missing column(s) to your file and upload it again.`
+        `Your file has ${missingRows.length} fewer column(s) than the system expects. Add the missing column(s) to your file and upload it again.`
       );
       return;
     }
@@ -183,7 +191,7 @@ export default function ColumnMapping({
       key: 'name',
       render: (value, row) =>
         row.isMissing ? (
-          <span className="text-muted">—</span>
+          <span className="text-muted fst-italic">Not in your file</span>
         ) : (
           <>
             {value} <span className="text-muted fs-12">({row.header})</span>
