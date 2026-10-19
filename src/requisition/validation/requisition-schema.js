@@ -4,6 +4,7 @@ import * as yup from 'yup';
 // --- @requisition module ---
 import {
   getPartnerLabel,
+  isAdvanceRequisitionType,
   isPartnerRequisitionType
 } from '@requisition/utils/requisitionPartner';
 
@@ -79,8 +80,9 @@ export const RequisitionCreateSchema = RequisitionSchema.shape({
   requisitionDetails: yup.array().of(requisitionDetailsSchema)
 }).test({
   // Payment For (partnerType) + Partner are required for "Advance" and
-  // "Payment" requisitions. Advance Purpose is not validated (optional).
-  // Object-level test (it reads requisitionType AND both partner fields) that
+  // "Payment" requisitions; Advance Purpose is required for "Advance" only (the
+  // only type that shows it).
+  // Object-level test (it reads requisitionType AND the partner fields) that
   // raises one error PER field, so each message prints under its own dropdown
   // and clears natively when the field is filled. The type NAMES arrive as RHF
   // form `context` (`requisitionTypes`); with no context it fails open.
@@ -114,6 +116,18 @@ export const RequisitionCreateSchema = RequisitionSchema.shape({
         this.createError({
           path: 'partnerId',
           message: `${partnerLabel} is required`
+        })
+      );
+    }
+
+    if (
+      isAdvanceRequisitionType(requisitionTypes, values?.requisitionType) &&
+      !values?.advancePurpose
+    ) {
+      errors.push(
+        this.createError({
+          path: 'advancePurpose',
+          message: 'Advance Purpose is required'
         })
       );
     }
