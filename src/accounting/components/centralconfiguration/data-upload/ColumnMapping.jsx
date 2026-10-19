@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { useMemo, useRef, useState } from 'react';
-import { Badge, Button } from 'react-bootstrap';
+import { Alert, Badge, Button } from 'react-bootstrap';
 import Select from 'react-select';
 
 // --- @accounting module ---
@@ -135,9 +135,30 @@ export default function ColumnMapping({
     Object.fromEntries(rows.map((row) => [row.id, row.systemOrder]))
   );
 
-  // Disabled for now: used with `isOptionDisabled` below to stop two file
-  // columns mapping to the same system column.
-  // const usedOrders = new Set(Object.values(selected).filter((o) => o != null));
+  // Used with `isOptionDisabled` below: a system column already picked on one
+  // row cannot be picked on another, so two file columns can never map to the
+  // same system column.
+  const usedOrders = new Set(
+    Object.values(selected).filter((order) => order != null)
+  );
+
+  // More file columns than the system uses (a saved mapping lists only what was
+  // mapped, so it is exempt).
+  const extraColumnCount = isMapped
+    ? 0
+    : Math.max(
+        (columnHeaderData?.uploadedHeaders?.length ?? 0) - systemHeaders.length,
+        0
+      );
+
+  // Fewer file columns than the system expects: nothing can be mapped to the
+  // surplus system columns, so the file has to change and Save stays disabled.
+  const missingColumnCount = isMapped
+    ? 0
+    : Math.max(
+        systemHeaders.length - (columnHeaderData?.uploadedHeaders?.length ?? 0),
+        0
+      );
 
   const { mutate: saveMapping, isLoading: isSaving } = usePost(
     API.SaveColumnMapping,
@@ -195,6 +216,14 @@ export default function ColumnMapping({
         ) : (
           <>
             {value} <span className="text-muted fs-12">({row.header})</span>
+            {/* Only when the file has more columns than the system uses: a
+                row still without a system column is one of the extras. It
+                follows the dropdown, so mapping it removes the tag. */}
+            {extraColumnCount > 0 && selected[row.id] == null && (
+              <Badge bg="secondary" className="ms-2 fw-normal">
+                Unmapped - will be ignored
+              </Badge>
+            )}
           </>
         )
     },
@@ -213,9 +242,9 @@ export default function ColumnMapping({
             value={value}
             getOptionLabel={(o) => o.name}
             getOptionValue={(o) => o.order}
-            // isOptionDisabled={(o) =>
-            //   usedOrders.has(o.order) && o.order !== value?.order
-            // }
+            isOptionDisabled={(o) =>
+              usedOrders.has(o.order) && o.order !== value?.order
+            }
             onChange={(o) =>
               setSelected((prev) => ({ ...prev, [row.id]: o?.order ?? null }))
             }
@@ -254,6 +283,29 @@ export default function ColumnMapping({
         <h4 className="card-title">Match Columns</h4>
       </div>
       <div className="card-body">
+        {missingColumnCount > 0 && (
+          <Alert variant="warning" data-testid="column-mapping-missing-warning">
+            Your file has {columnHeaderData.uploadedHeaders.length} columns, but
+            the system expects {systemHeaders.length}, so{' '}
+            <strong>
+              {missingColumnCount} column
+              {missingColumnCount > 1 ? 's are' : ' is'} missing
+            </strong>
+            . Add the expected column(s) to your file and upload it again.
+          </Alert>
+        )}
+        {extraColumnCount > 0 && (
+          <Alert variant="warning" data-testid="column-mapping-extra-warning">
+            Your file has {columnHeaderData.uploadedHeaders.length} columns, but
+            the system only uses {systemHeaders.length}, so{' '}
+            <strong>
+              {extraColumnCount} column{extraColumnCount > 1 ? 's are' : ' is'}{' '}
+              extra
+            </strong>
+            . Pick the system column for each one you want to import and leave
+            the rest unselected.
+          </Alert>
+        )}
         <CommonTable
           headings={headings}
           data={rows}
@@ -267,7 +319,7 @@ export default function ColumnMapping({
           <Button
             type="button"
             variant="success"
-            disabled={isSaving}
+            disabled={isSaving || missingColumnCount > 0}
             onClick={handleSave}>
             {isSaving ? 'Saving...' : 'Save'}
           </Button>
