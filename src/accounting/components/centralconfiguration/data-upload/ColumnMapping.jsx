@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { useMemo, useRef, useState } from 'react';
-import { Badge, Button } from 'react-bootstrap';
+import { Alert, Badge, Button } from 'react-bootstrap';
 import Select from 'react-select';
 
 // --- @accounting module ---
@@ -96,34 +96,69 @@ export default function ColumnMapping({
       status: matchByColumn[h.header]?.status ?? 'NotMatch'
     }));
 
-    // A system header can have NO uploaded column at all (the file has fewer
-    // columns than the system expects), so it never shows up in
-    // `uploadedHeaders`. `headerMatches` has one entry per system header, so a
-    // row is added for each entry that carries no uploaded column. These rows
-    // are not editable - the file itself has to change (see `missingRows`).
+    // Fewer file columns than the system expects: the unmatched system headers
+    // (`headerMatches` entries with no uploaded column) get a row of their own
+    // saying the file has nothing for them. The reverse case - extra file
+    // columns the system does not know - is already an uploaded row with no
+    // system match and an empty select.
+    // Uploaded rows still without a system match can be mapped by hand to an
+    // unmatched system header (e.g. a renamed column), so that many of the
+    // unmatched system headers are NOT shown as missing; only the surplus is.
+    // Without this, the same system column appeared twice: once on the
+    // editable uploaded row and again on a disabled one.
+    const unmatchedUploadedCount = uploadedRows.filter(
+      (row) => row.systemOrder == null
+    ).length;
     const missingRows = (columnHeaderData?.headerMatches ?? [])
       .filter((m) => !m?.userUploadColumn)
+      .sort((x, y) => x.systemOrder - y.systemOrder)
+      .slice(unmatchedUploadedCount)
       .map((m) => ({
         id: `missing-${m.systemOrder}`,
         header: null,
         name: null,
         isMissing: true,
-        systemOrder: m.systemOrder ?? null,
+        // Deliberately blank: which system column is missing cannot be named
+        // when several are unmatched (the user may still map a file column to
+        // any of them), so the row shows no system column at all.
+        systemOrder: null,
         status: m.status ?? 'NotMatch'
       }));
 
     return [...uploadedRows, ...missingRows];
   }, [columnHeaderData, isMapped]);
 
+  // Rows whose system column has no uploaded column in the file at all.
   const missingRows = rows.filter((row) => row.isMissing);
 
   const [selected, setSelected] = useState(() =>
     Object.fromEntries(rows.map((row) => [row.id, row.systemOrder]))
   );
 
-  // Disabled for now: used with `isOptionDisabled` below to stop two file
-  // columns mapping to the same system column.
-  // const usedOrders = new Set(Object.values(selected).filter((o) => o != null));
+  // Used with `isOptionDisabled` below: a system column already picked on one
+  // row cannot be picked on another, so two file columns can never map to the
+  // same system column.
+  const usedOrders = new Set(
+    Object.values(selected).filter((order) => order != null)
+  );
+
+  // More file columns than the system uses (a saved mapping lists only what was
+  // mapped, so it is exempt).
+  const extraColumnCount = isMapped
+    ? 0
+    : Math.max(
+        (columnHeaderData?.uploadedHeaders?.length ?? 0) - systemHeaders.length,
+        0
+      );
+
+  // Fewer file columns than the system expects: nothing can be mapped to the
+  // surplus system columns, so the file has to change and Save stays disabled.
+  const missingColumnCount = isMapped
+    ? 0
+    : Math.max(
+        systemHeaders.length - (columnHeaderData?.uploadedHeaders?.length ?? 0),
+        0
+      );
 
   const { mutate: saveMapping, isLoading: isSaving } = usePost(
     API.SaveColumnMapping,
@@ -134,17 +169,11 @@ export default function ColumnMapping({
   );
 
   const handleSave = () => {
-    // A system column with no uploaded column at all: the file itself has to
-    // change, so say so in a toast and send nothing.
+    // A system column with no uploaded column at all: there is nothing to map,
+    // so the file itself has to change. Say so in a toast and send nothing.
     if (missingRows.length > 0) {
-      const names = missingRows
-        .map(
-          (row) => systemHeaders.find((s) => s.order === row.systemOrder)?.name
-        )
-        .filter(Boolean)
-        .join(', ');
       notifyError(
-        `Your file has no column for: ${names}. Add the missing column(s) to your file and upload it again.`
+        `Your file has ${missingRows.length} fewer column(s) than the system expects. Add the missing column(s) to your file and upload it again.`
       );
       return;
     }
@@ -183,10 +212,18 @@ export default function ColumnMapping({
       key: 'name',
       render: (value, row) =>
         row.isMissing ? (
-          <span className="text-muted">—</span>
+          <span className="text-muted fst-italic">Not in your file</span>
         ) : (
           <>
             {value} <span className="text-muted fs-12">({row.header})</span>
+            {/* Only when the file has more columns than the system uses: a
+                row still without a system column is one of the extras. It
+                follows the dropdown, so mapping it removes the tag. */}
+            {extraColumnCount > 0 && selected[row.id] == null && (
+              <Badge bg="secondary" className="ms-2 fw-normal">
+                Unmapped - will be ignored
+              </Badge>
+            )}
           </>
         )
     },
@@ -205,9 +242,9 @@ export default function ColumnMapping({
             value={value}
             getOptionLabel={(o) => o.name}
             getOptionValue={(o) => o.order}
-            // isOptionDisabled={(o) =>
-            //   usedOrders.has(o.order) && o.order !== value?.order
-            // }
+            isOptionDisabled={(o) =>
+              usedOrders.has(o.order) && o.order !== value?.order
+            }
             onChange={(o) =>
               setSelected((prev) => ({ ...prev, [row.id]: o?.order ?? null }))
             }
@@ -246,6 +283,29 @@ export default function ColumnMapping({
         <h4 className="card-title">Match Columns</h4>
       </div>
       <div className="card-body">
+        {missingColumnCount > 0 && (
+          <Alert variant="warning" data-testid="column-mapping-missing-warning">
+            Your file has {columnHeaderData.uploadedHeaders.length} columns, but
+            the system expects {systemHeaders.length}, so{' '}
+            <strong>
+              {missingColumnCount} column
+              {missingColumnCount > 1 ? 's are' : ' is'} missing
+            </strong>
+            . Add the expected column(s) to your file and upload it again.
+          </Alert>
+        )}
+        {extraColumnCount > 0 && (
+          <Alert variant="warning" data-testid="column-mapping-extra-warning">
+            Your file has {columnHeaderData.uploadedHeaders.length} columns, but
+            the system only uses {systemHeaders.length}, so{' '}
+            <strong>
+              {extraColumnCount} column{extraColumnCount > 1 ? 's are' : ' is'}{' '}
+              extra
+            </strong>
+            . Pick the system column for each one you want to import and leave
+            the rest unselected.
+          </Alert>
+        )}
         <CommonTable
           headings={headings}
           data={rows}
@@ -259,7 +319,7 @@ export default function ColumnMapping({
           <Button
             type="button"
             variant="success"
-            disabled={isSaving}
+            disabled={isSaving || missingColumnCount > 0}
             onClick={handleSave}>
             {isSaving ? 'Saving...' : 'Save'}
           </Button>
