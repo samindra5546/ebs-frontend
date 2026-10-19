@@ -302,6 +302,10 @@ export default function RequisitionCreateOrUpdate({
       )
       ?.map((item) => ({
         ...item,
+        // The grouped Unit Price input keeps its value as a string in form
+        // state; the API wants a number. Number() keeps any decimals the field
+        // allows (up to 2) instead of cutting them off.
+        unitPrice: Number(item?.unitPrice),
         specification: item?.specification ?? ''
       }));
     const _requisitionDetails =
