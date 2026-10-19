@@ -122,6 +122,33 @@ const buildPartnerAndReferenceRows = (dataArr) => [
         ]
       ]
     : []),
+  ...(hasText(dataArr?.advancePurposeName)
+    ? [
+        [
+          {
+            text: `Advance Purpose`,
+            alignment: 'left',
+            colSpan: 2,
+            noWrap: true
+          },
+          {},
+          {
+            text: `${dataArr?.advancePurposeName}`,
+            alignment: 'left',
+            colSpan: 10
+          },
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {},
+          {}
+        ]
+      ]
+    : [])
 ];
 
 const getDefinition = (apiData) => {

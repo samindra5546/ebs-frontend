@@ -48,7 +48,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
   const partnerType = useWatch({ control, name: 'partnerType' });
   const { errors } = useFormState({
     control,
-    name: ['partnerType', 'partnerId', 'advancePurposeId']
+    name: ['partnerType', 'partnerId', 'advancePurpose']
   });
 
   // Payment For + Partner belong to Advance AND Payment requisitions; Advance
@@ -85,14 +85,10 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
     [partnerRes]
   );
 
-  // Advance Purpose comes from the requisition service. The endpoint is empty
-  // until the backend route exists; while it is, nothing is requested and the
-  // dropdown simply has no options.
-  const advancePurposeEndpoint =
-    REQUISITION_API.GET_ADVANCE_PURPOSE_DROPDOWN__URL;
+  // Advance Purpose comes from the requisition service (Advance only).
   const { data: advancePurposeRes } = useRequisitionGET({
-    apiEndpoint: advancePurposeEndpoint,
-    isEnable: isAdvance && Boolean(advancePurposeEndpoint)
+    apiEndpoint: REQUISITION_API.GET_ADVANCE_PURPOSE_DROPDOWN__URL,
+    isEnable: isAdvance
   });
   const advancePurposeOptions = useMemo(
     () => advancePurposeRes?.data ?? [],
@@ -140,15 +136,14 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
             control={control}
             errors={errors}
             type="searchableDropdown"
-            name="advancePurposeId"
+            name="advancePurpose"
             label="Advance Purpose"
             placeholder="Select Advance Purpose"
             options={advancePurposeOptions}
             labelKey="name"
             valueKey="id"
-            // Not required for now (no options until the endpoint is set).
-            // When it becomes mandatory: add `required` here and an
-            // `advancePurposeId` rule to the schema's advance-partner-required
+            // Not required. When it becomes mandatory: add `required` here and
+            // an `advancePurpose` rule to the schema's advance-partner-required
             // test.
             isClearable
           />

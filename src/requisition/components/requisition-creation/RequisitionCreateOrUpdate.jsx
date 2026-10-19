@@ -311,7 +311,7 @@ export default function RequisitionCreateOrUpdate({
     // requisitions. For any other type the keys are omitted entirely, so their
     // payload is exactly what it was - and a partner picked and then abandoned
     // by switching type is never sent.
-    // `advancePurposeId` is Advance-only, and optional: the key is left out
+    // `advancePurpose` (the picked id, a number) is Advance-only, and optional: the key is left out
     // when no purpose is chosen, rather than sent as null / ''.
     const partnerPayload = isPartnerRequisitionType(
       requisitionTypeOptions,
@@ -325,8 +325,8 @@ export default function RequisitionCreateOrUpdate({
           ...(isAdvanceRequisitionType(
             requisitionTypeOptions,
             data?.requisitionType
-          ) && data?.advancePurposeId
-            ? { advancePurposeId: data.advancePurposeId }
+          ) && data?.advancePurpose
+            ? { advancePurpose: toPositiveIntOrNull(data.advancePurpose) }
             : {})
         }
       : {};

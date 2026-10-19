@@ -118,6 +118,13 @@ export default function RequisitionViewDetails({
           </Field>
         )}
 
+        {/* Only "Advance" requisitions carry a purpose. */}
+        {hasText(data?.advancePurposeName) && (
+          <Field label="Advance Purpose">
+            <Text value={data?.advancePurposeName} />
+          </Field>
+        )}
+
         <hr className={styles.divider} />
 
         <Field label="Approver" full>

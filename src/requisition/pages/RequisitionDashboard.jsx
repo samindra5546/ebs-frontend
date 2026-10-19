@@ -548,6 +548,13 @@ function RequisitionDashboard() {
       key: 'requisitionRefName',
       render: (value) => value || '-'
     },
+    // Only "Advance" requisitions carry a purpose; every other row shows "-".
+    {
+      label: 'Advance Purpose',
+      className: '',
+      key: 'advancePurposeName',
+      render: (value) => value || '-'
+    },
     {
       label: 'Subject',
       className: '',
