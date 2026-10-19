@@ -41,6 +41,10 @@ const COLUMN_LABELS = { documentNumber: 'Voucher Number' };
 const BATCH_VOUCHER_LIST_PATH = '/batch-voucher-list';
 const BATCH_VOUCHER_LIST_FILTER_KEY = 'batchVoucherListFilter';
 
+// Table cells are nowrap, so a long file name or batch code would stretch its
+// column (and the table) past the card. These two wrap anywhere instead.
+const WRAP_CELL_STYLE = { whiteSpace: 'normal', overflowWrap: 'anywhere' };
+
 const columnLabel = (key) => COLUMN_LABELS[key] ?? humanize(key);
 
 const cellText = (value) =>
@@ -187,23 +191,29 @@ function RevenueTransactionLog() {
     () => [
       // Not in the response yet: shows "-" until the API sends `fileName`.
       plainColumn('File Name', 'fileName', {
-        cell: ({ getValue }) => getValue() || '-'
+        size: 140,
+        cell: ({ getValue }) => (
+          <span style={WRAP_CELL_STYLE}>{getValue() || '-'}</span>
+        )
       }),
       plainColumn('Batch Code', 'batchCode', {
+        size: 130,
         cell: ({ getValue, row }) =>
           canOpenBatchVouchers && getValue() ? (
             <button
               type="button"
-              className="btn btn-link p-0"
+              className="btn btn-link p-0 text-start"
+              style={WRAP_CELL_STYLE}
               onClick={() => openBatchVouchers(row.original)}>
               {getValue()}
             </button>
           ) : (
-            getValue()
+            <span style={WRAP_CELL_STYLE}>{getValue()}</span>
           )
       }),
-      plainColumn('Type', 'type'),
+      plainColumn('Type', 'type', { size: 90 }),
       plainColumn('Status', 'status', {
+        size: 100,
         cell: ({ getValue }) => (
           <StatusPill tone={importStatusTone(getValue())}>
             {getValue()}
@@ -211,17 +221,18 @@ function RevenueTransactionLog() {
         )
       }),
       plainColumn('Process Date', 'processDate', {
+        size: 150,
         cell: ({ getValue }) => formatDateWithTime12H(getValue())
       }),
       plainColumn('Transaction Date', 'transactionDate', {
-        size: 110,
-        minSize: 110,
+        size: 150,
         cell: ({ getValue }) =>
           getValue() ? formatDateWithTime12H(getValue()) : '-'
       }),
       {
         header: 'File Download',
         id: 'download',
+        size: 110,
         enableSorting: false,
         enableGlobalFilter: false,
         enableColumnFilter: false,
@@ -235,6 +246,7 @@ function RevenueTransactionLog() {
       {
         header: 'Error Log Download',
         id: 'failedDownload',
+        size: 140,
         enableSorting: false,
         enableGlobalFilter: false,
         enableColumnFilter: false,
