@@ -290,7 +290,7 @@ const VoucherCategory = () => {
       required: true
     },
     {
-      label: 'Voucher Type',
+      label: 'Voucher For',
       name: 'type',
       type: 'dropdown',
       options: postingKeyTypeOptions,
