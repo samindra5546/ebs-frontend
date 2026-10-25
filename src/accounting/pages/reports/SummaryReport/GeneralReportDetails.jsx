@@ -1,39 +1,47 @@
+// --- third-party packages ---
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import {
   Accordion,
   AccordionBody,
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
+import { BsFiletypePdf } from 'react-icons/bs';
+import { FaList, FaRegListAlt } from 'react-icons/fa';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useSearchParams } from 'react-router-dom';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import GeneralFilters from '@accounting/pages/reports/FilterComponents/GeneralFilters';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import {
   getFormattedFileName,
   isEmptyObject
 } from '@accounting/utils/commonFunc';
-import { API } from '@accounting/api/endpoints';
-import useGET from '@accounting/hooks/use-get.hook';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import { exportStyledXL } from '@accounting/utils/exportXL';
 import formatDate from '@accounting/utils/formatDate';
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import { BsFiletypePdf } from 'react-icons/bs';
-import { useSearchParams } from 'react-router-dom';
-import useReportNavigation from '@accounting/hooks/useReportNavigation';
-import usePost from '@accounting/hooks/use-post.hook';
 import amountFormatter from '@accounting/utils/other-text';
-import formatTransaction from '../transactionHelper';
-import { FaList, FaRegListAlt } from 'react-icons/fa';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
 } from '@accounting/utils/reportTheme';
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
-import { SiMicrosoftexcel } from 'react-icons/si';
-import DataTable from '@accounting/components/common/DataTable/DataTable';
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { exportStyledXL } from '@accounting/utils/exportXL';
+
+// --- other modules ---
 import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import formatTransaction from '../transactionHelper';
 
 const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
   const {
@@ -121,9 +129,6 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         filterSelectionLabel: 'Account',
         filterKey: 'bankLedgerFilter'
       },
-      // No `forwardPath`/`filterKey`: there is no Employee Ledger report, so
-      // the Ledger action stays hidden for this type (see actionIcons below).
-      // The Activity action does apply - it drills into Employee Activity.
       6: {
         dropDownListEndPoint: API.EMPLOYEE_DD,
         balancePath: '/employee-wise-balance',
@@ -131,10 +136,6 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
         filterSelectionLabel: 'Employees',
         balanceFilterKey: 'employeeWiseBalanceFilter'
       },
-      // Same shape as Employee: no Feeder Ledger report, so no
-      // `forwardPath`/`filterKey` and the Ledger action stays hidden. The
-      // Activity action is gated on `balancePath`, which now points at the
-      // Feeder Activity Report.
       7: {
         dropDownListEndPoint: API.FEEDER_DD,
         balancePath: '/feeder-wise-balance',
@@ -480,6 +481,14 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       customerName: item?.accountName,
       customerNumber: item?.accountNumber,
 
+      employeeId: item?.accountId,
+      employeeName: item?.accountName,
+      employeeNumber: item?.accountNumber,
+
+      feederId: item?.accountId,
+      feederName: item?.accountName,
+      feederNumber: item?.accountNumber,
+
       documentTypeIds: [],
       reconGlIds: [params?.reconGlId],
       fromDate: params?.fromDate,
@@ -540,9 +549,13 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
       handler: handleLedgerPageNavigation,
       bgColor: 'btn-success',
       tooltip: 'Ledger',
-      isShow: () => {
-        return parseInt(postingKeyType) === 1 || parseInt(postingKeyType) === 2;
-      }
+      isShow: () =>
+        [
+          postingKeyTypes.Vendor,
+          postingKeyTypes.Customer,
+          postingKeyTypes.Employee,
+          postingKeyTypes.Feeder
+        ].includes(parseInt(postingKeyType))
     },
     {
       icon: <FaRegListAlt color="white" size={14} />,
