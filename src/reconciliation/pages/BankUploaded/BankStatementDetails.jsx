@@ -273,14 +273,14 @@ const BankStatementDetails = () => {
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
         enableColumnFilter: false
       },
+      // {
+      //   header: 'Value Date',
+      //   accessorKey: 'valueDate',
+      //   cell: ({ getValue }) => dateFormatter(getValue()) || '',
+      //   enableColumnFilter: false
+      // },
       {
-        header: 'Value Date',
-        accessorKey: 'valueDate',
-        cell: ({ getValue }) => dateFormatter(getValue()) || '',
-        enableColumnFilter: false
-      },
-      {
-        header: 'Description',
+        header: 'Transaction ID / Reference',
         accessorKey: 'description',
         size: 320,
         filterFn: 'customFilter'
@@ -292,7 +292,7 @@ const BankStatementDetails = () => {
         filterFn: 'customFilter'
       },
       {
-        header: 'Reference',
+        header: 'Reference / Particular',
         accessorKey: 'reference',
         filterFn: 'customFilter'
       },
@@ -303,9 +303,9 @@ const BankStatementDetails = () => {
       },
       // Amounts arrive as STRINGS ("15800.00000"); amountFormatter parseFloats
       // them.
-      amountColumn('Debit', 'debitAmount'),
-      amountColumn('Credit', 'creditAmount'),
-      amountColumn('Running Balance', 'runningBalance')
+      amountColumn('Withdrawal (Dr.)', 'debitAmount'),
+      amountColumn('Deposit (Cr.)', 'creditAmount'),
+      // amountColumn('Running Balance', 'runningBalance')
     ],
     [page, size]
   );

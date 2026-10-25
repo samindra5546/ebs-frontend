@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { MdDelete, MdDownload, MdVisibility } from 'react-icons/md';
+import { MdCancel, MdDownload, MdVisibility } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
@@ -219,14 +219,14 @@ const BankUploaded = () => {
       // Balances arrive as STRINGS ("7762014.02000"); amountFormatter
       // parseFloats them.
       {
-        header: 'Opening Balance',
+        header: 'Statement Opening Balance',
         accessorKey: 'openingBalance',
         cell: ({ getValue }) => amountFormatter(getValue()),
         meta: { align: 'right' },
         enableColumnFilter: false
       },
       {
-        header: 'Closing Balance',
+        header: 'Statement Closing Balance',
         accessorKey: 'closingBalance',
         cell: ({ getValue }) => amountFormatter(getValue()),
         meta: { align: 'right' },
@@ -396,10 +396,10 @@ const BankUploaded = () => {
         item?.hasStoredFile === false || downloadingId === item?.id
     },
     {
-      icon: <MdDelete color="white" size={16} />,
+      icon: <MdCancel color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete',
+      tooltip: 'Cancel',
       componentCode: AccountingComponentCode.Delete,
       isShow: () => hasDeletePermission,
       // A statement a run still uses (cancelBlockedReason) - cancel the run
