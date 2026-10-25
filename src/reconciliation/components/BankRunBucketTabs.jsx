@@ -144,45 +144,100 @@ const OPTIONAL_LINE_COLUMNS = [
  * Resolution columns stay on both: they are empty only until a line is
  * resolved.
  */
-const BANK_STATEMENT_COLUMN_IDS = [
-  'rowOrder',
-  'bankTransactionDate',
-  'bankDescription',
-  'bankReference',
-  'bankChequeNumber',
-  'bankDebitAmount',
-  'bankCreditAmount',
-  'bankRunningBalance'
-];
-const MATCH_COLUMN_IDS = ['matchOriginName', 'mismatchReasonName'];
+/*
+ * The two findings tabs' entries below - and the two lists they used - are
+ * commented out 2026-10-25: FINDING_COLUMN_ORDER now names exactly which
+ * columns those tabs show (user), which leaves nothing here to exclude.
+ * Uncomment them together if that list goes.
+ *
+ * const BANK_STATEMENT_COLUMN_IDS = [
+ *   'rowOrder',
+ *   'bankTransactionDate',
+ *   'bankDescription',
+ *   'bankReference',
+ *   'bankChequeNumber',
+ *   'bankDebitAmount',
+ *   'bankCreditAmount',
+ *   'bankRunningBalance'
+ * ];
+ * const MATCH_COLUMN_IDS = ['matchOriginName', 'mismatchReasonName'];
+ */
 
 /**
  * `lineDate` is the GL-side tab's Date - the only date such a line has. Every
  * other tab dates a line by its statement row (`bankTransactionDate`).
  */
 const EXCLUDED_COLUMNS_BY_BUCKET = {
-  [BUCKET_CODE.BANK_SIDE_FINDING]: [
-    'glEntriesText',
-    ...MATCH_COLUMN_IDS,
-    'lineDate'
-  ],
-  [BUCKET_CODE.GL_SIDE_FINDING]: [
-    ...BANK_STATEMENT_COLUMN_IDS,
-    ...MATCH_COLUMN_IDS,
-    'createdVoucherNo'
-  ]
+  // Superseded by FINDING_COLUMN_ORDER, 2026-10-25 - see above.
+  // [BUCKET_CODE.BANK_SIDE_FINDING]: [
+  //   'glEntriesText',
+  //   ...MATCH_COLUMN_IDS,
+  //   'lineDate'
+  // ],
+  // [BUCKET_CODE.GL_SIDE_FINDING]: [
+  //   ...BANK_STATEMENT_COLUMN_IDS,
+  //   ...MATCH_COLUMN_IDS,
+  //   'createdVoucherNo'
+  // ]
   // Open Items tab commented out 2026-10-10 (user): the backend sends no bucket 6 for now.
   // // Open Items are GL-side lines that were marked (see OPEN_ITEMS_BUCKET).
   // [BUCKET_CODE.OPEN_ITEMS]: [...BANK_STATEMENT_COLUMN_IDS, ...MATCH_COLUMN_IDS]
 };
 // Voucher No. is the bank-side tab's: only CreateVouchers posts a voucher
 // from these tables (Awaiting's MarkAwaiting does not). Possible Matches is
-// the two findings tabs' (2026-10-12).
+// the two findings tabs' (2026-10-12), and so are the GL entries' own Debit /
+// Credit (2026-10-25).
 const DEFAULT_EXCLUDED_COLUMNS = [
   'lineDate',
   'createdVoucherNo',
-  'possibleMatchCount'
+  'possibleMatchCount',
+  'glDebitAmount',
+  'glCreditAmount'
 ];
+
+/**
+ * The findings tabs show exactly these columns, in this order (user,
+ * 2026-10-25). Their other columns are commented out here, not deleted -
+ * uncomment one to bring it back; its definition stays in `columns`, which
+ * Awaiting GL Entry still uses in full.
+ */
+const FINDING_COLUMN_ORDER = {
+  [BUCKET_CODE.BANK_SIDE_FINDING]: [
+    'sl',
+    'rowOrder',
+    'bankTransactionDate',
+    'bankReference',
+    'bankDebitAmount',
+    'bankCreditAmount',
+    'directionName',
+    'bankDescription',
+    'createdVoucherNo',
+    'possibleMatchCount'
+    // 'normalizedReference',
+    // 'bankChequeNumber',
+    // 'amount',
+    // 'isResolved',
+    // 'resolvedActionName',
+
+    // 'resolvedDate',
+    // 'remark'
+  ],
+  [BUCKET_CODE.GL_SIDE_FINDING]: [
+    'sl',
+    'lineDate',
+    'normalizedReference',
+    'glDebitAmount',
+    'glCreditAmount',
+    'directionName',
+    'glEntriesText',
+    'possibleMatchCount'
+    // 'amount',
+    // 'isResolved',
+    // 'resolvedActionName',
+    // 'resolvedDate',
+    // 'remark'
+  ]
+};
 
 /**
  * Buckets shown as GL | bank PAIRS (BankRunPairedLines) instead of the
@@ -269,6 +324,23 @@ const amountCell = ({ getValue }) => {
     ? ''
     : amountFormatter(value);
 };
+
+/**
+ * A GL-side line's own Debit / Credit, from its GL entries' signed
+ * `drCrAmount` - positive a debit, negative a credit, as the paired tables
+ * read it. `null` for a side with nothing on it, so the cell stays blank.
+ */
+const glDebitCredit = (glLines) =>
+  glLines.reduce(
+    (totals, gl) => {
+      const amount = parseFloat(gl?.drCrAmount);
+      if (Number.isNaN(amount) || amount === 0) return totals;
+      return amount > 0
+        ? { ...totals, debit: (totals.debit ?? 0) + amount }
+        : { ...totals, credit: (totals.credit ?? 0) - amount };
+    },
+    { debit: null, credit: null }
+  );
 
 const amountColumn = (header, accessorKey) => ({
   header,
@@ -586,21 +658,28 @@ const BankRunBucketTabs = ({ runId, run }) => {
         ? ''
         : (names.get(String(value)) ?? String(value));
 
-    return (lines?.data ?? []).map((line) => ({
-      ...line,
-      directionName: name(directionNames, line?.direction),
-      matchOriginName: name(matchOriginNames, line?.matchOrigin),
-      mismatchReasonName: name(mismatchReasonNames, line?.mismatchReason),
-      resolvedActionName: name(actionNames, line?.resolvedAction),
-      possibleMatchCount: Array.isArray(line?.possibleMatchLineIds)
-        ? line.possibleMatchLineIds.length
-        : 0,
-      // Searchable text for the GL column - its cell renders the list.
-      glEntriesText: (Array.isArray(line?.glLines) ? line.glLines : [])
-        .map((gl) => gl?.transNo)
-        .filter(Boolean)
-        .join(', ')
-    }));
+    return (lines?.data ?? []).map((line) => {
+      const glLines = Array.isArray(line?.glLines) ? line.glLines : [];
+      const glTotals = glDebitCredit(glLines);
+      return {
+        ...line,
+        directionName: name(directionNames, line?.direction),
+        matchOriginName: name(matchOriginNames, line?.matchOrigin),
+        mismatchReasonName: name(mismatchReasonNames, line?.mismatchReason),
+        resolvedActionName: name(actionNames, line?.resolvedAction),
+        possibleMatchCount: Array.isArray(line?.possibleMatchLineIds)
+          ? line.possibleMatchLineIds.length
+          : 0,
+        // Searchable text for the GL column - its cell renders the list.
+        glEntriesText: glLines
+          .map((gl) => gl?.transNo)
+          .filter(Boolean)
+          .join(', '),
+        // The GL-side tab's Debit / Credit - its bank ones are always empty.
+        glDebitAmount: glTotals.debit,
+        glCreditAmount: glTotals.credit
+      };
+    });
   }, [
     lines,
     directionNames,
@@ -707,7 +786,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
   }, [canResolveFindings, canMarkOpenItems, isGlSideTab]);
 
   const columns = useMemo(() => {
-    const lineColumns = [
+    const allColumns = [
       {
         header: 'SL',
         accessorKey: 'sl',
@@ -732,7 +811,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         enableColumnFilter: false
       },
       {
-        // GL-side tab only (see EXCLUDED_COLUMNS_BY_BUCKET).
+        // GL-side tab only (see FINDING_COLUMN_ORDER).
         header: 'Date',
         accessorKey: 'lineDate',
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
@@ -764,18 +843,13 @@ const BankRunBucketTabs = ({ runId, run }) => {
       },
       amountColumn('Debit', 'bankDebitAmount'),
       amountColumn('Credit', 'bankCreditAmount'),
-      amountColumn('Running Balance', 'bankRunningBalance'),
+      // GL-side tab only (see DEFAULT_EXCLUDED_COLUMNS).
+      amountColumn('Debit', 'glDebitAmount'),
+      amountColumn('Credit', 'glCreditAmount'),
+      // amountColumn('Running Balance', 'bankRunningBalance'),
       amountColumn('Amount', 'amount'),
       enumColumn('Direction', 'directionName'),
-      {
-        // Findings tabs only (see DEFAULT_EXCLUDED_COLUMNS).
-        header: 'Possible Matches',
-        accessorKey: 'possibleMatchCount',
-        cell: PossibleMatchCountCell,
-        size: 130,
-        meta: { align: 'center' },
-        enableColumnFilter: false
-      },
+
       enumColumn('Match Origin', 'matchOriginName'),
       enumColumn('Mismatch Reason', 'mismatchReasonName'),
       {
@@ -794,7 +868,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
       },
       enumColumn('Resolved Action', 'resolvedActionName'),
       {
-        // Bank-side tab only (see EXCLUDED_COLUMNS_BY_BUCKET).
+        // Bank-side tab only (see FINDING_COLUMN_ORDER).
         header: 'Voucher No.',
         accessorKey: 'createdVoucherNo',
         cell: VoucherNoCell,
@@ -811,13 +885,31 @@ const BankRunBucketTabs = ({ runId, run }) => {
         accessorKey: 'remark',
         size: 220,
         filterFn: 'customFilter'
+      },
+      {
+        // Findings tabs only (see DEFAULT_EXCLUDED_COLUMNS).
+        header: 'Possible Matches',
+        accessorKey: 'possibleMatchCount',
+        cell: PossibleMatchCountCell,
+        size: 130,
+        meta: { align: 'center' },
+        enableColumnFilter: false
       }
-    ].filter(
-      (column) =>
-        !(
-          EXCLUDED_COLUMNS_BY_BUCKET[activeCode] ?? DEFAULT_EXCLUDED_COLUMNS
-        ).includes(column.accessorKey)
-    );
+    ];
+
+    // A findings tab: exactly its listed columns, in its order. Any other tab:
+    // every column but its exclusions.
+    const order = FINDING_COLUMN_ORDER[activeCode];
+    const lineColumns = order
+      ? order
+          .map((key) => allColumns.find((column) => column.accessorKey === key))
+          .filter(Boolean)
+      : allColumns.filter(
+          (column) =>
+            !(
+              EXCLUDED_COLUMNS_BY_BUCKET[activeCode] ?? DEFAULT_EXCLUDED_COLUMNS
+            ).includes(column.accessorKey)
+        );
 
     return canSelectLines
       ? [FINDING_SELECT_COLUMN, ...lineColumns]

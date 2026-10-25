@@ -232,12 +232,12 @@ const BankUploaded = () => {
         meta: { align: 'right' },
         enableColumnFilter: false
       },
-      // {
-      //   header: 'Lines Imported',
-      //   accessorKey: 'totalLinesImported',
-      //   meta: { align: 'right' },
-      //   enableColumnFilter: false
-      // },
+      {
+        header: 'Total Imported Lines',
+        accessorKey: 'totalLinesImported',
+        meta: { align: 'right' },
+        enableColumnFilter: false
+      },
       // {
       //   header: 'Rows Skipped',
       //   accessorKey: 'totalRowsSkipped',

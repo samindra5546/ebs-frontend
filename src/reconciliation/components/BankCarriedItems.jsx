@@ -233,17 +233,17 @@ const BankCarriedItems = ({ run, runId }) => {
         size: 240,
         filterFn: 'customFilter'
       },
-      {
-        header: 'Side',
-        accessorKey: 'sideName',
-        size: 170,
-        filterFn: 'customFilter'
-      },
-      {
-        header: 'Type',
-        accessorKey: 'itemTypeName',
-        filterFn: 'customFilter'
-      },
+      // {
+      //   header: 'Side',
+      //   accessorKey: 'sideName',
+      //   size: 170,
+      //   filterFn: 'customFilter'
+      // },
+      // {
+      //   header: 'Type',
+      //   accessorKey: 'itemTypeName',
+      //   filterFn: 'customFilter'
+      // },
       {
         header: 'Amount',
         accessorKey: 'amount',
@@ -264,23 +264,23 @@ const BankCarriedItems = ({ run, runId }) => {
         meta: { align: 'center' },
         enableColumnFilter: false
       },
-      {
-        header: 'Marked On',
-        accessorKey: 'markedDate',
-        cell: ({ getValue }) => dateFormatter(getValue()) || '',
-        enableColumnFilter: false
-      },
-      {
-        header: 'Origin Period',
-        accessorKey: 'originLabel',
-        size: 230,
-        enableColumnFilter: false
-      },
-      {
-        header: 'Status',
-        accessorKey: 'statusName',
-        enableColumnFilter: false
-      },
+      // {
+      //   header: 'Marked On',
+      //   accessorKey: 'markedDate',
+      //   cell: ({ getValue }) => dateFormatter(getValue()) || '',
+      //   enableColumnFilter: false
+      // },
+      // {
+      //   header: 'Origin Period',
+      //   accessorKey: 'originLabel',
+      //   size: 230,
+      //   enableColumnFilter: false
+      // },
+      // {
+      //   header: 'Status',
+      //   accessorKey: 'statusName',
+      //   enableColumnFilter: false
+      // },
       {
         header: 'Cheque No.',
         accessorKey: 'chequeNo',
@@ -302,13 +302,13 @@ const BankCarriedItems = ({ run, runId }) => {
         accessorKey: 'closedDate',
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
         enableColumnFilter: false
-      },
-      {
-        header: 'Remark',
-        accessorKey: 'remark',
-        size: 220,
-        filterFn: 'customFilter'
       }
+      // {
+      //   header: 'Remark',
+      //   accessorKey: 'remark',
+      //   size: 220,
+      //   filterFn: 'customFilter'
+      // }
     ],
     [page, size]
   );

@@ -326,8 +326,17 @@ table, while the row's own columns have no room for a 17-character number.
 
 ## Findings - Bank Side
 
-Statement lines with no GL entry. Each unresolved line gets a checkbox and two
-row buttons. **No Rectify here** — Rectify → Create Voucher is the Mismatched
+Statement lines with no GL entry.
+
+**Columns** (user, 2026-10-25): SL, Row, Date, Reference, Debit, Credit,
+Direction, Description, Voucher No., Possible Matches, plus the checkbox and
+the action buttons. They are listed in `FINDING_COLUMN_ORDER`
+(`BankRunBucketTabs.jsx`). The others are commented out there, not deleted:
+Normalized Reference, Cheque No., Amount, Resolved, Resolved Action, Resolved
+At and Remark.
+Their definitions stay, because Awaiting GL Entry still shows its full set.
+
+Each unresolved line gets a checkbox and two row buttons. **No Rectify here** — Rectify → Create Voucher is the Mismatched
 tab's only (user, 2026-10-10; a bank-side Rectify built the same day was
 reverted).
 
@@ -344,8 +353,9 @@ reverted).
   **full** bank amount: there is no GL entry to subtract, so no
   `differenceOnly`.
 - **Voucher No. column** (2026-10-10): the line's `createdVoucherNo`, with a
-  copy button, after Resolved Action. Bank-side tab only — no other table tab
-  posts vouchers. It is searchable from the table's search box.
+  copy button. Bank-side tab only — no other table tab posts vouchers. It is
+  searchable from the table's search box. Since 2026-10-25 it sits between
+  Description and Possible Matches (it followed Resolved Action before).
 - **Mark Awaiting:** no account. `remark` optional. Seen on a real line: it
   moves to **Awaiting GL Entry**, `isResolved: true`, `resolvedAction: 6`
   ("Marked awaiting GL entry"), and gets a `carriedItemId`, so it is carried
@@ -495,6 +505,19 @@ Built 2026-10-12; three tabs and carried items 2026-10-14.
 ## Findings - GL Side
 
 GL entries the bank statement has not shown yet.
+
+**Columns** (user, 2026-10-25): SL, Date, Reference, Debit, Credit, Direction,
+GL Entries, Possible Matches, plus the checkbox and the action buttons. Amount,
+Resolved, Resolved Action, Resolved At and Remark are commented out of
+`FINDING_COLUMN_ORDER`.
+
+- **Debit / Credit come from the GL entries.** A GL-side line's bank
+  debit/credit are always empty. They are `glDebitAmount` / `glCreditAmount`,
+  totalled from `glLines[].drCrAmount`: positive is a debit, negative a credit,
+  the same reading as the paired tables' GL Dr / GL Cr.
+- So a −5,000.00 GL entry shows under **Credit**, while Direction (the bank's
+  side of it) reads Withdrawal. This was checked against real data: direction
+  2 is a bank deposit (GL debit) and 1 a withdrawal (GL credit).
 
 > **Mark as Open Item restored 2026-10-12 (user)**, with a bulk version. It
 > was commented out on 2026-10-10 as deprecated, which left the tab

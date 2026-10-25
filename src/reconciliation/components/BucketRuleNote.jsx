@@ -69,7 +69,7 @@ const BUCKET_RULES = {
     terms: [
       agree('GL entry exists'),
       differ('Reference not on the bank statement'),
-      agree('Entry date within the period')
+      agree('Entry date within the threshold period')
     ],
     meaning: 'Our books show it; the bank has not yet.'
   },

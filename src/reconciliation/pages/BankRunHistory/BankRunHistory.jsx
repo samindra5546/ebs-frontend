@@ -252,8 +252,8 @@ const BankRunHistory = () => {
       // Amounts arrive as STRINGS ("4694635.61000"); amountFormatter
       // parseFloats them. GL closing and the difference are legitimately
       // negative, so the sign is kept.
-      amountColumn('Statement Closing', 'statementClosingBalance'),
-      amountColumn('GL Closing', 'glClosingBalance'),
+      amountColumn('Statement Closing Balance', 'statementClosingBalance'),
+      amountColumn('GL Closing Balance', 'glClosingBalance'),
       amountColumn('Difference', 'difference'),
       {
         header: 'Balanced',
@@ -454,7 +454,8 @@ const BankRunHistory = () => {
                   button shows no tooltip, so it is said here, only while a
                   run on this page is blocked. Same note as Bank Uploaded
                   Statements'. */}
-              {hasViewPermission &&
+
+              {/* {hasViewPermission &&
                 hasCancelRunPermission &&
                 rows.some(isDeleteBlocked) && (
                   <div
@@ -481,7 +482,7 @@ const BankRunHistory = () => {
                       </li>
                     </ul>
                   </div>
-                )}
+                )} */}
 
               {hasViewPermission ? (
                 <DataTable
