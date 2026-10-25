@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useId, useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import {
   Accordion,
@@ -8,17 +8,14 @@ import {
   AccordionItem,
   Button,
   Col,
-  Form,
   Row
 } from 'react-bootstrap';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import CommonInputFields, {
-  CustomFieldLayout
-} from '@accounting/components/common/CommonInputFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import {
@@ -37,33 +34,7 @@ import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
 import useBranches from '../useBranches';
-import styles from './Forms.module.css';
-
-const ToggleRadioField = ({ field, control, errors }) => (
-  <CustomFieldLayout
-    name={field?.name}
-    label={field?.label}
-    labelCol={field?.labelCol}
-    errors={errors}
-    noBottomMargin>
-    <Controller
-      name={field?.name}
-      control={control}
-      render={({ field: { value, onChange } }) => (
-        <div className="d-flex gap-3 flex-wrap radio-option-group">
-          <Form.Check
-            id={`${field?.name}-true`}
-            type="radio"
-            label={field?.text}
-            checked={value === true}
-            onClick={() => onChange(value !== true)}
-            onChange={() => {}}
-          />
-        </div>
-      )}
-    />
-  </CustomFieldLayout>
-);
+import styles from './Forms.module.scss';
 
 const Forms = ({
   sections,
@@ -74,6 +45,8 @@ const Forms = ({
   dimensionFields = [],
   dimensionLoading = false
 }) => {
+  const formInstanceId = useId();
+
   const generateValidationSchema = (sections) => {
     const schemaFields = {};
 
@@ -476,7 +449,7 @@ const Forms = ({
       // reconGlIds: data?.reconGlIds?.map((item) => item?.value),
       oppositeAccountId:
         data?.oppositeAccountId?.value ?? data?.oppositeAccountId,
-      isWithUnposted: data?.isWithUnposted || null,
+      isWithUnposted: !!data?.isWithUnposted,
       filteringAccountType: currentType
     };
 
@@ -515,6 +488,18 @@ const Forms = ({
       setValue('supplierName', data?.name || '', { shouldDirty: true });
       setValue('accountNumber', data?.number || '', { shouldDirty: true });
       clearErrors('supplierName');
+    }
+
+    if (field?.name === 'employeeId') {
+      setValue('employeeName', data?.name || '', { shouldDirty: true });
+      setValue('accountNumber', data?.number || '', { shouldDirty: true });
+      clearErrors('employeeName');
+    }
+
+    if (field?.name === 'feederId') {
+      setValue('feederName', data?.name || '', { shouldDirty: true });
+      setValue('accountNumber', data?.number || '', { shouldDirty: true });
+      clearErrors('feederName');
     }
 
     if (field?.name === 'bankAccountId') {
@@ -559,6 +544,7 @@ const Forms = ({
                 gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))'
               }}>
               {section.fields
+                ?.filter((field) => field?.type !== 'checkbox')
                 ?.filter((field) =>
                   field?.name === 'branchIds'
                     ? isActiveBranchConsolidated
@@ -589,18 +575,6 @@ const Forms = ({
                   return field;
                 })
                 ?.map((field) => {
-                  if (field?.type === 'toggleRadio') {
-                    return (
-                      <div key={field?.name} className={styles.spanTwoColumns}>
-                        <ToggleRadioField
-                          field={field}
-                          control={control}
-                          errors={errors}
-                        />
-                      </div>
-                    );
-                  }
-
                   const inputField = (
                     <CommonInputFields
                       key={field?.name}
@@ -669,6 +643,29 @@ const Forms = ({
                     inputField
                   );
                 })}
+              {section.fields?.some((field) => field?.type === 'checkbox') && (
+                <div className={styles.checkboxRow}>
+                  {section.fields
+                    .filter((field) => field?.type === 'checkbox')
+                    .map((field) => (
+                      <Row key={field?.name} className="align-items-center">
+                        <Col xs={4} />
+                        <Col xs={8}>
+                          <CommonInputFields
+                            type="checkbox"
+                            id={`${field?.name}-${formInstanceId}`}
+                            name={field?.name}
+                            text={field?.text}
+                            control={control}
+                            errors={errors}
+                            floatingLabel
+                            noBottomMargin
+                          />
+                        </Col>
+                      </Row>
+                    ))}
+                </div>
+              )}
             </div>
           );
 
