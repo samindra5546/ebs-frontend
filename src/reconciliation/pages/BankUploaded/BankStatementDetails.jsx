@@ -280,7 +280,7 @@ const BankStatementDetails = () => {
       //   enableColumnFilter: false
       // },
       {
-        header: 'Transaction ID / Reference',
+        header: 'Description',
         accessorKey: 'description',
         size: 320,
         filterFn: 'customFilter'
@@ -292,7 +292,7 @@ const BankStatementDetails = () => {
         filterFn: 'customFilter'
       },
       {
-        header: 'Reference / Particular',
+        header: 'Reference / Transaction ID',
         accessorKey: 'reference',
         filterFn: 'customFilter'
       },

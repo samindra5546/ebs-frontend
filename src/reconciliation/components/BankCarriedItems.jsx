@@ -1,6 +1,8 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { Button, ButtonGroup } from 'react-bootstrap';
+// Only the Open / Closed / All toggle used these - commented out with it
+// 2026-10-25 (user).
+// import { Button, ButtonGroup } from 'react-bootstrap';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -110,17 +112,21 @@ const AgeCell = ({ row }) => {
   );
 };
 
-/** What each colour means - one line above the table. */
-const AgeLegend = () => (
-  <div className="d-flex flex-wrap align-items-center gap-2 fs-12">
-    <span className="text-muted">Age:</span>
-    {[...AGE_BANDS].reverse().map((band) => (
-      <span key={band.label} style={{ ...PILL_STYLE, ...band.style }}>
-        {band.label}
-      </span>
-    ))}
-  </div>
-);
+/*
+ * What each colour means - one line above the table. Commented out 2026-10-25
+ * (user), with the rest of the header above the table.
+ *
+ * const AgeLegend = () => (
+ *   <div className="d-flex flex-wrap align-items-center gap-2 fs-12">
+ *     <span className="text-muted">Age:</span>
+ *     {[...AGE_BANDS].reverse().map((band) => (
+ *       <span key={band.label} style={{ ...PILL_STYLE, ...band.style }}>
+ *         {band.label}
+ *       </span>
+ *     ))}
+ *   </div>
+ * );
+ */
 
 const dateRange = (from, to) =>
   [from, to]
@@ -148,7 +154,10 @@ const dateRange = (from, to) =>
 const BankCarriedItems = ({ run, runId }) => {
   const bankAccountId = run?.bankAccountId ?? null;
 
-  const [status, setStatus] = useState(STATUS_FILTERS[0].key);
+  // `setStatus` went with the Open / Closed / All toggle, commented out
+  // 2026-10-25 (user), so the tab stays on its default, Open. Restore with it:
+  // const [status, setStatus] = useState(STATUS_FILTERS[0].key);
+  const [status] = useState(STATUS_FILTERS[0].key);
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [size, setSize] = useState(LINES_PAGE_SIZE);
 
@@ -264,12 +273,12 @@ const BankCarriedItems = ({ run, runId }) => {
         meta: { align: 'center' },
         enableColumnFilter: false
       },
-      // {
-      //   header: 'Marked On',
-      //   accessorKey: 'markedDate',
-      //   cell: ({ getValue }) => dateFormatter(getValue()) || '',
-      //   enableColumnFilter: false
-      // },
+      {
+        header: 'Voucher Date',
+        accessorKey: 'markedDate',
+        cell: ({ getValue }) => dateFormatter(getValue()) || '',
+        enableColumnFilter: false
+      },
       // {
       //   header: 'Origin Period',
       //   accessorKey: 'originLabel',
@@ -323,7 +332,9 @@ const BankCarriedItems = ({ run, runId }) => {
 
   return (
     <>
-      <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+      {/* The description, the Open / Closed / All toggle and the Age legend
+          are commented out 2026-10-25 (user). The tab shows Open items. */}
+      {/* <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <span className="fs-12 text-muted">
           Items carried between periods for this bank account - not only this
           run&apos;s. Marking a line on another tab updates it here. Age is how
@@ -349,7 +360,7 @@ const BankCarriedItems = ({ run, runId }) => {
 
       <div className="mb-2">
         <AgeLegend />
-      </div>
+      </div> */}
 
       {isError && (
         <p className="fs-12 fw-semibold text-danger mb-2">

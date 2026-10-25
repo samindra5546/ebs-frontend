@@ -10,8 +10,9 @@ import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-option
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import {
-  isCancelBlocked,
-  noteStyle
+  isCancelBlocked
+  // noteStyle - only the Delete help note below used it; commented out with
+  // it 2026-10-25 (user).
 } from '@reconciliation/Utils/cancelBlocked';
 import {
   datePickerFieldNames,
@@ -443,8 +444,9 @@ const BankUploaded = () => {
               {/* Why Delete is greyed out, and the way round it (user,
                   2026-10-12) - a disabled button shows no tooltip, so it is
                   said here, only while a row on this page is blocked. Each
-                  statement's own reason is on its View page. */}
-              {hasViewPermission &&
+                  statement's own reason is on its View page.
+                  Commented out 2026-10-25 (user). */}
+              {/* {hasViewPermission &&
                 hasDeletePermission &&
                 rows.some(isCancelBlocked) && (
                   <div
@@ -468,7 +470,7 @@ const BankUploaded = () => {
                       </li>
                     </ul>
                   </div>
-                )}
+                )} */}
 
               {hasViewPermission ? (
                 <DataTable

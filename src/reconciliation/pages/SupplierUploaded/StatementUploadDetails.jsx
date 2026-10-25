@@ -31,7 +31,7 @@ const HEADER_ROWS = [
   { key: 'issueDateTo', label: 'Issue Date To', isDate: true },
   { key: 'totalRowsRead', label: 'Rows Read', isCount: true },
   { key: 'totalLinesImported', label: 'Lines Imported', isCount: true },
-  { key: 'totalRowsSkipped', label: 'Rows Skipped', isCount: true },
+  // { key: 'totalRowsSkipped', label: 'Rows Skipped', isCount: true },
   { key: 'createdDate', label: 'Uploaded At', isDate: true },
   { key: 'remarks', label: 'Remarks' }
 ];

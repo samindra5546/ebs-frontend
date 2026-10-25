@@ -330,7 +330,7 @@ Statement lines with no GL entry.
 
 **Columns** (user, 2026-10-25): SL, Row, Date, Reference, Debit, Credit,
 Direction, Description, Voucher No., Possible Matches, plus the checkbox and
-the action buttons. They are listed in `FINDING_COLUMN_ORDER`
+the action buttons. They are listed in `COLUMN_ORDER_BY_BUCKET`
 (`BankRunBucketTabs.jsx`). The others are commented out there, not deleted:
 Normalized Reference, Cheque No., Amount, Resolved, Resolved Action, Resolved
 At and Remark.
@@ -509,7 +509,7 @@ GL entries the bank statement has not shown yet.
 **Columns** (user, 2026-10-25): SL, Date, Reference, Debit, Credit, Direction,
 GL Entries, Possible Matches, plus the checkbox and the action buttons. Amount,
 Resolved, Resolved Action, Resolved At and Remark are commented out of
-`FINDING_COLUMN_ORDER`.
+`COLUMN_ORDER_BY_BUCKET`.
 
 - **Debit / Credit come from the GL entries.** A GL-side line's bank
   debit/credit are always empty. They are `glDebitAmount` / `glCreditAmount`,
@@ -568,6 +568,17 @@ that is what `outstandingTotal` / `depositInTransitTotal` count. So
 
 Read-only.
 
+**Columns** (user, 2026-10-25): SL, Row, Date, Description, Reference, Debit,
+Credit, Direction, **Open Item** and **Awaiting At**, plus the log button.
+
+- Open Item is the Resolved column (`isResolved`, Yes / No), renamed on this
+  tab only.
+- Awaiting At is Resolved At (`resolvedDate`), the time the line was marked
+  Awaiting GL Entry, also renamed on this tab only.
+- Commented out of `COLUMN_ORDER_BY_BUCKET`: Normalized Reference, Cheque No.,
+  Amount, Match Origin, Mismatch Reason, GL Entries, Resolved Action and
+  Remark.
+
 ## Open Items
 
 > **Commented out 2026-10-10 (user):** "remove the Open Items tab and its
@@ -624,6 +635,11 @@ account>` — the items carried between periods for the **bank account**, not
   `isClosed=false`), refreshed on opening the tab too. It is not part of the
   Reconciliation Summary total.
 - **Filter:** Open (default) · Closed · All → `isClosed=false` / `true` / none.
+  **The toggle is commented out 2026-10-25 (user)**, with the description line
+  above the table and the Age legend. The tab now always shows **Open** items.
+  `STATUS_FILTERS` and the `status` state stay, so restoring the toggle (and
+  `setStatus`, the `react-bootstrap` import and `AgeLegend`) is a matter of
+  uncommenting.
 - **Columns:** Reference, Side, Type (`CarriedItemSides` / `CarriedItemTypes`
   enums), Amount, Direction, **Age (Days)**, Marked On, Origin Period, Status,
   Remark. Cheque No., Cheque Expiry (with "(expired)") and Closed On are in
@@ -637,8 +653,9 @@ account>` — the items carried between periods for the **bank account**, not
   | 15 – 24 | red (dark text — contrast) |
   | 25+     | dark red (white text)      |
 
-  A legend sits above the table. A closed item's age is shown plain, since it
-  no longer waits.
+  A legend sat above the table until 2026-10-25 (commented out, see Filter);
+  the age pills keep their colours. A closed item's age is shown plain, since
+  it no longer waits.
 
 ## Reconciliation Summary
 
@@ -854,7 +871,9 @@ with a dated note at the spot, so it can be brought back by uncommenting.
       a reconciled statement cannot be deleted while its run exists: open it
       (View), choose Open Reconciliation Run and cancel the run, then delete
       the statement. A run that has posted vouchers cannot be cancelled, so
-      that case goes to an administrator.
+      that case goes to an administrator. **Commented out 2026-10-25
+      (user)**, along with the list's `noteStyle` import. The list no longer
+      explains a greyed-out Delete; the View page below still does.
     - **On the statement's View page:** the row's own `cancelBlockedReason`
       (see Bank Statement Details).
   - Permission: Delete 0004 on the Bank Uploaded Statements menu.

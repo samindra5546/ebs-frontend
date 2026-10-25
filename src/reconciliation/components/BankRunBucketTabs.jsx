@@ -146,7 +146,7 @@ const OPTIONAL_LINE_COLUMNS = [
  */
 /*
  * The two findings tabs' entries below - and the two lists they used - are
- * commented out 2026-10-25: FINDING_COLUMN_ORDER now names exactly which
+ * commented out 2026-10-25: COLUMN_ORDER_BY_BUCKET now names exactly which
  * columns those tabs show (user), which leaves nothing here to exclude.
  * Uncomment them together if that list goes.
  *
@@ -168,7 +168,7 @@ const OPTIONAL_LINE_COLUMNS = [
  * other tab dates a line by its statement row (`bankTransactionDate`).
  */
 const EXCLUDED_COLUMNS_BY_BUCKET = {
-  // Superseded by FINDING_COLUMN_ORDER, 2026-10-25 - see above.
+  // Superseded by COLUMN_ORDER_BY_BUCKET, 2026-10-25 - see above.
   // [BUCKET_CODE.BANK_SIDE_FINDING]: [
   //   'glEntriesText',
   //   ...MATCH_COLUMN_IDS,
@@ -196,12 +196,12 @@ const DEFAULT_EXCLUDED_COLUMNS = [
 ];
 
 /**
- * The findings tabs show exactly these columns, in this order (user,
- * 2026-10-25). Their other columns are commented out here, not deleted -
- * uncomment one to bring it back; its definition stays in `columns`, which
- * Awaiting GL Entry still uses in full.
+ * The table tabs show exactly these columns, in this order (user,
+ * 2026-10-25: the findings tabs, then Awaiting GL Entry). Their other columns
+ * are commented out here, not deleted - uncomment one to bring it back; its
+ * definition stays in `columns`.
  */
-const FINDING_COLUMN_ORDER = {
+const COLUMN_ORDER_BY_BUCKET = {
   [BUCKET_CODE.BANK_SIDE_FINDING]: [
     'sl',
     'rowOrder',
@@ -218,7 +218,6 @@ const FINDING_COLUMN_ORDER = {
     // 'amount',
     // 'isResolved',
     // 'resolvedActionName',
-
     // 'resolvedDate',
     // 'remark'
   ],
@@ -235,6 +234,27 @@ const FINDING_COLUMN_ORDER = {
     // 'isResolved',
     // 'resolvedActionName',
     // 'resolvedDate',
+    // 'remark'
+  ],
+  // Resolved / Resolved At read "Open Item" / "Awaiting At" on this tab.
+  [BUCKET_CODE.AWAITING]: [
+    'sl',
+    'rowOrder',
+    'bankTransactionDate',
+    'bankDescription',
+    'bankReference',
+    'bankDebitAmount',
+    'bankCreditAmount',
+    'directionName',
+    'isResolved',
+    'resolvedDate'
+    // 'normalizedReference',
+    // 'bankChequeNumber',
+    // 'amount',
+    // 'matchOriginName',
+    // 'mismatchReasonName',
+    // 'glEntriesText',
+    // 'resolvedActionName',
     // 'remark'
   ]
 };
@@ -579,6 +599,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
   //   activeCode === BUCKET_CODE.GL_SIDE_FINDING || isOpenItemsTab;
   const isGlSideTab = activeCode === BUCKET_CODE.GL_SIDE_FINDING;
   const isBankSideTab = activeCode === BUCKET_CODE.BANK_SIDE_FINDING;
+  const isAwaitingTab = activeCode === BUCKET_CODE.AWAITING;
   const isPairedTab = PAIRED_BUCKET_CODES.includes(activeCode);
   const isTableTab = activeBucket != null && !isPairedTab;
   const isSummaryTab = activeTab === SUMMARY_TAB;
@@ -811,7 +832,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         enableColumnFilter: false
       },
       {
-        // GL-side tab only (see FINDING_COLUMN_ORDER).
+        // GL-side tab only (see COLUMN_ORDER_BY_BUCKET).
         header: 'Date',
         accessorKey: 'lineDate',
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
@@ -860,7 +881,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
         filterFn: 'customFilter'
       },
       {
-        header: 'Resolved',
+        // Awaiting GL Entry's lines are open items waiting for their GL
+        // entry, and the date is when they were marked so (user, 2026-10-25).
+        header: isAwaitingTab ? 'Open Item' : 'Resolved',
         accessorKey: 'isResolved',
         cell: ({ getValue }) => (getValue() ? 'Yes' : 'No'),
         meta: { align: 'center' },
@@ -868,14 +891,14 @@ const BankRunBucketTabs = ({ runId, run }) => {
       },
       enumColumn('Resolved Action', 'resolvedActionName'),
       {
-        // Bank-side tab only (see FINDING_COLUMN_ORDER).
+        // Bank-side tab only (see COLUMN_ORDER_BY_BUCKET).
         header: 'Voucher No.',
         accessorKey: 'createdVoucherNo',
         cell: VoucherNoCell,
         filterFn: 'customFilter'
       },
       {
-        header: 'Resolved At',
+        header: isAwaitingTab ? 'Awaiting At' : 'Resolved At',
         accessorKey: 'resolvedDate',
         cell: ({ getValue }) => formatDateWithTime12H(getValue()) || '',
         enableColumnFilter: false
@@ -897,9 +920,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
       }
     ];
 
-    // A findings tab: exactly its listed columns, in its order. Any other tab:
-    // every column but its exclusions.
-    const order = FINDING_COLUMN_ORDER[activeCode];
+    // A tab with a column list: exactly those columns, in that order. Any
+    // other tab: every column but its exclusions.
+    const order = COLUMN_ORDER_BY_BUCKET[activeCode];
     const lineColumns = order
       ? order
           .map((key) => allColumns.find((column) => column.accessorKey === key))
@@ -914,7 +937,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
     return canSelectLines
       ? [FINDING_SELECT_COLUMN, ...lineColumns]
       : lineColumns;
-  }, [page, size, activeCode, isGlSideTab, canSelectLines]);
+  }, [page, size, activeCode, isGlSideTab, isAwaitingTab, canSelectLines]);
 
   if (!tabs.length) return null;
 
