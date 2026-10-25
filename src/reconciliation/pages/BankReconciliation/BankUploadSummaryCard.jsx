@@ -28,17 +28,21 @@ import amountFormatter from '@accounting/utils/other-text';
  * Each tile renders only when its key is present, so a change of shape
  * degrades to fewer tiles rather than a card of dashes.
  *
- * Counts first, then money - four to a row on wide screens.
+ * Four to a row on wide screens (the counts are commented out below).
  */
 const SUMMARY_METRICS = [
   // Rows Read and Rows Skipped commented out 2026-10-15 (user): they confused
   // users. Uncomment to bring them back.
   // { key: 'totalRowsRead', label: 'Rows Read', isCount: true },
-  { key: 'totalLinesImported', label: 'Lines Imported', isCount: true },
+  // Lines Imported and Lines With Reference commented out too, 2026-10-25
+  // (user) - the card is amounts only now.
+  // { key: 'totalLinesImported', label: 'Lines Imported', isCount: true },
   // { key: 'totalRowsSkipped', label: 'Rows Skipped', isCount: true },
-  { key: 'linesWithReference', label: 'Lines With Reference', isCount: true },
-  { key: 'openingBalance', label: 'Opening Balance' },
-  { key: 'closingBalance', label: 'Closing Balance' },
+  // { key: 'linesWithReference', label: 'Lines With Reference', isCount: true },
+  // "Statement ..." (user, 2026-10-25): these are the statement's own
+  // balances, not the GL's.
+  { key: 'openingBalance', label: 'Statement Opening Balance' },
+  { key: 'closingBalance', label: 'Statement Closing Balance' },
   { key: 'totalDebit', label: 'Total Debit' },
   { key: 'totalCredit', label: 'Total Credit' }
 ];

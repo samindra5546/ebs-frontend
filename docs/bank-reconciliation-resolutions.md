@@ -768,10 +768,13 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 
 ### Upload summary card
 
-- **Rows Read and Rows Skipped are commented out** (user, 2026-10-15): they
-  confused users. The card shows Lines Imported, Lines With Reference and the
-  four amounts. Same card on Bank Reconciliation and Bank Statement Details;
-  the Uploaded list's own Rows Skipped column is unchanged.
+- **Amounts only** (user): Rows Read and Rows Skipped were commented out on
+  2026-10-15 (they confused users), Lines Imported and Lines With Reference on
+  2026-10-25. The card shows **Statement Opening Balance**, **Statement
+  Closing Balance** (renamed 2026-10-25 from Opening / Closing Balance - they
+  are the statement's own), Total Debit and Total Credit. Same card on Bank
+  Reconciliation and Bank Statement Details; the Uploaded list's own Rows
+  Skipped column is unchanged.
 - **"Upload another" is commented out.** The form's **Clear** is now the only
   button that discards an upload and its run.
 - **A new successful upload clears the previous run itself.** Without this, the
@@ -787,6 +790,10 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 
 ### Uploaded Bank Statement List (`/bank-uploaded`)
 
+- **Bank GL column** (user, 2026-10-25), after Bank Name: `bankGlName
+(glCode)` from `BankStatementUpload/GetAll`, the app's usual "Name (Code)"
+  GL label. A derived row field (`bankGlLabel`), so the search box and the
+  column filter match what is shown; empty when the row has neither.
 - **Delete** (2026-10-12) is the red row action after View and Download.
   - It opens **Delete Bank Statement**, which shows the file, bank, period and
     upload time, and asks for a **Reason (required)**.
@@ -884,12 +891,10 @@ bankStatementUploadId, periodFrom, periodTo }` (the statement's own
   or a `Get/{id}`, would make this one exact request.
 - **The card shows the figures it is given:**
   - opened from Bank Reconciliation's card, it gets the upload result: all
-    six figures it shows (Rows Read and Rows Skipped are commented out,
-    2026-10-15);
+    four amounts;
   - opened from the upload history list, it gets that list's row, which
-    carries only Lines Imported, Opening and Closing Balance of those. The
-    other three (Lines With Reference, Total Debit, Total Credit) are not in
-    `BankStatementUpload/GetAll`, so those tiles are not shown.
+    carries only the two statement balances. Total Debit and Total Credit are
+    not in `BankStatementUpload/GetAll`, so those tiles are not shown.
 - **What a history row adds** (bank name, upload time, remarks when present)
   is one small line under the tiles.
 - **The account label** travels with the page from Bank Reconciliation; from
