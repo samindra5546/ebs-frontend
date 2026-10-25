@@ -636,10 +636,12 @@ account>` — the items carried between periods for the **bank account**, not
   Reconciliation Summary total.
 - **Filter:** Open (default) · Closed · All → `isClosed=false` / `true` / none.
   **The toggle is commented out 2026-10-25 (user)**, with the description line
-  above the table and the Age legend. The tab now always shows **Open** items.
-  `STATUS_FILTERS` and the `status` state stay, so restoring the toggle (and
-  `setStatus`, the `react-bootstrap` import and `AgeLegend`) is a matter of
-  uncommenting.
+  above the table and the Age legend. The tab now always shows **All** items,
+  open and closed (`DEFAULT_STATUS`, no `isClosed` on the request); it was Open
+  before. The tab's **badge still counts open items only**, so it can be
+  smaller than the list. `STATUS_FILTERS` and the `status` state stay, so
+  restoring the toggle (and `setStatus`, the `react-bootstrap` import and
+  `AgeLegend`) is a matter of uncommenting.
 - **Columns:** Reference, Side, Type (`CarriedItemSides` / `CarriedItemTypes`
   enums), Amount, Direction, **Age (Days)**, Marked On, Origin Period, Status,
   Remark. Cheque No., Cheque Expiry (with "(expired)") and Closed On are in

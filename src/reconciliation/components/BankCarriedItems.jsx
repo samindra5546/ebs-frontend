@@ -32,12 +32,18 @@ const DEFAULT_PAGE = 1;
  */
 const CARRIED_ITEMS_QUERY_OPTIONS = { staleTime: 0, refetchOnMount: 'always' };
 
-/** Which items to list - `isClosed` on the request; Open by default. */
+/** Which items to list - `isClosed` on the request. */
 const STATUS_FILTERS = [
   { key: 'open', label: 'Open', param: '&isClosed=false' },
   { key: 'closed', label: 'Closed', param: '&isClosed=true' },
   { key: 'all', label: 'All', param: '' }
 ];
+
+/**
+ * All - open and closed together (user, 2026-10-25), now that the toggle is
+ * commented out. It was Open until then.
+ */
+const DEFAULT_STATUS = 'all';
 
 /** Mostly empty - offered from the table's settings, not shown. */
 const OPTIONAL_COLUMNS = ['chequeNo', 'chequeExpireDate', 'closedDate'];
@@ -146,7 +152,8 @@ const dateRange = (from, to) =>
  *
  * `ageInDays` is what matters most - how long the item has waited - so it is
  * a coloured pill (AGE_BANDS). Items from this run say so in the Origin
- * column. Open items by default; Closed / All on the toggle.
+ * column. All items by default (Open until 2026-10-25); Open / Closed on the
+ * toggle, which is commented out for now.
  *
  * `bankAccountId` stays in the URL (not the params) so useRefreshRun, which
  * matches the URL key, refreshes this list after a resolve as well.
@@ -155,9 +162,9 @@ const BankCarriedItems = ({ run, runId }) => {
   const bankAccountId = run?.bankAccountId ?? null;
 
   // `setStatus` went with the Open / Closed / All toggle, commented out
-  // 2026-10-25 (user), so the tab stays on its default, Open. Restore with it:
-  // const [status, setStatus] = useState(STATUS_FILTERS[0].key);
-  const [status] = useState(STATUS_FILTERS[0].key);
+  // 2026-10-25 (user), so the tab stays on DEFAULT_STATUS. Restore with it:
+  // const [status, setStatus] = useState(DEFAULT_STATUS);
+  const [status] = useState(DEFAULT_STATUS);
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [size, setSize] = useState(LINES_PAGE_SIZE);
 
@@ -333,7 +340,7 @@ const BankCarriedItems = ({ run, runId }) => {
   return (
     <>
       {/* The description, the Open / Closed / All toggle and the Age legend
-          are commented out 2026-10-25 (user). The tab shows Open items. */}
+          are commented out 2026-10-25 (user). The tab shows all items. */}
       {/* <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
         <span className="fs-12 text-muted">
           Items carried between periods for this bank account - not only this
