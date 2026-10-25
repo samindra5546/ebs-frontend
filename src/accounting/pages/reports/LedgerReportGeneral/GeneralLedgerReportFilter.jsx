@@ -160,7 +160,8 @@ const GeneralLedgerReportFilter = ({
       // `?? false` silently forces the checkbox off regardless of what the
       // incoming navigation state carried. Same trap as `dimensionItem` above.
       isWithRectifyingEntries:
-        initialFiltering?.isWithRectifyingEntries ?? false
+        initialFiltering?.isWithRectifyingEntries ?? false,
+      isWithUnposted: initialFiltering?.isWithUnposted ?? false
     }),
     [
       documentTypesList,
@@ -209,8 +210,7 @@ const GeneralLedgerReportFilter = ({
           chartOfAccountName: initialFiltering?.chartOfAccountName ?? null,
           dateFilter: initialFiltering?.dateFilter ?? '',
           voucherCategoryId: initialFiltering?.voucherCategoryId ?? null,
-          referenceCode: initialFiltering?.referenceCode ?? null,
-          isWithUnposted: initialFiltering?.isWithUnposted ?? false
+          referenceCode: initialFiltering?.referenceCode ?? null
         }
       }
     ],
@@ -418,28 +418,16 @@ const GeneralLedgerReportFilter = ({
     fields: [
       ...dimensionFields,
       {
-        label: 'Rectifying Entries',
         name: 'isWithRectifyingEntries',
-        type: 'booleanRadio',
-        trueLabel: 'With Rectifying Entries',
-        falseLabel: 'Without Rectifying Entries',
-        spanTwoColumns: true,
-        labelCol: 2
-      }
-    ]
-  };
-
-  const glOtherInformationSection = {
-    ...otherInformationSection,
-    fields: [
-      ...otherInformationSection.fields,
+        type: 'checkbox',
+        text: 'With Rectifying Entries',
+        floatingLabel: true
+      },
       {
-        label: 'Unposted Entries',
         name: 'isWithUnposted',
-        type: 'toggleRadio',
+        type: 'checkbox',
         text: 'With Unposted Entries',
-        spanTwoColumns: true,
-        labelCol: 2
+        floatingLabel: true
       }
     ]
   };
@@ -460,7 +448,7 @@ const GeneralLedgerReportFilter = ({
           title={accountTypeMap?.get(postingKeyTypes?.GL)?.tabTitle}>
           <Forms
             key={currentType + '-' + documentTypesList.length}
-            sections={[glSection, dateRangeSection, glOtherInformationSection]}
+            sections={[glSection, dateRangeSection, otherInformationSection]}
             setFields={setFields}
             currentType={currentType}
             accountTypeList={accountTypeList}

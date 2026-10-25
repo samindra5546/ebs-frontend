@@ -226,7 +226,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           toDate: '',
           narration: '',
           dimensionItem: '',
-          isWithRectifyingEntries: false
+          isWithRectifyingEntries: false,
+          isWithUnposted: false
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -251,7 +252,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           narration: '',
           dimensionItem: '',
           isWithRectifyingEntries: false,
-          isWithUnposted: null
+          isWithUnposted: false
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -274,7 +275,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           toDate: '',
           narration: '',
           dimensionItem: '',
-          isWithRectifyingEntries: false
+          isWithRectifyingEntries: false,
+          isWithUnposted: false
         },
         accountNameKey: 'supplierName',
         accountNumberKey: 'accountNumber'
