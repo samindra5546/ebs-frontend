@@ -28,10 +28,13 @@ import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
+import useViewportFitHeight from '@reconciliation/hooks/use-viewport-fit-height.hook';
 import {
   BUCKET_CODE,
   ENUM_QUERY_OPTIONS,
   FINDING_ACTION,
+  LINES_PAGE_SIZE,
+  LINES_PAGE_SIZES,
   LINES_QUERY_OPTIONS,
   isRunDraft,
   runLockedNote
@@ -50,7 +53,6 @@ import amountFormatter from '@accounting/utils/other-text';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const DEFAULT_PAGE = 1;
-const DEFAULT_SIZE = 20;
 
 /**
  * The hardcoded last tab: every line of the run as the statement-vs-
@@ -478,7 +480,13 @@ const BankRunBucketTabs = ({ runId, run }) => {
   }, [activeTab]);
 
   const [page, setPage] = useState(DEFAULT_PAGE);
-  const [size, setSize] = useState(DEFAULT_SIZE);
+  const [size, setSize] = useState(LINES_PAGE_SIZE);
+
+  /**
+   * The DataTable tabs fill the window like Match / Mismatched do (user,
+   * 2026-10-25), rather than DataTable's fixed 600px.
+   */
+  const [tableHeight, paginationRef] = useViewportFitHeight();
 
   // Settle on the first tab once the bucket list arrives - and back onto it if
   // the active tab ever stops being one of the tabs.
@@ -966,6 +974,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
               isLoading={isFetching}
               totalPages={lines?.totalPages}
               totalRecords={lines?.totalRecords}
+              pageSizeOptions={LINES_PAGE_SIZES}
+              maxHeight={tableHeight}
+              paginationRef={paginationRef}
               defaultHiddenColumns={
                 HIDDEN_COLUMNS_BY_BUCKET[activeCode] ?? OPTIONAL_LINE_COLUMNS
               }

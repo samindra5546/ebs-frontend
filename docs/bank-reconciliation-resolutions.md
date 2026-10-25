@@ -84,9 +84,19 @@ only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
   `submitWarning` → `balanceWarning`. The screens read them through
   `submitBlockedReasonOf` / `sendBackReasonOf` (`Utils/bankReconLines.js`),
   which fall back to the old names until every environment's backend has the
-  rename. The card's red "Rejected:" alert is now an amber **"Sent back by
-  the approver:"**. `balanceWarning` (like `submitWarning` before it) is not
+  rename. The card's red "Rejected:" alert became "Sent back by the approver" (styled as below). `balanceWarning` (like `submitWarning` before it) is not
   shown anywhere.
+- **Run notices are neutral panels** (user, 2026-10-25 - the client does
+  not want the yellow-on-yellow Bootstrap alert): white `--card-bg` panels
+  with the text in `--text-main`, a thin coloured left edge and an icon in
+  that colour (`RunNotice` in BankRunSummaryCard).
+  - "Not ready to submit for approval" (`submitBlockedReason`) is a
+    **warning**, not just information: amber edge + warning triangle. The
+    amber is `--warning` at 65% under black - raw `#FFC107` is ~1.6:1 on
+    white; darkened it is ~3.8:1 on white and ~3.9:1 on the dark card.
+  - "Sent back by the approver" (`sendBackReason`): red edge + undo icon.
+  - The Activity Log button is `outline-primary` like the card's other header
+    buttons - `outline-secondary` drew black text in dark mode.
 - **Re-Run's loader hung forever** (fixed 2026-10-15): Re-Run moves to the new
   run's page from its success handler, the page shows a spinner while that run
   loads, and the Re-Run button - which owns the "Running Bank Reconciliation"
@@ -300,7 +310,8 @@ reference turns up in other buckets).
   18). The Create Voucher modal lists every bank line of the group and says
   "A voucher for the 1.00 gap only … not the 10.00 bank total. It covers all 3
   bank lines of the group." — `differenceOnly: true`.
-- **Page split:** Mismatched loads **100 lines a page**. If fewer members are
+- **Page split:** Mismatched loads **100 lines a page** (every line tab does
+  since 2026-10-25). If fewer members are
   on screen than `groupLineIds` names (another page, or a search that matches
   only some), the header says so ("1 more line is on another page - show more
   lines per page…" / "…does not match the search - clear it…") and its button
@@ -963,20 +974,115 @@ Used by Bank Run Details and by the run result on Bank Reconciliation.
   - hidden if the run record carries no count;
   - it updates with the run after every resolve.
 - **The Bank Statement and General Ledger cards are commented out.** Only the
-  two closing balances remain, shown in the Difference card above the
-  Difference:
+  two closing balances remain, side by side with the Difference (2026-10-25 -
+  as full-width rows each label sat at one edge and its amount at the other):
 
   ```
-  Statement Closing Balance                     46,94,635.61
-  GL Closing Balance                           -78,35,349.00
-  ──────────────────────────────────────────────────────────
-  Difference  Adjusted Bank Balance - Adjusted GL Balance   79,51,694.02
+  Statement Closing Balance   GL Closing Balance   Difference
+  1,434,110.73                3,900,424.78         100,000.00
   ```
+
+  Label above value, Difference larger and green / red by `isBalanced`; on a
+  phone the two balances pair up and the Difference goes under them.
 
   **The two balances shown do not subtract to the Difference.** The Difference
   is the backend's figure after the adjustments that are no longer shown
   (deposits in transit, outstanding payments, deposits and withdrawals not yet
-  in GL). The subtitle still says so.
+  in GL). Its "Adjusted Bank Balance - Adjusted GL Balance" subtitle is
+  commented out (user, 2026-10-25); the columns no longer draw a subtraction
+  rule, so the layout does not suggest one either.
+
+- **Run Details, closed by default** (user, 2026-10-25): Bank Code, Bank / GL
+  Account No., Statement Opening Balance, GL Lookup Window and Months,
+  Created / Submitted / Reviewed - and any `extraFacts` the screen passes -
+  sit behind a "Run Details" header under the balances
+  (`data-testid="bank-run-details"`, toggle `bank-run-details-toggle`).
+  **Not react-bootstrap's Accordion:** the template's accordion SCSS gave the
+  header its own border and radius, inset 1px inside the panel, so its
+  corners never lined up. It is a plain button (`BankRunSummaryCard.module.css`,
+  with a keyboard focus ring) plus `Collapse`.
+- **One panel style** (`PANEL_STYLE`, `rounded`): the notice, the balances
+  and Run Details share the same edges, 7.5px corners, 1px `--border-color`
+  border and `--text-main` text. The balance labels and values are bold like
+  Difference (2026-10-25).
+
+### Line tables on the run (`BankRunBucketTabs`)
+
+User, 2026-10-25:
+
+- **100 lines a page** on every line tab: Match, Mismatched, both Findings
+  tabs, Awaiting GL Entry and Carried Items. The page-size choices are
+  **10 / 20 / 50 / 100 / 200 / 300 / 500** on all of them, from one list
+  (`LINES_PAGE_SIZE` / `LINES_PAGE_SIZES` in `Utils/bankReconLines.js`). The
+  DataTable tabs pass it through DataTable's new `pageSizeOptions` prop. Every
+  other DataTable keeps its old 10 … 2000 list. BankLinesPager uses the same
+  list, so Possible Match's two tables and the Reconciliation Summary offer it
+  too. The Summary still starts at 10.
+- **The page-size picker opens on the current size only.** It used to also
+  highlight "10".
+  - Cause: react-select finds the selected option BY REFERENCE, and it was
+    given a look-alike `{ value, label }` instead of the option object itself.
+  - Fixed the same way in BankLinesPager and in DataTable's own picker, so
+    every DataTable in the app gets the fix.
+- **Sticky header, scrolling inside the table.**
+  - Match and Mismatched scroll inside a box
+    (`data-testid="bank-paired-lines-scroll"`). The header stays pinned while
+    the rows scroll.
+  - **The box fits the window.** It was first a fixed 600px, the same as
+    DataTable's default. Its height now comes from
+    `hooks/use-viewport-fit-height.hook.js`: once the page is scrolled to the
+    table, the table and the pager under it exactly fill the window below the
+    app header, with a 16px gap at each end.
+  - The header height is read from `.content-body`'s top padding, so it is
+    right under both the Odoo navbar and the classic header. The height is
+    recomputed when the window or the pager changes size, and never drops
+    below 320px.
+  - Measured 754px in a 906px-tall window, against 600 before. It was 1048px
+    in a 1200px-tall window.
+  - The box shrinks to fit a short page.
+  - Changing page, page size or search scrolls the box back to the top.
+  - The DataTable tabs already had a sticky header (`isHeaderSticky`).
+  - **They fit the window too** (user, same day): Findings - Bank Side,
+    Findings - GL Side, Awaiting GL Entry and Carried Items pass the same hook's
+    height as DataTable's `maxHeight`, instead of its 600px default.
+  - The hook returns `[height, belowRef]`, where `belowRef` is a callback ref.
+    DataTable's pager only mounts once there are records, and a callback ref
+    still measures it when it arrives.
+  - DataTable gained an optional `paginationRef` prop for this; no other page
+    passes it. Measured in a 906px window: every tab's table starts 16px below
+    the header and its pager ends 16px above the bottom edge.
+- **No heading above the paired tables** (user, same day). The "Match" /
+  "Mismatched" title and its "Statement lines matched to a GL entry · N lines"
+  subtitle were removed. They repeated the tab label, its count badge and the
+  pager's "Showing x - y of z". The table now starts with its search box.
+- **"Bank Side" / "GL Side" over the paired tables.** A first header row spans
+  the six bank columns and the seven GL columns. SL, Status, Action and Log
+  span both header rows.
+- **The header lines are box-shadows, not borders.** The table collapses its
+  borders, and Chrome paints collapsed borders on the table, not the cell.
+  So once the header stuck, its border lines stayed behind as gaps that the
+  scrolled rows showed through.
+  - The header cells now have `border: 0` and draw their lines as inset
+    shadows, which move with the cell.
+  - The bank | GL divider is drawn as 1px inside each of the two header cells
+    that meet there, to line up with the rows' 2px border. An outer shadow is
+    painted over by the cell to its left.
+  - The header colour is mixed with `--card-bg` instead of transparent, so
+    rows do not show through it.
+- **Header lines** (user, 2026-10-25):
+  - Every heading has a thin line on its right, separating it from the next
+    column. The last column, Log, has none: its right edge is the table's
+    border.
+  - A 2px line runs under the whole header, separating it from the rows. The
+    same line underlines "Bank Side" / "GL Side".
+  - Both are mixed from `--text-main`, so they show in both themes. A
+    `--secondary` mix all but disappeared on the dark card.
+  - Contrast against the header colour:
+
+    | Line                | Light  | Dark   |
+    | ------------------- | ------ | ------ |
+    | Separator (28% mix) | 1.47:1 | 1.87:1 |
+    | Bottom (40% mix)    | 1.96:1 | 2.6:1  |
 
 ## Open with the backend
 

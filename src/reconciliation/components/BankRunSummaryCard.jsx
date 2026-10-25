@@ -1,5 +1,7 @@
 // --- third-party packages ---
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { Collapse } from 'react-bootstrap';
+import { MdExpandMore, MdUndo, MdWarningAmber } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -22,6 +24,9 @@ import {
   formatDateWithTime12H
 } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
+
+// --- local ---
+import styles from './BankRunSummaryCard.module.css';
 
 /** Lookups never change within a session, so never refetch them. */
 const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
@@ -134,6 +139,98 @@ const CLOSING_BALANCE_ROWS = [
   { key: 'statementClosingBalance', label: 'Statement Closing Balance' },
   { key: 'glClosingBalance', label: 'GL Closing Balance' }
 ];
+
+/**
+ * A notice about the run - why it cannot be submitted, why it was sent back -
+ * as a neutral white panel like the blocks below it, with only a thin
+ * left edge and the icon in the tone's colour (user, 2026-10-25: the client
+ * does not want the yellow-on-yellow Bootstrap alert). The text stays the
+ * theme's main text colour, so it reads in both themes. Server text renders
+ * as text nodes.
+ */
+const NOTICE_ACCENT = {
+  // Darkened: raw --warning (amber #FFC107) is ~1.6:1 on white; at 65% under
+  // black it is ~3.8:1 there and ~3.9:1 on the dark card - visible in both.
+  warning: 'color-mix(in srgb, var(--warning) 65%, #000)',
+  danger: 'var(--danger)'
+};
+
+const RunNotice = ({
+  tone = 'warning',
+  icon: Icon,
+  title,
+  children,
+  testId
+}) => (
+  <div
+    className="d-flex align-items-start gap-2 rounded px-3 py-2 mb-3"
+    style={{
+      backgroundColor: 'var(--card-bg)',
+      border: '1px solid var(--border-color)',
+      borderLeft: `0.25rem solid ${NOTICE_ACCENT[tone]}`
+    }}
+    role="status"
+    data-testid={testId}>
+    <Icon
+      size="1.25rem"
+      aria-hidden="true"
+      style={{ color: NOTICE_ACCENT[tone], flexShrink: 0, marginTop: '0.1rem' }}
+    />
+    <div style={{ minWidth: 0, color: 'var(--text-main)' }}>
+      <div className="fw-semibold">{title}</div>
+      <div className="fs-12 text-break">{children}</div>
+    </div>
+  </div>
+);
+
+/**
+ * The white panels under the header - balances, Run Details - with the same
+ * `rounded` corners and border as RunNotice, so all three edges line up.
+ */
+const PANEL_STYLE = {
+  backgroundColor: 'var(--card-bg)',
+  border: '1px solid var(--border-color)',
+  // Explicit - the card's own text is a dim grey in dark mode.
+  color: 'var(--text-main)'
+};
+
+/**
+ * The run's reference facts behind a header, closed by default (user,
+ * 2026-10-25) - the balances are what a reader needs first. Stays as the user
+ * leaves it.
+ */
+const RunDetailsPanel = ({ children }) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div
+      className="rounded mt-2 overflow-hidden"
+      style={PANEL_STYLE}
+      data-testid="bank-run-details">
+      <button
+        type="button"
+        className={styles.disclosure}
+        aria-expanded={open}
+        aria-controls="bank-run-details-body"
+        onClick={() => setOpen((value) => !value)}
+        data-testid="bank-run-details-toggle">
+        <span className="fw-semibold">Run Details</span>
+        <MdExpandMore
+          size="1.4rem"
+          aria-hidden="true"
+          className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`}
+        />
+      </button>
+      {/* No className on Collapse - it would land on the body, and a
+          Bootstrap spacing utility there wins with !important. */}
+      <Collapse in={open}>
+        <div id="bank-run-details-body">
+          <div className="px-3 pt-2 pb-3">{children}</div>
+        </div>
+      </Collapse>
+    </div>
+  );
+};
 
 /** A count, or a dash. A real 0 is an answer, so `??` not `||`. */
 const renderCount = (value) =>
@@ -329,16 +426,24 @@ const BankRunSummaryCard = ({
           submitBlockedReason, rejectionReason -> sendBackReason), read with
           a fallback to the old names. */}
       {run?.canSubmit === false && submitBlockedReasonOf(run) && (
-        <div className="alert alert-warning py-2 px-3 fs-12">
-          <span className="fw-bold">Cannot submit yet: </span>
+        <RunNotice
+          // A warning, not just information (user, 2026-10-25): the run
+          // cannot move on until these are resolved.
+          tone="warning"
+          icon={MdWarningAmber}
+          title="Not ready to submit for approval"
+          testId="bank-run-submit-blocked">
           {submitBlockedReasonOf(run)}
-        </div>
+        </RunNotice>
       )}
       {sendBackReasonOf(run) && (
-        <div className="alert alert-warning py-2 px-3 fs-12">
-          <span className="fw-bold">Sent back by the approver: </span>
+        <RunNotice
+          tone="danger"
+          icon={MdUndo}
+          title="Sent back by the approver"
+          testId="bank-run-sent-back">
           {sendBackReasonOf(run)}
-        </div>
+        </RunNotice>
       )}
 
       {/* Count tiles - not required (user, 2026-10-10); kept commented for
@@ -403,70 +508,71 @@ const BankRunSummaryCard = ({
       </div>
       */}
 
+      {/* The two closing balances and the Difference side by side, label
+          above value (user, 2026-10-25) - as full-width rows the label sat at
+          one edge of the card and its amount at the other. Stacked on a
+          phone, the two balances still paired. */}
       <div
-        className="mt-3 p-3 rounded"
-        style={{ backgroundColor: 'var(--card-bg)' }}
+        className="row g-3 mt-3 mx-0 pb-3 rounded"
+        style={PANEL_STYLE}
         data-testid="bank-run-difference">
         {CLOSING_BALANCE_ROWS.map((row) => (
-          <div
-            className="d-flex justify-content-between align-items-baseline gap-3 py-1"
-            key={row.key}>
-            <span className="text-muted fs-12">{row.label}</span>
-            <span
-              className={`fw-semibold ${isNegative(run?.[row.key]) ? 'text-danger' : ''}`}>
+          <div className="col-6 col-md-4" key={row.key}>
+            {/* Bold like Difference (user, 2026-10-25). */}
+            <div className="fs-12 fw-bold">{row.label}</div>
+            <div
+              className={`fs-6 ${isNegative(run?.[row.key]) ? 'text-danger' : ''}`}>
               {renderAmount(run?.[row.key])}
-            </span>
+            </div>
           </div>
         ))}
 
-        <div
-          className="d-flex flex-wrap justify-content-between align-items-baseline gap-3 pt-2 mt-1"
-          style={{ borderTop: '1px solid var(--primary)' }}>
-          <span className="fw-bold">
+        <div className="col-12 col-md-4">
+          <div className="fs-12 fw-bold">
             Difference
-            <span className="text-muted fs-12 fw-normal ms-2">
+            {/* <span className="text-muted fs-12 fw-normal ms-2">
               Adjusted Bank Balance - Adjusted GL Balance
-            </span>
-          </span>
-          <span
+            </span> */}
+          </div>
+          <div
             className={`fs-5 fw-bold ${run?.isBalanced ? 'text-success' : 'text-danger'}`}>
             {renderAmount(run?.difference)}
-          </span>
+          </div>
         </div>
       </div>
 
-      <div
-        className="row g-2 mt-2 mx-0 p-3 rounded"
-        style={{ backgroundColor: 'var(--card-bg)' }}>
-        {(extraFacts ?? []).map((fact) => (
-          <Fact key={fact.label} label={fact.label}>
-            {fact.value}
+      <RunDetailsPanel>
+        <div className="row g-2 mx-0">
+          {(extraFacts ?? []).map((fact) => (
+            <Fact key={fact.label} label={fact.label}>
+              {fact.value}
+            </Fact>
+          ))}
+          <Fact label="Bank Code">{run?.bankCode}</Fact>
+          <Fact label="Bank Account No.">{run?.bankAccountNo}</Fact>
+          <Fact label="GL Account No.">{run?.chartOfAccountNo}</Fact>
+          <Fact label="Statement Opening Balance">
+            {renderAmount(run?.statementOpeningBalance)}
           </Fact>
-        ))}
-        <Fact label="Bank Code">{run?.bankCode}</Fact>
-        <Fact label="Bank Account No.">{run?.bankAccountNo}</Fact>
-        <Fact label="GL Account No.">{run?.chartOfAccountNo}</Fact>
-        <Fact label="Statement Opening Balance">
-          {renderAmount(run?.statementOpeningBalance)}
-        </Fact>
-        <Fact label="GL Lookup Window">{glWindow || '-'}</Fact>
-        <Fact label="GL Lookup Months (Threshold Months)">
-          {`${renderCount(run?.glLookupMonthsBackward)} back / ${renderCount(run?.glLookupMonthsForward)} forward`}
-        </Fact>
-        <Fact label="Created At">
-          {formatDateWithTime12H(run?.createdDate) || '-'}
-        </Fact>
-        <Fact label="Submitted">
-          {run?.submittedDate
-            ? `${formatDateWithTime12H(run.submittedDate)}${run?.submittedBy ? ` by ${run.submittedBy}` : ''}`
-            : 'Not submitted'}
-        </Fact>
-        <Fact label="Reviewed">
-          {run?.reviewedDate
-            ? `${formatDateWithTime12H(run.reviewedDate)}${run?.reviewedBy ? ` by ${run.reviewedBy}` : ''}`
-            : 'Not reviewed'}
-        </Fact>
-      </div>
+          <Fact label="GL Lookup Window">{glWindow || '-'}</Fact>
+          <Fact label="GL Lookup Months (Threshold Months)">
+            {`${renderCount(run?.glLookupMonthsBackward)} back / ${renderCount(run?.glLookupMonthsForward)} forward`}
+          </Fact>
+          <Fact label="Created At">
+            {formatDateWithTime12H(run?.createdDate) || '-'}
+          </Fact>
+          <Fact label="Submitted">
+            {run?.submittedDate
+              ? `${formatDateWithTime12H(run.submittedDate)}${run?.submittedBy ? ` by ${run.submittedBy}` : ''}`
+              : 'Not submitted'}
+          </Fact>
+          <Fact label="Reviewed">
+            {run?.reviewedDate
+              ? `${formatDateWithTime12H(run.reviewedDate)}${run?.reviewedBy ? ` by ${run.reviewedBy}` : ''}`
+              : 'Not reviewed'}
+          </Fact>
+        </div>
+      </RunDetailsPanel>
     </div>
   );
 };

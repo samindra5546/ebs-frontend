@@ -305,7 +305,7 @@ const BankStatementDetails = () => {
       // them.
       amountColumn('Withdrawal (Dr.)', 'debitAmount'),
       amountColumn('Deposit (Cr.)', 'creditAmount'),
-      // amountColumn('Running Balance', 'runningBalance')
+      amountColumn('Running Balance', 'runningBalance')
     ],
     [page, size]
   );

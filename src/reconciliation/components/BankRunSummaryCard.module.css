@@ -1,0 +1,40 @@
+/*
+ * The Run Details disclosure header (2026-10-25). A plain <button> rather
+ * than react-bootstrap's Accordion: the template's accordion SCSS gave the
+ * header its own border and radius, inset 1px inside the panel, so its
+ * corners never lined up with the panels above it.
+ */
+.disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+}
+
+.disclosure:hover {
+  background: var(--table-row-muted-bg);
+}
+
+/* `* { outline: none }` (_reset.scss) strips focus rings app-wide, so the
+   keyboard ring needs !important; inset, so the panel's overflow clip keeps
+   it. */
+.disclosure:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: -2px;
+}
+
+.chevron {
+  flex-shrink: 0;
+  transition: transform 0.2s ease-in-out;
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}

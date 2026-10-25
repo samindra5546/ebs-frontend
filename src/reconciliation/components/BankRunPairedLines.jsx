@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { MdCheck, MdSearch } from 'react-icons/md';
 
@@ -12,8 +12,10 @@ import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
+import useViewportFitHeight from '@reconciliation/hooks/use-viewport-fit-height.hook';
 import {
   BUCKET_CODE,
+  LINES_PAGE_SIZE,
   LINES_QUERY_OPTIONS,
   RESOLUTION,
   RESOLUTION_LABEL,
@@ -34,7 +36,6 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { useDebounce } from '@/shared/hooks/useDebounce';
 
 const DEFAULT_PAGE = 1;
-const DEFAULT_SIZE = 20;
 /**
  * Mismatched shows 100 lines a page: a group's lines arrive next to each
  * other, but a page boundary can still cut through a group, and mismatched
@@ -45,11 +46,19 @@ const MISMATCHED_PAGE_SIZE = 100;
 const SEARCH_DEBOUNCE_MS = 500;
 
 /**
- * Column count, for the explanation row that spans them all - plus one for
- * the Action column, which only the Mismatched tab has. Includes Log, the
- * last column (2026-10-15).
+ * The columns under each half's "Bank Side" / "GL Side" heading (user,
+ * 2026-10-25): date, particulars, reference, Cr, Dr, balance - plus the
+ * voucher no. on the GL side.
  */
-const BASE_COLUMN_COUNT = 16;
+const BANK_SIDE_COLUMN_COUNT = 6;
+const GL_SIDE_COLUMN_COUNT = 7;
+
+/**
+ * Column count, for the explanation row that spans them all: SL, both
+ * halves, Status and Log (2026-10-15) - plus one for the Action column, which
+ * only the Mismatched tab has.
+ */
+const BASE_COLUMN_COUNT = 1 + BANK_SIDE_COLUMN_COUNT + GL_SIDE_COLUMN_COUNT + 2;
 
 /**
  * A half-done two-step resolution (pendingStepFor), by the step left: the
@@ -69,20 +78,13 @@ const PENDING_COPY = {
 const EMPTY = '—';
 
 /**
- * Headings per bucket. The explanation under each line carries the specifics,
- * so these stay general - the backend reports no "tier" for a match, and the
- * subtitle must not claim a matching rule it never stated.
+ * The bucket's name, for the search box's label. The heading and subtitle
+ * above the table were removed 2026-10-25 (user): the tab already names the
+ * bucket and counts its lines, and the pager shows the total.
  */
 const COPY = {
-  [BUCKET_CODE.MATCH]: {
-    title: 'Match',
-    subtitle: 'Statement lines matched to a GL entry'
-  },
-  [BUCKET_CODE.MISMATCHED]: {
-    title: 'Mismatched',
-    subtitle:
-      "Both sides exist, but they don't fully agree - the reason is under each line"
-  }
+  [BUCKET_CODE.MATCH]: { title: 'Match' },
+  [BUCKET_CODE.MISMATCHED]: { title: 'Mismatched' }
 };
 
 /**
@@ -95,8 +97,29 @@ const TABLE_STYLE = {
   '--bs-table-bg': 'transparent',
   color: 'var(--table-body-text)'
 };
+/**
+ * The table scrolls inside this box under a header that stays put (user,
+ * 2026-10-25), like DataTable's sticky header. Its `maxHeight` is set from
+ * the window (useViewportFitHeight) - a max, not a height, so a short page
+ * shrinks to fit.
+ */
+const SCROLL_BOX_STYLE = {
+  border: '1px solid var(--border-color)',
+  overflow: 'auto'
+};
+/**
+ * Pinned to the top of the scroll box. Over the rows' own content, but under
+ * the app's fixed header (z-index 3), which it passes beneath when the page
+ * scrolls.
+ */
+const STICKY_HEAD_STYLE = { position: 'sticky', top: 0, zIndex: 2 };
+/**
+ * The header tint is mixed with the card, not with transparency: the header
+ * is sticky, and the rows scrolling under it would show through.
+ */
 const HEAD_CELL_STYLE = {
-  backgroundColor: 'color-mix(in srgb, var(--secondary) 16%, transparent)',
+  backgroundColor: 'color-mix(in srgb, var(--secondary) 16%, var(--card-bg))',
+  border: 0,
   color: 'var(--text-main)',
   fontWeight: 600,
   whiteSpace: 'nowrap',
@@ -104,6 +127,38 @@ const HEAD_CELL_STYLE = {
 };
 /** The heavy rule between the bank half (left) and the GL half (right). */
 const DIVIDER_STYLE = { borderLeft: '2px solid var(--text-main)' };
+
+/**
+ * The header's lines are box-shadows, not borders. The table collapses its
+ * borders, and a collapsed border is painted by the table rather than the
+ * cell - so once the header stuck, its borders stayed behind as gaps the
+ * scrolled rows showed through. A shadow is the cell's own paint and moves
+ * with it.
+ */
+/**
+ * Under every heading: "Bank Side" / "GL Side" underlined across the columns
+ * each one covers, and the header's bottom edge, set off from the rows.
+ * Mixed from `--text-main` (dark in light mode, light in dark mode) so the
+ * lines show in both - a `--secondary` mix all but vanished on the dark card.
+ */
+const HEAD_RULE =
+  'inset 0 -2px 0 color-mix(in srgb, var(--text-main) 40%, var(--card-bg))';
+/**
+ * Between one heading and the next (user, 2026-10-25), on each cell's right
+ * edge - lighter than HEAD_RULE, so the header's bottom edge still reads as
+ * the stronger line.
+ */
+const HEAD_SEPARATOR =
+  'inset -1px 0 0 color-mix(in srgb, var(--text-main) 28%, var(--card-bg))';
+/**
+ * DIVIDER_STYLE's 2px rule, centred on the column edge as the rows' is: 1px
+ * inside each of the two cells that meet there. (An outer shadow would not
+ * do - the cell to the left paints over it.)
+ */
+const HEAD_DIVIDER_START = 'inset 1px 0 0 var(--text-main)';
+const HEAD_DIVIDER_END = 'inset -1px 0 0 var(--text-main)';
+/** A heading that spans both header rows sits level with the second row's. */
+const SPANNING_HEAD_STYLE = { verticalAlign: 'bottom' };
 const EXPLANATION_ROW_STYLE = {
   backgroundColor: 'var(--table-row-muted-bg)',
   color: 'var(--text-muted)'
@@ -199,13 +254,35 @@ const ALIGN = { start: 'left', end: 'right', center: 'center' };
 /**
  * A header cell. Alignment is set inline: the app's global `th` styles centre
  * headings, which left them out of line with their left-aligned values.
+ * `divider` is the first GL heading, `dividerEnd` the last bank one - the
+ * divider is drawn half in each, in place of the separator. `separator` off
+ * for the last column, whose right edge is the table's own border.
  */
-const Th = ({ align = 'start', divider = false, style, children }) => (
+const Th = ({
+  align = 'start',
+  divider = false,
+  dividerEnd = false,
+  separator = true,
+  colSpan,
+  rowSpan,
+  scope = 'col',
+  style,
+  children
+}) => (
   <th
+    colSpan={colSpan}
+    rowSpan={rowSpan}
+    scope={scope}
     style={{
       ...HEAD_CELL_STYLE,
       textAlign: ALIGN[align],
-      ...(divider ? DIVIDER_STYLE : {}),
+      boxShadow: [
+        divider && HEAD_DIVIDER_START,
+        dividerEnd ? HEAD_DIVIDER_END : separator && HEAD_SEPARATOR,
+        HEAD_RULE
+      ]
+        .filter(Boolean)
+        .join(', '),
       ...style
     }}>
     {children}
@@ -267,7 +344,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
 
   const [page, setPage] = useState(DEFAULT_PAGE);
   const [size, setSize] = useState(
-    isMismatched ? MISMATCHED_PAGE_SIZE : DEFAULT_SIZE
+    isMismatched ? MISMATCHED_PAGE_SIZE : LINES_PAGE_SIZE
   );
   const [searchInput, setSearchInput] = useState('');
   const search = useDebounce(searchInput.trim(), SEARCH_DEBOUNCE_MS);
@@ -276,6 +353,18 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   useEffect(() => {
     setPage(DEFAULT_PAGE);
   }, [search]);
+
+  const scrollBoxRef = useRef(null);
+  /**
+   * As many rows as the screen allows (user, 2026-10-25): the box and the
+   * pager under it fill the window below the app header.
+   */
+  const [scrollBoxHeight, pagerRef] = useViewportFitHeight();
+
+  // Another page starts at its top, not wherever the last one was scrolled to.
+  useEffect(() => {
+    if (scrollBoxRef.current) scrollBoxRef.current.scrollTop = 0;
+  }, [page, size, search]);
 
   const columnCount = BASE_COLUMN_COUNT + (isMismatched ? 1 : 0);
   /** Status, Action on Mismatched, then Log - the columns after the two halves. */
@@ -321,7 +410,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
 
   /** A resolve makes the whole run stale - see useRefreshRun. */
   const refreshRun = useRefreshRun(runId, run?.bankAccountId);
-  const copy = COPY[code] ?? { title: '', subtitle: '' };
+  const copy = COPY[code] ?? { title: '' };
 
   const searchParam = search ? `&search=${encodeURIComponent(search)}` : '';
 
@@ -861,22 +950,8 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     });
   };
 
-  const total = lines?.totalRecords;
-
   return (
     <div>
-      <h5 className="mb-1">{copy.title}</h5>
-      <p className="text-muted fs-12 mb-3">
-        {copy.subtitle}
-        {typeof total === 'number' && (
-          <>
-            {' · '}
-            <span className="fw-bold">{total.toLocaleString()}</span>
-            {` line${total === 1 ? '' : 's'}${search ? ' found' : ''}`}
-          </>
-        )}
-      </p>
-
       <div className="position-relative mb-3">
         <MdSearch
           className="position-absolute text-muted"
@@ -899,20 +974,62 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
 
       {/* Border set inline, NOT via Bootstrap's `border` class: that class
           paints `--bs-border-color` with !important, which beat an inline
-          colour and drew a light-grey outline in the dark theme. */}
+          colour and drew a light-grey outline in the dark theme. Scrolls both
+          ways itself (no `table-responsive`, whose overflow-x alone cannot
+          hold a sticky header). */}
       <div
-        className="table-responsive rounded"
-        style={{ border: '1px solid var(--border-color)' }}>
+        ref={scrollBoxRef}
+        className="rounded"
+        style={{ ...SCROLL_BOX_STYLE, maxHeight: scrollBoxHeight }}
+        data-testid="bank-paired-lines-scroll">
         <table className="table table-sm mb-0" style={TABLE_STYLE}>
-          <thead>
+          <thead style={STICKY_HEAD_STYLE}>
+            {/* Which half each column belongs to (user, 2026-10-25). SL,
+                Status, Action and Log belong to neither, so they span both
+                header rows, bottom-aligned with the other headings. */}
             <tr>
-              <Th>SL</Th>
+              <Th rowSpan={2} style={SPANNING_HEAD_STYLE}>
+                SL
+              </Th>
+              <Th
+                align="center"
+                colSpan={BANK_SIDE_COLUMN_COUNT}
+                scope="colgroup"
+                dividerEnd>
+                Bank Side
+              </Th>
+              <Th
+                align="center"
+                colSpan={GL_SIDE_COLUMN_COUNT}
+                scope="colgroup"
+                divider>
+                GL Side
+              </Th>
+              <Th align="center" rowSpan={2} style={SPANNING_HEAD_STYLE}>
+                Status
+              </Th>
+              {isMismatched && (
+                <Th align="center" rowSpan={2} style={SPANNING_HEAD_STYLE}>
+                  Action
+                </Th>
+              )}
+              <Th
+                align="center"
+                rowSpan={2}
+                separator={false}
+                style={SPANNING_HEAD_STYLE}>
+                Log
+              </Th>
+            </tr>
+            <tr>
               <Th>Bank Date</Th>
               <Th style={TEXT_COLUMN(PARTICULARS_WIDTH)}>Bank Particulars</Th>
               <Th style={TEXT_COLUMN(REFERENCE_WIDTH)}>Bank Ref.</Th>
               <Th align="end">Bank Cr</Th>
               <Th align="end">Bank Dr</Th>
-              <Th align="end">Bank Balance</Th>
+              <Th align="end" dividerEnd>
+                Bank Balance
+              </Th>
               <Th divider>GL Date</Th>
               <Th>Voucher No.</Th>
               <Th style={TEXT_COLUMN(PARTICULARS_WIDTH)}>GL Particulars</Th>
@@ -920,23 +1037,24 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
               <Th align="end">GL Cr</Th>
               <Th align="end">GL Dr</Th>
               <Th align="end">GL Balance</Th>
-              <Th align="center">Status</Th>
-              {isMismatched && <Th align="center">Action</Th>}
-              <Th align="center">Log</Th>
             </tr>
           </thead>
           {renderBody()}
         </table>
       </div>
 
-      <BankLinesPager
-        page={page}
-        setPage={setPage}
-        size={size}
-        setSize={setSize}
-        totalRecords={lines?.totalRecords}
-        totalPages={lines?.totalPages}
-      />
+      {/* Measured for the box's height. `flow-root` keeps the pager's own
+          top margin inside this wrapper, so it is counted too. */}
+      <div ref={pagerRef} style={{ display: 'flow-root' }}>
+        <BankLinesPager
+          page={page}
+          setPage={setPage}
+          size={size}
+          setSize={setSize}
+          totalRecords={lines?.totalRecords}
+          totalPages={lines?.totalPages}
+        />
+      </div>
 
       {resolving && canResolve && (
         <BankResolveLineModal
