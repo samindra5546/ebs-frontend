@@ -5,7 +5,12 @@ import { Button, ButtonGroup } from 'react-bootstrap';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import useGET from '@reconciliation/hooks/use-get.hook';
-import { ENUM_QUERY_OPTIONS } from '@reconciliation/Utils/bankReconLines';
+import useViewportFitHeight from '@reconciliation/hooks/use-viewport-fit-height.hook';
+import {
+  ENUM_QUERY_OPTIONS,
+  LINES_PAGE_SIZE,
+  LINES_PAGE_SIZES
+} from '@reconciliation/Utils/bankReconLines';
 import {
   toEnumNameMap,
   toEnumOptions
@@ -17,7 +22,6 @@ import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
 
 const DEFAULT_PAGE = 1;
-const DEFAULT_SIZE = 20;
 
 /**
  * Fresh on every visit (user, 2026-10-12): a resolve on another tab - e.g.
@@ -146,7 +150,10 @@ const BankCarriedItems = ({ run, runId }) => {
 
   const [status, setStatus] = useState(STATUS_FILTERS[0].key);
   const [page, setPage] = useState(DEFAULT_PAGE);
-  const [size, setSize] = useState(DEFAULT_SIZE);
+  const [size, setSize] = useState(LINES_PAGE_SIZE);
+
+  /** Fills the window like the other line tabs (user, 2026-10-25). */
+  const [tableHeight, paginationRef] = useViewportFitHeight();
 
   const statusParam =
     STATUS_FILTERS.find((filter) => filter.key === status)?.param ?? '';
@@ -362,6 +369,9 @@ const BankCarriedItems = ({ run, runId }) => {
         isLoading={isFetching}
         totalPages={items?.totalPages}
         totalRecords={items?.totalRecords}
+        pageSizeOptions={LINES_PAGE_SIZES}
+        maxHeight={tableHeight}
+        paginationRef={paginationRef}
         defaultHiddenColumns={OPTIONAL_COLUMNS}
         isHeaderSticky={true}
       />

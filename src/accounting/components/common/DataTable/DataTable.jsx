@@ -90,6 +90,9 @@ const TooltipContainerContext = createContext(null);
 
 export const useTooltipContainer = () => useContext(TooltipContainerContext);
 
+/** The page-size picker's choices unless a page passes `pageSizeOptions`. */
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 500, 1000, 2000];
+
 const DataTable = ({
   data = [],
   columns = [],
@@ -121,6 +124,10 @@ const DataTable = ({
   setSize = () => null,
   totalPages = 1,
   totalRecords = 1,
+  pageSizeOptions = DEFAULT_PAGE_SIZE_OPTIONS,
+  // Ref to the pagination row, for a page that measures it (e.g. to fit the
+  // table to the window).
+  paginationRef = null,
 
   highlightValue = null,
   highlightKey = 'id',
@@ -141,6 +148,11 @@ const DataTable = ({
   const isDark = selectedTheme === 'dark';
 
   const dataList = useMemo(() => data, [data]);
+
+  const pageSizeSelectOptions = useMemo(
+    () => pageSizeOptions.map((value) => ({ value, label: String(value) })),
+    [pageSizeOptions]
+  );
 
   const columnsList = useMemo(() => {
     if (!columns?.length) return [];
@@ -1559,6 +1571,7 @@ const DataTable = ({
       {/* ************* pagination ************* */}
       {canPaginate && totalRecords > 1 && (
         <div
+          ref={paginationRef}
           className="d-flex gap-2 justify-content-between align-items-center"
           // style={{ minWidth: table.getTotalSize() }}
         >
@@ -1567,16 +1580,17 @@ const DataTable = ({
               classNamePrefix="select"
               isSearchable={false}
               menuPlacement="auto"
-              options={[
-                { value: 10, label: '10' },
-                { value: 20, label: '20' },
-                { value: 50, label: '50' },
-                { value: 100, label: '100' },
-                { value: 500, label: '500' },
-                { value: 1000, label: '1000' },
-                { value: 2000, label: '2000' }
-              ]}
-              value={{ value: Number(size), label: String(size) }}
+              options={pageSizeSelectOptions}
+              // The option object itself, not a look-alike: react-select
+              // opens on the selected option by looking `value` up BY
+              // REFERENCE, so a copy opened on - and highlighted - the first
+              // option as well. The copy is only the fallback for a size that
+              // is not on the list.
+              value={
+                pageSizeSelectOptions.find(
+                  (option) => option.value === Number(size)
+                ) ?? { value: Number(size), label: String(size) }
+              }
               onChange={(option) => {
                 setSize(option.value);
                 setPage(1);

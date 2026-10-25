@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { MdDelete, MdDownload, MdVisibility } from 'react-icons/md';
+import { MdCancel, MdDownload, MdVisibility } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
@@ -154,7 +154,13 @@ const BankUploaded = () => {
         fileKindName:
           fileKindNames.get(String(row?.detectedFileKind)) ??
           row?.detectedFileKind ??
-          ''
+          '',
+        // The account's GL as "Name (Code)", the app's GL label (user,
+        // 2026-10-25) - a plain field, so search and the column filter work
+        // on what is shown.
+        bankGlLabel: [row?.bankGlName, row?.glCode ? `(${row.glCode})` : '']
+          .filter(Boolean)
+          .join(' ')
       })),
     [data, fileKindNames]
   );
@@ -170,15 +176,22 @@ const BankUploaded = () => {
         enableGlobalFilter: false,
         enableColumnFilter: false
       },
-      {
-        header: 'Bank Code',
-        accessorKey: 'bankCode',
-        filterFn: 'customFilter'
-      },
+      // {
+      //   header: 'Bank Code',
+      //   accessorKey: 'bankCode',
+      //   filterFn: 'customFilter'
+      // },
       {
         header: 'Bank Name',
         accessorKey: 'bankName',
         size: 200,
+        filterFn: 'customFilter'
+      },
+      {
+        // `bankGlName` + `glCode` from GetAll (2026-10-25).
+        header: 'Bank GL',
+        accessorKey: 'bankGlLabel',
+        size: 260,
         filterFn: 'customFilter'
       },
       {
@@ -187,18 +200,18 @@ const BankUploaded = () => {
         filterFn: 'customFilter'
       },
       {
-        header: 'File Kind',
+        header: 'File Type',
         accessorKey: 'fileKindName',
         filterFn: 'customFilter'
       },
       {
-        header: 'Statement From',
+        header: 'From',
         accessorKey: 'statementDateFrom',
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
         enableColumnFilter: false
       },
       {
-        header: 'Statement To',
+        header: 'To',
         accessorKey: 'statementDateTo',
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
         enableColumnFilter: false
@@ -206,31 +219,31 @@ const BankUploaded = () => {
       // Balances arrive as STRINGS ("7762014.02000"); amountFormatter
       // parseFloats them.
       {
-        header: 'Opening Balance',
+        header: 'Statement Opening Balance',
         accessorKey: 'openingBalance',
         cell: ({ getValue }) => amountFormatter(getValue()),
         meta: { align: 'right' },
         enableColumnFilter: false
       },
       {
-        header: 'Closing Balance',
+        header: 'Statement Closing Balance',
         accessorKey: 'closingBalance',
         cell: ({ getValue }) => amountFormatter(getValue()),
         meta: { align: 'right' },
         enableColumnFilter: false
       },
-      {
-        header: 'Lines Imported',
-        accessorKey: 'totalLinesImported',
-        meta: { align: 'right' },
-        enableColumnFilter: false
-      },
-      {
-        header: 'Rows Skipped',
-        accessorKey: 'totalRowsSkipped',
-        meta: { align: 'right' },
-        enableColumnFilter: false
-      },
+      // {
+      //   header: 'Lines Imported',
+      //   accessorKey: 'totalLinesImported',
+      //   meta: { align: 'right' },
+      //   enableColumnFilter: false
+      // },
+      // {
+      //   header: 'Rows Skipped',
+      //   accessorKey: 'totalRowsSkipped',
+      //   meta: { align: 'right' },
+      //   enableColumnFilter: false
+      // },
       {
         header: 'Remarks',
         accessorKey: 'remarks',
@@ -383,10 +396,10 @@ const BankUploaded = () => {
         item?.hasStoredFile === false || downloadingId === item?.id
     },
     {
-      icon: <MdDelete color="white" size={16} />,
+      icon: <MdCancel color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete',
+      tooltip: 'Cancel',
       componentCode: AccountingComponentCode.Delete,
       isShow: () => hasDeletePermission,
       // A statement a run still uses (cancelBlockedReason) - cancel the run

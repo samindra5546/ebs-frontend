@@ -42,7 +42,9 @@ const BankRunLogButton = ({
       {variant === 'button' ? (
         <Button
           type="button"
-          variant="outline-secondary"
+          // outline-primary like the card's other header buttons -
+          // outline-secondary drew black text on the dark-mode card.
+          variant="outline-primary"
           size="sm"
           onClick={() => setIsOpen(true)}
           data-testid={testId ?? 'bank-run-log'}>

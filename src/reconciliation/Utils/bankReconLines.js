@@ -88,6 +88,14 @@ export const LINES_QUERY_OPTIONS = {
 };
 
 /**
+ * Lines per page on a bank run's tabs (user, 2026-10-25): 100 to start, up to
+ * 500. One list for the custom tables' pager (BankLinesPager) and the
+ * DataTable tabs, so every tab offers the same sizes.
+ */
+export const LINES_PAGE_SIZE = 100;
+export const LINES_PAGE_SIZES = [10, 20, 50, 100, 200, 300, 500];
+
+/**
  * `BankReconciliationEnum/Buckets` codes. Buckets are matched on `code` - a
  * code is a contract, an int an implementation detail.
  */

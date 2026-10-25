@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { MdDelete, MdVisibility } from 'react-icons/md';
+import { MdCancel, MdVisibility } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
@@ -227,24 +227,24 @@ const BankRunHistory = () => {
         size: 260,
         filterFn: 'customFilter'
       },
-      {
-        header: 'Bank Code',
-        accessorKey: 'bankCode',
-        filterFn: 'customFilter'
-      },
+      // {
+      //   header: 'Bank Code',
+      //   accessorKey: 'bankCode',
+      //   filterFn: 'customFilter'
+      // },
       {
         header: 'GL Account No.',
         accessorKey: 'chartOfAccountNo',
         filterFn: 'customFilter'
       },
       {
-        header: 'Period From',
+        header: 'From',
         accessorKey: 'periodFrom',
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
         enableColumnFilter: false
       },
       {
-        header: 'Period To',
+        header: 'To',
         accessorKey: 'periodTo',
         cell: ({ getValue }) => dateFormatter(getValue()) || '',
         enableColumnFilter: false
@@ -394,10 +394,10 @@ const BankRunHistory = () => {
       isShow: () => true
     },
     {
-      icon: <MdDelete color="white" size={16} />,
+      icon: <MdCancel color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete',
+      tooltip: 'Cancel',
       componentCode: AccountingComponentCode.RunReconciliation,
       isShow: () => hasCancelRunPermission,
       // e.g. a run that posted vouchers (cancelBlockedReason) - re-run the

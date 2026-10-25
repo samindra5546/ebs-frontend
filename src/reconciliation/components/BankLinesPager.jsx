@@ -1,13 +1,16 @@
 // --- third-party packages ---
 import Select from 'react-select';
 
+// --- @reconciliation module ---
+import { LINES_PAGE_SIZES } from '@reconciliation/Utils/bankReconLines';
+
 // --- other modules ---
 import {
   PageStatus,
   ReactPagination
 } from '@accounting/components/common/DataTable/TableHelpers';
 
-export const LINES_PAGE_SIZE_OPTIONS = [10, 20, 50, 100].map((value) => ({
+export const LINES_PAGE_SIZE_OPTIONS = LINES_PAGE_SIZES.map((value) => ({
   value,
   label: String(value)
 }));
@@ -52,7 +55,15 @@ const BankLinesPager = ({
         isSearchable={false}
         menuPlacement="auto"
         options={LINES_PAGE_SIZE_OPTIONS}
-        value={{ value: Number(size), label: String(size) }}
+        // The option object itself, not a look-alike: react-select opens on
+        // the selected option by looking `value` up BY REFERENCE, and a copy
+        // made it open on - and highlight - "10" beside the real selection.
+        // The copy is only the fallback for a size that is not on the list.
+        value={
+          LINES_PAGE_SIZE_OPTIONS.find(
+            (option) => option.value === Number(size)
+          ) ?? { value: Number(size), label: String(size) }
+        }
         onChange={(option) => {
           setSize(option.value);
           setPage(1);
