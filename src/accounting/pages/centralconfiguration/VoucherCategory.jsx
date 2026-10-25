@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import React, { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -26,10 +26,7 @@ import {
   allowOnlyIntegerNumber,
   isEmptyObject
 } from '@accounting/utils/commonFunc';
-import {
-  postingKeyTypes,
-  postingKeyTypesMap
-} from '@accounting/utils/constants';
+import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
@@ -134,6 +131,13 @@ const VoucherCategory = () => {
       .transform((value) => (isNaN(value) ? undefined : value))
       .positive("Can't be negative")
       .required(`${label} is required.`)
+      .test(
+        'no-leading-zero',
+        `${label} must start with a digit from 1 to 9.`,
+        function () {
+          return !/^0\d/.test(String(this.originalValue ?? ''));
+        }
+      )
       .test(
         'sequence-length',
         `${label} must be ${sequenceLength} digits to match the Sequence Number length.`,
@@ -302,18 +306,20 @@ const VoucherCategory = () => {
           {
             label: 'From Range',
             name: 'fromRange',
-            type: 'number',
+            type: 'text',
             placeholder: 'Enter From Range',
             onKeyPress: allowOnlyIntegerNumber,
+            maxLength: sequenceLength,
             rules: { deps: ['toRange'] },
             required: true
           },
           {
             label: 'To Range',
             name: 'toRange',
-            type: 'number',
+            type: 'text',
             placeholder: 'Enter To Range',
             onKeyPress: allowOnlyIntegerNumber,
+            maxLength: sequenceLength,
             required: true
           }
         ]
@@ -476,7 +482,7 @@ const VoucherCategory = () => {
                     data={currentFinancialData?.financialYears || []}
                     page={0}
                     size={0}
-                     disablePagination={true}
+                    disablePagination={true}
                   />
                 </>
               </CommonModal>
@@ -489,4 +495,3 @@ const VoucherCategory = () => {
 };
 
 export default VoucherCategory;
-
