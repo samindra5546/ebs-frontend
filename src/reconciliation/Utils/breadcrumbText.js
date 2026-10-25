@@ -21,7 +21,7 @@ export const BREADCRUMB_TEXT = {
   bankReconciliationSettings: {
     TITLE_TEXT: 'Reconciliation',
     BANK_RECONCILIATION_SETTINGS_TITLE_TEXT: 'Bank Reconciliation Settings',
-    MATCHING_SETTINGS: 'Matching Settings'
+    MATCHING_SETTINGS: 'Threshold Settings'
   },
 
   bankReconciliation: {

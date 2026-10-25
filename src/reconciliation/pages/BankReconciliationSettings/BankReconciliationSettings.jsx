@@ -105,7 +105,7 @@ const BankReconciliationSettings = () => {
   });
 
   const onSaved = (message) => {
-    notifySuccess(message || 'Matching settings updated successfully');
+    notifySuccess(message || 'Threshold settings updated successfully');
     refetch();
   };
 
@@ -145,9 +145,9 @@ const BankReconciliationSettings = () => {
 
   const renderStatus = () => {
     if (!settings) return null;
-    if (settings.isUsingDefaults) {
-      return <span className="text-muted fs-12">Using system defaults</span>;
-    }
+    // if (settings.isUsingDefaults) {
+    //   return <span className="text-muted fs-12">Using system defaults</span>;
+    // }
     return (
       <span className="text-muted fs-12">
         Last changed: {formatDateWithTime12H(settings.lastChangedDate) || 'N/A'}
