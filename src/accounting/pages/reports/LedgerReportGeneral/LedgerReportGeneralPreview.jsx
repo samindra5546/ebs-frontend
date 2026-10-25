@@ -226,7 +226,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           toDate: '',
           narration: '',
           dimensionItem: '',
-          isWithRectifyingEntries: false
+          isWithRectifyingEntries: false,
+          isWithUnposted: false
         },
         accountNameKey: 'customerName',
         accountNumberKey: 'accountNumber'
@@ -251,7 +252,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           narration: '',
           dimensionItem: '',
           isWithRectifyingEntries: false,
-          isWithUnposted: null
+          isWithUnposted: false
         },
         accountNameKey: 'chartOfAccountName',
         accountNumberKey: 'chartOfAccountNumber'
@@ -274,9 +275,58 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           toDate: '',
           narration: '',
           dimensionItem: '',
-          isWithRectifyingEntries: false
+          isWithRectifyingEntries: false,
+          isWithUnposted: false
         },
         accountNameKey: 'supplierName',
+        accountNumberKey: 'accountNumber'
+      }
+    ],
+    [
+      postingKeyTypes?.Employee,
+      {
+        url: API.GetEmployeeLedgerReport,
+        reqModel: {
+          pageNumber: 1,
+          pageSize: 20,
+          employeeId: null,
+          documentTypeIds: [],
+          referenceCode: null,
+          reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
+          fromDate: '',
+          toDate: '',
+          narration: '',
+          dimensionItem: '',
+          isWithRectifyingEntries: false,
+          isWithUnposted: false
+        },
+        accountNameKey: 'employeeName',
+        accountNumberKey: 'accountNumber'
+      }
+    ],
+    [
+      postingKeyTypes?.Feeder,
+      {
+        url: API.GetFeederLedgerReport,
+        reqModel: {
+          pageNumber: 1,
+          pageSize: 20,
+          feederId: null,
+          documentTypeIds: [],
+          referenceCode: null,
+          reconGlIds: [],
+          branchIds: [],
+          currencyCode: '',
+          fromDate: '',
+          toDate: '',
+          narration: '',
+          dimensionItem: '',
+          isWithRectifyingEntries: false,
+          isWithUnposted: false
+        },
+        accountNameKey: 'feederName',
         accountNumberKey: 'accountNumber'
       }
     ]
@@ -469,7 +519,9 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
   const titleTextByAccountType = {
     [postingKeyTypes.GL]: 'General Ledger Report Details',
-    [postingKeyTypes.Vendor]: 'Supplier Report Details'
+    [postingKeyTypes.Vendor]: 'Supplier Report Details',
+    [postingKeyTypes.Employee]: 'Employee Report Details',
+    [postingKeyTypes.Feeder]: 'Feeder Report Details'
   };
   const baseTitleText =
     titleTextByAccountType[selectedAccountType] || 'Customer Report Details';
