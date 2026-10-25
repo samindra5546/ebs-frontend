@@ -93,6 +93,70 @@ const bankReconciliationSchema = yup
       new Date(values.statementDateFrom) <= new Date(values.statementDateTo)
   );
 
+/**
+ * The read-only GL box beside the Bank Account field - shaped like a field
+ * (same label, 33px like the Odoo fields) so the two line up on one row.
+ */
+const GL_BOX_STYLE = {
+  minHeight: '33px',
+  backgroundColor: 'var(--table-row-muted-bg)',
+  border: '1px solid var(--border-color)',
+  borderRadius: 'var(--odoo-radius, 4px)'
+};
+/** The values in it - explicit, or they inherit a dim grey in dark mode. */
+const GL_VALUE_STYLE = { color: 'var(--text-main)' };
+
+/**
+ * The GL account the selected bank account posts to (user, 2026-10-25) -
+ * `chartOfAccountNo` / `chartOfAccountName` from the BankAccounts lookup row
+ * already in hand, so no extra request. Read-only, and not part of the form:
+ * nothing here is sent with the upload. Server text renders as text nodes.
+ *
+ * Always rendered, with a placeholder until an account is picked, so the
+ * dates below never jump when the GL appears.
+ */
+const BankAccountGlInfo = ({ account }) => {
+  const glNo = account?.chartOfAccountNo;
+  const glName = account?.chartOfAccountName;
+
+  let content = (
+    <span className="text-muted">Shown once a bank account is selected</span>
+  );
+  if (account && (glNo || glName)) {
+    content = (
+      <>
+        <span className="fw-semibold" style={GL_VALUE_STYLE}>
+          {glNo || '-'}
+        </span>
+        <span className="text-muted" aria-hidden="true">
+          ·
+        </span>
+        <span className="text-break" style={GL_VALUE_STYLE}>
+          {glName || '-'}
+        </span>
+      </>
+    );
+  } else if (account) {
+    content = (
+      <span className="text-warning fw-semibold">
+        No GL account is linked to this bank account.
+      </span>
+    );
+  }
+
+  return (
+    <>
+      <Label label="GL Account" />
+      <div
+        className="d-flex flex-wrap align-items-center gap-2 px-2 py-1"
+        style={GL_BOX_STYLE}
+        data-testid="bank-upload-gl-account">
+        {content}
+      </div>
+    </>
+  );
+};
+
 const INITIAL_VALUES = {
   bankAccountId: '',
   statementDateFrom: null,
@@ -551,16 +615,17 @@ const BankReconciliation = () => {
             </div>
             <div className="card-body">
               <form onSubmit={handleSubmit(onSubmit)}>
-                {/* Wide (xl+): Bank Account | From | To | Upload Statement on
-                    one row - the statement fills the space after To Date.
-                    md-lg: Bank Account with the date range BELOW it on the
-                    left, the statement beside them. Phone: all stacked. The
-                    xl widths (4 | 2 | 2 | 4) are the ones the fields had
-                    before, inside an 8-column left block. */}
+                {/* Left block, a 2 x 2 grid (user, 2026-10-25):
+                      Bank Account | GL Account
+                      From Date    | To Date
+                    with Upload Statement beside the block (md+) or under it.
+                    Where the block is too narrow for two across - phone, and
+                    md where it is half the card - Bank Account and GL Account
+                    stack; the dates always stay side by side. */}
                 <div className="row g-2">
                   <div className="col-12 col-md-6 col-xl-8">
                     <div className="row g-2">
-                      <div className="col-12 col-xl-6">
+                      <div className="col-12 col-sm-6 col-md-12 col-lg-6">
                         <CommonInputFields
                           name="bankAccountId"
                           label="Bank Account"
@@ -579,7 +644,13 @@ const BankReconciliation = () => {
                         />
                       </div>
 
-                      <div className="col-6 col-xl-3">
+                      {/* The selected account's GL, read-only (user,
+                          2026-10-25). */}
+                      <div className="col-12 col-sm-6 col-md-12 col-lg-6">
+                        <BankAccountGlInfo account={selectedBankAccount} />
+                      </div>
+
+                      <div className="col-6">
                         <CommonInputFields
                           name="statementDateFrom"
                           label="From Date"
@@ -593,7 +664,7 @@ const BankReconciliation = () => {
                         />
                       </div>
 
-                      <div className="col-6 col-xl-3">
+                      <div className="col-6">
                         <CommonInputFields
                           name="statementDateTo"
                           label="To Date"

@@ -751,12 +751,17 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 
 ### Upload form (`/bank-reconciliation`)
 
-| Screen width                       | Layout                                                                                                |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Wide (1200px and up)               | One row: Bank Account · From Date · To Date · Upload Statement (widths 4 · 2 · 2 · 4 of 12)           |
-| Tablet / small laptop (768–1199px) | Left half: Bank Account, with From Date and To Date side by side below it. Right half: the upload box |
-| Phone (under 768px)                | Bank Account, then From Date and To Date side by side, then the upload box                            |
-
+- **The selected account's GL** (user, 2026-10-25): a read-only **GL
+  Account** box beside Bank Account shows `chartOfAccountNo · chartOfAccountName`
+  from the `BankAccounts` row already loaded - no extra request, nothing added
+  to the upload. It reads "Shown once a bank account is selected" until one is
+  picked (so nothing moves), and "No GL account is linked to this bank
+  account." for an account without one.
+- **Layout:** the left block is a 2 x 2 grid - Bank Account | GL Account, then
+  From Date | To Date - with Upload Statement beside it (md+) or under it.
+  Phone and md (where the block is half the card) stack Bank Account and GL
+  Account; the dates always stay side by side. The GL box is field-shaped
+  (same label, 33px) so it lines up with the selector.
 - The "From Date must not be after To Date" message sits directly under the two
   dates.
 - Clear and Upload stay at the bottom right.
