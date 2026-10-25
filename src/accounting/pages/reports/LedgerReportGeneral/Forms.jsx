@@ -490,6 +490,18 @@ const Forms = ({
       clearErrors('supplierName');
     }
 
+    if (field?.name === 'employeeId') {
+      setValue('employeeName', data?.name || '', { shouldDirty: true });
+      setValue('accountNumber', data?.number || '', { shouldDirty: true });
+      clearErrors('employeeName');
+    }
+
+    if (field?.name === 'feederId') {
+      setValue('feederName', data?.name || '', { shouldDirty: true });
+      setValue('accountNumber', data?.number || '', { shouldDirty: true });
+      clearErrors('feederName');
+    }
+
     if (field?.name === 'bankAccountId') {
       setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
       setValue('accNumber', data?.number || '', { shouldDirty: true });

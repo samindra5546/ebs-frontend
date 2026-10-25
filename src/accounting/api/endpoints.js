@@ -268,6 +268,12 @@ export const API = {
   //Supplier Ledger
   GetSupplierLedgerReport: `${ApiPrefix}/Report/SupplierPostedInvoiceLedger`,
 
+  //Employee Ledger
+  GetEmployeeLedgerReport: `${ApiPrefix}/Report/EmployeePostedInvoiceLedger`,
+
+  //Feeder Ledger
+  GetFeederLedgerReport: `${ApiPrefix}/Report/FeederPostedInvoiceLedger`,
+
   //Bank Ledger
   GetBankLedgerReport: `${ApiPrefix}/Report/BankPostedInvoiceLedger`,
 

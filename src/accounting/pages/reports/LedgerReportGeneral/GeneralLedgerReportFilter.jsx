@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 
 // --- @accounting module ---
@@ -26,8 +26,7 @@ const GeneralLedgerReportFilter = ({
     incomingType ?? postingKeyTypes?.GL
   );
 
-  const { operationalBranchesOnly, isActiveBranchConsolidated } =
-    useBranches();
+  const { operationalBranchesOnly, isActiveBranchConsolidated } = useBranches();
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   // ---------- Voucher Types ----------
@@ -50,7 +49,9 @@ const GeneralLedgerReportFilter = ({
   const { data: reconGlDropDown } = useGET(
     `${API.SP_CODE_DD}?reconGlFor=${currentType}&branchIds=${activeBranch?.branchId}`,
     {},
-    currentType >= 1 && currentType <= 3
+    (currentType >= 1 && currentType <= 3) ||
+      currentType === postingKeyTypes.Employee ||
+      currentType === postingKeyTypes.Feeder
   );
   const reconGLList =
     reconGlDropDown?.data?.length > 0
@@ -91,6 +92,38 @@ const GeneralLedgerReportFilter = ({
   const allCustomersList =
     allCustomers?.data?.length > 0
       ? allCustomers?.data?.map((item) => ({
+          code: `(${item?.code}) ${item?.name}`,
+          name: `${item?.name}`,
+          id: item?.id,
+          number: item?.code
+        }))
+      : [];
+
+  // ---------- employees ----------
+  const { data: allEmployees, isLoading: employeeLoading } = useGET(
+    `${API.EMPLOYEE_DD}`,
+    null,
+    currentType === postingKeyTypes.Employee
+  );
+  const allEmployeesList =
+    allEmployees?.data?.length > 0
+      ? allEmployees?.data?.map((item) => ({
+          code: `(${item?.code}) ${item?.name}`,
+          name: `${item?.name}`,
+          id: item?.id,
+          number: item?.code
+        }))
+      : [];
+
+  // ---------- feeders ----------
+  const { data: allFeeders, isLoading: feederLoading } = useGET(
+    `${API.FEEDER_DD}`,
+    null,
+    currentType === postingKeyTypes.Feeder
+  );
+  const allFeedersList =
+    allFeeders?.data?.length > 0
+      ? allFeeders?.data?.map((item) => ({
           code: `(${item?.code}) ${item?.name}`,
           name: `${item?.name}`,
           id: item?.id,
@@ -222,6 +255,28 @@ const GeneralLedgerReportFilter = ({
           ...baseModel,
           supplierId: initialFiltering?.supplierId ?? null,
           supplierName: initialFiltering?.supplierName ?? null
+        }
+      }
+    ],
+    [
+      postingKeyTypes?.Employee,
+      {
+        tabTitle: 'Employee Ledger',
+        reqModel: {
+          ...baseModel,
+          employeeId: initialFiltering?.employeeId ?? null,
+          employeeName: initialFiltering?.employeeName ?? null
+        }
+      }
+    ],
+    [
+      postingKeyTypes?.Feeder,
+      {
+        tabTitle: 'Feeder Ledger',
+        reqModel: {
+          ...baseModel,
+          feederId: initialFiltering?.feederId ?? null,
+          feederName: initialFiltering?.feederName ?? null
         }
       }
     ]
@@ -410,6 +465,64 @@ const GeneralLedgerReportFilter = ({
     ]
   };
 
+  const employeeSection = {
+    name: 'employeeDetails',
+    title: 'Branch Currency Employee Details',
+    showLegend: true,
+    fields: [
+      ...multiBranchAndCurrency,
+      {
+        label: 'Employee Code & Name',
+        name: 'employeeId',
+        type: 'searchableDropdown',
+        options: allEmployeesList,
+        required: true,
+        dataLabel: 'code',
+        dataValue: 'id',
+        floatingLabel: true,
+        isLoading: employeeLoading
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: reconGLList,
+        required: true,
+        floatingLabel: true
+      },
+      ...documentTypeSection.fields
+    ]
+  };
+
+  const feederSection = {
+    name: 'feederDetails',
+    title: 'Branch Currency Feeder Details',
+    showLegend: true,
+    fields: [
+      ...multiBranchAndCurrency,
+      {
+        label: 'Feeder Code & Name',
+        name: 'feederId',
+        type: 'searchableDropdown',
+        options: allFeedersList,
+        required: true,
+        dataLabel: 'code',
+        dataValue: 'id',
+        floatingLabel: true,
+        isLoading: feederLoading
+      },
+      {
+        label: 'Recon GL',
+        name: 'reconGlIds',
+        type: 'searchableMultiselectDropdown',
+        options: reconGLList,
+        required: true,
+        floatingLabel: true
+      },
+      ...documentTypeSection.fields
+    ]
+  };
+
   const otherInformationSection = {
     name: 'otherInformation',
     title: 'Other Information',
@@ -494,6 +607,44 @@ const GeneralLedgerReportFilter = ({
             dimensionLoading={dimensionLoading}
             initialFormValue={
               accountTypeMap?.get(postingKeyTypes?.Customer)?.reqModel
+            }
+          />
+        </Tab>
+        <Tab
+          eventKey={postingKeyTypes?.Employee}
+          title={accountTypeMap?.get(postingKeyTypes?.Employee)?.tabTitle}>
+          <Forms
+            key={currentType + '-' + documentTypesList.length}
+            sections={[
+              employeeSection,
+              dateRangeSection,
+              otherInformationSection
+            ]}
+            setFields={setFields}
+            currentType={currentType}
+            dimensionFields={dimensionFields}
+            dimensionLoading={dimensionLoading}
+            initialFormValue={
+              accountTypeMap?.get(postingKeyTypes?.Employee)?.reqModel
+            }
+          />
+        </Tab>
+        <Tab
+          eventKey={postingKeyTypes?.Feeder}
+          title={accountTypeMap?.get(postingKeyTypes?.Feeder)?.tabTitle}>
+          <Forms
+            key={currentType + '-' + documentTypesList.length}
+            sections={[
+              feederSection,
+              dateRangeSection,
+              otherInformationSection
+            ]}
+            setFields={setFields}
+            currentType={currentType}
+            dimensionFields={dimensionFields}
+            dimensionLoading={dimensionLoading}
+            initialFormValue={
+              accountTypeMap?.get(postingKeyTypes?.Feeder)?.reqModel
             }
           />
         </Tab>
