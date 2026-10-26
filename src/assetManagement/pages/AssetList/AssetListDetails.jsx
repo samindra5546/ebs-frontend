@@ -1,7 +1,5 @@
 // --- third-party packages ---
 import React, { Fragment, useCallback, useMemo, useState } from 'react';
-import pdfMake from 'pdfmake/build/pdfmake.js';
-import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 
@@ -15,8 +13,6 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 import amountFormatter from '@accounting/utils/other-text';
@@ -27,9 +23,9 @@ import {
   DETAIL_AMOUNT_FIELDS,
   DETAIL_FIELDS,
   detailColumns,
+  emptyFieldKeys,
   sumField,
-  toExcelDecoration,
-  toPdfTable
+  toExcelDecoration
 } from './AssetList.config';
 import useAssetTreeDetails from './useAssetTreeDetails';
 
@@ -57,6 +53,11 @@ const AssetListDetails = () => {
   }, []);
 
   const shownRows = filteredRows ?? rows;
+
+  const emptyColumnIds = useMemo(
+    () => emptyFieldKeys(DETAIL_FIELDS, rows),
+    [rows]
+  );
 
   const title = `${LIST} — ${assetName ?? ''}`;
   const pathParts = [
@@ -98,43 +99,6 @@ const AssetListDetails = () => {
           ])
       )
     };
-  };
-
-  const handlePdf = () => {
-    const table = toPdfTable(exportFields, shownRows);
-    const totals = totalsFor(exportFields, amountFormatter);
-    table.body.push(
-      exportFields.map((field) => ({
-        text: totals[field.key] ?? '',
-        bold: true,
-        alignment: field.kind === 'amount' ? 'right' : 'left'
-      }))
-    );
-
-    const docDef = createDocDef(
-      {
-        pageOrientation: 'landscape',
-        sideMargin: 20,
-        content: [
-          { text: title, style: 'header', alignment: 'center' },
-          {
-            text: `${path} · ${unitCount}`,
-            alignment: 'center',
-            margin: [0, 0, 0, 8]
-          },
-          {
-            fontSize: 7,
-            table,
-            layout: { hLineColor: 'gray', vLineColor: 'gray' }
-          }
-        ]
-      },
-      title
-    );
-
-    pdfMake
-      .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${getFormattedFileName(title)}.pdf`);
   };
 
   const handleExcel = () => {
@@ -188,6 +152,7 @@ const AssetListDetails = () => {
         showColFilter={false}
         isHeaderSticky
         footerRows={footerRows}
+        defaultHiddenColumns={emptyColumnIds}
         onVisibleColumnsChange={setVisibleColumnIds}
         onFilteredDataChange={handleFilteredDataChange}
       />
@@ -228,16 +193,6 @@ const AssetListDetails = () => {
 
         {hasDownloadPermission && hasSelection && (
           <div className="d-flex justify-content-end align-items-center gap-2 mt-3 me-3">
-            <CommonTooltip text={'PDF'}>
-              <button
-                type="button"
-                onClick={handlePdf}
-                className="btn btn-success shadow sharp me-1"
-                disabled={isLoading || !shownRows.length}>
-                <BsFiletypePdf className="fs-3" />
-              </button>
-            </CommonTooltip>
-
             <CommonTooltip text={'Excel'}>
               <button
                 type="button"

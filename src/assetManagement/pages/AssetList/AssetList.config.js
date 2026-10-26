@@ -142,6 +142,12 @@ export const TREE_FIELDS = [
     label: 'Total Accumulated Depreciation',
     kind: 'amount',
     pdfWidth: 110
+  },
+  {
+    key: 'writtenDownValue',
+    label: 'Total Book Value',
+    kind: 'amount',
+    pdfWidth: 90
   }
 ];
 
@@ -210,25 +216,70 @@ export const flattenAssetTree = (nodes = [], rows = []) => {
 };
 
 export const DETAIL_FIELDS = [
-  { key: 'assetName', label: 'Asset Name', kind: 'text', size: 160 },
   { key: 'unitCode', label: 'Asset Code', kind: 'text', size: 160 },
-  { key: 'unitCost', label: 'Cost/Unit', kind: 'amount' },
-  { key: 'totalCost', label: 'Base Price', kind: 'amount' },
+  { key: 'specification', label: 'Specification', kind: 'text', size: 180 },
+  { key: 'supplierName', label: 'Supplier', kind: 'text', size: 150 },
+  {
+    key: 'purchaseOrderOrInvoiceNo',
+    label: 'PO / Invoice No.',
+    kind: 'text',
+    size: 150
+  },
+  { key: 'purchaseDate', label: 'Purchase Date', kind: 'date', size: 130 },
   {
     key: 'dateOfAcquisition',
     label: 'Acquisition Date',
     kind: 'date',
     size: 130
   },
-  { key: 'supplierName', label: 'Supplier', kind: 'text', size: 150 },
-  { key: 'serialOrModelNo', label: 'Serial No.', kind: 'text', size: 140 },
+  {
+    key: 'depreciationStartDate',
+    label: 'Depreciation Start',
+    kind: 'date',
+    size: 140
+  },
+  {
+    key: 'warrantyExpiryDate',
+    label: 'Warranty Expiry',
+    kind: 'date',
+    size: 130
+  },
+  {
+    key: 'voucherDocumentNumber',
+    label: 'Voucher No.',
+    kind: 'text',
+    size: 180,
+    excelWidth: 24
+  },
+  { key: 'unitCost', label: 'Cost/Unit', kind: 'amount' },
+  { key: 'installationCost', label: 'Installation Cost', kind: 'amount' },
+  { key: 'carryingCost', label: 'Carrying Cost', kind: 'amount' },
+  { key: 'otherCost', label: 'Other Cost', kind: 'amount' },
+  { key: 'revaluationAmount', label: 'Revaluation', kind: 'amount' },
+  { key: 'totalCost', label: 'Total Cost', kind: 'amount' },
   {
     key: 'accumulatedDepreciation',
     label: 'Accumulated Dep.',
     kind: 'amount'
   },
-  { key: 'writtenDownValue', label: 'Book Value', kind: 'amount' }
+  { key: 'writtenDownValue', label: 'Book Value', kind: 'amount' },
+  {
+    key: 'lastDepreciatedDate',
+    label: 'Last Depreciated',
+    kind: 'date',
+    size: 140
+  }
 ];
+
+const hasValue = (value) =>
+  value !== null && value !== undefined && String(value).trim() !== '';
+
+export const emptyFieldKeys = (fields, rows = []) =>
+  rows.length
+    ? fields
+        .filter((field) => !rows.some((row) => hasValue(rawValue(field, row))))
+        .map((field) => field.key)
+    : null;
 
 export const DETAIL_AMOUNT_FIELDS = DETAIL_FIELDS.filter(
   (field) => field.kind === 'amount'
