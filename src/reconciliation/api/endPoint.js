@@ -109,6 +109,23 @@ export const API = {
   // run - `runId` - uses the statement), plus `isReconciled`.
   BANK_STATEMENT_UPLOAD_CANCEL: `${ApiPrefix}/BankStatementUpload/Cancel`,
 
+  //-------------------------------- Bank Statement Format --------------------------------
+  // How each bank's statement file is read: which sheet / rows hold the
+  // header and data, and which header names map to date, debit, credit, etc.
+  // Paginated. Query params (case-insensitive binding): search (string),
+  // isActive (boolean), pageNumber, pageSize (both required).
+  BANK_STATEMENT_FORMAT_LIST: `${ApiPrefix}/BankStatementFormat/GetAll`,
+  // One format: `BankStatementFormat/{id}` - the id is a PATH segment,
+  // appended by the caller, directly after the controller (no `Get/`).
+  BANK_STATEMENT_FORMAT_GET: `${ApiPrefix}/BankStatementFormat`,
+  // POST JSON - Swagger's BankStatementFormatRequestDto,
+  // `additionalProperties: false`; `id` null creates, set updates. No
+  // consumer yet - the create screen is still to come.
+  BANK_STATEMENT_FORMAT_SAVE: `${ApiPrefix}/BankStatementFormat/Save`,
+  // POST multipart (a sample statement file); every format field as a QUERY
+  // param. Lets a format be tried before it is saved. No consumer yet.
+  BANK_STATEMENT_FORMAT_PREVIEW: `${ApiPrefix}/BankStatementFormat/Preview`,
+
   //-------------------------------- Bank Reconciliation Run --------------------------------
   // Previous bank runs. Query params: bankAccountId, status (1-5, see
   // BANK_RECON_ENUM_RUN_STATUSES), from, to, search, pageNumber, pageSize.

@@ -197,7 +197,7 @@ export const BREADCRUMB_TEXT = {
     SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
 
     BANK_LEDGER_TXT: 'Bank Ledger Report',
-    BANK_ACC_SUM_REP: 'Bank Account Wise Summary Report',
+    BANK_ACC_SUM_REP: 'Bank Summary Report',
 
     EMP_SUM_REP: 'Employee Wise Summary Report',
     FEEDER_SUM_REP: 'Feeder Wise Summary Report',
