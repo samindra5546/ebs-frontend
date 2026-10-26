@@ -37,8 +37,8 @@ const SECTIONS = [
     title: 'File Layout',
     fields: [
       { key: 'sheetIndex', label: 'Sheet Index' },
-      { key: 'headerRowIndex', label: 'Header Row Index' },
-      { key: 'dataStartRowIndex', label: 'Data Start Row Index' },
+      { key: 'headerRowNumber', label: 'Header Row Index' },
+      { key: 'dataStartRowNumber', label: 'Data Start Row Index' },
       { key: 'isNewestFirst', label: 'Row Order', kind: 'rowOrder' }
     ]
   },

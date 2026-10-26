@@ -1,6 +1,7 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
-import { MdVisibility } from 'react-icons/md';
+import { MdEdit, MdVisibility } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -29,7 +30,7 @@ import FormatStatusBadge from './FormatStatusBadge';
 const OPTIONAL_COLUMNS = [
   'bankName',
   'sheetIndex',
-  'headerRowIndex',
+  'headerRowNumber',
   'rowOrderName',
   'descriptionColumn',
   'referenceColumn',
@@ -44,12 +45,16 @@ const OPTIONAL_COLUMNS = [
  * straight through as a request param, so the field names below are WIRE
  * names.
  *
- * Row action: View, which opens the format in a modal fetched by id
- * (`BankStatementFormat/{id}`). "New" is on the card header; its flow is
- * still to be specified.
+ * Row actions: View, which opens the format in a modal fetched by id
+ * (`BankStatementFormat/{id}`), and Edit. "New" and Edit both open
+ * BankStatementFormatForm (`/create`, `/:id/edit`), which previews a sample
+ * file before it saves.
  */
 const BankStatementFormat = () => {
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
+    useAccessPermission();
+
+  const navigate = useNavigate();
 
   const {
     TITLE_TEXT,
@@ -119,7 +124,7 @@ const BankStatementFormat = () => {
       },
       {
         header: 'Header Row',
-        accessorKey: 'headerRowIndex',
+        accessorKey: 'headerRowNumber',
         meta: { align: 'center' },
         enableSorting: false,
         enableColumnFilter: false,
@@ -127,7 +132,7 @@ const BankStatementFormat = () => {
       },
       {
         header: 'Data Start Row',
-        accessorKey: 'dataStartRowIndex',
+        accessorKey: 'dataStartRowNumber',
         meta: { align: 'center' },
         enableSorting: false,
         enableColumnFilter: false,
@@ -238,11 +243,15 @@ const BankStatementFormat = () => {
     setSearchValues(next);
   };
 
-  /**
-   * "New" - the create flow is still to be specified (user, 2026-10-26).
-   * `BankStatementFormat/Save` and `/Preview` are already in endPoint.js.
-   */
-  const handleCreate = () => {};
+  // Routes are built absolutely - reconciliation routes mount at `path: ''`,
+  // where a relative `navigate` would resolve against the app root.
+  const handleCreate = () => navigate('/bank-statement-format/create');
+
+  // The edit page loads the format by id, so nothing travels in router state.
+  const handleEdit = (item) => {
+    if (!item?.id) return;
+    navigate(`/bank-statement-format/${item.id}/edit`);
+  };
 
   /** The row whose View modal is open; null while none is. */
   const [viewingFormat, setViewingFormat] = useState(null);
@@ -261,6 +270,14 @@ const BankStatementFormat = () => {
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
       isShow: () => true
+    },
+    {
+      icon: <MdEdit color="white" size={16} />,
+      handler: handleEdit,
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => hasUpdatePermission
     }
   ];
 

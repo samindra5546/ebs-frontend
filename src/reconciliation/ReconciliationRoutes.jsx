@@ -40,6 +40,9 @@ const BankRunDetails = lazy(
 const BankStatementFormat = lazy(
   () => import('./pages/BankStatementFormat/BankStatementFormat')
 );
+const BankStatementFormatForm = lazy(
+  () => import('./pages/BankStatementFormat/BankStatementFormatForm')
+);
 
 const ReconciliationRoutes = [
   {
@@ -95,6 +98,16 @@ const ReconciliationRoutes = [
   {
     path: 'bank-statement-format',
     element: <BankStatementFormat />
+  },
+  {
+    // Create and edit are one page; nested under the list so both share its
+    // first path segment - and with it the list's menu permission.
+    path: 'bank-statement-format/create',
+    element: <BankStatementFormatForm />
+  },
+  {
+    path: 'bank-statement-format/:id/edit',
+    element: <BankStatementFormatForm />
   }
 ];
 

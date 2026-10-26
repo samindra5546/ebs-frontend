@@ -119,11 +119,18 @@ export const API = {
   // appended by the caller, directly after the controller (no `Get/`).
   BANK_STATEMENT_FORMAT_GET: `${ApiPrefix}/BankStatementFormat`,
   // POST JSON - Swagger's BankStatementFormatRequestDto,
-  // `additionalProperties: false`; `id` null creates, set updates. No
-  // consumer yet - the create screen is still to come.
+  // `additionalProperties: false`; `id` null creates, set updates (user,
+  // 2026-10-26: create and update share this one endpoint). Row numbers are
+  // 1-based - `headerRowNumber` / `dataStartRowNumber`, 1-5001 (renamed from
+  // the 0-based *RowIndex) - and `sheetIndex` 0-based, 0-50.
   BANK_STATEMENT_FORMAT_SAVE: `${ApiPrefix}/BankStatementFormat/Save`,
-  // POST multipart (a sample statement file); every format field as a QUERY
-  // param. Lets a format be tried before it is saved. No consumer yet.
+  // POST multipart - the sample statement as `file` (required) - with every
+  // format field except id / isActive as a QUERY param. The backend reads the
+  // file with those settings; the screen offers Save only after it passes.
+  // Swagger documents no response schema - the shape (canRead, columns[],
+  // headerRow, topRows, totals, sampleLines, failures, warnings) is recorded
+  // from a real answer in pages/BankStatementFormat/formatPreview.js. A
+  // refusal can come back as a 200 carrying `failures`.
   BANK_STATEMENT_FORMAT_PREVIEW: `${ApiPrefix}/BankStatementFormat/Preview`,
 
   //-------------------------------- Bank Reconciliation Run --------------------------------

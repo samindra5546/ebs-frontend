@@ -93,6 +93,40 @@ export const useTooltipContainer = () => useContext(TooltipContainerContext);
 /** The page-size picker's choices unless a page passes `pageSizeOptions`. */
 const DEFAULT_PAGE_SIZE_OPTIONS = [10, 20, 50, 100, 500, 1000, 2000];
 
+/** moment's own `aspNetJsonRegex` - a string it parses before trying ISO. */
+const ASP_NET_JSON_DATE = /^\/?Date\((-?\d+)/i;
+
+/**
+ * A cell value as a UTC moment, or null when it is not a date.
+ *
+ * The same answer `moment.utc(value)` gives for every value that IS a date,
+ * but its last-resort `new Date(value + ' UTC')` is run here rather than by
+ * moment, which logs a deprecation warning on that path. A column only NAMED
+ * like a date reaches it with text - Bank Statement Format's `dateColumn`
+ * ("DATE") and `dateFormats` ("dd-MMM-yyyy") - and was then matched as
+ * "invalid date"; null leaves the caller on the cell's own text.
+ */
+const toUtcMoment = (value) => {
+  if (
+    value instanceof Date ||
+    typeof value === 'number' ||
+    moment.isMoment(value)
+  ) {
+    const parsed = moment.utc(value);
+    return parsed.isValid() ? parsed : null;
+  }
+  // Booleans and the like: moment would only fall back, and fail.
+  if (typeof value !== 'string') return null;
+
+  const parsed =
+    ASP_NET_JSON_DATE.test(value) ||
+    moment.utc(value, moment.ISO_8601).isValid() ||
+    moment.utc(value, moment.RFC_2822).isValid()
+      ? moment.utc(value)
+      : moment.utc(new Date(`${value} UTC`));
+  return parsed.isValid() ? parsed : null;
+};
+
 const DataTable = ({
   data = [],
   columns = [],
@@ -361,7 +395,8 @@ const DataTable = ({
           key.toLowerCase().includes('date') ||
           (isNaN(field) && moment(field, moment.ISO_8601, true).isValid())
         ) {
-          strVal = moment.utc(field).format('DD MMM YYYY').toLowerCase();
+          const asDate = toUtcMoment(field);
+          if (asDate) strVal = asDate.format('DD MMM YYYY').toLowerCase();
         }
 
         if (strVal.includes(lowerValue)) {
@@ -598,10 +633,10 @@ const DataTable = ({
       columnId.toLowerCase().includes('date') ||
       (isNaN(cellValue) && moment(cellValue, moment.ISO_8601, true).isValid())
     ) {
-      formattedCellValue = moment
-        .utc(cellValue)
-        .format('DD MMM YYYY')
-        .toLowerCase();
+      const asDate = toUtcMoment(cellValue);
+      if (asDate) {
+        formattedCellValue = asDate.format('DD MMM YYYY').toLowerCase();
+      }
     }
 
     // Highlight if global search matches

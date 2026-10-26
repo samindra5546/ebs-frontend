@@ -42,7 +42,11 @@ export const BREADCRUMB_TEXT = {
     TITLE_TEXT: 'Reconciliation',
     BANK_STATEMENT_FORMAT_TITLE_TEXT: 'Bank Statement Format',
     BANK_STATEMENT_FORMAT_LIST: 'Bank Statement Format List',
-    BANK_STATEMENT_FORMAT_DETAILS: 'Bank Statement Format Details'
+    BANK_STATEMENT_FORMAT_DETAILS: 'Bank Statement Format Details',
+    BANK_STATEMENT_FORMAT_CREATE: 'New Bank Statement Format',
+    BANK_STATEMENT_FORMAT_UPDATE: 'Edit Bank Statement Format',
+    CREATE: 'Create',
+    UPDATE: 'Update'
   },
 
   bankRunHistory: {
