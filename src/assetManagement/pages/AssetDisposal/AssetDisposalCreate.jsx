@@ -2,14 +2,8 @@
 import { useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import {
-  BsArrowLeft,
-  BsBoxSeam,
-  BsCheckLg,
-  BsFileEarmarkText
-} from 'react-icons/bs';
-import { MdOutlineDeleteSweep } from 'react-icons/md';
+import { Controller, useForm } from 'react-hook-form';
+import { BsArrowLeft, BsCheckLg, BsFileEarmarkText } from 'react-icons/bs';
 import { useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
@@ -43,6 +37,7 @@ import {
 } from './AssetDisposal.config';
 import assetDisposalSchema from './assetDisposalSchema';
 import AssetDisposalVoucherPreviewModal from './components/AssetDisposalVoucherPreviewModal';
+import DisposalUnitLines from './components/DisposalUnitLines';
 import useDisposalEnumOptions from './useDisposalEnumOptions';
 
 const buildDefaultValues = () => ({
@@ -165,6 +160,9 @@ const AssetDisposalCreate = () => {
     Boolean(assetRegistrationId) && hasAddPermission
   );
   const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
+  const selectedRegistration = registrationOptions.find(
+    (option) => String(option?.id) === String(assetRegistrationId)
+  );
 
   const {
     options: customerOptions,
@@ -292,22 +290,6 @@ const AssetDisposalCreate = () => {
       isClearable: true,
       optionMaxWidth: '100%',
       onChangeHandler: handleRegistrationChange
-    },
-    {
-      label: 'Asset',
-      name: 'assetRegistrationDetailIds',
-      type: 'searchableMultiselectDropdown',
-      options: unitOptions,
-      disabled: !assetRegistrationId,
-      isLoading: Boolean(assetRegistrationId) && unitLoading,
-      overrideStrings: {
-        selectSomeItems: !assetRegistrationId
-          ? 'Select asset registration first'
-          : 'Select Asset',
-        allItemsAreSelected: 'All assets are selected',
-        noOptions: 'No disposable unit found'
-      },
-      required: true
     }
   ];
 
@@ -331,50 +313,47 @@ const AssetDisposalCreate = () => {
       optionMaxWidth: '100%',
       onChangeHandler: handleMethodChange
     },
-    ...(isSale
-      ? [
-          {
-            label: 'Payment Type',
-            name: 'paymentType',
-            type: 'searchableDropdown',
-            options: paymentTypeOptions,
-            labelKey: 'name',
-            valueKey: 'value',
-            isClearable: true,
-            placeholder: 'Select Payment Type',
-            required: true,
-            optionMaxWidth: '100%',
-            onChangeHandler: handlePaymentTypeChange
-          },
-          {
-            label: 'Sale / Recovery Value',
-            name: 'saleValue',
-            type: 'text',
-            placeholder: '0.00',
-            required: true,
-            style: { textAlign: 'right' },
-            onChangeCustom: formatAmountInput
-          }
-        ]
-      : []),
-    ...(isCreditSale
-      ? [
-          {
-            label: 'Customer',
-            name: 'customerId',
-            type: 'searchableDropdown',
-            options: customerOptions,
-            labelKey: 'displayLabel',
-            valueKey: 'customerId',
-            isLoading: customerLoading,
-            isClearable: true,
-            placeholder: customerPlaceholder,
-            required: true,
-            optionMaxWidth: '100%',
-            onChangeHandler: handleCustomerChange
-          }
-        ]
-      : [])
+    {
+      label: 'Payment Type',
+      name: 'paymentType',
+      type: 'searchableDropdown',
+      options: paymentTypeOptions,
+      labelKey: 'name',
+      valueKey: 'value',
+      isClearable: true,
+      placeholder: isSale ? 'Select Payment Type' : 'Only for a sale',
+      required: isSale,
+      optionMaxWidth: '100%',
+      onChangeHandler: handlePaymentTypeChange,
+      locked: !isSale
+    },
+    {
+      label: 'Sale / Recovery Value',
+      name: 'saleValue',
+      type: 'text',
+      placeholder: '0.00',
+      required: isSale,
+      style: { textAlign: 'right' },
+      onChangeCustom: formatAmountInput,
+      locked: !isSale
+    },
+    {
+      label: 'Customer',
+      name: 'customerId',
+      type: 'searchableDropdown',
+      options: customerOptions,
+      labelKey: 'displayLabel',
+      valueKey: 'customerId',
+      isLoading: customerLoading,
+      isClearable: true,
+      placeholder: isCreditSale
+        ? customerPlaceholder
+        : 'Only for a credit sale',
+      required: isCreditSale,
+      optionMaxWidth: '100%',
+      onChangeHandler: handleCustomerChange,
+      locked: !isCreditSale
+    }
   ];
 
   const reasonField = {
@@ -386,15 +365,20 @@ const AssetDisposalCreate = () => {
     maxLength: 1000
   };
 
-  const renderField = (field) => (
-    <CommonInputFields
-      key={field.name}
-      control={control}
-      errors={errors}
-      floatingLabel
-      {...field}
-    />
-  );
+  const renderField = ({ locked, ...field }) => {
+    const isLocked = Boolean(locked);
+    return (
+      <CommonInputFields
+        key={field.name}
+        control={control}
+        errors={errors}
+        floatingLabel
+        {...field}
+        disabled={isLocked}
+        readOnly={isLocked}
+      />
+    );
+  };
 
   const inProgress = previewInProgress || submitInProgress;
 
@@ -431,59 +415,56 @@ const AssetDisposalCreate = () => {
                     done={isAssetStepDone}>
                     <div className="row">
                       {assetFields.map((field) => (
-                        <div className="col-lg-4 col-md-6" key={field.name}>
+                        <div className="col-md-6" key={field.name}>
                           {renderField(field)}
                         </div>
                       ))}
                     </div>
-                    {isAssetStepDone && (
-                      <div className="d-flex align-items-center gap-2 text-muted small">
-                        <BsBoxSeam />
-                        {`${selectedUnits.length} unit${selectedUnits.length > 1 ? 's' : ''} selected for disposal`}
-                      </div>
-                    )}
+                    <Controller
+                      name="assetRegistrationDetailIds"
+                      control={control}
+                      render={({ field, fieldState }) => (
+                        <DisposalUnitLines
+                          key={assetRegistrationId || 'no-registration'}
+                          units={unitOptions}
+                          value={field.value}
+                          onChange={field.onChange}
+                          disabled={!assetRegistrationId}
+                          isLoading={
+                            Boolean(assetRegistrationId) && unitLoading
+                          }
+                          fallbackAssetName={selectedRegistration?.assetName}
+                          error={fieldState.error?.message}
+                        />
+                      )}
+                    />
                   </StepSection>
 
                   <StepSection
                     number={2}
                     title="Disposal Details"
-                    subtitle={
-                      isAssetStepDone
-                        ? 'How, when and why the asset is disposed'
-                        : 'Complete step 1 to continue'
-                    }
+                    subtitle="How, when and why the asset is disposed"
                     done={false}>
-                    {isAssetStepDone ? (
-                      <>
-                        <div className="row">
-                          {disposalFields.map((field) => (
-                            <div className="col-md-6" key={field.name}>
-                              {renderField(field)}
-                            </div>
-                          ))}
-                          <div className="col-12">
-                            {renderField(reasonField)}
-                          </div>
+                    <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-5">
+                      {disposalFields.map((field) => (
+                        <div className="col" key={field.name}>
+                          {renderField(field)}
                         </div>
+                      ))}
+                      <div className="col-12">{renderField(reasonField)}</div>
+                    </div>
 
-                        <div
-                          className="d-flex align-items-start gap-2 rounded border p-2 small"
-                          style={{ background: 'var(--table-row-muted-bg)' }}>
-                          <BsFileEarmarkText className="mt-1 flex-shrink-0" />
-                          <span>
-                            On submit, the system will automatically create a{' '}
-                            <strong>Journal Voucher in Unposted state</strong>{' '}
-                            for the disposal. You can review and post it from
-                            the Voucher List.
-                          </span>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="d-flex align-items-center gap-2 text-muted py-3">
-                        <MdOutlineDeleteSweep size={22} />
-                        Select at least one Asset to enter the disposal details.
-                      </div>
-                    )}
+                    <div
+                      className="d-flex align-items-start gap-2 rounded border p-2 small"
+                      style={{ background: 'var(--table-row-muted-bg)' }}>
+                      <BsFileEarmarkText className="mt-1 flex-shrink-0" />
+                      <span>
+                        On submit, the system will automatically create a{' '}
+                        <strong>Journal Voucher in Unposted state</strong> for
+                        the disposal. You can review and post it from the
+                        Voucher List.
+                      </span>
+                    </div>
                   </StepSection>
 
                   <div className="d-flex justify-content-center gap-3 mt-4">
