@@ -1,7 +1,14 @@
 // --- third-party packages ---
-import { Fragment, useCallback, useState } from 'react';
+import {
+  Fragment,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
 
 // --- @requisition module ---
@@ -29,7 +36,9 @@ import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
-import { toPositiveIntOrNull } from '@accounting/utils/other-text';
+import amountFormatter, {
+  toPositiveIntOrNull
+} from '@accounting/utils/other-text';
 
 // --- local ---
 import { sumDetailAmounts } from './requisitionAmountInput';
@@ -49,6 +58,27 @@ const headings = [
   { label: 'Mail', className: '', key: 'approverMail' },
   { label: 'Remarks', className: '', key: 'approverRemarks' },
   { label: 'Status', className: '', key: 'approverStatusName' }
+];
+
+// Read-only table shown instead of the editable one while a Purchase Reference
+// is selected. Same columns as the editable table, display only.
+const purchaseRefHeadings = [
+  { label: 'Item Description', key: 'itemDescription' },
+  { label: 'Specification', key: 'specification', render: (v) => v || '-' },
+  { label: 'Quantity', key: 'quantity' },
+  { label: 'Unit', key: 'unit' },
+  {
+    label: 'Unit Price',
+    key: 'unitPrice',
+    className: 'text-end',
+    render: (v) => amountFormatter(v)
+  },
+  {
+    label: 'Total Price',
+    key: 'amount',
+    className: 'text-end',
+    render: (v) => amountFormatter(v)
+  }
 ];
 
 export default function RequisitionCreateOrUpdate({
@@ -179,13 +209,7 @@ export default function RequisitionCreateOrUpdate({
   });
 
   // form hook
-  const {
-    register,
-    control,
-    handleSubmit,
-    setValue,
-    reset
-  } = useForm({
+  const { register, control, handleSubmit, setValue, reset } = useForm({
     resolver: yupResolver(RequisitionCreateSchema),
     // Form CONTEXT, not a resolver option: @hookform/resolvers overwrites a
     // resolver-level `context` with this one. RHF re-reads it on every render,
@@ -340,7 +364,7 @@ export default function RequisitionCreateOrUpdate({
       // Updating
       try {
         const requisitionInputDataUpdate = {
-          id: (requisitionId),
+          id: requisitionId,
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
           requisitionType,
@@ -382,7 +406,7 @@ export default function RequisitionCreateOrUpdate({
           for (let i = 0; i < _deletedIds?.length; i++) {
             formData.append('deletedId', String(_deletedIds[i]));
           }
-          formData.append('requisitionId', (data?.id));
+          formData.append('requisitionId', data?.id);
 
           if (_deletedIds?.length > 0 || data?.files?.length > 0) {
             try {
@@ -495,10 +519,68 @@ export default function RequisitionCreateOrUpdate({
     });
   }
 
-  const { fields, append, remove } = useFieldArray({
+  const { fields, append, remove, replace } = useFieldArray({
     control,
     name: 'requisitionDetails'
   });
+
+  /**
+   * Purchase Reference -> the referenced requisition's items.
+   *
+   * While one is selected, its `requisitionDetails` are fetched, shown in a
+   * read-only table AND written into the form's `requisitionDetails` (via
+   * `replace`), so validation and the submit payload use exactly what is on
+   * screen. The source rows' own `id`s are dropped: they belong to the
+   * referenced requisition, not this one. Clearing the reference (or switching
+   * to a non-partner type) puts back one empty editable row.
+   */
+  const [watchedType, watchedRefId] = useWatch({
+    control,
+    name: ['requisitionType', 'requisitionRefId']
+  });
+  const purchaseRefId = isPartnerRequisitionType(
+    requisitionTypeOptions,
+    watchedType
+  )
+    ? watchedRefId || null
+    : null;
+
+  const { data: purchaseRefRes, isFetching: isPurchaseRefFetching } = useGET({
+    apiEndpoint: `${API.GET_REQUISITION__URL}/${purchaseRefId}`,
+    isEnable: !!purchaseRefId
+  });
+
+  const purchaseRefDetails = useMemo(
+    () =>
+      purchaseRefId
+        ? (purchaseRefRes?.data?.requisitionDetails ?? []).map(
+            // eslint-disable-next-line no-unused-vars
+            ({ id, ...item }) => ({
+              ...item,
+              specification: item?.specification ?? ''
+            })
+          )
+        : [],
+    [purchaseRefId, purchaseRefRes]
+  );
+
+  // CommonTable keys its rows by index, so row 0's input cells survive the
+  // swap between the two tables and keep showing the referenced item. Bumping
+  // this key after the reset remounts the editable table against clean values.
+  const [manualTableKey, setManualTableKey] = useState(0);
+  const wasPurchaseRefActive = useRef(false);
+  useLayoutEffect(() => {
+    if (purchaseRefId) {
+      if (purchaseRefDetails.length > 0) {
+        replace(purchaseRefDetails);
+        wasPurchaseRefActive.current = true;
+      }
+    } else if (wasPurchaseRefActive.current) {
+      wasPurchaseRefActive.current = false;
+      replace([buildEmptyDetailRow()]);
+      setManualTableKey((key) => key + 1);
+    }
+  }, [purchaseRefId, purchaseRefDetails, replace, buildEmptyDetailRow]);
 
   /**
    * `watch('requisitionDetails')` used to live here. It subscribed this whole
@@ -582,19 +664,41 @@ export default function RequisitionCreateOrUpdate({
               {/* Same CommonTable Purchase Order's items table uses. The Grand
                   Total row is passed as `children`, which CommonTable renders
                   at the end of its <tbody>. */}
-              <CommonTable
-                headings={detailHeadings}
-                data={fields}
-                isLoading={false}
-                page={0}
-                size={0}
-                disablePagination
-                hasScrollAnimation={false}>
-                <RequisitionDetailsTotalRow
-                  control={control}
-                  rowCount={fields.length}
-                />
-              </CommonTable>
+              {purchaseRefId ? (
+                <CommonTable
+                  key="purchase-ref"
+                  headings={purchaseRefHeadings}
+                  data={purchaseRefDetails}
+                  isLoading={isPurchaseRefFetching}
+                  page={0}
+                  size={0}
+                  disablePagination
+                  hasScrollAnimation={false}>
+                  <tr className="item-center">
+                    <td colSpan={6} className="text-end">
+                      <p className="fs-4 fw-medium p-1">Grand Total:</p>
+                    </td>
+                    <td className="text-end fw-medium">
+                      {amountFormatter(sumDetailAmounts(purchaseRefDetails))}
+                    </td>
+                  </tr>
+                </CommonTable>
+              ) : (
+                <CommonTable
+                  key={`manual-${manualTableKey}`}
+                  headings={detailHeadings}
+                  data={fields}
+                  isLoading={false}
+                  page={0}
+                  size={0}
+                  disablePagination
+                  hasScrollAnimation={false}>
+                  <RequisitionDetailsTotalRow
+                    control={control}
+                    rowCount={fields.length}
+                  />
+                </CommonTable>
+              )}
               {/* ----- end requisition details table ----- */}
 
               {/* ----- start details + attachment row ----- */}
@@ -654,4 +758,3 @@ export default function RequisitionCreateOrUpdate({
     </div>
   );
 }
-
