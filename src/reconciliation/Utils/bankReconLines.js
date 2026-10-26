@@ -1,3 +1,6 @@
+// --- @reconciliation module ---
+import { API } from '@reconciliation/api/endPoint';
+
 /**
  * Shared by the bank run's bucket tables (BankRunBucketTabs) and its
  * Reconciliation Summary list (BankReconSummaryList).
@@ -94,6 +97,35 @@ export const LINES_QUERY_OPTIONS = {
  */
 export const LINES_PAGE_SIZE = 100;
 export const LINES_PAGE_SIZES = [10, 20, 50, 100, 200, 300, 500];
+
+/**
+ * The Carried Items tab's request (BankCarriedItems), built in one place so
+ * the tab's BADGE asks for exactly the same URL as the list's first page: one
+ * React Query entry, one request (user, 2026-10-26 - the badge's own one-row
+ * request doubled every visit).
+ *
+ * `excludeRunId` (user, 2026-10-26) leaves out the items this run created -
+ * its own lines are already on its bucket tabs - so the tab lists what was
+ * carried IN from earlier periods. `statusParam` is an `isClosed` filter
+ * (BankCarriedItems' STATUS_FILTERS), '' for all.
+ */
+export const carriedItemsTabUrl = ({
+  bankAccountId,
+  runId,
+  page = 1,
+  size = LINES_PAGE_SIZE,
+  statusParam = ''
+}) =>
+  `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${bankAccountId}&excludeRunId=${runId}&pageNumber=${page}&pageSize=${size}${statusParam}`;
+
+/**
+ * Shared by the badge and the list, so one fetch serves both. Not refetched
+ * on every visit any more: a resolve invalidates these queries anyway
+ * (useRefreshRun matches `bankAccountId` and the run id in the URL), so a
+ * short staleTime only skips the refetch of something just fetched - e.g.
+ * landing on the run and opening the tab straight away.
+ */
+export const CARRIED_ITEMS_QUERY_OPTIONS = { staleTime: 30 * 1000 };
 
 /**
  * `BankReconciliationEnum/Buckets` codes. Buckets are matched on `code` - a
