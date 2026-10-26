@@ -9,7 +9,8 @@ import {
   getEnumName,
   nameWithCode,
   normalizePreviewVouchers,
-  toIsoOrNull
+  toIsoOrNull,
+  toUnitOptions
 } from '../AssetDisposal/AssetDisposal.config';
 
 const firstDefined = (...values) =>
@@ -46,45 +47,42 @@ export const isSameEnum = (value, enumValue) =>
   String(value) === String(enumValue);
 
 export const toRevaluationUnitOptions = (items = []) =>
-  (items ?? []).map((item) => {
-    const value = firstDefined(
-      item?.assetRegistrationDetailId,
-      item?.id,
-      item?.value
-    );
-    const code = firstDefined(
-      item?.unitCode,
-      item?.assetCode,
-      item?.code,
-      item?.name,
-      item?.label
-    );
-    return {
-      label: code ?? value,
-      value,
-      unitCode: code ?? '',
-      previousValue: toAmountOrNull(
-        firstDefined(
-          item?.writtenDownValue,
-          item?.carryingAmount,
-          item?.currentValue,
-          item?.bookValue,
-          item?.netBookValue,
-          item?.totalCost,
-          item?.unitCost
-        )
+  toUnitOptions(items).map((option, index) => ({
+    ...option,
+    previousValue: toAmountOrNull(
+      firstDefined(
+        option.writtenDownValue,
+        items[index]?.carryingAmount,
+        items[index]?.currentValue,
+        items[index]?.bookValue,
+        items[index]?.netBookValue,
+        option.totalCost,
+        option.unitCost
       )
-    };
-  });
+    )
+  }));
 
 export const buildUnitRow = (option) => ({
   assetRegistrationDetailId: option?.value,
   unitCode: option?.unitCode || option?.label || '',
+  serialOrModelNo: option?.serialOrModelNo ?? '',
+  assetName: option?.assetName ?? '',
   previousValue: option?.previousValue ?? null,
   revaluationType: '',
   valuationBasis: '',
   revaluationAmount: ''
 });
+
+export const unitOptionOf = (row, options = []) =>
+  options.find(
+    (option) => String(option?.value) === String(row?.assetRegistrationDetailId)
+  ) ?? {
+    value: row?.assetRegistrationDetailId,
+    unitCode: row?.unitCode,
+    serialOrModelNo: row?.serialOrModelNo,
+    assetName: row?.assetName,
+    previousValue: row?.previousValue
+  };
 
 export const signedChange = (unit, enums) => {
   const amount = toAmountOrNull(unit?.revaluationAmount) ?? 0;

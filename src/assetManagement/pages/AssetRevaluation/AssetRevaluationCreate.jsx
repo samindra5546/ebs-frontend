@@ -2,15 +2,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import {
-  BsArrowLeft,
-  BsBoxSeam,
-  BsCheckLg,
-  BsFileEarmarkText,
-  BsGraphUpArrow
-} from 'react-icons/bs';
-import { MdDeleteOutline } from 'react-icons/md';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { BsArrowLeft, BsCheckLg, BsFileEarmarkText } from 'react-icons/bs';
 import { useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
@@ -21,7 +14,6 @@ import useGroupPartyOptions, {
   GROUP_PARTY
 } from '@assetManagement/hooks/useGroupPartyOptions';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -29,37 +21,28 @@ import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import CommonTable from '@accounting/components/common/CommonTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
-import amountFormatter from '@accounting/utils/other-text';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
 import { toRegistrationOptions } from '../AssetDisposal/AssetDisposal.config';
 import {
   buildRevaluationPayload,
-  buildUnitRow,
-  formatAmountOrDash,
   hasImprovementUnit,
   isSameEnum,
   normalizeRevaluationVoucher,
   resolveRevaluationEnums,
-  signedChange,
-  toRevaluationUnitOptions,
-  updatedValueOf
+  toRevaluationUnitOptions
 } from './AssetRevaluation.config';
 import assetRevaluationSchema from './assetRevaluationSchema';
 import AssetRevaluationPreviewModal from './components/AssetRevaluationPreviewModal';
+import RevaluationUnitLines from './components/RevaluationUnitLines';
 import useRevaluationEnumOptions from './useRevaluationEnumOptions';
-
-const INCREASE_COLOR = '#1f9d63';
-const DECREASE_COLOR = '#e04552';
 
 const buildDefaultValues = () => ({
   assetGroupId: '',
   assetRegistrationId: '',
-  assetRegistrationDetailIds: [],
   units: [],
   revaluationDate: new Date(),
   supplierId: '',
@@ -80,32 +63,18 @@ const StepBadge = ({ number, done }) => (
   </span>
 );
 
-const StepSection = ({ number, title, subtitle, done, action, children }) => (
+const StepSection = ({ number, title, subtitle, done, children }) => (
   <div className="border rounded p-3 mb-3">
-    <div className="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-      <div className="d-flex align-items-center gap-3">
-        <StepBadge number={number} done={done} />
-        <div>
-          <h5 className="mb-0">{title}</h5>
-          {subtitle && <small className="text-muted">{subtitle}</small>}
-        </div>
+    <div className="d-flex align-items-center gap-3 mb-4">
+      <StepBadge number={number} done={done} />
+      <div>
+        <h5 className="mb-0">{title}</h5>
+        {subtitle && <small className="text-muted">{subtitle}</small>}
       </div>
-      {action}
     </div>
     {children}
   </div>
 );
-
-const changeColor = (amount) => {
-  if (amount > 0) return INCREASE_COLOR;
-  if (amount < 0) return DECREASE_COLOR;
-  return undefined;
-};
-
-const formatSigned = (amount) => {
-  const sign = amount > 0 ? '+' : amount < 0 ? '−' : '';
-  return `${sign}${amountFormatter(Math.abs(amount))}`;
-};
 
 const AssetRevaluationCreate = () => {
   const navigate = useNavigate();
@@ -139,9 +108,9 @@ const AssetRevaluationCreate = () => {
     handleSubmit,
     reset,
     setValue,
-    getValues,
     watch,
     trigger,
+    clearErrors,
     formState: { errors, isSubmitted }
   } = useForm({
     resolver: yupResolver(assetRevaluationSchema),
@@ -151,10 +120,11 @@ const AssetRevaluationCreate = () => {
 
   const assetGroupId = watch('assetGroupId');
   const assetRegistrationId = watch('assetRegistrationId');
-  const selectedUnits = watch('assetRegistrationDetailIds');
+  const supplierId = watch('supplierId');
   const units = watch('units') ?? [];
 
-  const isAssetStepDone = selectedUnits?.length > 0;
+  const unitFieldArray = useFieldArray({ control, name: 'units' });
+  const isAssetStepDone = unitFieldArray.fields.length > 0;
   const needsSupplier = hasImprovementUnit(units, enums.improvementValue);
 
   const { data: assetGroupRes } = useGET(
@@ -200,37 +170,19 @@ const AssetRevaluationCreate = () => {
   });
 
   useEffect(() => {
-    const current = getValues('units') ?? [];
-    const next = (selectedUnits ?? []).map(
-      (option) =>
-        current.find(
-          (unit) =>
-            String(unit?.assetRegistrationDetailId) === String(option?.value)
-        ) ?? buildUnitRow(option)
-    );
-    const unchanged =
-      next.length === current.length &&
-      next.every((unit, index) => unit === current[index]);
-    if (!unchanged) setValue('units', next);
-  }, [selectedUnits, getValues, setValue]);
+    if (needsSupplier || !supplierId) return;
+    setValue('supplierId', '');
+    clearErrors('supplierId');
+  }, [needsSupplier, supplierId, setValue, clearErrors]);
 
   const handleAssetGroupChange = () => {
     setValue('supplierId', '');
     setValue('assetRegistrationId', '');
-    setValue('assetRegistrationDetailIds', []);
+    unitFieldArray.replace([]);
   };
 
   const handleRegistrationChange = () => {
-    setValue('assetRegistrationDetailIds', []);
-  };
-
-  const handleRemoveUnit = (detailId) => {
-    setValue(
-      'assetRegistrationDetailIds',
-      (getValues('assetRegistrationDetailIds') ?? []).filter(
-        (option) => String(option?.value) !== String(detailId)
-      )
-    );
+    unitFieldArray.replace([]);
   };
 
   const handleTypeChange = (index) => (option) => {
@@ -323,167 +275,8 @@ const AssetRevaluationCreate = () => {
       isClearable: true,
       optionMaxWidth: '100%',
       onChangeHandler: handleRegistrationChange
-    },
-    {
-      label: 'Asset',
-      name: 'assetRegistrationDetailIds',
-      type: 'searchableMultiselectDropdown',
-      options: unitOptions,
-      disabled: !assetRegistrationId,
-      isLoading: Boolean(assetRegistrationId) && unitLoading,
-      overrideStrings: {
-        selectSomeItems: !assetRegistrationId
-          ? 'Select asset registration first'
-          : 'Select Asset',
-        allItemsAreSelected: 'All assets are selected',
-        noOptions: 'No asset found'
-      },
-      required: true
     }
   ];
-
-  const unitHeadings = [
-    { label: 'Asset Code', key: 'unitCode' },
-    {
-      label: 'Asset Name',
-      key: 'assetName',
-      render: () => assetName || '-'
-    },
-    {
-      label: 'Book Value',
-      key: 'previousValue',
-      className: 'text-end',
-      render: (value) => formatAmountOrDash(value)
-    },
-    {
-      label: 'Revaluation Type',
-      key: 'revaluationType',
-      render: (_value, unit) => (
-        <div style={{ minWidth: '10rem' }}>
-          <CommonInputFields
-            control={control}
-            errors={errors}
-            nestedData
-            noBottomMargin
-            type="searchableDropdown"
-            name={`units.${unit.rowIndex}.revaluationType`}
-            options={typeOptions}
-            labelKey="name"
-            valueKey="value"
-            isClearable
-            placeholder="Select Type"
-            onChangeHandler={handleTypeChange(unit.rowIndex)}
-          />
-        </div>
-      )
-    },
-    {
-      label: 'Basis',
-      key: 'valuationBasis',
-      render: (_value, unit) => {
-        const isUnderPrice = isSameEnum(unit?.revaluationType, underPriceValue);
-        const isOverPrice = isSameEnum(unit?.revaluationType, overPriceValue);
-        return (
-          <div style={{ minWidth: '11rem' }}>
-            <CommonInputFields
-              control={control}
-              errors={errors}
-              nestedData
-              noBottomMargin
-              type="searchableDropdown"
-              name={`units.${unit.rowIndex}.valuationBasis`}
-              options={basisOptions}
-              labelKey="name"
-              valueKey="value"
-              readOnly={!isOverPrice}
-              isClearable={isOverPrice}
-              placeholder={
-                isUnderPrice || isOverPrice
-                  ? 'Select Basis'
-                  : 'Select type first'
-              }
-            />
-          </div>
-        );
-      }
-    },
-    {
-      label: 'Added / Decline',
-      key: 'revaluationAmount',
-      render: (_value, unit) => {
-        const change = signedChange(unit, enums);
-        const sign = isSameEnum(unit?.revaluationType, underPriceValue)
-          ? '−'
-          : isSameEnum(unit?.revaluationType, overPriceValue)
-            ? '+'
-            : '';
-        return (
-          <div
-            className="d-flex align-items-start gap-2"
-            style={{ minWidth: '10rem' }}>
-            <span
-              className="fw-bold pt-2 text-center"
-              style={{ width: '0.75rem', color: changeColor(change) }}>
-              {sign}
-            </span>
-            <div className="flex-grow-1">
-              <CommonInputFields
-                control={control}
-                errors={errors}
-                nestedData
-                noBottomMargin
-                type="text"
-                name={`units.${unit.rowIndex}.revaluationAmount`}
-                placeholder="0.00"
-                style={{ textAlign: 'right' }}
-                onChangeCustom={formatAmountInput}
-              />
-            </div>
-          </div>
-        );
-      }
-    },
-    {
-      label: 'Updated Value',
-      key: 'updatedValue',
-      className: 'text-end',
-      render: (_value, unit) => {
-        const updated = updatedValueOf(unit, enums);
-        return (
-          <span
-            className="fw-semibold"
-            style={{ color: changeColor(signedChange(unit, enums)) }}>
-            {formatAmountOrDash(updated)}
-          </span>
-        );
-      }
-    },
-    {
-      label: 'Action',
-      key: 'action',
-      className: 'text-center',
-      render: (_value, unit) => (
-        <button
-          type="button"
-          className="btn btn-danger btn-xs sharp"
-          title="Remove"
-          onClick={() => handleRemoveUnit(unit.assetRegistrationDetailId)}>
-          <MdDeleteOutline size={16} />
-        </button>
-      )
-    }
-  ];
-
-  const unitRows = units.map((unit, index) => ({
-    ...unit,
-    id: unit?.assetRegistrationDetailId,
-    rowIndex: index
-  }));
-
-  const netChange = units.reduce(
-    (sum, unit) => sum + signedChange(unit, enums),
-    0
-  );
 
   const detailFields = [
     {
@@ -492,24 +285,22 @@ const AssetRevaluationCreate = () => {
       type: 'datePicker',
       required: true
     },
-    ...(needsSupplier
-      ? [
-          {
-            label: 'Supplier',
-            name: 'supplierId',
-            type: 'searchableDropdown',
-            options: supplierOptions,
-            labelKey: 'displayLabel',
-            valueKey: 'id',
-            isLoading: supplierLoading,
-            isClearable: true,
-            readOnly: !reconGlId,
-            placeholder: supplierPlaceholder,
-            required: true,
-            optionMaxWidth: '100%'
-          }
-        ]
-      : [])
+    {
+      label: 'Supplier',
+      name: 'supplierId',
+      type: 'searchableDropdown',
+      options: supplierOptions,
+      labelKey: 'displayLabel',
+      valueKey: 'id',
+      isLoading: needsSupplier && supplierLoading,
+      isClearable: true,
+      readOnly: !needsSupplier || !reconGlId,
+      placeholder: needsSupplier
+        ? supplierPlaceholder
+        : 'Only for an improvement cost',
+      required: needsSupplier,
+      optionMaxWidth: '100%'
+    }
   ];
 
   const reasonField = {
@@ -563,60 +354,39 @@ const AssetRevaluationCreate = () => {
                   <StepSection
                     number={1}
                     title="Select Assets for Revaluation"
-                    subtitle="Pick the asset group, the asset registration and the assets to revalue"
+                    subtitle="Narrow by group and registration, then pick the assets and set the valuation for each"
                     done={isAssetStepDone}>
                     <div className="row">
                       {assetFields.map((field) => (
-                        <div className="col-lg-4 col-md-6" key={field.name}>
+                        <div className="col-md-6" key={field.name}>
                           {renderField(field)}
                         </div>
                       ))}
                     </div>
+                    <RevaluationUnitLines
+                      key={assetRegistrationId || 'no-registration'}
+                      control={control}
+                      errors={errors}
+                      fieldArray={unitFieldArray}
+                      units={units}
+                      unitOptions={unitOptions}
+                      typeOptions={typeOptions}
+                      basisOptions={basisOptions}
+                      enums={enums}
+                      onTypeChange={handleTypeChange}
+                      disabled={!assetRegistrationId}
+                      isLoading={Boolean(assetRegistrationId) && unitLoading}
+                      fallbackAssetName={assetName}
+                      error={
+                        errors.units?.message ?? errors.units?.root?.message
+                      }
+                    />
                   </StepSection>
 
                   <StepSection
                     number={2}
-                    title={`Selected for Revaluation (${units.length})`}
-                    subtitle={
-                      isAssetStepDone
-                        ? 'Set the valuation type, basis and amount for each unit'
-                        : 'Complete step 1 to continue'
-                    }
-                    done={false}
-                    action={
-                      isAssetStepDone && (
-                        <div className="d-flex align-items-center gap-2 small">
-                          <BsBoxSeam className="text-muted" />
-                          <span className="text-muted">Net change</span>
-                          <span
-                            className="fw-bold"
-                            style={{ color: changeColor(netChange) }}>
-                            {formatSigned(netChange)}
-                          </span>
-                        </div>
-                      )
-                    }>
-                    {isAssetStepDone ? (
-                      <CommonTable
-                        headings={unitHeadings}
-                        data={unitRows}
-                        isLoading={false}
-                        page={1}
-                        size={unitRows.length || 1}
-                        disablePagination
-                      />
-                    ) : (
-                      <div className="d-flex align-items-center gap-2 text-muted py-3">
-                        <BsGraphUpArrow size={20} />
-                        Select at least one Asset to set its revaluation.
-                      </div>
-                    )}
-                  </StepSection>
-
-                  <StepSection
-                    number={3}
                     title="Revaluation Details"
-                    subtitle="When and why the assets are revalued"
+                    subtitle="When and why the asset value is changing"
                     done={false}>
                     <div className="row">
                       {detailFields.map((field) => (
