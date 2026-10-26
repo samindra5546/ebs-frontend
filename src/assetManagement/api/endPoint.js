@@ -85,6 +85,10 @@ export const API = {
   WIP_REGISTRATION_PREPARE_TRANSACTION: `${ApiPrefix}/WIPRegistration/PrepareTransaction`,
   WIP_REGISTRATION_CONFIRM: `${ApiPrefix}/WIPRegistration/Confirm`,
 
+  //Asset List
+  ASSET_LIST_TREE: `${ApiPrefix}/AssetRegistration/AssetTree`,
+  ASSET_LIST_TREE_DETAILS: `${ApiPrefix}/AssetRegistration/AssetTreeDetails`,
+
   //Asset Details Report
   ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetReport/Details`,
 
