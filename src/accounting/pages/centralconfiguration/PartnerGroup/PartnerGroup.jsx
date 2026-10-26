@@ -1,14 +1,12 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
-
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -27,6 +25,12 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
 
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+
+// --- local ---
 import {
   EMPTY_VALUES,
   PARTNER_GROUP_LIST_HEADINGS,
@@ -93,6 +97,7 @@ const PartnerGroup = () => {
       ? EMPTY_VALUES
       : {
           name: editableItem?.name ?? '',
+          partnerCode: editableItem?.partnerCode ?? '',
           partnerType: editableItem?.partnerType ?? '',
           parentGroupId: editableItem?.parentGroupId ?? null
         }
@@ -221,6 +226,7 @@ const PartnerGroup = () => {
   const onSubmit = (data) => {
     const payload = {
       name: data?.name?.trim(),
+      partnerCode: data?.partnerCode?.trim(),
       partnerType: Number(data?.partnerType),
       // id-key convention: never submit '' - either the selected id or null.
       parentGroupId: data?.parentGroupId || null

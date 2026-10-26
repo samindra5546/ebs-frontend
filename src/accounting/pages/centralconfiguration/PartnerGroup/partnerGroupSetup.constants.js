@@ -2,6 +2,7 @@ export const FIELD_COL = 'col-12 col-md-6';
 
 export const EMPTY_VALUES = {
   name: '',
+  partnerCode: '',
   partnerType: '',
   parentGroupId: null
 };
@@ -49,6 +50,13 @@ export const getPartnerGroupInfoFields = ({
     name: 'name',
     type: 'text',
     placeholder: 'Enter Name',
+    required: true
+  },
+  {
+    label: 'Partner Code',
+    name: 'partnerCode',
+    type: 'text',
+    placeholder: 'Enter Partner Code',
     required: true
   },
   {
