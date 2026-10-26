@@ -50,6 +50,12 @@ export const toRegistrationOptions = (items = []) =>
     return { ...item, id, displayLabel: nameWithCode(name, code) || id };
   });
 
+const toNumberOrNull = (value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  const num = Number(value);
+  return Number.isNaN(num) ? null : num;
+};
+
 export const toUnitOptions = (items = []) =>
   (items ?? []).map((item) => {
     const value = firstDefined(
@@ -64,8 +70,62 @@ export const toUnitOptions = (items = []) =>
       item?.name,
       item?.label
     );
-    return { label: code ?? value, value };
+    return {
+      label: code ?? value,
+      value,
+      unitCode: code ?? '',
+      assetCode: item?.assetCode ?? '',
+      assetName: item?.assetName ?? '',
+      serialOrModelNo: item?.serialOrModelNo ?? '',
+      location: item?.location ?? '',
+      unitCost: toNumberOrNull(item?.unitCost),
+      totalCost: toNumberOrNull(item?.totalCost),
+      accumulatedDepreciation: toNumberOrNull(item?.accumulatedDepreciation),
+      writtenDownValue: toNumberOrNull(item?.writtenDownValue),
+      lastDepreciatedDate: item?.lastDepreciatedDate ?? null
+    };
   });
+
+const normalizeKey = (value) =>
+  String(value ?? '')
+    .trim()
+    .toUpperCase();
+
+export const unitMatchesSearch = (unit, search) => {
+  const keyword = normalizeText(search);
+  if (!keyword) return true;
+  return [
+    unit?.unitCode,
+    unit?.serialOrModelNo,
+    unit?.assetCode,
+    unit?.assetName,
+    unit?.location
+  ]
+    .map(normalizeText)
+    .some((text) => text.includes(keyword));
+};
+
+export const findUnitByScan = (units = [], scanned) => {
+  const key = normalizeKey(scanned);
+  if (!key) return undefined;
+  return (units ?? []).find(
+    (unit) =>
+      normalizeKey(unit?.unitCode) === key ||
+      normalizeKey(unit?.serialOrModelNo) === key
+  );
+};
+
+export const hasValue = (value) =>
+  value !== null && value !== undefined && value !== '';
+
+export const unitColumnsWithData = (columns = [], units = []) =>
+  columns.filter(
+    (column) =>
+      !column.optional || units.some((unit) => hasValue(unit?.[column.key]))
+  );
+
+export const isSameUnit = (a, b) =>
+  a?.value !== undefined && String(a?.value) === String(b?.value);
 
 export const toCustomerOptions = (items = []) =>
   (items ?? []).map((item) => {
@@ -90,12 +150,6 @@ export const toIsoOrNull = (value) => {
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}T00:00:00.000Z`;
-};
-
-const toNumberOrNull = (value) => {
-  if (value === '' || value === null || value === undefined) return null;
-  const num = Number(value);
-  return Number.isNaN(num) ? null : num;
 };
 
 export const buildDisposalPayload = (data, { isSale, isCreditSale }) => {
