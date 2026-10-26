@@ -1525,7 +1525,11 @@ const DataTable = ({
                     })
                   )
                 ) : (
-                  <TableNoDataFound colSpan={columns.length} />
+                  <TableNoDataFound
+                    colSpan={
+                      visibleColumns.length + (actionIcons?.length ? 1 : 0)
+                    }
+                  />
                 )}
               </tbody>
             )}

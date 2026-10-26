@@ -1,14 +1,12 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
-
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -27,6 +25,12 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { notifySuccess } from '@accounting/utils/customToast';
 
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+
+// --- local ---
 import {
   EMPTY_VALUES,
   PARTNER_GROUP_LIST_HEADINGS,
@@ -84,6 +88,7 @@ const PartnerGroup = () => {
     reset,
     control,
     setValue,
+    getValues,
     watch,
     formState: { errors, isDirty }
   } = useForm({
@@ -93,10 +98,34 @@ const PartnerGroup = () => {
       ? EMPTY_VALUES
       : {
           name: editableItem?.name ?? '',
+          partnerCode: editableItem?.partnerCode ?? '',
           partnerType: editableItem?.partnerType ?? '',
           parentGroupId: editableItem?.parentGroupId ?? null
         }
   });
+
+  // Suggested code for a NEW group. The query is never auto-enabled: it is
+  // refetched explicitly each time the Add modal opens, so a code taken by the
+  // previous save is never offered again from a cached response.
+  const { refetch: refetchGeneratedCode } = useGET(
+    API.PARTNER_GROUP_GENERATE_CODE,
+    null,
+    false
+  );
+
+  // The field stays an ordinary editable input - this only pre-fills it, and
+  // only while it is still empty so a fast typist is never overwritten.
+  useEffect(() => {
+    if (!isAdd || isUpdating || !hasAddPermission) return;
+
+    refetchGeneratedCode().then(({ data: res }) => {
+      const code = res?.data?.partnerGroupCode;
+      if (code && !getValues('partnerCode')) {
+        setValue('partnerCode', code, { shouldDirty: true });
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdd, isUpdating]);
 
   // Parent candidates are scoped to the chosen Partner Type - a customer group
   // can't sit under a supplier group. `partnerType` is part of the query key, so
@@ -221,6 +250,7 @@ const PartnerGroup = () => {
   const onSubmit = (data) => {
     const payload = {
       name: data?.name?.trim(),
+      partnerCode: data?.partnerCode?.trim(),
       partnerType: Number(data?.partnerType),
       // id-key convention: never submit '' - either the selected id or null.
       parentGroupId: data?.parentGroupId || null
