@@ -445,9 +445,9 @@ const AssetDisposalCreate = () => {
                     title="Disposal Details"
                     subtitle="How, when and why the asset is disposed"
                     done={false}>
-                    <div className="row">
+                    <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-5">
                       {disposalFields.map((field) => (
-                        <div className="col-md-6" key={field.name}>
+                        <div className="col" key={field.name}>
                           {renderField(field)}
                         </div>
                       ))}
