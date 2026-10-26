@@ -9,6 +9,7 @@ import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 // --- local ---
 import {
   getEnabledSteps,
+  resolveDimensionMapping,
   resolveSetupSteps,
   SETUP_STEP_STATUS,
   summarizeSetupSteps,
@@ -116,6 +117,13 @@ const SystemSetupStatusProvider = ({ children }) => {
 
   const summary = useMemo(() => summarizeSetupSteps(steps), [steps]);
 
+  // Not a step: whether dimension items cascade parent -> child or render
+  // flat. Read by useCompanyDimensions on every dimension screen.
+  const dimensionMapping = useMemo(
+    () => resolveDimensionMapping(statusQuery),
+    [queriesStamp]
+  );
+
   const isFetching = queries.some((query) => query.isFetching);
   const lastSettledAt = Math.max(...queries.map(settledAt));
 
@@ -134,6 +142,8 @@ const SystemSetupStatusProvider = ({ children }) => {
       steps,
       summary,
       isLedgerInUse: Boolean(statusQuery.data?.data?.isLedgerInUse),
+      // { isKnown, isLinked } - see resolveDimensionMapping.
+      dimensionMapping,
       // Every query has answered at least once (data or error).
       isResolved: !steps.some(
         (step) => step.status === SETUP_STEP_STATUS.LOADING
@@ -144,7 +154,7 @@ const SystemSetupStatusProvider = ({ children }) => {
       lastSettledAt,
       refresh
     }),
-    [steps, summary, isFetching, lastSettledAt, refresh]
+    [steps, summary, dimensionMapping, isFetching, lastSettledAt, refresh]
   );
 
   return (

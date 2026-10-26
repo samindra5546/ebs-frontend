@@ -1,9 +1,18 @@
+// --- third-party packages ---
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { API } from '../../api/endpoints';
-import accountingAxiosInstance from '../../utils/accountingAxiosInstance';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 
 const useDimensionOptions = ({ dimensions }) => {
   const [optionsMap, setOptionsMap] = useState({});
+  // "Already fetched" and "in flight" are both refs, not `optionsMap`: a closure
+  // over state only sees new options after React re-renders, while the
+  // in-flight flag clears the moment the request settles. An effect from a
+  // render in between saw neither and fetched the same list again - common
+  // once several dimensions preload at once (flat mode, useCompanyDimensions).
+  const cacheRef = useRef({});
   const loadingRef = useRef({});
 
   const getCacheKey = useCallback(
@@ -18,8 +27,8 @@ const useDimensionOptions = ({ dimensions }) => {
       const cacheKey = getCacheKey(dimensionId, parentId);
 
       // already cached
-      if (optionsMap[cacheKey]) {
-        return optionsMap[cacheKey];
+      if (cacheRef.current[cacheKey]) {
+        return cacheRef.current[cacheKey];
       }
 
       // already loading
@@ -38,6 +47,7 @@ const useDimensionOptions = ({ dimensions }) => {
 
         const options = response?.data?.data || [];
 
+        cacheRef.current[cacheKey] = options;
         setOptionsMap((prev) => ({
           ...prev,
           [cacheKey]: options
@@ -50,7 +60,7 @@ const useDimensionOptions = ({ dimensions }) => {
         delete loadingRef.current[cacheKey];
       }
     },
-    [getCacheKey, optionsMap]
+    [getCacheKey]
   );
 
   const getOptions = useCallback(

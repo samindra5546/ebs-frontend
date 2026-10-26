@@ -123,6 +123,16 @@ export const SETUP_SECTION = {
 };
 
 /**
+ * Mirror of the backend's SetupSectionStatus enum - each section's `status`,
+ * serialised as its name.
+ */
+export const SETUP_SECTION_STATUS = {
+  NotConfigured: 'NotConfigured',
+  Configured: 'Configured',
+  Error: 'Error'
+};
+
+/**
  * Mirror of the backend's SetupOverallStatus enum - the CommonSetup
  * `overallStatus` field, serialised as its name. Counted over `isRequired`
  * sections only: none configured = NotStarted, some = InProgress, all =

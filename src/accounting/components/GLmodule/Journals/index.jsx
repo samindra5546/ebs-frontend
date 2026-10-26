@@ -224,6 +224,7 @@ const Journals = ({
   // -------------------- Dynamic dimensions --------------------
   const {
     dimensionFields,
+    flatDimensionIds,
     getOptions,
     dimensionDropdownHandler,
     handleDimensionChange
@@ -350,6 +351,7 @@ const Journals = ({
     hasInvoiceId,
     invoiceEditData,
     isBankPath,
+    flatDimensionIds,
     // usdToBranchCurrencyRate / exchangeRateInfo - the same GetConversionRate
     // rows useVoucherRateFields already loaded for this voucher's transDate, so
     // the submit builder doesn't fire a second identical query.

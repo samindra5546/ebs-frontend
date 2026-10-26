@@ -60,6 +60,11 @@ toast, `nextStep`, strict gates - all filter on `required`). Presentation added:
   still gives the old wording.
 - Side effect: their routes (`dimension-setup`, `dimension-item-setup`,
   `dimension-item-mapping`) are now warning-free like every enabled step's.
+- **Not purely informational since 2026-10-26:** the `CompanyDimensionItemsMapping`
+  status also decides whether dimension items cascade or render flat on every
+  dimension screen (provider's `dimensionMapping`, see
+  [dynamic-dimensions-cross-report.md](dynamic-dimensions-cross-report.md)).
+  Its step is still `required: false` and still never blocks or nags.
 
 ## Order of restriction
 `dependsOn` = soft (status "Waiting", toast only). `strictDependsOn` = hard.

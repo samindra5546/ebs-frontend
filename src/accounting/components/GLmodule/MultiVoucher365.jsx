@@ -116,7 +116,8 @@ const MultiVoucher365 = () => {
   }, []);
 
   const [activeOverlay, setActiveOverlay] = useState(null);
-  const { dimensionFields, dimensionLoading } = useCompanyDimensions();
+  const { dimensionFields, flatDimensionIds, dimensionLoading } =
+    useCompanyDimensions();
 
   // Batch-wide pool of S/C/E values picked on any recon-GL row, so a
   // non-recon-GL row (which has no recon dropdown of its own) can still offer
@@ -362,7 +363,8 @@ const MultiVoucher365 = () => {
 
               moduleWiseTransactionDetails: mapTransactionsForApi(
                 item?.moduleWiseTransactionDetails,
-                voucherIndex
+                voucherIndex,
+                flatDimensionIds
               ),
 
               // Omitted entirely (not sent as null) when not applicable -

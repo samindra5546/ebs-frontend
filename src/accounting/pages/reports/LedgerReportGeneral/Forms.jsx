@@ -419,6 +419,9 @@ const Forms = ({
     }
   }, [initialFormValue]);
 
+  // Loads child options for restored dimensions. Re-runs when `dimensionFields`
+  // arrive: after a page reload they are still loading at mount. ensureOptions
+  // is cached, so re-runs are free.
   useEffect(() => {
     if (!Object.keys(resolvedDimensions).length) return;
     dimensionFields.forEach((field) => {
@@ -427,7 +430,7 @@ const Forms = ({
       if (!parentValue) return;
       ensureOptions(field.id, parentValue);
     });
-  }, [resolvedDimensions]);
+  }, [resolvedDimensions, dimensionFields, ensureOptions]);
 
   const handleFormReset = () => {
     reset();

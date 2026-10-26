@@ -119,6 +119,11 @@ const LedgerSummaryReportFilter = ({
   // Load child dimension options in this component's useDimensionOptions cache when
   // dimensions are restored from dimensionItem — setValue bypasses the onChangeHandler
   // that normally triggers cascade loading, so options must be loaded explicitly.
+  // Re-runs when `dimensionFields` arrive: after a page reload they are still
+  // loading at mount. ensureOptions is cached, so re-runs are free.
+  // ensureOptions stays OUT of the deps: it is declared further down
+  // (useDimensionOptions), and naming it here would read it during render,
+  // before its `const` is initialised - a TDZ crash. It is stable anyway.
   useEffect(() => {
     if (!Object.keys(resolvedDimensions).length) return;
     dimensionFields.forEach((dim) => {
@@ -127,7 +132,7 @@ const LedgerSummaryReportFilter = ({
       if (parentItemId) ensureOptions(dim.id, parentItemId);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedDimensions]);
+  }, [resolvedDimensions, dimensionFields]);
 
   const {
     handleSubmit,

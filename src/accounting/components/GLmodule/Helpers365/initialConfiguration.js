@@ -144,7 +144,22 @@ export const buildDimensionNamesOrdered = (
   return dimensionFields.map((dim) => parsed?.[dim?.id]?.name).filter(Boolean);
 };
 
-export const buildDimensionItem = (item, prefix = '') => {
+/**
+ * A row's dimension selections as `{ [dimensionId]: { id, name } }`.
+ *
+ * `fillDimensionIds` - flat mode only (useCompanyDimensions' flatDimensionIds):
+ * every company dimension in chain order. When the row has at least one
+ * dimension selected, each dimension it left empty is sent as
+ * `{ id: null, name: null }`, so the dimension chain travels whole even though
+ * the items are not mapped to each other. Without it (linked mode) empty
+ * dimensions are left out, as before. A row with nothing selected is `{}`
+ * either way.
+ */
+export const buildDimensionItem = (
+  item,
+  prefix = '',
+  fillDimensionIds = null
+) => {
   const dimensionItem = {};
 
   Object.keys(item).forEach((key) => {
@@ -167,7 +182,19 @@ export const buildDimensionItem = (item, prefix = '') => {
     };
   });
 
-  return dimensionItem;
+  if (!fillDimensionIds?.length || !Object.keys(dimensionItem).length) {
+    return dimensionItem;
+  }
+
+  const filled = Object.fromEntries(
+    fillDimensionIds.map((dimensionId) => [
+      dimensionId,
+      dimensionItem[dimensionId] ?? { id: null, name: null }
+    ])
+  );
+  // A saved selection whose dimension is no longer in company setup is kept,
+  // after the chain, rather than silently dropped.
+  return { ...filled, ...dimensionItem };
 };
 
 export const reverseDimensionItem = (dimensionItem, prefix = '') => {
@@ -239,7 +266,12 @@ export const buildAttachmentsPayload = (voucherIndex, rowIndex, attachment) =>
       size: att?.file?.size ?? 0
     }));
 
-export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
+// `fillDimensionIds`: see buildDimensionItem - flat mode only.
+export const mapTransactionsForApi = (
+  formData = [],
+  voucherIndex = 0,
+  fillDimensionIds = null
+) => {
   const safeNum = (val) =>
     val !== undefined && val !== null && val !== '' ? Number(val) : null;
 
@@ -351,7 +383,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         accountParticular: safeStr(accountParticular),
         reference: safeStr(reference),
 
-        dimensionItem: buildDimensionItem(item),
+        dimensionItem: buildDimensionItem(item, '', fillDimensionIds),
         isIgnore,
         attachments: rowAttachments
       });
@@ -379,7 +411,7 @@ export const mapTransactionsForApi = (formData = [], voucherIndex = 0) => {
         accountParticular: safeStr(offset_accountParticular ?? ''),
         reference: safeStr(reference),
 
-        dimensionItem: buildDimensionItem(item, 'offset_'),
+        dimensionItem: buildDimensionItem(item, 'offset_', fillDimensionIds),
         isIgnore,
         // Dr leg already claimed every attachment when both sides are filled.
         attachments: hasDrAmount ? [] : rowAttachments

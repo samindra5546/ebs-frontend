@@ -1,6 +1,9 @@
+// --- third-party packages ---
 import { useEffect } from 'react';
-import useCompanyDimensions from '@/accounting/components/DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '@/accounting/components/DynamicDimensions/useDimensionOptions';
+
+// --- @accounting module ---
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 
 /**
  * Owns the dynamic (company) dimensions for the entry rows.
@@ -15,7 +18,7 @@ export default function useDimensionsField({
   hasInvoiceId,
   invoiceEditData
 }) {
-  const { dimensionFields } = useCompanyDimensions();
+  const { dimensionFields, flatDimensionIds } = useCompanyDimensions();
   const { getOptions, ensureOptions } = useDimensionOptions({
     dimensions: dimensionFields
   });
@@ -68,6 +71,7 @@ export default function useDimensionsField({
 
   return {
     dimensionFields,
+    flatDimensionIds,
     getOptions,
     ensureOptions,
     clearDimensionChildren,

@@ -1,17 +1,19 @@
+// --- third-party packages ---
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button, Table } from 'react-bootstrap';
-import Select from 'react-select';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+import Select from 'react-select';
 
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
-
-import { API } from '@accounting/api/endpoints';
 import usePatch from '@accounting/hooks/use-patch.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import { checkForConfirmation } from '@accounting/utils/other-text';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
+// --- local ---
 import {
   appendChildAtPath,
   buildDimensionItemLookup,
@@ -47,8 +49,12 @@ const DimensionItemMappingForm = ({
   isTreeLoading = false,
   onSaved = () => {}
 }) => {
+  // 'always': this screen builds the item tree along the dimension chain, so
+  // it must not follow the "mapping not configured -> flat" rule it exists to
+  // satisfy.
   const { dimensionFields, dimensionLoading } = useCompanyDimensions({
-    ordered: true
+    ordered: true,
+    hierarchy: 'always'
   });
 
   // Options are fetched per dimension only (no `parentId`): the point of this

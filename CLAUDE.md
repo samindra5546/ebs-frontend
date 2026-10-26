@@ -249,6 +249,7 @@ const { dimensionFields, orderedDimensions, availableDimensions, dimensionLoadin
 - `ordered: true` (default): tree-traversal order, parent before children
 - `ordered: false`: raw flat array as returned by `API.CompanyDimensions_DD`
 - `dimensionFields` includes full field shape: `id`, `parentId`, `isDynamic`, `type`, `required`, `displayFieldNameKey`, `displayOrder`
+- **Linked vs flat (2026-10-26):** items cascade parent → child only when CommonSetup's `CompanyDimensionItemsMapping` section is configured. When it reports `NotConfigured`, the hook sets `parentId: null` on every field, so every consumer renders flat with no change of its own (they all derive the cascade from that one value). A failed request, a missing section or `Error` keep it linked. `hierarchy: 'always'` opts out — only the mapping screen uses it. In flat mode voucher submits send every dimension a row left empty as `{ id: null, name: null }` (via `flatDimensionIds` → `buildDimensionItem`'s 3rd arg), so the dimension chain is still in the payload. See [dynamic-dimensions-cross-report.md](.claude/memory/dynamic-dimensions-cross-report.md).
 
 ### Cross-Report Navigation Hook (`src/accounting/hooks/useReportNavigation.js`)
 Centralises filter carry-forward/back between report pages. State lives in `location.state` only — no sessionStorage. Browser history preserves it on refresh; fresh sidebar click gives `null` → clean state.

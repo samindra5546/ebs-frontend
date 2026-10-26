@@ -1,5 +1,9 @@
 // --- local ---
-import { SETUP_SECTION, SYSTEM_SETUP_CONFIG } from './systemSetupConfig';
+import {
+  SETUP_SECTION,
+  SETUP_SECTION_STATUS,
+  SYSTEM_SETUP_CONFIG
+} from './systemSetupConfig';
 
 // ============================================================
 // Pure status logic for the system setup feature - no React, no requests.
@@ -200,6 +204,34 @@ const pendingQueryState = (query, failureMessage) => {
     return { status: SETUP_STEP_STATUS.UNKNOWN, problems: [failureMessage] };
   }
   return { status: SETUP_STEP_STATUS.LOADING };
+};
+
+// Dimension items are linked parent -> child only once the item mapping
+// (`/dimension-item-mapping`) is set up. Without it every dimension's items are
+// independent and the dimension dropdowns render flat instead of cascading -
+// applied in useCompanyDimensions, read here because it is the same response.
+//
+// Only an explicit NotConfigured means flat. A failed request, a missing
+// section, `Error` or an unrecognised status all keep the items LINKED, the
+// behaviour from before this rule: a cascade on an unmapped company only
+// leaves the child dropdowns empty (dimensions are optional), while a flat form
+// on a mapped company would let users save combinations the mapping forbids.
+export const resolveDimensionMapping = (statusQuery) => {
+  // Same rule as pendingQueryState: a failed refresh keeps the last answer.
+  if (statusQuery?.data === undefined) {
+    return { isKnown: Boolean(statusQuery?.isError), isLinked: true };
+  }
+
+  const sections = statusQuery.data?.data?.sections;
+  const section = (Array.isArray(sections) ? sections : []).find(
+    (entry) => entry?.section === SETUP_SECTION.CompanyDimensionItemsMapping
+  );
+  const status = String(section?.status ?? '').trim().toLowerCase();
+
+  return {
+    isKnown: true,
+    isLinked: status !== SETUP_SECTION_STATUS.NotConfigured.toLowerCase()
+  };
 };
 
 const resolveProbeStep = (step, probe) => {

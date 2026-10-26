@@ -1,18 +1,23 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import React, { useEffect } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import formatDate from '@accounting/utils/formatDate';
-import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- @accounting module ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { isEmptyObject } from '@accounting/utils/commonFunc';
-import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
-import TrialBalanceReportSchema from './trialBalanceValidationSchema';
-import useBranches from '../useBranches';
-import { getPreselectedBranchArrOptions } from '../transactionHelper';
+import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
 import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
-import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- local ---
+import { getPreselectedBranchArrOptions } from '../transactionHelper';
+import useBranches from '../useBranches';
+import TrialBalanceReportSchema from './trialBalanceValidationSchema';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -100,6 +105,9 @@ const TrialBalanceReportFilter = ({
   // When dimensions are restored from navigation dimensionItem, the filter's own
   // useDimensionOptions instance needs child options loaded — setValue bypasses
   // the onChangeHandler that normally triggers cascade loading.
+  // `dimensionFields` is a dependency on purpose: after a page reload they are
+  // still loading at mount, so a mount-only run found nothing to load and the
+  // restored children showed blank. ensureOptions is cached, so re-runs are free.
   useEffect(() => {
     if (!Object.keys(resolvedDimensions).length) return;
     // orderedDimensions is parent-before-child, so iterating dimensionFields in order
@@ -109,8 +117,7 @@ const TrialBalanceReportFilter = ({
       const parentItemId = resolvedDimensions[`dimension_${dim.parentId}`];
       if (parentItemId) ensureOptions(dim.id, parentItemId);
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedDimensions]);
+  }, [resolvedDimensions, dimensionFields, ensureOptions]);
 
   const handleReset = () => reset();
 

@@ -76,6 +76,8 @@ export default function useVoucherSubmit({
   hasInvoiceId,
   invoiceEditData,
   isBankPath,
+  // Flat dimension mode only - see buildDimensionItem.
+  flatDimensionIds = null,
   activeBranch,
   conversionRates,
   rateTypeCode,
@@ -448,7 +450,7 @@ export default function useVoucherSubmit({
             accountParticular: details?.accParticular,
             reference: details?.reference ?? '',
 
-            dimensionItem: buildDimensionItem(details),
+            dimensionItem: buildDimensionItem(details, '', flatDimensionIds),
             // One fileKey + isIgnore per NEW attachment on this row (never
             // one shared entry for the whole row) - matches
             // mapTransactionsForApi's batch-voucher logic exactly, see
