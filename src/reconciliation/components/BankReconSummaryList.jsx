@@ -15,11 +15,13 @@ import {
   LINES_QUERY_OPTIONS,
   MISMATCH_REASON_CODE,
   RESOLUTION_LABEL,
+  isRunDraft,
   needsDecision,
   runLockedNote,
   pendingStepFor,
   resolutionFor,
-  settledGlLines
+  settledGlLines,
+  submitBlockedReasonOf
 } from '@reconciliation/Utils/bankReconLines';
 import {
   toEnumNameMap,
@@ -313,7 +315,17 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
   /**
    * One count request per decision bucket - `pageSize=1` because only
    * `totalRecords` is read. Two small calls instead of loading every line.
+   *
+   * Asked only when the count can be shown (2026-10-26 - they were asked on
+   * every visit). BankRunWorkflowActions shows it on a DRAFT only: as the
+   * reason Submit is unavailable when the backend gives none of its own, or
+   * as a "still open" warning when the backend allows Submit anyway. A run
+   * blocked WITH a `submitBlockedReason` shows that reason instead, and a
+   * submitted or approved run shows no count - so neither needs them.
    */
+  const needsOpenCount =
+    isRunDraft(run) && (run?.canSubmit === true || !submitBlockedReasonOf(run));
+
   const mismatchedValue = bucketValueOf(BUCKET_CODE.MISMATCHED);
   const bankSideValue = bucketValueOf(BUCKET_CODE.BANK_SIDE_FINDING);
 
@@ -323,13 +335,13 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
   const { data: openMismatched } = useGET(
     openCountUrl(mismatchedValue),
     null,
-    Boolean(runId) && mismatchedValue != null,
+    Boolean(runId) && needsOpenCount && mismatchedValue != null,
     LINES_QUERY_OPTIONS
   );
   const { data: openBankSide } = useGET(
     openCountUrl(bankSideValue),
     null,
-    Boolean(runId) && bankSideValue != null,
+    Boolean(runId) && needsOpenCount && bankSideValue != null,
     LINES_QUERY_OPTIONS
   );
 
