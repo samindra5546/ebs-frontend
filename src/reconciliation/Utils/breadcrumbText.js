@@ -38,6 +38,13 @@ export const BREADCRUMB_TEXT = {
     BANK_UPLOADED_LINES: 'Imported Lines'
   },
 
+  bankStatementFormat: {
+    TITLE_TEXT: 'Reconciliation',
+    BANK_STATEMENT_FORMAT_TITLE_TEXT: 'Bank Statement Format',
+    BANK_STATEMENT_FORMAT_LIST: 'Bank Statement Format List',
+    BANK_STATEMENT_FORMAT_DETAILS: 'Bank Statement Format Details'
+  },
+
   bankRunHistory: {
     TITLE_TEXT: 'Reconciliation',
     BANK_RUN_HISTORY_TITLE_TEXT: 'Bank Reconciliation Run History',

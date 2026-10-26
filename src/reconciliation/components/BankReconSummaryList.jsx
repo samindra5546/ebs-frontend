@@ -380,6 +380,7 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
     const carriedTypeNames = toEnumNameMap(
       toEnumOptions(carriedItemTypesResponse)
     );
+
     const carriedTypeById = new Map(
       (carriedItemsResponse?.data?.data ?? []).map((item) => [
         item?.id,
@@ -497,6 +498,7 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
 
     return items.map((item) => (
       <div className="row g-2 align-items-center mb-2" key={item.key}>
+        {/* ---- Statement Side ---- */}
         <div className="col-12 col-lg-5">
           {/* Border inline, not Bootstrap's `border` class - see the note in
               BankRunPairedLines: the class's !important colour is light grey
@@ -551,6 +553,7 @@ const BankReconSummaryList = ({ runId, run, buckets }) => {
           </div>
         </div>
 
+        {/* ---- Resolution Side ---- */}
         <div className="col-12 col-lg-7">
           <div
             className={`rounded px-3 py-2 ${item.isDecision ? '' : 'd-flex align-items-center gap-3'}`}

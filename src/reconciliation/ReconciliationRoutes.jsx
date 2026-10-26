@@ -37,6 +37,9 @@ const BankRunHistory = lazy(
 const BankRunDetails = lazy(
   () => import('./pages/BankRunHistory/BankRunDetails')
 );
+const BankStatementFormat = lazy(
+  () => import('./pages/BankStatementFormat/BankStatementFormat')
+);
 
 const ReconciliationRoutes = [
   {
@@ -88,6 +91,10 @@ const ReconciliationRoutes = [
     // Nested under the list, same reason as the other details routes.
     path: 'bank-run-history/:id/details',
     element: <BankRunDetails />
+  },
+  {
+    path: 'bank-statement-format',
+    element: <BankStatementFormat />
   }
 ];
 
