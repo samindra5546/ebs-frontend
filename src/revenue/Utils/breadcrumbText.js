@@ -19,5 +19,11 @@ export const BREADCRUMB_TEXT = {
   transactionLog: {
     TITLE_TEXT: 'Revenue',
     TRANSACTION_LOG_TITLE_TEXT: 'Revenue Transaction Log'
+  },
+
+  glTextwiseCoaMap: {
+    TITLE_TEXT: 'Revenue',
+    GL_TEXTWISE_COA_MAP_TITLE_TEXT: 'GL Textwise COA Map',
+    GL_TEXTWISE_COA_MAP_LIST: 'GL Textwise COA Map'
   }
 };

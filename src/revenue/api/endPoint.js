@@ -41,6 +41,15 @@ export const API = {
   // batchCode, failedMessage }] }`.
   PROCESS_LOGS: `${ApiPrefix}/ProcessRevenueData/GetProcessLogs`,
 
+  //-------------------------------- GL Text Mapping --------------------------------
+  // CRUD on `/api/GlTextMapping`: GET (list), POST, and `/{id}` for GET / PUT /
+  // DELETE. Body for POST / PUT: `{ glText, chartOfAccountId }`. The id goes in
+  // the URL for update and delete (see usePut's `useIdInUrl`).
+  GL_TEXT_MAPPING: `${ApiPrefix}/GlTextMapping`,
+  // Chart-of-account options: `{ data: [{ id, name }] }`, `name` already reads
+  // "Account Name (Account Number)".
+  GL_TEXT_MAPPING_COA_DD: `${ApiPrefix}/GlTextMapping/chart-of-account-dropdown`,
+
   //-------------------------------- File --------------------------------
   // Private file download: send the stored file's `key` as a query param
   // (e.g. a failed import's `importResult.errorFileKey`). Needs the Bearer
