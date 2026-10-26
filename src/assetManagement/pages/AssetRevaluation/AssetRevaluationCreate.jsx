@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
@@ -110,6 +110,7 @@ const AssetRevaluationCreate = () => {
     setValue,
     watch,
     trigger,
+    clearErrors,
     formState: { errors, isSubmitted }
   } = useForm({
     resolver: yupResolver(assetRevaluationSchema),
@@ -119,6 +120,7 @@ const AssetRevaluationCreate = () => {
 
   const assetGroupId = watch('assetGroupId');
   const assetRegistrationId = watch('assetRegistrationId');
+  const supplierId = watch('supplierId');
   const units = watch('units') ?? [];
 
   const unitFieldArray = useFieldArray({ control, name: 'units' });
@@ -166,6 +168,12 @@ const AssetRevaluationCreate = () => {
     groupEnabled: hasAddPermission,
     partyEnabled: needsSupplier
   });
+
+  useEffect(() => {
+    if (needsSupplier || !supplierId) return;
+    setValue('supplierId', '');
+    clearErrors('supplierId');
+  }, [needsSupplier, supplierId, setValue, clearErrors]);
 
   const handleAssetGroupChange = () => {
     setValue('supplierId', '');

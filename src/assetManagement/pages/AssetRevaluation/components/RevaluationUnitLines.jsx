@@ -40,6 +40,15 @@ export const formatSigned = (amount) => {
 const isRowOf = (row, option) =>
   String(row?.assetRegistrationDetailId) === String(option?.value);
 
+const DATA_COLUMN_COUNT = 7;
+const DATA_COLUMN_MIN_WIDTH = 10;
+const ACTION_COLUMN_WIDTH = 4.5;
+
+const TABLE_STYLE = {
+  tableLayout: 'fixed',
+  minWidth: `${DATA_COLUMN_COUNT * DATA_COLUMN_MIN_WIDTH + ACTION_COLUMN_WIDTH}rem`
+};
+
 let pendingLineSeq = 0;
 const newPendingKey = () => `pending-${++pendingLineSeq}`;
 
@@ -136,7 +145,7 @@ const RevaluationUnitLines = ({
         <td className="text-end text-nowrap">
           {formatAmountOrDash(row?.previousValue)}
         </td>
-        <td style={{ minWidth: '10rem' }}>
+        <td>
           <CommonInputFields
             {...inputProps}
             type="searchableDropdown"
@@ -149,7 +158,7 @@ const RevaluationUnitLines = ({
             onChangeHandler={onTypeChange(index)}
           />
         </td>
-        <td style={{ minWidth: '11rem' }}>
+        <td>
           <CommonInputFields
             {...inputProps}
             type="searchableDropdown"
@@ -164,14 +173,14 @@ const RevaluationUnitLines = ({
             }
           />
         </td>
-        <td style={{ minWidth: '10rem' }}>
+        <td>
           <div className="d-flex align-items-start gap-2">
             <span
               className="fw-bold pt-2 text-center"
               style={{ width: '0.75rem', color: changeColor(change) }}>
               {isUnderPrice ? '−' : isOverPrice ? '+' : ''}
             </span>
-            <div className="flex-grow-1">
+            <div className="flex-grow-1" style={{ minWidth: 0 }}>
               <CommonInputFields
                 {...inputProps}
                 type="text"
@@ -227,17 +236,21 @@ const RevaluationUnitLines = ({
       </div>
 
       <div className="table-responsive">
-        <table className="table table-bordered align-middle mb-0">
+        <table
+          className="table table-bordered align-middle mb-0"
+          style={TABLE_STYLE}>
           <thead className="thead-primary">
             <tr>
-              <th style={{ minWidth: '13rem' }}>Asset Code / Serial</th>
+              <th>Asset Code / Serial</th>
               <th>Asset Name</th>
               <th className="text-end">Book Value</th>
               <th>Valuation Type</th>
               <th>Basis</th>
               <th>Added / Decline</th>
               <th className="text-end">Updated Value</th>
-              <th className="text-center" style={{ width: '4.5rem' }}>
+              <th
+                className="text-center"
+                style={{ width: `${ACTION_COLUMN_WIDTH}rem` }}>
                 Action
               </th>
             </tr>
