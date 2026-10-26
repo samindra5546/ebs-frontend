@@ -64,10 +64,6 @@ const assetRevaluationSchema = yup
       .string()
       .nullable()
       .required('Asset Registration is required'),
-    assetRegistrationDetailIds: yup
-      .array()
-      .min(1, 'Select at least one Asset')
-      .required('Select at least one Asset'),
     units: yup.array().of(unitSchema).min(1, 'Select at least one Asset'),
     revaluationDate: yup
       .mixed()

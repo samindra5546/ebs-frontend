@@ -4,7 +4,6 @@ import React, { useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 // import { BsUpcScan } from 'react-icons/bs';
 import { MdDelete } from 'react-icons/md';
-import Select, { components } from 'react-select';
 
 // --- other modules ---
 // import {
@@ -18,60 +17,11 @@ import amountFormatter from '@accounting/utils/other-text';
 import {
   hasValue,
   isSameUnit,
-  unitColumnsWithData,
-  unitMatchesSearch
+  unitColumnsWithData
 } from '../AssetDisposal.config';
 // import { findUnitByScan } from '../AssetDisposal.config';
 import DisposalUnitSearchModal from './DisposalUnitSearchModal';
-
-const LINE_SELECT_STYLES = {
-  control: (base, state) => ({
-    ...base,
-    minHeight: '2rem',
-    border: 0,
-    borderBottom: `1px solid ${state.isFocused ? 'var(--focus-highlight)' : 'transparent'}`,
-    borderRadius: 0,
-    boxShadow: 'none',
-    background: 'transparent'
-  }),
-  indicatorSeparator: () => ({ display: 'none' }),
-  menu: (base) => ({ ...base, minWidth: '22rem' }),
-  menuPortal: (base) => ({ ...base, zIndex: 9999 })
-};
-
-const MenuWithSearchMore = (props) => (
-  <components.Menu {...props}>
-    {props.children}
-    <div
-      role="button"
-      className="px-3 py-2 border-top text-primary small"
-      onMouseDown={(event) => {
-        event.preventDefault();
-        props.selectProps.onSearchMore?.(props.selectProps.inputValue);
-      }}>
-      Search more…
-    </div>
-  </components.Menu>
-);
-
-const SELECT_COMPONENTS = { Menu: MenuWithSearchMore };
-
-const formatUnitOption = (unit, { context }) =>
-  context === 'menu' ? (
-    <div className="d-flex align-items-baseline gap-3">
-      <span className="fw-semibold text-nowrap">{unit.unitCode}</span>
-      <span className="text-muted text-truncate">
-        {[unit.serialOrModelNo, unit.assetName].filter(Boolean).join(' · ')}
-      </span>
-    </div>
-  ) : (
-    <span>
-      {unit.unitCode}
-      {unit.serialOrModelNo && (
-        <span className="text-muted ms-1">({unit.serialOrModelNo})</span>
-      )}
-    </span>
-  );
+import UnitLinePicker from './UnitLinePicker';
 
 const LINE_COLUMNS = [
   { key: 'assetName', label: 'Asset Name' },
@@ -238,30 +188,16 @@ const DisposalUnitLines = ({
             {lines.map(({ key, unit }) => (
               <tr key={key} data-testid="disposal-unit-line">
                 <td className="py-1">
-                  <Select
-                    classNamePrefix="select"
-                    styles={LINE_SELECT_STYLES}
-                    components={SELECT_COMPONENTS}
+                  <UnitLinePicker
                     value={unit}
                     options={unit ? [unit, ...available] : available}
-                    getOptionValue={(option) => String(option.value)}
-                    getOptionLabel={(option) => option.unitCode}
-                    formatOptionLabel={formatUnitOption}
-                    filterOption={(option, input) =>
-                      unitMatchesSearch(option.data, input)
-                    }
-                    onChange={(option) => option && addUnits([option], key)}
+                    onChange={(option) => addUnits([option], key)}
                     onSearchMore={(input) =>
                       setSearchFor({ key, search: input })
                     }
                     autoFocus={focusKey === key}
-                    openMenuOnFocus={!unit}
                     isDisabled={disabled}
                     isLoading={isLoading}
-                    placeholder="Search code or serial…"
-                    noOptionsMessage={() => 'No matching asset'}
-                    menuPortalTarget={document.body}
-                    menuPosition="fixed"
                   />
                 </td>
                 {columns.map((column) => (
