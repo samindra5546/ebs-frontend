@@ -8,6 +8,7 @@ const emptyToUndefined = (value, originalValue) =>
 const partnerGroupValidationSchema = yup
   .object({
     name: yup.string().trim().required('Name is required'),
+    partnerCode: yup.string().trim().required('Partner Code is required'),
     // A number, not a string: GetDropdownForReconGLFor returns numeric ids and
     // the payload carries `partnerType: 1`.
     partnerType: yup
