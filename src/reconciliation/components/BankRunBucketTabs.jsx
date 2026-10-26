@@ -31,11 +31,13 @@ import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
 import useViewportFitHeight from '@reconciliation/hooks/use-viewport-fit-height.hook';
 import {
   BUCKET_CODE,
+  CARRIED_ITEMS_QUERY_OPTIONS,
   ENUM_QUERY_OPTIONS,
   FINDING_ACTION,
   LINES_PAGE_SIZE,
   LINES_PAGE_SIZES,
   LINES_QUERY_OPTIONS,
+  carriedItemsTabUrl,
   isRunDraft,
   runLockedNote
   // OPEN_ITEMS_BUCKET - Open Items tab commented out 2026-10-10, see below.
@@ -466,17 +468,21 @@ const BankRunBucketTabs = ({ runId, run }) => {
    */
 
   /**
-   * The Carried Items badge - open items for the run's bank account, counted
-   * with a one-row page. `bankAccountId` in the URL, so a resolve refreshes it
-   * (useRefreshRun); refetched on opening the tab as well.
+   * The Carried Items badge - how many rows that tab lists: all items, open
+   * and closed, carried in from earlier periods (user, 2026-10-26). It reads
+   * `totalRecords` off the SAME request as the tab's first page
+   * (carriedItemsTabUrl), so landing here and opening the tab is one request,
+   * not two. Until 2026-10-26 it was a separate one-row count of OPEN items
+   * (`pageSize=1&isClosed=false`), refetched on opening the tab. A resolve
+   * refreshes it (useRefreshRun).
    */
-  const { data: openCarriedResponse, refetch: refetchOpenCarried } = useGET(
-    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&pageNumber=1&pageSize=1&isClosed=false`,
+  const { data: carriedResponse } = useGET(
+    carriedItemsTabUrl({ bankAccountId: run?.bankAccountId, runId }),
     null,
-    Boolean(run?.bankAccountId),
-    { staleTime: 0 }
+    Boolean(run?.bankAccountId) && Boolean(runId),
+    CARRIED_ITEMS_QUERY_OPTIONS
   );
-  const openCarriedCount = openCarriedResponse?.data?.totalRecords;
+  const carriedCount = carriedResponse?.data?.totalRecords;
 
   const tabs = useMemo(() => {
     const buckets = (
@@ -534,7 +540,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         key: CARRIED_ITEMS_TAB,
         bucket: null,
         label: 'Carried Items',
-        count: openCarriedCount
+        count: carriedCount
       },
       {
         key: SUMMARY_TAB,
@@ -543,7 +549,7 @@ const BankRunBucketTabs = ({ runId, run }) => {
         count: total
       }
     ];
-  }, [bucketsResponse, run, openCarriedCount]); // + openItemsCount with the Open Items tab
+  }, [bucketsResponse, run, carriedCount]); // + openItemsCount with the Open Items tab
 
   /** The buckets alone, for the summary list (it colours by bucket code). */
   const bucketTabs = useMemo(
@@ -980,8 +986,10 @@ const BankRunBucketTabs = ({ runId, run }) => {
           setPage(DEFAULT_PAGE);
           // A selection belongs to the bank-side tab it was made on.
           clearSelection();
-          // Its list refetches on mount; the badge with it.
-          if (key === CARRIED_ITEMS_TAB) refetchOpenCarried();
+          // The badge's own refetch on opening Carried Items, commented out
+          // 2026-10-26: the badge now shares the tab's request, so it
+          // refreshes with the list.
+          // if (key === CARRIED_ITEMS_TAB) refetchOpenCarried();
         }}>
         {tabs.map((tab) => (
           <Nav.Item key={tab.key} style={TAB_ITEM_STYLE}>

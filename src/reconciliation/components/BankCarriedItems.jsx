@@ -9,9 +9,11 @@ import { API } from '@reconciliation/api/endPoint';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import useViewportFitHeight from '@reconciliation/hooks/use-viewport-fit-height.hook';
 import {
+  CARRIED_ITEMS_QUERY_OPTIONS,
   ENUM_QUERY_OPTIONS,
   LINES_PAGE_SIZE,
-  LINES_PAGE_SIZES
+  LINES_PAGE_SIZES,
+  carriedItemsTabUrl
 } from '@reconciliation/Utils/bankReconLines';
 import {
   toEnumNameMap,
@@ -25,12 +27,17 @@ import amountFormatter from '@accounting/utils/other-text';
 
 const DEFAULT_PAGE = 1;
 
-/**
+/*
  * Fresh on every visit (user, 2026-10-12): a resolve on another tab - e.g.
  * Mark as Open Item on Findings - GL Side - changes these rows, and the tab
  * is remounted each time it is opened, so `'always'` refetches on landing.
+ * Replaced 2026-10-26 by the shared CARRIED_ITEMS_QUERY_OPTIONS in
+ * Utils/bankReconLines.js: with the badge on the same request, 'always' made
+ * opening the tab fetch again what the badge had just fetched. A resolve
+ * still refreshes the rows - useRefreshRun invalidates them.
+ *
+ * const CARRIED_ITEMS_QUERY_OPTIONS = { staleTime: 0, refetchOnMount: 'always' };
  */
-const CARRIED_ITEMS_QUERY_OPTIONS = { staleTime: 0, refetchOnMount: 'always' };
 
 /** Which items to list - `isClosed` on the request. */
 const STATUS_FILTERS = [
@@ -175,9 +182,10 @@ const BankCarriedItems = ({ run, runId }) => {
     STATUS_FILTERS.find((filter) => filter.key === status)?.param ?? '';
 
   const { data, isFetching, isError } = useGET(
-    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${bankAccountId}&pageNumber=${page}&pageSize=${size}${statusParam}`,
+    // Shared with the tab's badge - see carriedItemsTabUrl.
+    carriedItemsTabUrl({ bankAccountId, runId, page, size, statusParam }),
     null,
-    Boolean(bankAccountId),
+    Boolean(bankAccountId) && Boolean(runId),
     CARRIED_ITEMS_QUERY_OPTIONS
   );
 

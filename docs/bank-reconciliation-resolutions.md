@@ -622,18 +622,37 @@ A hardcoded tab after Awaiting GL Entry, before Reconciliation Summary (user,
 2026-10-12). `components/BankCarriedItems.jsx`.
 
 - **What it lists:** `GET BankReconciliationRun/CarriedItems?bankAccountId=<run's
-account>` — the items carried between periods for the **bank account**, not
-  only this run. That covers bank-side lines marked Awaiting GL Entry, GL-side
-  lines marked as open items, and GL entries the statement has not shown yet
-  (created when a run classifies them). A row from this run says "(this run)"
-  in Origin Period.
-- **Always current:** the list refetches every time the tab is opened, and
-  after any resolve (the URL carries `bankAccountId`, which `useRefreshRun`
-  matches). So Mark as Carried Item / Mark Awaiting on another tab shows here
-  straight away.
-- **Badge:** the number of **open** items (a one-row request with
-  `isClosed=false`), refreshed on opening the tab too. It is not part of the
-  Reconciliation Summary total.
+account>&excludeRunId=<run id>` — the items carried between periods for the
+  **bank account**. That covers bank-side lines marked Awaiting GL Entry,
+  GL-side lines marked as open items, and GL entries the statement has not
+  shown yet (created when a run classifies them).
+  - **`excludeRunId`** (user, 2026-10-26) leaves out the items this run created.
+    Those lines are already on its own bucket tabs, so the tab shows what was
+    carried **in** from earlier periods. The "(this run)" label in Origin
+    Period can no longer appear; that column is commented out anyway.
+  - The Reconciliation Summary's own carried-items lookup does **not** send
+    `excludeRunId`: it names this run's lines by their carried item, so it
+    needs exactly the items this run created.
+- **One request for the badge and the list** (2026-10-26). The tab's badge
+  and the list's first page are the same URL, built by `carriedItemsTabUrl`
+  in `Utils/bankReconLines.js`. React Query therefore fetches it once: landing
+  on the run and opening the tab is a single request.
+  - Before, the badge made its own one-row `isClosed=false` request, and
+    opening the tab refetched it next to the list's request: two calls on
+    every visit. That refetch on opening the tab is commented out in
+    `BankRunBucketTabs.jsx`.
+- **Kept current:** `CARRIED_ITEMS_QUERY_OPTIONS` has a 30-second
+  `staleTime`, so opening the tab refetches only if the data is older than
+  that. It was `refetchOnMount: 'always'`, i.e. every visit; commented out in
+  `BankCarriedItems.jsx`.
+  - A resolve still refreshes it at once: `useRefreshRun` invalidates any
+    query whose URL carries the run id or the account's `bankAccountId`.
+  - Measured: one request on landing, none on opening the tab at once, one
+    refetch on reopening it 30 s later.
+- **Badge:** how many rows the tab lists, i.e. all items, open and closed,
+  excluding this run's (`totalRecords` of the shared request), like every other
+  tab's badge. Until 2026-10-26 it counted **open** items only. It is not part
+  of the Reconciliation Summary total.
 - **Filter:** Open (default) · Closed · All → `isClosed=false` / `true` / none.
   **The toggle is commented out 2026-10-25 (user)**, with the description line
   above the table and the Age legend. The tab now always shows **All** items,
@@ -697,6 +716,16 @@ statement vs resolution:
     backend's `blockedReason`, else how many lines are still open. The yellow
     rule and `canSubmit` can disagree: `canSubmit` may block only on
     unresolved mismatches, not on open bank-side findings.
+  - **The "still open" count** is two one-row requests
+    (`Lines?runId&bucket=<Mismatched | Bank Side>&isResolved=false&pageSize=1`),
+    summed. Since 2026-10-26 they are sent only when the count can show: on
+    a draft that is either submittable or blocked **without** a
+    `submitBlockedReason`.
+    - A draft blocked with the backend's reason (now the usual case) and any
+      submitted or approved run make **one** Summary request, the list.
+      Before, all three requests went out on every visit.
+    - None of the three ever repeated on re-render: each URL is one cached
+      query, refreshed only by a resolve.
   - **Pending Approval:** "Submitted for approval on … by …", Send Back
     (`canSendBack`) and Approve (`canApprove`).
   - **Completed:** "Approved on … by … - this reconciliation is final."; every
