@@ -407,6 +407,7 @@ export const API = {
   DEL_PARTNER_GROUP: `${ApiPrefix}/PartnerGroup/Delete`,
   PARTNER_GROUP_DROPDOWN: `${ApiPrefix}/PartnerGroup/DropdownForPartnerGroup`,
   PARTNER_GROUP_GET_BY_ID: `${ApiPrefix}/PartnerGroup/Get`,
+  PARTNER_GROUP_GENERATE_CODE: `${ApiPrefix}/PartnerGroup/GeneratePartnerGroupCode`,
   DROPDOWN_OPERATION: `${ApiPrefix}/Operation/DropdownForOperations`,
 
   //Voucher Type

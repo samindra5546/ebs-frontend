@@ -88,6 +88,7 @@ const PartnerGroup = () => {
     reset,
     control,
     setValue,
+    getValues,
     watch,
     formState: { errors, isDirty }
   } = useForm({
@@ -102,6 +103,29 @@ const PartnerGroup = () => {
           parentGroupId: editableItem?.parentGroupId ?? null
         }
   });
+
+  // Suggested code for a NEW group. The query is never auto-enabled: it is
+  // refetched explicitly each time the Add modal opens, so a code taken by the
+  // previous save is never offered again from a cached response.
+  const { refetch: refetchGeneratedCode } = useGET(
+    API.PARTNER_GROUP_GENERATE_CODE,
+    null,
+    false
+  );
+
+  // The field stays an ordinary editable input - this only pre-fills it, and
+  // only while it is still empty so a fast typist is never overwritten.
+  useEffect(() => {
+    if (!isAdd || isUpdating || !hasAddPermission) return;
+
+    refetchGeneratedCode().then(({ data: res }) => {
+      const code = res?.data?.partnerGroupCode;
+      if (code && !getValues('partnerCode')) {
+        setValue('partnerCode', code, { shouldDirty: true });
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdd, isUpdating]);
 
   // Parent candidates are scoped to the chosen Partner Type - a customer group
   // can't sit under a supplier group. `partnerType` is part of the query key, so
