@@ -1,5 +1,9 @@
 // --- other modules ---
-import { ChartOfAccounts, reconGlTypes } from '@accounting/utils/constants';
+import {
+  ACCOUNT_SUB_TYPES,
+  ChartOfAccounts,
+  reconGlTypes
+} from '@accounting/utils/constants';
 
 export const GL_FILTERS = {
   depreciationExpense: {
@@ -26,14 +30,29 @@ export const GL_FILTERS = {
     isRecon: true,
     reconGLFor: reconGlTypes.Customer
   },
-  cash: { accTypeIds: [ChartOfAccounts.Asset], isRecon: false }
+  cash: { accTypeIds: [ChartOfAccounts.Asset], isRecon: false },
+  cashAndBank: {
+    accTypeIds: [ChartOfAccounts.Asset],
+    accSubTypeIds: [
+      ACCOUNT_SUB_TYPES.Cash,
+      ACCOUNT_SUB_TYPES.Bank,
+      ACCOUNT_SUB_TYPES.MobileBanking,
+      ACCOUNT_SUB_TYPES.Card,
+      ACCOUNT_SUB_TYPES.Wallet
+    ]
+  }
 };
 
 export const glNameCode = (name, code) =>
   name && code ? `${name} (${code})` : name || code || '';
 
-export const matchesGlFilter = (gl, { accTypeIds, isRecon, reconGLFor }) =>
+export const matchesGlFilter = (
+  gl,
+  { accTypeIds, accSubTypeIds, isRecon, reconGLFor }
+) =>
   (accTypeIds === undefined || accTypeIds.includes(gl.accTypeId)) &&
+  (accSubTypeIds === undefined ||
+    accSubTypeIds.includes(Number(gl.accountSubType))) &&
   (isRecon === undefined || Boolean(gl.isReconGL) === isRecon) &&
   (reconGLFor === undefined || gl.reconGLFor === reconGLFor);
 

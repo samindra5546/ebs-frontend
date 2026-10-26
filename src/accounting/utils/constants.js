@@ -60,6 +60,18 @@ export const ChartOfAccounts = {
   Expense: 5
 };
 
+export const ACCOUNT_SUB_TYPES = {
+  Cash: 1,
+  Bank: 2,
+  MobileBanking: 3,
+  Card: 4,
+  Wallet: 5,
+  CurrentAsset: 6,
+  NonCurrentAsset: 7,
+  CurrentLiability: 8,
+  NonCurrentLiability: 9
+};
+
 export const BranchTypes = {
   OperationalBranch: 1,
   ConsolidateBranch: 2,

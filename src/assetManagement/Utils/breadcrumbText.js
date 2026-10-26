@@ -1,4 +1,5 @@
 const ASSET_CONFIGURATION = 'Asset Configuration';
+const ASSET_OPERATION = 'Asset Operation';
 const CREATE = 'Create';
 const VIEW = 'Details';
 
@@ -82,6 +83,14 @@ export const BREADCRUMB_TEXT = {
     LIST: 'Asset Renovation List',
     CREATE: CREATE,
     UPDATE: 'Update',
+    VIEW: VIEW
+  },
+
+  //Asset List
+  assetList: {
+    MOTHER_MENU: ASSET_OPERATION,
+    ACTIVE_MENU: 'Asset List',
+    LIST: 'Asset List',
     VIEW: VIEW
   },
 

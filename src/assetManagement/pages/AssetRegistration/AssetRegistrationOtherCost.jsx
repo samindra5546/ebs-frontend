@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import React, { useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useEffect, useMemo, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { BsArrowLeft, BsClockHistory, BsLockFill } from 'react-icons/bs';
@@ -38,9 +38,9 @@ import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetD
 import assetRegistrationOtherCostSchema from './assetRegistrationOtherCostSchema';
 
 const COST_GL_FILTERS = {
-  installationGlId: GL_FILTERS.expense,
-  carryingGlId: GL_FILTERS.expense,
-  otherCostGlId: GL_FILTERS.expense
+  installationGlId: GL_FILTERS.cashAndBank,
+  carryingGlId: GL_FILTERS.cashAndBank,
+  otherCostGlId: GL_FILTERS.cashAndBank
 };
 
 const COST_TYPES = [
