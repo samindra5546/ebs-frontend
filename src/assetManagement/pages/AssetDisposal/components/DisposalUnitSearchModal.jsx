@@ -39,7 +39,7 @@ const SEARCH_COLUMNS = [
   },
   {
     key: 'writtenDownValue',
-    label: 'WDV',
+    label: 'Book Value',
     optional: true,
     className: 'text-end fw-semibold',
     format: amountFormatter
