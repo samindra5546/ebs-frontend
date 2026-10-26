@@ -15,6 +15,9 @@ const AddFiles = lazy(() => import('./pages/AddFiles/AddFiles'));
 const RevenueTransactionLog = lazy(
   () => import('./pages/RevenueTransactionLog/RevenueTransactionLog')
 );
+const GlTextwiseCoaMap = lazy(
+  () => import('./pages/GlTextwiseCoaMap/GlTextwiseCoaMap')
+);
 
 const RevenueRoutes = [
   {
@@ -29,6 +32,10 @@ const RevenueRoutes = [
   {
     path: 'revenue-transaction-log',
     element: <RevenueTransactionLog />
+  },
+  {
+    path: 'gl-textwise-coa-map',
+    element: <GlTextwiseCoaMap />
   }
 ];
 
