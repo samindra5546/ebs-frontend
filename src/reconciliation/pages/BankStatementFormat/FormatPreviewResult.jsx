@@ -144,7 +144,12 @@ const FormatPreviewResult = forwardRef(
     if (!result) return null;
 
     const { stats, money } = toPreviewStats(data);
-    const hint = dateFormatHint(data, mappings, previewed?.dateFormats);
+    const hint = dateFormatHint(
+      data,
+      mappings,
+      previewed?.dateFormats,
+      previewed?.dataStartRowNumber
+    );
     const shown = mappings.filter((item) => item.state !== 'unset');
     const unset = mappings.filter((item) => item.state === 'unset');
     const fileKind =
@@ -222,15 +227,29 @@ const FormatPreviewResult = forwardRef(
                 </>
               ) : (
                 ', and no Date Formats is set.'
-              )}{' '}
-              <Button
-                type="button"
-                variant="link"
-                size="sm"
-                className="p-0 align-baseline"
-                onClick={() => onEditOption('dateFormats')}>
-                Edit Date Formats
-              </Button>
+              )}
+              {/* The formats that read the file's own dates - one click. */}
+              <div className="d-flex flex-wrap align-items-center gap-2 mt-1">
+                {hint.suggestions.map((format) => (
+                  <Button
+                    key={format}
+                    type="button"
+                    size="sm"
+                    variant="outline-success"
+                    onClick={() => onApply('dateFormats', format)}
+                    data-testid={`bank-statement-format-use-date-${format}`}>
+                    Use <span className="font-monospace">{format}</span>
+                  </Button>
+                ))}
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="p-0"
+                  onClick={() => onEditOption('dateFormats')}>
+                  Edit Date Formats
+                </Button>
+              </div>
             </div>
           )}
         </div>

@@ -28,7 +28,9 @@ import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 // --- local ---
-import { isPreviewPassed } from './formatPreview';
+import DateFormatGuide from './DateFormatGuide';
+import { suggestDateFormats } from './dateFormats';
+import { dateColumnSamples, isPreviewPassed } from './formatPreview';
 import FormatPreviewResult from './FormatPreviewResult';
 import {
   COLUMN_ROLES,
@@ -100,10 +102,7 @@ const MORE_COLUMN_FIELDS = COLUMN_ROLES.filter(
 const DATE_FORMATS_FIELD = {
   name: 'dateFormats',
   label: 'Date Formats',
-  placeholder: 'e.g. dd-MMM-yyyy',
-  hint: 'How dates are written in the file - dd-MMM-yyyy reads 21-SEP-2026',
-  // Alone on its row - full width keeps the hint on one line.
-  col: 'col-12'
+  placeholder: 'e.g. dd-MMM-yyyy'
 };
 
 const REFERENCE_PATTERN_FIELD = {
@@ -422,6 +421,23 @@ const BankStatementFormatForm = () => {
     previewResult.signature === previewSignature(currentValues);
   const isPassedPreviewCurrent = Boolean(previewResult?.ok) && isPreviewCurrent;
 
+  /**
+   * The sample file's dates (from the column the preview matched as Date)
+   * and the formats that read them - highlighted in DateFormatGuide.
+   */
+  const dateSamples = useMemo(
+    () =>
+      dateColumnSamples(
+        previewResult?.data,
+        previewResult?.values?.dataStartRowNumber
+      ),
+    [previewResult]
+  );
+  const dateMatches = useMemo(
+    () => suggestDateFormats(dateSamples),
+    [dateSamples]
+  );
+
   const savedSettings = useMemo(
     () => (savedFormat ? settingsSignature(toFormValues(savedFormat)) : null),
     [savedFormat]
@@ -526,7 +542,7 @@ const BankStatementFormatForm = () => {
   };
 
   const renderField = (field, extra = {}) => (
-    <div className={field.col ?? FIELD_COL} key={field.name}>
+    <div className={FIELD_COL} key={field.name}>
       <CommonInputFields
         name={field.name}
         label={field.label}
@@ -706,7 +722,32 @@ const BankStatementFormatForm = () => {
 
                     <SectionTitle title="Dates" />
                     <div className="row g-3">
-                      {renderField(DATE_FORMATS_FIELD)}
+                      {/* The guide is an (i) beside the input, opening on
+                          hover (user, 2026-10-26) - not a panel under it. */}
+                      <div className={FIELD_COL}>
+                        <div className="d-flex align-items-end gap-2">
+                          <div className="flex-grow-1" style={{ minWidth: 0 }}>
+                            <CommonInputFields
+                              name={DATE_FORMATS_FIELD.name}
+                              label={DATE_FORMATS_FIELD.label}
+                              type="text"
+                              placeholder={DATE_FORMATS_FIELD.placeholder}
+                              floatingLabel
+                              noBottomMargin
+                              errors={errors}
+                              control={control}
+                            />
+                          </div>
+                          <DateFormatGuide
+                            value={currentValues?.dateFormats}
+                            matches={dateMatches}
+                            sample={dateSamples[0]}
+                            onPick={(format) =>
+                              applyFromPreview('dateFormats', format)
+                            }
+                          />
+                        </div>
+                      </div>
                     </div>
 
                     <Accordion

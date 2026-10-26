@@ -5,6 +5,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
+import InfoPopover from '@reconciliation/components/InfoPopover';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import useStartBankRun from '@reconciliation/hooks/use-start-bank-run.hook';
@@ -347,16 +348,45 @@ const BankStatementDetails = () => {
                       }
                       running={running}
                       extraActions={
-                        runId && (
-                          <Button
-                            type="button"
-                            variant="outline-primary"
-                            size="sm"
-                            onClick={() => openRun(runId)}
-                            data-testid="bank-upload-open-run">
-                            Open Reconciliation Run
-                          </Button>
-                        )
+                        <>
+                          {runId && (
+                            <Button
+                              type="button"
+                              variant="outline-primary"
+                              size="sm"
+                              onClick={() => openRun(runId)}
+                              data-testid="bank-upload-open-run">
+                              Open Reconciliation Run
+                            </Button>
+                          )}
+                          {/* Why Delete is unavailable, behind an (i) beside
+                              the run it points at - it was a full-width note
+                              under the card (user, 2026-10-26). */}
+                          {deleteBlocked && (
+                            <InfoPopover
+                              label="Cannot be deleted"
+                              title="This statement cannot be deleted"
+                              tone="info"
+                              maxWidth="28rem"
+                              testId="bank-upload-delete-blocked-info"
+                              popoverTestId="bank-upload-delete-blocked">
+                              {/* Server text as a React text node - never
+                                  markup. */}
+                              {header?.cancelBlockedReason && (
+                                <div className="mb-1">
+                                  {header.cancelBlockedReason}
+                                </div>
+                              )}
+                              <div>
+                                To delete it, open its reconciliation run and
+                                cancel the run there, then delete the statement
+                                from the list. A run that has already posted
+                                vouchers cannot be cancelled - contact your
+                                administrator.
+                              </div>
+                            </InfoPopover>
+                          )}
+                        </>
                       }
                     />
 
@@ -383,6 +413,8 @@ const BankStatementDetails = () => {
                       </div>
                     )}
 
+                    {/* Moved behind an (i) in the card's actions - see
+                        extraActions above. Commented out 2026-10-26 (user).
                     {deleteBlocked && (
                       <div
                         className="rounded py-2 px-3 fs-12 mt-3"
@@ -391,7 +423,6 @@ const BankStatementDetails = () => {
                         <div className="fw-bold">
                           This statement cannot be deleted
                         </div>
-                        {/* Server text as a React text node - never markup. */}
                         {header?.cancelBlockedReason && (
                           <div>{header.cancelBlockedReason}</div>
                         )}
@@ -402,7 +433,7 @@ const BankStatementDetails = () => {
                           cancelled - contact your administrator.
                         </div>
                       </div>
-                    )}
+                    )} */}
 
                     {/* Old key/value header - commented out 2026-10-10, see
                         HEADER_ROWS.

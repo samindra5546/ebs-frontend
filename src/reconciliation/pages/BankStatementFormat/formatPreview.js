@@ -1,4 +1,5 @@
 // --- local ---
+import { suggestDateFormats } from './dateFormats';
 import { COLUMN_ROLES } from './formatSettings';
 
 /**
@@ -175,14 +176,43 @@ export const toPreviewStats = (data) => {
  * check, with the file's own value beside the configured format; never as a
  * verdict.
  */
-export const dateFormatHint = (data, mappings, dateFormats) => {
+export const dateFormatHint = (
+  data,
+  mappings,
+  dateFormats,
+  dataStartRowNumber
+) => {
   if ((Number(data?.totalLinesImported) || 0) > 0) return null;
   const date = mappings.find((item) => item.field === 'dateColumn');
   if (date?.state !== 'matched' || !date.sample) return null;
   return {
     sample: date.sample,
-    dateFormats: hasText(dateFormats) ? dateFormats : null
+    dateFormats: hasText(dateFormats) ? dateFormats : null,
+    // Formats that read the file's dates - offered as one-click fixes.
+    suggestions: suggestDateFormats(
+      dateColumnSamples(data, dataStartRowNumber)
+    ).filter((format) => format !== dateFormats?.trim())
   };
+};
+
+/**
+ * The date column's values from the file's first data rows (the column the
+ * backend matched), for working out which format reads them. Several rows,
+ * not one: a single "21 Sep 2026" cannot tell `dd` from `d`.
+ */
+export const dateColumnSamples = (data, dataStartRowNumber, limit = 15) => {
+  const date = (data?.columns ?? []).find((column) =>
+    sameText(column?.role, 'date')
+  );
+  const index = date?.columnIndex;
+  if (index === null || index === undefined) return [];
+  const start = Number(dataStartRowNumber) || 1;
+  return (data?.topRows ?? [])
+    .filter((row) => row?.rowNumber >= start)
+    .map((row) => row?.cells?.[index])
+    .filter(hasText)
+    .map((value) => value.trim())
+    .slice(0, limit);
 };
 
 /** `failures` and an explicit "cannot read" decide; anything else passes. */

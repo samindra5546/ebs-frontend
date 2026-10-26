@@ -185,6 +185,9 @@ const FormatFileGrid = ({ grid, values, onSetHeaderRow, onMapHeader }) => {
         show={Boolean(menu)}
         target={menu?.target}
         placement="bottom-start"
+        // Opens above when the header cell is low on screen - react-bootstrap
+        // leaves flipping off unless asked.
+        flip
         rootClose
         onHide={() => setMenu(null)}>
         <Popover data-testid="bank-statement-format-map-menu">

@@ -23,9 +23,14 @@
       border-color: $dark-card;
     }
   }
-  @include respond('phone-land') {
-    z-index: 1;
-  }
+  // Commented out 2026-10-26 (user): a template leftover that dropped EVERY
+  // popover to z-index 1 on screens <= 767px, under the page's own cards -
+  // Bank Statement Details' "Cannot be deleted", CopyrightNotice's support
+  // popover, RunSummaryCard's dry-run help. Bootstrap's popover layer applies
+  // again without it.
+  // @include respond('phone-land') {
+  //   z-index: 1;
+  // }
 }
 
 .bootstrap-popover-wrapper {
