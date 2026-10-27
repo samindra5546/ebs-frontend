@@ -7,8 +7,8 @@ import { expect } from '@playwright/test';
 // ---- navigation -----------------------------------------------------------
 
 // Every authorised SCREEN renders the Odoo control panel, so it is a reliable
-// "the route finished mounting" signal. The dashboard (`/`) is the exception -
-// it has no control panel - so use openDashboard for that.
+// "the route finished mounting" signal. The landing page (`/`) is the
+// exception - it has no control panel - so use openDashboard for that.
 export const openPage = async (page, path) => {
   await page.goto(path);
   await expect(page.getByTestId('control-panel')).toBeVisible();

@@ -1,285 +1,140 @@
-import { useIsFetching, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Col, Row } from 'react-bootstrap';
-import { AI_ACCOUNTING_BASE_URL } from '../../../constants/ServerEndpoints';
+// --- third-party packages ---
+import { useCallback, useMemo, useState } from 'react';
+import { Helmet } from 'react-helmet-async';
+import { FiUser } from 'react-icons/fi';
 
-import { API } from '@accounting/api/endpoints';
-import { useDashboardSummary } from '@accounting/dashboard/api/useDashboardData';
-import useGET from '@accounting/hooks/use-get.hook';
-import DashboardFilters from '@accounting/dashboard/components/DashboardFilters';
+// --- other modules ---
+import { notifyError } from '@accounting/utils/customToast';
+import { useUserContext } from '@/context/UserProvider';
+
+// --- local ---
+import NeedHelp from './components/NeedHelp';
+import QuickAccess from './components/QuickAccess';
+import QuickAccessPicker from './components/QuickAccessPicker';
+import RecentlyVisited from './components/RecentlyVisited';
 import {
-  MetricCardSkeleton,
-  UnpostedVoucherSkeleton
-} from '@accounting/dashboard/components/DashboardSkeleton';
-import ExpenseBreakdown from '@accounting/dashboard/components/ExpenseBreakdown';
-import FinancialMetricCard from '@accounting/dashboard/components/FinancialMetricCard';
-import ProfitLossSummary from '@accounting/dashboard/components/ProfitLossSummary';
-import RevenueExpensesTrend from '@accounting/dashboard/components/RevenueExpensesTrend';
-import UnpostedVoucherAlert from '@accounting/dashboard/components/UnpostedVoucherAlert';
-import {
-  MdAccountBalanceWallet,
-  MdArrowUpward,
-  MdAttachMoney,
-  MdDescription,
-  MdSpaceDashboard,
-  MdTrendingUp
-} from 'react-icons/md';
+  loadQuickAccess,
+  loadRecentPages,
+  saveQuickAccess
+} from './landingPageStore';
+import usePageDirectory from './usePageDirectory';
+import styles from './HomePage.module.css';
 
-const METRIC_CONFIG = [
-  {
-    key: 'totalRevenue',
-    icon: <MdAttachMoney />,
-    iconBg: '#e8f5e9',
-    iconColor: '#2ecc71',
-    label: 'Total Revenue'
-  },
-  {
-    key: 'totalExpense',
-    icon: <MdArrowUpward />,
-    iconBg: '#f5cece',
-    iconColor: '#e84d4d',
-    label: 'Total Expenses'
-  },
-  {
-    key: 'netProfit',
-    icon: <MdTrendingUp />,
-    iconBg: '#f5f5f5',
-    iconColor: '#495057',
-    label: 'Net Profit'
-  },
-  {
-    key: 'totalAssets',
-    icon: <MdSpaceDashboard />,
-    iconBg: '#ede7f6',
-    iconColor: '#7c3aed',
-    label: 'Change in Asset'
-  },
-  {
-    key: 'totalLiabilities',
-    icon: <MdDescription />,
-    iconBg: '#fff3e0',
-    iconColor: '#f39c12',
-    label: 'Change in Liability'
-  },
-  {
-    key: 'cashBalance',
-    icon: <MdAccountBalanceWallet />,
-    iconBg: '#e0f7fa',
-    iconColor: '#00acc1',
-    label: 'Cash and Cash Equivalent'
-  }
-];
-
-const isDashboardQuery = (query) =>
-  String(query?.queryKey?.[0] ?? '').includes('/Dashboard/');
-
+/**
+ * The landing page at `/`: where a user arrives after signing in and after
+ * every module or submodule switch. Open to every signed-in user (no menu
+ * permission - see UserProvider's isActionValidForUser).
+ *
+ * Module dashboards are ordinary permission-gated menu routes instead, e.g.
+ * /accounting-dashboard, which held this route until 2026-10-27.
+ */
 const HomePage = () => {
-  const [filters, setFilters] = useState(null);
-  const { summary, isLoading: summaryLoading } = useDashboardSummary(filters);
-  const {
-    data: unpostedData,
-    isFetching: unpostedLoading,
-    isError: unpostedError
-  } = useGET(API.DashboardUnpostedTransactionCount, null, true, true);
-  const unpostedCount = unpostedData?.data?.count ?? 0;
+  const { userData } = useUserContext() ?? {};
+  const userId = userData?.id;
+  const { pages, getPage, isLoading } = usePageDirectory();
 
-  const queryClient = useQueryClient();
-  const dashboardFetching = useIsFetching({ predicate: isDashboardQuery });
+  const [pinnedRoutes, setPinnedRoutes] = useState(() =>
+    loadQuickAccess(userId)
+  );
+  const [showPicker, setShowPicker] = useState(false);
 
-  const handleRefreshAll = useCallback(() => {
-    queryClient.invalidateQueries({ predicate: isDashboardQuery });
-  }, [queryClient]);
-  
-  const messagesEndRef = useRef(null);
-  const [messages, setMessages] = useState([
-    {
-      role: 'bot',
-      text: 'Please specify the period you would like the VAT summary for in YYYY-MM format (e.g., 2026-01).',
-      time: 'sometimes ago'
-    }
-  ]);
+  // Read once: this page is not a menu route, so nothing gets recorded while
+  // it is open.
+  const recentEntries = useMemo(() => loadRecentPages(userId), [userId]);
 
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
+  // Routes the user can no longer open (role or branch changed, menu removed)
+  // resolve to null and drop out here.
+  const pinnedPages = useMemo(
+    () => pinnedRoutes.map(getPage).filter(Boolean),
+    [pinnedRoutes, getPage]
+  );
 
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages]);
+  const recentPages = useMemo(
+    () =>
+      recentEntries
+        .map((entry) => {
+          const page = getPage(entry.route);
+          if (!page) return null;
+          // Right-hand label: the navbar menu the page sits under, else its
+          // module (cross-module visits, and root-level pages, have no menu).
+          const menuName =
+            entry.menuName && entry.menuName !== page.label
+              ? entry.menuName
+              : null;
+          return { ...page, context: menuName || page.moduleName };
+        })
+        .filter(Boolean),
+    [recentEntries, getPage]
+  );
 
-  // need to change to axios
-  const sendMessage = async (customText) => {
-    const messageText = customText || input;
-    if (!messageText.trim()) return;
+  // Rewrites the list from what is VISIBLE, so a pin the user can no longer
+  // open is dropped on the next change rather than silently holding one of
+  // the six slots.
+  const updatePins = useCallback(
+    (routes) => {
+      setPinnedRoutes(routes);
+      if (!saveQuickAccess(userId, routes)) {
+        notifyError('Quick access could not be saved in this browser.');
+      }
+    },
+    [userId]
+  );
 
-    const userMessage = {
-      role: 'user',
-      text: messageText,
-      time: 'just now'
-    };
+  const pinPage = useCallback(
+    (route) => {
+      setShowPicker(false);
+      updatePins([...pinnedPages.map((page) => page.route), route]);
+    },
+    [pinnedPages, updatePins]
+  );
 
-    setMessages((prev) => [...prev, userMessage]);
-    setInput('');
-    setLoading(true);
-
-    try {
-      const res = await fetch(`${AI_ACCOUNTING_BASE_URL}/ai/accounting`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ question: messageText })
-      });
-
-      const data = await res.json();
-      console.log(data);
-
-      const botMessage = {
-        role: 'bot',
-        text: data.answer || 'No response',
-        time: 'just now'
-      };
-
-      setMessages((prev) => [...prev, botMessage]);
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'bot',
-          text: 'Something went wrong',
-          time: 'just now'
-        }
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const unpinPage = useCallback(
+    (route) =>
+      updatePins(
+        pinnedPages.map((page) => page.route).filter((item) => item !== route)
+      ),
+    [pinnedPages, updatePins]
+  );
 
   return (
-    <>
-      {/* <div id="general-homepage">
-        <div id="general-homepage__background">
-          <div id="general-homepage__background__content" />
-        </div>
-      </div> */}
+    <div className={styles.page} data-testid="landing-page">
+      <Helmet>
+        <title>Home - USB-Matrix</title>
+      </Helmet>
 
-      {unpostedLoading ? (
-        <UnpostedVoucherSkeleton />
-      ) : (
-        <UnpostedVoucherAlert count={unpostedCount} isError={unpostedError} />
-      )}
+      <section className={`${styles.card} ${styles.welcome}`}>
+        <span
+          className={`odoo-app-tile-icon odoo-app-tile-icon--tile-tint-blue ${styles.roundIcon} ${styles.avatar}`}
+          aria-hidden="true">
+          <FiUser />
+        </span>
+        <h1 className={styles.welcomeTitle} data-testid="landing-welcome">
+          {userData?.userName
+            ? `Welcome to USB Matrix, ${userData.userName}!`
+            : 'Welcome to USB Matrix!'}
+        </h1>
+      </section>
 
-      <DashboardFilters
-        onApply={setFilters}
-        onRefresh={handleRefreshAll}
-        isLoading={summaryLoading || dashboardFetching > 0}
+      <QuickAccess
+        pages={pinnedPages}
+        isLoading={isLoading}
+        onAdd={() => setShowPicker(true)}
+        onRemove={unpinPage}
       />
 
-      {/* Financial metric cards */}
-      <Row className="g-3 mb-3">
-        {METRIC_CONFIG.map((cfg) => (
-          <Col key={cfg.key} xs={12} sm={6} md={4} xl={2}>
-            {summaryLoading ? (
-              <MetricCardSkeleton />
-            ) : (
-              <FinancialMetricCard
-                icon={cfg.icon}
-                iconBg={cfg.iconBg}
-                iconColor={cfg.iconColor}
-                label={cfg.label}
-                value={summary?.[cfg.key]?.value ?? null}
-                subInfo={summary?.[cfg.key]?.subInfo ?? null}
-                onClick={() => {}}
-              />
-            )}
-          </Col>
-        ))}
-      </Row>
+      <div className={styles.columns}>
+        <RecentlyVisited pages={recentPages} isLoading={isLoading} />
+        <NeedHelp />
+      </div>
 
-      {/* Revenue vs Expenses trend | P&L Summary | Expense Breakdown */}
-      <Row className="g-3 mb-3 align-items-stretch">
-        <Col xs={12} lg={6}>
-          <RevenueExpensesTrend />
-        </Col>
-        <Col xs={12} md={6} lg={3}>
-          <ProfitLossSummary />
-        </Col>
-        <Col xs={12} md={6} lg={3}>
-          <ExpenseBreakdown />
-        </Col>
-      </Row>
-
-      {/* {!isOpen && (
-        <div className={styles.chatButton} onClick={() => setIsOpen(!isOpen)}>
-          💬
-        </div>
-      )}
-
-      {isOpen && (
-        <div className={styles.container}>
-          <div className={styles.chatCard}>
-            <div className={styles.header}>
-              ✨ AI Accountant
-              <span
-                className={styles.closeButton}
-                onClick={() => setIsOpen(false)}>
-                <i
-                  type={'button'}
-                  className="material-icons material-icons--ad">
-                  close
-                </i>
-              </span>
-            </div>
-
-            <div className={styles.messages}>
-              {messages.map((msg, i) => (
-                <div
-                  key={i}
-                  className={`${styles.messageRow} ${styles[msg.role]}`}>
-                  <div className={`${styles.message} ${styles[msg.role]}`}>
-                    {msg.text}
-                  </div>
-                  <span className={styles.time}>{msg.time}</span>
-                </div>
-              ))}
-
-              {loading && <div className={styles.time}>Typing...</div>}
-              <div ref={messagesEndRef} />
-            </div>
-
-            <div style={styles.quickActions}>
-              {[
-                'Check invoices',
-                'Cash flow',
-                'Alerts',
-                'VAT summary',
-                'Trends'
-              ].map((item) => (
-                <button
-                  key={item}
-                  style={styles.chip}
-                  onClick={() => sendMessage(item)}>
-                  {item}
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.inputBox}>
-              <input
-                className={styles.input}
-                placeholder="Ask about your finances..."
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && sendMessage()}
-              />
-              <button className={styles.sendBtn} onClick={() => sendMessage()}>
-                ➤
-              </button>
-            </div>
-          </div>
-        </div>
-      )} */}
-    </>
+      <QuickAccessPicker
+        show={showPicker}
+        pages={pages}
+        pinnedRoutes={pinnedRoutes}
+        onPick={pinPage}
+        onClose={() => setShowPicker(false)}
+      />
+    </div>
   );
 };
 

@@ -19,7 +19,9 @@ export const isMenuSearchShortcut = (event) =>
   !event.shiftKey &&
   event.key?.toLowerCase() === 'k';
 
-const menuLabel = (menu) =>
+// Also names pages on the landing page (Quick access / Recently visited), so
+// a page reads the same there as in this search.
+export const menuLabel = (menu) =>
   menu?.menuName ||
   menu?.name ||
   convertHyphenatedToTitleCase(menu?.frontendRoute ?? '');

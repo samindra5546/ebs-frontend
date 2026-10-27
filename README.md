@@ -758,7 +758,7 @@ this: it runs in Playwright's own Docker image.
 
 | Spec | Covers |
 |---|---|
-| `smoke.spec.js` | Dashboard renders signed in; protected route redirects to login signed out |
+| `smoke.spec.js` | Landing page (`/`) renders signed in; protected route redirects to login signed out |
 | `shared-components.spec.js` | List page (control panel, card header, filters, table, row actions), add-form modal with required-field errors, report preview into a `DataTable` |
 | `navigation.spec.js` | Menu search (hit and miss), home-menu module grid, navbar dropdown → leaf navigation |
 | `voucher.spec.js` | Batch voucher rows add/remove, Account Details popup, add/remove voucher, validation on empty submit; single voucher opens from the unposted list |
@@ -786,6 +786,7 @@ text, because labels get renamed and a text locator breaks silently.
 | `navbar`, `nav-app-grid-toggle`, `nav-home`, `nav-menus`, `nav-menu-<name>`, `nav-section-<name>`, `nav-item-<route>`, `nav-menu-search`, `nav-submodule`, `nav-submodule-<name>`, `nav-branch`, `nav-theme-toggle`, `nav-burger`, `nav-tray`, `nav-tray-submodule`, `nav-tray-submodule-<name>` | Odoo navbar (`nav-section-*` = a level-2 group heading in a root dropdown; `nav-submodule-*` = a toggle button, present only when there are 1–3 submodules; `nav-tray-submodule*` = the same switcher inside the burger tray, phones only) |
 | `app-grid`, `app-grid-search`, `app-grid-close`, `app-tile-<name>` | Home-menu module grid |
 | `menu-search`, `menu-search-input`, `menu-search-result`, `menu-search-empty`, `menu-search-close` | Menu search |
+| `landing-page`, `landing-welcome`, `landing-quick-access`, `quick-access-tile-<route>`, `quick-access-remove-<route>`, `quick-access-add`, `quick-access-picker` (+`-title`, `-body`, `-search`, `-empty`), `quick-access-option-<route>`, `landing-recent`, `recent-page-<route>`, `landing-recent-empty`, `landing-help` | Landing page (`/`) |
 | `login-email`, `login-password`, `login-submit`, `login-otp` | Login |
 | `voucher` (+`data-voucher-index`), `voucher-title`, `voucher-toggle`, `voucher-exclude-tax`, `voucher-delete`, `voucher-add`, `voucher-toggle-all`, `voucher-submit`, `voucher-clear` | Batch voucher |
 | `voucher-rows`, `voucher-row` (+`data-row-index`), `voucher-row-add`, `voucher-row-remove`, `voucher-row-attachment`, `voucher-row-attachment-count`, `voucher-balance-error` | Batch **and** single voucher (same IDs, so one set of helpers drives both) |
@@ -828,7 +829,9 @@ handle them:
 - **Reports hide their table in a collapsed accordion** until Preview.
 - **Some pages render two `DataTable`s** (the voucher list's Unposted/Posted
   tabs) — scope with `.filter({ visible: true })`.
-- **The dashboard has no control panel** — use `openDashboard`, not `openPage`.
+- **The landing page (`/`) has no control panel** — use `openDashboard`, not
+  `openPage`. (The accounting dashboard moved to `/accounting-dashboard`, a
+  normal screen with one.)
 - **A modal's static backdrop covers the page header**, so close a form from
   inside the modal (`form-close`), exactly as a user must.
 

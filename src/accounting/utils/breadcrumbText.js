@@ -1,4 +1,10 @@
 export const BREADCRUMB_TEXT = {
+  // accounting dashboard (/accounting-dashboard)
+  dashboard: {
+    MOTHER_MENU: 'Accounting',
+    DASHBOARD: 'Dashboard'
+  },
+
   //audit pages
   audit: {
     CONFIG_TITLE_TXT: 'Audit',

@@ -11,6 +11,10 @@ export const group_wise_supplier_code_range_route__path =
 // Opened to every signed-in user - see statusPage in systemSetupConfig.js.
 export const SYSTEM_HEALTH_PATH = 'system-health';
 
+// The accounting dashboard. Was the app root (`/`) until 2026-10-27; now a
+// regular menu route, gated by its own backend menu entry.
+export const ACCOUNTING_DASHBOARD_PATH = 'accounting-dashboard';
+
 // ota integration
 export const OPERATION = 'operation';
 export const VOUCHER_TYPE = 'voucher-type';

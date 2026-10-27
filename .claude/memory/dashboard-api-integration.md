@@ -11,7 +11,7 @@ metadata:
 - `src/accounting/dashboard/api/useDashboardData.js` — 4 custom hooks wrapping `useGET`
 - `src/accounting/dashboard/components/DashboardSkeletons.jsx` — 4 skeleton components
 - `src/accounting/api/endpoints.js` — 4 endpoint constants appended
-- `src/common/pages/Home/HomePage.jsx` — 6 metric cards loop with `useDashboardSummary`
+- `src/accounting/pages/dashboard/AccountingDashboard.jsx` — 6 metric cards loop with `useDashboardSummary`. Route `/accounting-dashboard` (menu-permission gated) since 2026-10-27; it was `src/common/pages/Home/HomePage.jsx` at `/` before that - see [[landing-page]]
 - `src/accounting/dashboard/components/RevenueExpensesTrend.jsx`
 - `src/accounting/dashboard/components/ProfitLossSummary.jsx`
 - `src/accounting/dashboard/components/ExpenseBreakdown.jsx`

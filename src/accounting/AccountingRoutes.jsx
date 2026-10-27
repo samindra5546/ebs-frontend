@@ -4,6 +4,7 @@ import { lazy } from '@loadable/component';
 // --- @accounting module ---
 import {
   account_category_route__path,
+  ACCOUNTING_DASHBOARD_PATH,
   CASH_FLOW_REPORT_PATH,
   CHEQUE_BANK_ACCOUNT,
   CHEQUE_BANK_BRANCH,
@@ -42,6 +43,13 @@ import {
 Always convert imports to lazy imports
 
 **/
+
+//--------------------  DASHBOARD --------------------
+//#region
+const AccountingDashboard = lazy(
+  () => import('./pages/dashboard/AccountingDashboard')
+);
+//#endregion
 
 //--------------------  AUDIT --------------------
 //#region
@@ -435,6 +443,18 @@ const BudgetReport = lazy(() => import('./components/reports/BudgetReport'));
 //#endregion
 
 const AccountingRoutes = [
+  /**
+   * -------------------- dashboard --------------------
+   * **/
+  //#region
+  {
+    // Gated by its own backend menu entry (frontendRoute 'accounting-dashboard').
+    // `/` is the landing page now - see src/common/pages/Home/HomePage.jsx.
+    path: ACCOUNTING_DASHBOARD_PATH,
+    element: <AccountingDashboard />
+  },
+  //#endregion
+
   /**
    * -------------------- audit --------------------
    * **/

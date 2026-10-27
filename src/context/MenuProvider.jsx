@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+// --- third-party packages ---
 import React, {
   createContext,
   useContext,
@@ -6,7 +6,11 @@ import React, {
   useMemo,
   useState
 } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
+
+// --- other modules ---
+import useTrackRecentPage from '@/common/pages/Home/useTrackRecentPage';
 import {
   getActiveBranch,
   getLocalActiveMenu,
@@ -15,7 +19,9 @@ import {
   setLocalActiveMenu,
   setLocalModuleId,
   setLocalSubmoduleId
-} from '../utilities/localStorage';
+} from '@/utilities/localStorage';
+
+// --- local ---
 import { useUserContext } from './UserProvider';
 
 const MenuContext = createContext();
@@ -139,6 +145,10 @@ const MenuProvider = ({ children }) => {
   );
 
   const menuData = menuResponse?.data || [];
+
+  // Feeds the landing page's Recently visited list. Given the query's own
+  // array, not `menuData` - that `|| []` is a new array every render.
+  useTrackRecentPage(menuResponse?.data);
 
   useEffect(() => {
     if (!menuData.length) return;
