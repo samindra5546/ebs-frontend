@@ -112,7 +112,8 @@ const PreviewEmptyState = () => (
  * Preview` - only those two are required, the bank by this page); what it
  * detects - header row,
  * columns, CSV settings, the date format - is taken into the form
- * (toAdoptedSettings), and the file grid beside the status changes it. The
+ * (toAdoptedSettings) and previewed again with it in the same step, and the
+ * file grid beside the status changes it. The
  * only choice left is the date format, and only when the dates read more
  * than one way. The Save payload is unchanged - same DTO, same keys.
  *
@@ -212,13 +213,13 @@ const BankStatementFormatForm = () => {
 
   /**
    * The last preview: `{ ok, message, failures, warnings, data }` plus
-   * `values` - what it ran on, with what it detected adopted - and their
-   * `signature`, to tell whether the form has changed since. The ref carries
-   * the request's values from the click to the response.
+   * `values` - exactly what the request sent - and their `signature`, to tell
+   * whether the form has changed since.
    */
   const [previewResult, setPreviewResult] = useState(null);
-  const pendingPreviewRef = useRef(null);
   const previewResultRef = useRef(null);
+  /** From the click until the answer is shown - may span two requests. */
+  const [previewing, setPreviewing] = useState(false);
 
   /**
    * Columns the user unmapped in the grid. A preview offers a header for
@@ -255,53 +256,53 @@ const BankStatementFormatForm = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fileKey, isEdit]);
 
-  /**
-   * Takes in what the preview detected, then records the preview against
-   * the values that result - so the form, now holding them, matches it and
-   * Save does not ask for a second preview of what the first one read.
-   */
-  const finishPreview = (outcome) => {
-    const sent = pendingPreviewRef.current ?? getValues();
-    const adopted = toAdoptedSettings(outcome.data, sent, dismissedRef.current);
-    Object.entries(adopted).forEach(([name, value]) =>
-      setValue(name, value, { shouldDirty: true })
-    );
-    const previewed = { ...sent, ...adopted };
-    setPreviewResult({
-      ...outcome,
-      values: previewed,
-      signature: previewSignature(previewed)
-    });
-  };
-
-  const onPreviewSuccess = (message, data) => {
-    const details = toFailureDetails({ message, data });
-    finishPreview({
-      ...details,
-      ok: isPreviewPassed(data, details.failures),
-      data
-    });
-  };
-
-  // A refusal still carries the read (`data.columns`, `topRows`) - keep it,
-  // it is what shows the user what went wrong.
-  const onPreviewError = (error) => {
-    const body = error?.response?.data;
-    finishPreview({
-      ...toFailureDetails(body),
-      ok: false,
-      data: body?.data ?? null
-    });
-  };
-
-  const { mutate: runPreview, isLoading: previewing } = usePost(
+  // Preview's answers are read here, so the page decides what follows one
+  // (a second request, see handlePreview) - hence no callbacks. The empty
+  // error handler also keeps usePost from toasting a refusal: its failures
+  // are shown in the panel.
+  const { mutateAsync: requestPreview } = usePost(
     API.BANK_STATEMENT_FORMAT_PREVIEW,
-    onPreviewSuccess,
-    onPreviewError,
+    () => {},
+    () => {},
     true, // multipart - the sample file travels in the body
     undefined,
     true // withQueryParams - the format settings travel in the query string
   );
+
+  /**
+   * One Preview request with these (raw form) values, as the panel's
+   * `{ ok, message, failures, warnings, data }`. A refusal still carries the
+   * read (`data.columns`, `topRows`) - kept, it is what shows the user what
+   * went wrong.
+   */
+  const fetchPreview = async (file, values) => {
+    const body = new FormData();
+    body.append('file', file);
+    try {
+      const response = await requestPreview({
+        body,
+        params: toPreviewParams(values)
+      });
+      const data = response?.data?.data;
+      const details = toFailureDetails({
+        message: response?.data?.message,
+        data
+      });
+      return { ...details, ok: isPreviewPassed(data, details.failures), data };
+    } catch (error) {
+      const body = error?.response?.data;
+      return { ...toFailureDetails(body), ok: false, data: body?.data ?? null };
+    }
+  };
+
+  /** Puts what an answer detected into the form; returns the values after. */
+  const adoptDetected = (data, sent) => {
+    const adopted = toAdoptedSettings(data, sent, dismissedRef.current);
+    Object.entries(adopted).forEach(([name, value]) =>
+      setValue(name, value, { shouldDirty: true })
+    );
+    return { ...sent, ...adopted };
+  };
 
   const onSaveSuccess = (message) => {
     notifySuccess(message || 'Bank statement format saved');
@@ -430,7 +431,20 @@ const BankStatementFormatForm = () => {
 
   const saveLabel = isEdit ? 'Update' : 'Save';
 
-  const handlePreview = handleSubmit((values) => {
+  /**
+   * Preview reads the file with what is SENT and only suggests the rest -
+   * the first one of a new file sends no columns, so it answers "No date
+   * column has been chosen yet" while offering every header. Showing that
+   * beside the columns it detected (all green) told the user two things at
+   * once, and only a second Preview reconciled them (user, 2026-10-27).
+   * So when an answer detects something that changes how the file is read,
+   * it is taken into the form and the file is previewed again with it, in
+   * the same step - what is shown is always the read of what was sent, which
+   * is what Save will send. One follow-up at most; anything a second answer
+   * still changes leaves the preview marked as changed, never a loop.
+   */
+  const handlePreview = handleSubmit(async () => {
+    const values = { ...getValues() };
     const file = values?.file?.[0]?.file;
     if (!file) return;
 
@@ -441,14 +455,25 @@ const BankStatementFormatForm = () => {
     // page to it, away from the verdict. Nothing focused, nothing to jump to.
     if (document.activeElement instanceof HTMLElement)
       document.activeElement.blur();
-    // The RAW form values - what detection compares against and the
-    // signature reads; `values` are the schema-cast ones the query is built
-    // from.
-    pendingPreviewRef.current = { ...getValues() };
 
-    const body = new FormData();
-    body.append('file', file);
-    runPreview({ body, params: toPreviewParams(values) });
+    setPreviewing(true);
+    try {
+      let sent = values;
+      let outcome = await fetchPreview(file, sent);
+      const detected = adoptDetected(outcome.data, sent);
+      if (settingsSignature(detected) !== settingsSignature(sent)) {
+        sent = detected;
+        outcome = await fetchPreview(file, sent);
+        adoptDetected(outcome.data, sent);
+      }
+      setPreviewResult({
+        ...outcome,
+        values: sent,
+        signature: previewSignature(sent)
+      });
+    } finally {
+      setPreviewing(false);
+    }
   });
 
   /**

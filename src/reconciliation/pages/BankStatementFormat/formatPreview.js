@@ -336,7 +336,9 @@ const adoptedDateFormat = (dateFormat, sent) => {
  * What a preview found that the form should now hold - `{ field: value }`,
  * only for what changes. The form is no longer typed into (2026-10-27): the
  * backend detects, the file grid adjusts, and this is how a detection
- * reaches the Save payload.
+ * reaches the Save payload. The answer itself was read WITHOUT these (Preview
+ * reads with what is sent), so the page previews again once they are in -
+ * BankStatementFormatForm's handlePreview.
  *  - columns: a detected header for a column the request left unmapped -
  *    unless the user unmapped it in the grid (`dismissed`), or it would come
  *    straight back on every preview;
@@ -376,11 +378,13 @@ export const toAdoptedSettings = (data, sent, dismissed = new Set()) => {
   )
     adopted.isNewestFirst = data.isNewestFirst;
 
+  // Compared as text: the form may hold '3' where the answer says 3 - not a
+  // change, and it must not count as one (it would cost a second preview).
+  const asText = (value) => (isSet(value) ? String(value) : '');
   CSV_FORM_KEYS.forEach((key) => {
     if (data[key] === undefined) return;
-    const value = data[key] === '' ? null : data[key];
-    if (value !== (sent?.[key] === '' ? null : sent?.[key]))
-      adopted[key] = value;
+    if (asText(data[key]) !== asText(sent?.[key]))
+      adopted[key] = isSet(data[key]) ? data[key] : null;
   });
 
   const dateFormats = adoptedDateFormat(data.dateFormat, sent?.dateFormats);
