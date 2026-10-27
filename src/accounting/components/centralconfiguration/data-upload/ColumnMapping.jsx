@@ -144,6 +144,8 @@ export default function ColumnMapping({
 
   // Fewer file columns than the system expects: some system columns have
   // nothing to map to, so the file has to change and Save stays disabled.
+  // Only read by the commented-out warning alert below; kept so it can return.
+  // eslint-disable-next-line no-unused-vars
   const missingColumnCount = isMapped
     ? 0
     : Math.max(
@@ -253,6 +255,7 @@ export default function ColumnMapping({
         <h4 className="card-title">Match Columns</h4>
       </div>
       <div className="card-body">
+        {/* Hidden for now.
         {missingColumnCount > 0 && (
           <Alert
             variant="warning"
@@ -268,6 +271,7 @@ export default function ColumnMapping({
             . Add the expected column(s) to your file and upload it again.
           </Alert>
         )}
+        */}
         {extraColumnCount > 0 && (
           <Alert
             variant="warning"

@@ -87,6 +87,8 @@ export default function DataUpload() {
     setColumnHeaderData(null);
     // The previous run's error log belongs to the old file.
     setShowErrTable(false);
+    // So does its failure message (e.g. "Data upload failed due to validation errors.").
+    setFileError(null);
   }, [selectedFiles, selectedExcelTypeId]);
 
   const handleMappingSaved = () => {
