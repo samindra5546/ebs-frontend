@@ -36,6 +36,7 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
 import assetRegistrationAddSchema from './assetRegistrationAddSchema';
+import AssetNameSelect from './components/AssetNameSelect';
 import AssetRegistrationVoucherPreviewModal from './components/AssetRegistrationVoucherPreviewModal';
 import ReadOnlyField from './components/ReadOnlyField';
 import {
@@ -104,6 +105,15 @@ const AssetRegistrationCreate = () => {
   // );
   // const paymentModeOptions = paymentModeRes?.data ?? [];
   const assetGroupOptions = assetGroupRes?.data ?? [];
+
+  const { data: assetNameRes, isLoading: assetNameQueryLoading } = useGET(
+    API.ASSET_REGISTRATION_ASSET_NAME_DROPDOWN,
+    { assetGroupId: selectedAssetGroupId },
+    Boolean(selectedAssetGroupId)
+  );
+  const assetNameLoading =
+    Boolean(selectedAssetGroupId) && assetNameQueryLoading;
+  const assetNameOptions = assetNameRes?.data ?? [];
 
   const {
     reconGlId: payableGlId,
@@ -238,6 +248,7 @@ const AssetRegistrationCreate = () => {
   const handleAssetTypeChange = (option) => {
     setSelectedAssetType(option?.value ?? '');
     setValue('assetGroupId', '');
+    setValue('assetName', '');
     setSelectedAssetGroupId('');
     clearSupplier();
     clearGlInfo();
@@ -246,6 +257,7 @@ const AssetRegistrationCreate = () => {
 
   const handleAssetGroupChange = (option) => {
     setSelectedAssetGroupId(option?.id ?? '');
+    setValue('assetName', '');
     clearSupplier();
     if (!option?.id) {
       clearGlInfo();
@@ -426,6 +438,9 @@ const AssetRegistrationCreate = () => {
     assetGroupOptions,
     selectedAssetType,
     assetGroupLoading,
+    selectedAssetGroupId,
+    assetNameOptions,
+    assetNameLoading,
     handleAssetTypeChange,
     handleAssetGroupChange
   });
@@ -446,15 +461,23 @@ const AssetRegistrationCreate = () => {
     depreciationInfo.depreciationMethodCode
   );
 
-  const renderField = (field) => (
-    <CommonInputFields
-      key={field.name}
-      control={control}
-      errors={errors}
-      floatingLabel
-      {...field}
-    />
-  );
+  const renderField = (field) =>
+    field.type === 'assetNameSelect' ? (
+      <AssetNameSelect
+        key={field.name}
+        control={control}
+        errors={errors}
+        {...field}
+      />
+    ) : (
+      <CommonInputFields
+        key={field.name}
+        control={control}
+        errors={errors}
+        floatingLabel
+        {...field}
+      />
+    );
 
   return (
     <>

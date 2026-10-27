@@ -2,18 +2,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import {
-  BsArrowLeft,
-  BsBoxSeam,
-  BsCalendar3,
-  BsCashStack,
-  BsFileEarmarkText,
-  BsPersonCheck,
-  BsTools
-} from 'react-icons/bs';
-import { MdOutlineInfo } from 'react-icons/md';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { BsArrowLeft, BsCheckLg, BsFileEarmarkText } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -23,9 +15,7 @@ import useGroupPartyOptions, {
 } from '@assetManagement/hooks/useGroupPartyOptions';
 import usePost from '@assetManagement/hooks/use-post.hook';
 import usePut from '@assetManagement/hooks/use-put.hook';
-import useAssetInfoByUnit from '@assetManagement/hooks/useAssetInfoByUnit';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import formatAmountInput from '@assetManagement/Utils/formatAmountInput';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -36,117 +26,50 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
-import amountFormatter from '@accounting/utils/other-text';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
-import {
-  toRegistrationOptions,
-  toUnitOptions
-} from '../AssetDisposal/AssetDisposal.config';
+import { toRegistrationOptions } from '../AssetDisposal/AssetDisposal.config';
 import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
+import ReadOnlyField from '../AssetRegistration/components/ReadOnlyField';
 import {
   MAINTENANCE_DROPDOWN_TYPE,
-  MAINTENANCE_STATUS,
-  WORK_ORDER_STATUS,
-  buildMaintenancePayload,
-  sumMaintenanceCost,
+  MAINTENANCE_LIST_PATH,
+  assetRegistrationCodeOf,
+  buildAddPayload,
+  buildDefaultValues,
+  buildEditValues,
+  buildUpdatePayload,
+  isCompletedWorkOrder,
+  isWorkOrderEditable,
+  nameWithCode,
   normalizeMaintenanceVoucher,
-  parseDateOnly,
-  toAmount,
   toEmployeeOptions,
-  toAllocationOptions,
-  toUpdatePayload
+  toMaintenanceUnitOptions
 } from './AssetMaintenance.config';
 import assetMaintenanceSchema from './assetMaintenanceSchema';
+import MaintenanceUnitLines from './components/MaintenanceUnitLines';
 import useMaintenanceEnumOptions from './useMaintenanceEnumOptions';
 
-const buildDefaultValues = () => ({
-  assetGroupId: '',
-  assetInfoId: '',
-  assetRegistrationDetailId: '',
-  assetID: '',
-  assetName: '',
-  assetCode: '',
-  assetAllocationID: '',
-  assetLocation: '',
-  maintenanceType: '',
-  workOrderStatus: WORK_ORDER_STATUS.IN_PROGRESS,
-  warrantyStatus: '',
-  status: MAINTENANCE_STATUS.ALLOCATED,
-  issueReported: '',
-  maintenanceReason: '',
-  downTime: '',
-  technicianName: '',
-  serviceVendor: '',
-  estimatedCost: '',
-  actualCost: '',
-  sparePartsCost: '',
-  totalMaintenanceCost: '',
-  scheduledDate: '',
-  maintenanceDate: new Date(),
-  nextScheduleDate: '',
-  requestedBy: '',
-  approvedBy: ''
-});
+const StepBadge = ({ number, done }) => (
+  <span
+    className="d-inline-flex align-items-center justify-content-center rounded-circle fw-semibold flex-shrink-0"
+    style={{
+      width: '2rem',
+      height: '2rem',
+      background: done ? 'var(--primary)' : 'var(--card-bg)',
+      color: done ? 'var(--on-primary)' : 'var(--primary)',
+      border: '2px solid var(--primary)'
+    }}>
+    {done ? <BsCheckLg size={16} /> : number}
+  </span>
+);
 
-const hasValue = (value) => value === 0 || Boolean(value);
-
-const registrationCode = (option) =>
-  option?.assetCode ?? option?.assetRegistrationCode ?? option?.code ?? '';
-
-const savedAllocationId = (info) => info?.assetAllocationID ?? '';
-
-// Saved amounts arrive as "1000.00000"; the inputs hold plain strings.
-const savedAmount = (value) => (hasValue(value) ? String(toAmount(value)) : '');
-
-const buildEditValues = (info = {}) => ({
-  ...buildDefaultValues(),
-  // Group then asset, the same order a user picks them in; each dropdown
-  // shows its label once the previous one's options have loaded.
-  assetGroupId: info?.assetGroupId ?? '',
-  assetInfoId: info?.assetID ?? '',
-  assetRegistrationDetailId: info?.assetRegistrationDetailId ?? '',
-  assetID: info?.assetID ?? '',
-  assetName: info?.assetName ?? '',
-  assetCode: info?.assetCode ?? '',
-  assetAllocationID: savedAllocationId(info),
-  assetLocation: info?.assetLocation ?? '',
-  maintenanceType: info?.maintenanceType ?? '',
-  workOrderStatus: info?.workOrderStatus ?? '',
-  warrantyStatus: hasValue(info?.warrantyStatus) ? info.warrantyStatus : '',
-  status: info?.status ?? '',
-  issueReported: info?.issueReported ?? '',
-  maintenanceReason: info?.maintenanceReason ?? '',
-  downTime: info?.downTime ?? '',
-  technicianName: info?.technicianName ?? '',
-  serviceVendor: info?.serviceVendor ?? '',
-  estimatedCost: savedAmount(info?.estimatedCost),
-  actualCost: savedAmount(info?.actualCost),
-  sparePartsCost: savedAmount(info?.sparePartsCost),
-  totalMaintenanceCost: savedAmount(info?.totalMaintenanceCost),
-  scheduledDate: parseDateOnly(info?.scheduledDate),
-  maintenanceDate: parseDateOnly(info?.maintenanceDate),
-  nextScheduleDate: parseDateOnly(info?.nextScheduleDate),
-  requestedBy: info?.requestedBy ?? '',
-  approvedBy: info?.approvedBy ?? ''
-});
-
-const SectionCard = ({ icon, title, subtitle, children }) => (
-  <div className="border rounded p-3 h-100">
-    <div className="d-flex align-items-center gap-2 mb-4">
-      <span
-        className="d-inline-flex align-items-center justify-content-center rounded"
-        style={{
-          width: '2.25rem',
-          height: '2.25rem',
-          background: 'var(--primary)',
-          color: 'var(--on-primary)'
-        }}>
-        {icon}
-      </span>
+const StepSection = ({ number, title, subtitle, done, children }) => (
+  <div className="border rounded p-3 mb-3">
+    <div className="d-flex align-items-center gap-3 mb-4">
+      <StepBadge number={number} done={done} />
       <div>
         <h5 className="mb-0">{title}</h5>
         {subtitle && <small className="text-muted">{subtitle}</small>}
@@ -156,76 +79,11 @@ const SectionCard = ({ icon, title, subtitle, children }) => (
   </div>
 );
 
-const SummaryItem = ({ label, value }) => (
-  <div>
-    <div className="text-muted small">{label}</div>
-    <div className="fw-semibold">{hasValue(value) ? value : '-'}</div>
-  </div>
-);
-
-const SelectedAssetCard = ({
-  assetName,
-  assetCode,
-  unitCode,
-  location,
-  allocatedSince,
-  allocationStatus,
-  isAssetInfoLoading,
-  allocationLabel,
-  isUnallocated,
-  error
-}) => (
-  <div className="mb-3">
-    <div
-      className={`rounded p-3 d-flex align-items-center gap-3 border ${error ? 'border-danger' : ''}`}
-      style={{ background: 'var(--body-bg)', minHeight: '4.5rem' }}>
-      {assetCode || assetName ? (
-        <>
-          <BsBoxSeam size={24} style={{ color: 'var(--primary)' }} />
-          <div className="flex-grow-1" style={{ minWidth: 0 }}>
-            <div className="fw-semibold text-break">{assetName || '-'}</div>
-            <small className="text-muted d-block">
-              Code: {assetCode || '-'}
-            </small>
-            {unitCode && (
-              <small className="text-muted d-block">Unit: {unitCode}</small>
-            )}
-            {location && (
-              <small className="text-muted d-block">Location: {location}</small>
-            )}
-            {isAssetInfoLoading && (
-              <small className="text-muted d-block">
-                Loading asset details...
-              </small>
-            )}
-            {allocationLabel && (
-              <small className="text-muted d-block">
-                Allocated to: {allocationLabel}
-              </small>
-            )}
-            {allocatedSince && (
-              <small className="text-muted d-block">
-                Allocated since: {allocatedSince}
-              </small>
-            )}
-            {allocationStatus && (
-              <span className="badge badge-sm badge-success light mt-1">
-                {allocationStatus}
-              </span>
-            )}
-            {isUnallocated && (
-              <small className="text-muted d-block">Unallocated asset</small>
-            )}
-          </div>
-        </>
-      ) : (
-        <span className="text-muted">
-          Select an Asset Group, Asset Registration and Asset to pick the asset
-          under maintenance
-        </span>
-      )}
-    </div>
-    {error && <small className="text-danger">{error}</small>}
+const GroupLabel = ({ children }) => (
+  <div
+    className="text-muted fw-semibold small text-uppercase mb-3"
+    style={{ letterSpacing: '0.06em' }}>
+    {children}
   </div>
 );
 
@@ -234,8 +92,7 @@ const AssetMaintenanceCreateOrModify = () => {
   const location = useLocation();
   const { userData } = useUserContext();
 
-  const MODE = location.state?.mode === 'update' ? 'update' : 'create';
-  const isUpdate = MODE === 'update';
+  const isUpdate = location.state?.mode === 'update';
   const rowInfo = location.state?.data ?? {};
   const maintenanceId = rowInfo?.id;
 
@@ -257,97 +114,16 @@ const AssetMaintenanceCreateOrModify = () => {
     MAINTENANCE_DROPDOWN_TYPE.WORK_ORDER_STATUS,
     canAccess
   );
-  const warrantyStatusOptions = useMaintenanceEnumOptions(
-    MAINTENANCE_DROPDOWN_TYPE.WARRANTY_STATUS,
-    canAccess
-  );
-  const statusOptions = useMaintenanceEnumOptions(
-    MAINTENANCE_DROPDOWN_TYPE.STATUS,
-    canAccess
-  );
 
-  // Held outside the form so the allocation list is derived from plain state.
-  // Seeded from the record on update, which fires the group -> asset ->
-  // allocation lookups in sequence without any effect.
-  const initialGroupId = isUpdate ? (rowInfo?.assetGroupId ?? '') : '';
-  const initialAssetId = isUpdate ? (rowInfo?.assetID ?? '') : '';
-  const initialUnitId = isUpdate
-    ? (rowInfo?.assetRegistrationDetailId ?? '')
-    : '';
-  const [assetGroupId, setAssetGroupId] = useState(initialGroupId);
-  const [selectedAssetId, setSelectedAssetId] = useState(initialAssetId);
-  const [selectedUnitId, setSelectedUnitId] = useState(initialUnitId);
-  const pickedUnitRef = useRef('');
-
-  const { data: assetGroupRes, isLoading: assetGroupLoading } = useGET(
-    API.ASSET_GROUP_DROPDOWN,
+  const { data: savedRes, isLoading: savedLoading } = useGET(
+    `${API.ASSET_MAINTENANCE_GET}/${maintenanceId}`,
     null,
-    canAccess
+    isUpdate && Boolean(maintenanceId) && canAccess
   );
-  const assetGroupOptions = assetGroupRes?.data ?? [];
-
-  const { assetInfo: selectedAsset, isLoading: assetInfoLoading } =
-    useAssetInfoByUnit(selectedUnitId, canAccess);
-
-  const { data: registrationRes, isLoading: registrationLoading } = useGET(
-    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
-    { assetGroupId },
-    Boolean(assetGroupId) && canAccess
+  const savedInfo = useMemo(
+    () => ({ ...rowInfo, ...(savedRes?.data ?? {}) }),
+    [rowInfo, savedRes]
   );
-  const registrationOptions = useMemo(
-    () => toRegistrationOptions(registrationRes?.data),
-    [registrationRes]
-  );
-
-  const { data: unitRes, isLoading: unitLoading } = useGET(
-    API.DISPOSABLE_ASSET_UNIT_DROPDOWN,
-    { assetRegistrationId: selectedAssetId },
-    Boolean(selectedAssetId) && canAccess
-  );
-  const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
-  const selectedUnitCode =
-    unitOptions.find((unit) => String(unit?.value) === String(selectedUnitId))
-      ?.label ?? '';
-
-  const currentAllocationOptions = useMemo(
-    () => toAllocationOptions(selectedAsset?.allocations),
-    [selectedAsset]
-  );
-
-  // Update only: the record's saved allocation may no longer be one of the
-  // asset's current allocations (re-allocated since), so GetByAssetRegistrationDetail has
-  // nothing to label it with. GetAll already carries that allocation's
-  // employee on the row, so the option is built from the row - no extra
-  // request. Dropped once the user picks a different asset: the suggestion
-  // follows the new asset instead.
-  const savedAllocation = isUpdate ? savedAllocationId(rowInfo) : '';
-  const isSavedAllocationMissing =
-    Boolean(savedAllocation) &&
-    String(selectedUnitId) === String(initialUnitId) &&
-    Boolean(selectedAsset) &&
-    !currentAllocationOptions.some(
-      (allocation) =>
-        String(allocation?.allocationId) === String(savedAllocation)
-    );
-  const allocationOptions = useMemo(() => {
-    if (!isSavedAllocationMissing) return currentAllocationOptions;
-    const [saved] = toAllocationOptions([
-      {
-        allocationId: savedAllocation,
-        employeeId: rowInfo?.employeeId,
-        employeeName: rowInfo?.employeeName,
-        employeeCode: rowInfo?.employeeCode
-      }
-    ]);
-    // A record saved before GetAll carried the employee still needs a label.
-    const label = rowInfo?.employeeName
-      ? saved.displayLabel
-      : 'Previously allocated employee';
-    return [...currentAllocationOptions, { ...saved, displayLabel: label }];
-  }, [currentAllocationOptions, isSavedAllocationMissing, savedAllocation]);
-  // Unallocated assets can go to maintenance too — allocation is optional.
-  const isUnallocatedAsset =
-    Boolean(selectedAsset) && allocationOptions.length === 0;
 
   const {
     control,
@@ -355,35 +131,105 @@ const AssetMaintenanceCreateOrModify = () => {
     reset,
     setValue,
     watch,
+    trigger,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(assetMaintenanceSchema),
-    defaultValues: isUpdate ? buildEditValues(rowInfo) : buildDefaultValues(),
-    context: { isUpdate }
+    context: { isUpdate, workOrderStatusOptions },
+    defaultValues: isUpdate ? buildEditValues(rowInfo) : buildDefaultValues()
   });
 
-  const assetName = watch('assetName');
-  const assetCode = watch('assetCode');
-  const actualCost = watch('actualCost');
-  const sparePartsCost = watch('sparePartsCost');
+  const isClosedWorkOrder =
+    isUpdate &&
+    Boolean(savedRes?.data) &&
+    !isWorkOrderEditable(workOrderStatusOptions, savedRes.data);
+  const closedAlertShownRef = useRef(false);
 
-  // Total is never typed: it follows actual + spare parts on create. On update
-  // every cost is locked, so the saved total is kept exactly as recorded.
   useEffect(() => {
-    if (isUpdate) return;
-    const total = sumMaintenanceCost(actualCost, sparePartsCost);
-    const hasCostInput =
-      String(actualCost ?? '').trim() !== '' ||
-      String(sparePartsCost ?? '').trim() !== '';
-    setValue('totalMaintenanceCost', hasCostInput ? String(total) : '', {
-      shouldValidate: Boolean(errors?.totalMaintenanceCost)
+    if (isUpdate && savedRes?.data) reset(buildEditValues(savedInfo));
+  }, [isUpdate, savedRes]);
+
+  useEffect(() => {
+    if (!isClosedWorkOrder || closedAlertShownRef.current) return;
+    closedAlertShownRef.current = true;
+    Swal.fire({
+      title: 'Work Order Closed',
+      text: 'This work order is already completed or cancelled, so it can no longer be updated.',
+      icon: 'warning',
+      confirmButtonText: 'Back to List',
+      allowOutsideClick: false,
+      allowEscapeKey: false,
+      showCancelButton: false,
+      showCloseButton: false
+    }).then(() => navigate(MAINTENANCE_LIST_PATH, { replace: true }));
+  }, [isClosedWorkOrder]);
+
+  const assetGroupId = watch('assetGroupId');
+  const assetRegistrationId = watch('assetRegistrationId');
+  const workOrderStatus = watch('workOrderStatus');
+  const units = watch('units') ?? [];
+
+  const unitFieldArray = useFieldArray({ control, name: 'units' });
+  const isAssetStepDone = unitFieldArray.fields.length > 0;
+  const needsVoucherPreview =
+    isUpdate && isCompletedWorkOrder(workOrderStatusOptions, workOrderStatus);
+
+  useEffect(() => {
+    if (errors.completionDate) trigger('completionDate');
+    if (Array.isArray(errors.units)) {
+      trigger(
+        units.flatMap((_, index) => [
+          `units.${index}.actualCost`,
+          `units.${index}.sparePartsCost`
+        ])
+      );
+    }
+  }, [workOrderStatus]);
+
+  useEffect(() => {
+    if (!isUpdate || !workOrderStatusOptions.length || needsVoucherPreview)
+      return;
+    units.forEach((unit, index) => {
+      if (unit?.actualCost !== '') setValue(`units.${index}.actualCost`, '');
+      if (unit?.sparePartsCost !== '')
+        setValue(`units.${index}.sparePartsCost`, '');
     });
-  }, [actualCost, sparePartsCost, isUpdate]);
-  const assetAllocationID = watch('assetAllocationID');
-  const selectedAllocationLabel = allocationOptions.find(
-    (allocation) =>
-      String(allocation?.allocationId) === String(assetAllocationID)
-  )?.displayLabel;
+  }, [needsVoucherPreview, workOrderStatusOptions, units.length]);
+
+  const { data: assetGroupRes } = useGET(
+    API.ASSET_GROUP_DROPDOWN,
+    null,
+    canAccess && !isUpdate
+  );
+  const assetGroupOptions = assetGroupRes?.data ?? [];
+
+  const { data: registrationRes, isLoading: registrationLoading } = useGET(
+    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
+    { assetGroupId },
+    Boolean(assetGroupId) && canAccess && !isUpdate
+  );
+  const registrationOptions = useMemo(
+    () => toRegistrationOptions(registrationRes?.data),
+    [registrationRes]
+  );
+  const selectedRegistration = registrationOptions.find(
+    (option) => String(option?.id) === String(assetRegistrationId)
+  );
+  const assetName = isUpdate
+    ? (savedInfo?.assetName ?? '')
+    : (selectedRegistration?.assetName ??
+      selectedRegistration?.displayLabel ??
+      '');
+
+  const { data: unitRes, isLoading: unitLoading } = useGET(
+    API.ASSET_MAINTENANCE_UNIT_DROPDOWN,
+    { assetRegistrationId },
+    Boolean(assetRegistrationId) && canAccess && !isUpdate
+  );
+  const unitOptions = useMemo(
+    () => toMaintenanceUnitOptions(unitRes?.data ?? []),
+    [unitRes]
+  );
 
   const {
     reconGlId: supplierReconGlId,
@@ -404,89 +250,21 @@ const AssetMaintenanceCreateOrModify = () => {
     [employeeRes]
   );
 
-  // The picked asset is the single source of assetID.
-  const applyAsset = ({ assetID, assetName, assetCode, assetAllocationID }) => {
-    setValue('assetID', assetID ?? '', { shouldValidate: Boolean(assetID) });
-    setValue('assetName', assetName ?? '');
-    setValue('assetCode', assetCode ?? '');
-    setValue('assetAllocationID', assetAllocationID ?? '');
-    setValue('assetRegistrationDetailId', '');
+  const handleAssetGroupChange = () => {
+    setValue('supplierId', '');
+    setValue('assetRegistrationId', '');
+    unitFieldArray.replace([]);
   };
 
-  const applyAllocation = (allocation) => {
-    setValue('assetAllocationID', allocation?.allocationId ?? '');
-    if (allocation?.location) setValue('assetLocation', allocation.location);
+  const handleRegistrationChange = () => {
+    unitFieldArray.replace([]);
   };
-
-  // A different group means a different asset: clear everything below it.
-  const handleAssetGroupChange = (option) => {
-    setAssetGroupId(option?.id ?? '');
-    setSelectedAssetId('');
-    setSelectedUnitId('');
-    pickedUnitRef.current = '';
-    setValue('assetInfoId', '');
-    setValue('serviceVendor', '');
-    applyAsset({});
-  };
-
-  const handleAssetInfoChange = (option) => {
-    setSelectedAssetId(option?.id ?? '');
-    setSelectedUnitId('');
-    pickedUnitRef.current = '';
-    if (!option?.id) {
-      applyAsset({});
-      return;
-    }
-    applyAsset({
-      assetID: option.id,
-      assetName: option?.assetName,
-      assetCode: registrationCode(option)
-    });
-  };
-
-  const handleUnitChange = (option) => {
-    const unitId = option?.value ?? '';
-    setSelectedUnitId(unitId);
-    pickedUnitRef.current = unitId;
-    setValue('assetAllocationID', '');
-  };
-
-  useEffect(() => {
-    if (!selectedAsset || !selectedUnitId) return;
-    if (pickedUnitRef.current !== selectedUnitId) return;
-    pickedUnitRef.current = '';
-    if (selectedAsset.assetId) {
-      setValue('assetID', selectedAsset.assetId, { shouldValidate: true });
-    }
-    if (selectedAsset.assetName) setValue('assetName', selectedAsset.assetName);
-    if (selectedAsset.assetCode) setValue('assetCode', selectedAsset.assetCode);
-    if (selectedAsset.location)
-      setValue('assetLocation', selectedAsset.location);
-    const [suggestedAllocation] = toAllocationOptions(
-      selectedAsset.allocations
-    );
-    if (suggestedAllocation) applyAllocation(suggestedAllocation);
-  }, [selectedAsset, selectedUnitId]);
 
   const fnClear = () => {
-    setAssetGroupId(initialGroupId);
-    setSelectedAssetId(initialAssetId);
-    setSelectedUnitId(initialUnitId);
-    pickedUnitRef.current = '';
-    reset(isUpdate ? buildEditValues(rowInfo) : buildDefaultValues());
+    reset(isUpdate ? buildEditValues(savedInfo) : buildDefaultValues());
     setPreviewVoucher(null);
     setPendingPayload(null);
   };
-
-  const onPrepareSuccess = (_message, data) => {
-    setPreviewVoucher(normalizeMaintenanceVoucher(data)[0] ?? null);
-    setShowPreview(true);
-  };
-
-  const { mutate: prepareTransaction, isLoading: prepareInProgress } = usePost(
-    API.ASSET_MAINTENANCE_PREPARE_TRANSACTION,
-    onPrepareSuccess
-  );
 
   const onSaveSuccess = (message) => {
     notifySuccess(
@@ -499,53 +277,75 @@ const AssetMaintenanceCreateOrModify = () => {
     navigate(-1);
   };
 
-  const { mutate: confirmMaintenance, isLoading: confirmInProgress } = usePost(
-    API.ASSET_MAINTENANCE_CONFIRM,
+  const { mutate: addMaintenance, isLoading: addInProgress } = usePost(
+    API.ASSET_MAINTENANCE_ADD,
     onSaveSuccess
   );
   const { mutate: updateMaintenance, isLoading: updateInProgress } = usePut(
     API.ASSET_MAINTENANCE_UPDATE,
     onSaveSuccess
   );
-  const saveInProgress = confirmInProgress || updateInProgress;
 
-  useLoadingToast(prepareInProgress, 'Preparing voucher...');
+  const onPreviewSuccess = (_message, data) => {
+    setPreviewVoucher(normalizeMaintenanceVoucher(data)[0] ?? null);
+    setShowPreview(true);
+  };
+
+  const { mutate: previewMaintenanceVoucher, isLoading: previewInProgress } =
+    usePost(API.ASSET_MAINTENANCE_PREVIEW_VOUCHER, onPreviewSuccess);
+
+  const saveInProgress = addInProgress || updateInProgress;
+
+  useLoadingToast(previewInProgress, 'Preparing voucher...');
   useLoadingToast(saveInProgress, isUpdate ? 'Updating...' : 'Submitting...');
 
-  const onPrepare = (data) => {
-    const payload = buildMaintenancePayload(data);
-    if (isUpdate) {
-      updateMaintenance({ id: maintenanceId, ...toUpdatePayload(payload) });
+  const onSubmit = (data) => {
+    if (isClosedWorkOrder) return;
+    if (!isUpdate) {
+      addMaintenance(buildAddPayload(data));
       return;
     }
-    setPendingPayload(payload);
-    prepareTransaction(payload);
+    const payload = buildUpdatePayload(
+      data,
+      maintenanceId,
+      needsVoucherPreview
+    );
+    if (needsVoucherPreview) {
+      setPendingPayload(payload);
+      previewMaintenanceVoucher(payload);
+      return;
+    }
+    updateMaintenance(payload);
   };
 
   const handleConfirm = () => {
-    if (pendingPayload) confirmMaintenance(pendingPayload);
+    if (pendingPayload && !isClosedWorkOrder) {
+      updateMaintenance(pendingPayload);
+    }
   };
 
   const assetFields = [
     {
       label: 'Asset Group',
       name: 'assetGroupId',
-      type: 'dropdown',
+      type: 'searchableDropdown',
       options: assetGroupOptions,
-      dataLabel: 'assetGroupName',
-      dataValue: 'id',
-      placeholder: assetGroupLoading ? 'Loading...' : 'Select Asset Group',
-      getSelectedValue: handleAssetGroupChange
+      labelKey: 'assetGroupName',
+      valueKey: 'id',
+      isClearable: true,
+      placeholder: 'Select Asset Group',
+      required: true,
+      optionMaxWidth: '100%',
+      onChangeHandler: handleAssetGroupChange
     },
     {
       label: 'Asset Registration',
-      name: 'assetInfoId',
+      name: 'assetRegistrationId',
       type: 'searchableDropdown',
       options: registrationOptions,
       labelKey: 'displayLabel',
       valueKey: 'id',
-      isLoading: registrationLoading && Boolean(assetGroupId),
-      isClearable: true,
+      isLoading: Boolean(assetGroupId) && registrationLoading,
       readOnly: !assetGroupId,
       placeholder: !assetGroupId
         ? 'Select asset group first'
@@ -553,57 +353,15 @@ const AssetMaintenanceCreateOrModify = () => {
           ? 'Loading...'
           : registrationOptions.length
             ? 'Search asset registration'
-            : 'No asset registration in this group',
-      optionMaxWidth: '100%',
-      onChangeHandler: handleAssetInfoChange
-    },
-    {
-      label: 'Asset',
-      name: 'assetRegistrationDetailId',
-      type: 'searchableDropdown',
-      options: unitOptions,
-      labelKey: 'label',
-      valueKey: 'value',
-      isLoading: unitLoading && Boolean(selectedAssetId),
-      isClearable: true,
-      readOnly: !selectedAssetId,
-      placeholder: !selectedAssetId
-        ? 'Select asset registration first'
-        : unitLoading
-          ? 'Loading...'
-          : unitOptions.length
-            ? 'Select Asset'
-            : 'No asset unit found',
+            : 'No asset in this group',
       required: true,
+      isClearable: true,
       optionMaxWidth: '100%',
-      onChangeHandler: handleUnitChange
-    },
-    {
-      label: 'Allocated To',
-      name: 'assetAllocationID',
-      type: 'searchableDropdown',
-      options: allocationOptions,
-      labelKey: 'displayLabel',
-      valueKey: 'allocationId',
-      // Suggested from the asset, never edited here (see handleUnitChange).
-      readOnly: true,
-      placeholder: !selectedUnitId
-        ? 'Select asset first'
-        : assetInfoLoading
-          ? 'Loading...'
-          : 'Unallocated',
-      optionMaxWidth: '100%'
-    },
-    {
-      label: 'Asset Location',
-      name: 'assetLocation',
-      type: 'text',
-      placeholder: 'Enter Location',
-      maxLength: 200
+      onChangeHandler: handleRegistrationChange
     }
   ];
 
-  const maintenanceFields = [
+  const workOrderFields = [
     {
       label: 'Maintenance Type',
       name: 'maintenanceType',
@@ -623,30 +381,64 @@ const AssetMaintenanceCreateOrModify = () => {
       dataValue: 'value',
       placeholder: 'Select Work Order Status',
       required: true
+    }
+  ];
+
+  const descriptionFields = [
+    {
+      label: 'Issue Reported',
+      name: 'issueReported',
+      type: 'textarea',
+      placeholder: 'e.g. Battery not charging, overheating',
+      required: true,
+      maxLength: 1000
     },
     {
-      label: 'Warranty Status',
-      name: 'warrantyStatus',
-      type: 'dropdown',
-      options: warrantyStatusOptions,
-      dataLabel: 'name',
-      dataValue: 'value',
-      placeholder: 'Select Warranty Status',
+      label: 'Maintenance Reason',
+      name: 'maintenanceReason',
+      type: 'textarea',
+      placeholder: 'Why is the maintenance needed',
+      required: true,
+      maxLength: 1000
+    }
+  ];
+
+  const maintenanceDate = watch('maintenanceDate') || null;
+
+  const scheduleFields = [
+    { label: 'Scheduled Date', name: 'scheduledDate', type: 'datePicker' },
+    {
+      label: 'Maintenance Date',
+      name: 'maintenanceDate',
+      type: 'datePicker',
       required: true
+    },
+    isUpdate && {
+      label: 'Completion Date',
+      name: 'completionDate',
+      type: 'datePicker',
+      required: needsVoucherPreview,
+      min: maintenanceDate
     },
     {
-      label: 'Status',
-      name: 'status',
-      type: 'dropdown',
-      options: statusOptions,
-      dataLabel: 'name',
-      dataValue: 'value',
-      placeholder: 'Select Status',
-      required: true
+      label: 'Next Schedule Date',
+      name: 'nextScheduleDate',
+      type: 'datePicker',
+      min: maintenanceDate
     },
-    !isUpdate && {
+    {
+      label: 'Down Time',
+      name: 'downTime',
+      type: 'text',
+      placeholder: 'e.g. 5 Hours',
+      maxLength: 100
+    }
+  ].filter(Boolean);
+
+  const serviceFields = [
+    {
       label: 'Supplier',
-      name: 'serviceVendor',
+      name: 'supplierId',
       type: 'searchableDropdown',
       options: supplierOptions,
       labelKey: 'displayLabel',
@@ -663,81 +455,8 @@ const AssetMaintenanceCreateOrModify = () => {
       name: 'technicianName',
       type: 'text',
       placeholder: 'Enter Technician Name',
-      required: true,
       maxLength: 200
     },
-    {
-      label: 'Down Time',
-      name: 'downTime',
-      type: 'text',
-      placeholder: 'e.g. 1 hour',
-      required: true,
-      maxLength: 100
-    }
-  ].filter(Boolean);
-
-  const amountField = (label, name, extra = {}) => ({
-    label,
-    name,
-    type: 'text',
-    placeholder: '0.00',
-    style: { textAlign: 'right' },
-    onChangeCustom: formatAmountInput,
-    disabled: isUpdate,
-    ...extra
-  });
-
-  const costFields = [
-    amountField('Estimated Cost', 'estimatedCost', { required: !isUpdate }),
-    amountField('Actual Cost', 'actualCost', { required: !isUpdate }),
-    amountField('Spare Parts Cost', 'sparePartsCost'),
-    amountField('Total Maintenance Cost', 'totalMaintenanceCost', {
-      disabled: true,
-      required: !isUpdate,
-      onChangeCustom: undefined
-    })
-  ];
-
-  const descriptionFields = [
-    {
-      label: 'Issue Reported',
-      name: 'issueReported',
-      type: 'textarea',
-      placeholder: 'Describe the reported issue',
-      required: true,
-      maxLength: 1000
-    },
-    {
-      label: 'Maintenance Reason',
-      name: 'maintenanceReason',
-      type: 'textarea',
-      placeholder: 'Why is the maintenance needed',
-      required: true,
-      maxLength: 1000
-    }
-  ];
-
-  const scheduleFields = [
-    {
-      label: 'Scheduled Date',
-      name: 'scheduledDate',
-      type: 'datePicker'
-    },
-    {
-      label: 'Maintenance Date',
-      name: 'maintenanceDate',
-      type: 'datePicker',
-      required: true
-    },
-    {
-      label: 'Next Schedule Date',
-      name: 'nextScheduleDate',
-      type: 'datePicker',
-      min: watch('maintenanceDate') || null
-    }
-  ];
-
-  const approvalFields = [
     {
       label: 'Requested By',
       name: 'requestedBy',
@@ -775,10 +494,113 @@ const AssetMaintenanceCreateOrModify = () => {
     />
   );
 
-  const inProgress = prepareInProgress || saveInProgress;
-  const title = isUpdate
-    ? 'Update Asset Maintenance'
-    : 'Create Asset Maintenance';
+  const renderGrid = (fields, colClass) =>
+    fields.map((field) => (
+      <div className={colClass} key={field.name}>
+        {renderField(field)}
+      </div>
+    ));
+
+  const inProgress = previewInProgress || saveInProgress;
+  const unitCount = units.length;
+  const submitLabel = !isUpdate
+    ? 'Submit'
+    : needsVoucherPreview
+      ? 'Preview Voucher'
+      : 'Update';
+
+  const renderAssetStep = () => (
+    <StepSection
+      number={1}
+      title={isUpdate ? 'Assets Under Maintenance' : 'Select Assets'}
+      subtitle={
+        isUpdate
+          ? 'Record the actual and spare parts cost for each asset'
+          : 'Narrow by group and registration, then pick the assets and set the estimated cost for each'
+      }
+      done={isAssetStepDone}>
+      <div className="row">
+        {isUpdate ? (
+          <>
+            <div className="col-md-6">
+              <ReadOnlyField
+                label="Asset Group"
+                value={savedInfo?.assetGroupName}
+                placeholder="-"
+              />
+            </div>
+            <div className="col-md-6">
+              <ReadOnlyField
+                label="Asset Registration"
+                value={nameWithCode(
+                  savedInfo?.assetName,
+                  assetRegistrationCodeOf(savedInfo)
+                )}
+                placeholder="-"
+              />
+            </div>
+          </>
+        ) : (
+          renderGrid(assetFields, 'col-md-6')
+        )}
+      </div>
+      <MaintenanceUnitLines
+        key={isUpdate ? 'update' : assetRegistrationId || 'no-registration'}
+        control={control}
+        errors={errors}
+        fieldArray={unitFieldArray}
+        units={units}
+        unitOptions={unitOptions}
+        isUpdate={isUpdate}
+        costsRequired={needsVoucherPreview}
+        disabled={!isUpdate && !assetRegistrationId}
+        isLoading={Boolean(assetRegistrationId) && unitLoading}
+        fallbackAssetName={assetName}
+        error={errors.units?.message ?? errors.units?.root?.message}
+      />
+    </StepSection>
+  );
+
+  const renderDetailStep = () => (
+    <StepSection
+      number={2}
+      title="Maintenance Details"
+      subtitle={
+        unitCount > 1
+          ? `These details apply to all ${unitCount} selected assets`
+          : 'Work order, schedule and the people involved'
+      }
+      done={false}>
+      <GroupLabel>Work Order</GroupLabel>
+      <div className="row">
+        {renderGrid(workOrderFields, 'col-md-6')}
+        {renderGrid(descriptionFields, 'col-md-6')}
+      </div>
+
+      <hr className="mt-0" />
+      <GroupLabel>Schedule</GroupLabel>
+      <div className="row">{renderGrid(scheduleFields, 'col-md-6 col-xl')}</div>
+
+      <hr className="mt-0" />
+      <GroupLabel>Service &amp; Approval</GroupLabel>
+      <div className="row">
+        {renderGrid(serviceFields, 'col-md-6 col-xl-3')}
+      </div>
+
+      {needsVoucherPreview && (
+        <div
+          className="d-flex align-items-start gap-2 rounded border p-2 small"
+          style={{ background: 'var(--table-row-muted-bg)' }}>
+          <BsFileEarmarkText className="mt-1 flex-shrink-0" />
+          <span>
+            Completing the work order generates a{' '}
+            <strong>Journal Voucher</strong>. You will review it before the
+            update is saved.
+          </span>
+        </div>
+      )}
+    </StepSection>
+  );
 
   const renderBody = () => {
     if (!canAccess) return <UnauthorizedError />;
@@ -790,213 +612,26 @@ const AssetMaintenanceCreateOrModify = () => {
         </div>
       );
     }
-
-    if (isUpdate) {
-      const nextScheduleField = scheduleFields.find(
-        (field) => field.name === 'nextScheduleDate'
-      );
+    if (isUpdate && savedLoading) {
       return (
-        <form onSubmit={handleSubmit(onPrepare)}>
-          <div
-            className="rounded border p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
-            style={{ background: 'var(--table-row-muted-bg)' }}>
-            <div className="d-flex align-items-center gap-3">
-              <BsBoxSeam size={28} style={{ color: 'var(--primary)' }} />
-              <div>
-                <h5 className="mb-0">{assetName || '-'}</h5>
-                <small className="text-muted">
-                  {[assetCode, selectedUnitCode].filter(Boolean).join(' · ') ||
-                    '-'}
-                </small>
-              </div>
-            </div>
-            <div className="d-flex flex-wrap gap-4">
-              <SummaryItem label="Location" value={watch('assetLocation')} />
-              <SummaryItem
-                label="Allocated To"
-                value={selectedAllocationLabel || rowInfo?.employeeName}
-              />
-              <SummaryItem
-                label="Maintenance Date"
-                value={
-                  rowInfo?.maintenanceDate
-                    ? dateFormatter(rowInfo.maintenanceDate)
-                    : ''
-                }
-              />
-              <SummaryItem
-                label="Total Cost"
-                value={amountFormatter(toAmount(rowInfo?.totalMaintenanceCost))}
-              />
-            </div>
-          </div>
-
-          <SectionCard
-            icon={<BsTools size={18} />}
-            title="Maintenance Details"
-            subtitle="Only these details can be changed">
-            <div className="row">
-              {[...maintenanceFields, nextScheduleField].map((field) => (
-                <div className="col-md-6 col-xl-4" key={field.name}>
-                  {renderField(field)}
-                </div>
-              ))}
-              {descriptionFields.map((field) => (
-                <div className="col-md-6" key={field.name}>
-                  {renderField(field)}
-                </div>
-              ))}
-            </div>
-          </SectionCard>
-
-          <div className="d-flex justify-content-center gap-3 mt-4">
-            <Button
-              type="button"
-              variant="danger"
-              onClick={fnClear}
-              disabled={inProgress}>
-              Reset
-            </Button>
-            <Button type="submit" variant="success" disabled={inProgress}>
-              Update
-            </Button>
-          </div>
-        </form>
+        <div className="text-center text-muted py-5">
+          Loading maintenance...
+        </div>
+      );
+    }
+    if (isClosedWorkOrder) {
+      return (
+        <div className="text-center text-muted py-5">
+          This work order is already completed or cancelled and can no longer be
+          updated.
+        </div>
       );
     }
 
     return (
-      <form onSubmit={handleSubmit(onPrepare)}>
-        <div className="row">
-          <div className="col-lg-5 mb-3">
-            <SectionCard
-              icon={<BsBoxSeam size={18} />}
-              title="Asset"
-              subtitle="Choose the asset under maintenance">
-              {assetFields.map((field) => (
-                <React.Fragment key={field.name}>
-                  {renderField(field)}
-                  {field.name === 'assetAllocationID' && isUnallocatedAsset && (
-                    <div
-                      className="d-flex align-items-center gap-2 rounded border p-2 mb-3 small"
-                      style={{ background: 'var(--table-row-muted-bg)' }}>
-                      <MdOutlineInfo className="flex-shrink-0" size={16} />
-                      This asset is not allocated to any employee. The
-                      maintenance will be recorded without an allocation.
-                    </div>
-                  )}
-                </React.Fragment>
-              ))}
-              <SelectedAssetCard
-                assetName={assetName}
-                assetCode={assetCode}
-                unitCode={selectedUnitCode}
-                location={selectedAsset?.location}
-                allocatedSince={
-                  selectedAsset?.assetAllocationStart
-                    ? dateFormatter(selectedAsset.assetAllocationStart)
-                    : ''
-                }
-                allocationStatus={selectedAsset?.statusName}
-                isAssetInfoLoading={assetInfoLoading}
-                allocationLabel={selectedAllocationLabel}
-                isUnallocated={isUnallocatedAsset}
-                error={errors?.assetID?.message}
-              />
-            </SectionCard>
-          </div>
-
-          <div className="col-lg-7 mb-3">
-            <SectionCard
-              icon={<BsTools size={18} />}
-              title="Maintenance Details"
-              subtitle="Type, status, vendor and cost">
-              <div className="row">
-                {maintenanceFields.map((field) => (
-                  <div className="col-md-6" key={field.name}>
-                    {renderField(field)}
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-12 mb-3">
-            <SectionCard
-              icon={<BsCashStack size={18} />}
-              title="Cost"
-              subtitle="Total Maintenance Cost = Actual Cost + Spare Parts Cost">
-              <div className="row">
-                {costFields.map((field) => (
-                  <div className="col-md-6 col-xl-3" key={field.name}>
-                    {renderField(field)}
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-12 mb-3">
-            <SectionCard
-              icon={<BsFileEarmarkText size={18} />}
-              title="Issue & Reason"
-              subtitle="What was reported and why the maintenance is done">
-              <div className="row">
-                {descriptionFields.map((field) => (
-                  <div className="col-md-6" key={field.name}>
-                    {renderField(field)}
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
-          </div>
-        </div>
-
-        <div className="row">
-          <div className="col-lg-7 mb-3">
-            <SectionCard
-              icon={<BsCalendar3 size={18} />}
-              title="Schedule"
-              subtitle="When it was planned, done and is next due">
-              <div className="row">
-                {scheduleFields.map((field) => (
-                  <div className="col-md-4" key={field.name}>
-                    {renderField(field)}
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
-          </div>
-
-          <div className="col-lg-5 mb-3">
-            <SectionCard
-              icon={<BsPersonCheck size={18} />}
-              title="Approval"
-              subtitle="Who requested and approved it">
-              <div className="row">
-                {approvalFields.map((field) => (
-                  <div className="col-md-6" key={field.name}>
-                    {renderField(field)}
-                  </div>
-                ))}
-              </div>
-            </SectionCard>
-          </div>
-        </div>
-
-        <div
-          className="d-flex align-items-start gap-2 rounded border p-2 small"
-          style={{ background: 'var(--table-row-muted-bg)' }}>
-          <BsFileEarmarkText className="mt-1 flex-shrink-0" />
-          <span>
-            Submitting shows the <strong>Journal Voucher</strong> this
-            maintenance will generate. Nothing is saved until you confirm it.
-          </span>
-        </div>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        {renderAssetStep()}
+        {renderDetailStep()}
 
         <div className="d-flex justify-content-center gap-3 mt-4">
           <Button
@@ -1004,10 +639,13 @@ const AssetMaintenanceCreateOrModify = () => {
             variant="danger"
             onClick={fnClear}
             disabled={inProgress}>
-            Clear
+            {isUpdate ? 'Reset' : 'Clear'}
           </Button>
-          <Button type="submit" variant="success" disabled={inProgress}>
-            Submit
+          <Button
+            type="submit"
+            variant="success"
+            disabled={inProgress || !isAssetStepDone}>
+            {submitLabel}
           </Button>
         </div>
       </form>
@@ -1026,7 +664,11 @@ const AssetMaintenanceCreateOrModify = () => {
         <div className="col-lg-12">
           <div className="card">
             <div className="card-header d-flex justify-content-between align-items-center">
-              <h4 className="card-title">{title}</h4>
+              <h4 className="card-title">
+                {isUpdate
+                  ? 'Update Asset Maintenance'
+                  : 'Create Asset Maintenance'}
+              </h4>
               <button
                 type="button"
                 className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
@@ -1047,12 +689,12 @@ const AssetMaintenanceCreateOrModify = () => {
         currencyCode={getActiveBranch()?.currencyCode ?? ''}
         userName={userData?.userName ?? ''}
         onConfirm={handleConfirm}
-        inProgress={saveInProgress}
+        inProgress={updateInProgress}
         canSubmit={canAccess}
         title="Maintenance Voucher Preview"
         pdfFileName="Asset Maintenance Voucher"
         emptyMessage="No voucher was generated for this maintenance."
-        confirmLabel="Confirm"
+        confirmLabel="Confirm & Update"
       />
     </>
   );

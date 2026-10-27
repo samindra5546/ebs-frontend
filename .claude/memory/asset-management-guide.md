@@ -71,6 +71,46 @@ Asset's `use-get` / `use-post` / `use-delete` have drifted BEHIND accounting's:
 - `use-post` lacks `mutateAsync` and **`isMultipart`** → **file-upload features need this added first.**
 - `use-delete` is the old single-`id` form (accounting's supports `{ id, params }`).
 
+## Shared asset helpers — use these, don't re-declare them (2026-10-27)
+Page configs used to carry their own copies of the same small helpers
+(`AssetDisposal.config.js` and `AssetMaintenance.config.jsx` had identical
+`nameWithCode`/`getEnumName`/`toIsoOrNull`/`toNumberOrNull`/…). They now live in
+one place; import from there in any new asset page.
+
+**`@assetManagement/Utils/assetCommon.js`** (pure, no React):
+| Helper | Does |
+|---|---|
+| `firstDefined(...v)` | first value not `undefined`/`null`/`''` |
+| `hasValue(v)` | not `null`/`undefined`/`''` (0 counts as a value) |
+| `normalizeText(v)` | trimmed lower-case string, `''` for nullish |
+| `nameWithCode(name, code)` | `"Name (Code)"`, or whichever exists |
+| `toEnumOptions(items)` | backend enum list → `{ value, name }` (`id`/`label`/`text` fallbacks) |
+| `getEnumName(options, value)` | option name for a value (string-compares, so `4` == `"4"`) |
+| `findEnumValueByName(options, keyword)` | value of the first option whose name contains `keyword` |
+| `enumNameIncludes(options, value, keyword)` | does that value's NAME contain `keyword` |
+| `toNumberOrNull(v)` | `''`/nullish/NaN → `null`, else number |
+| `toAmount(v)` | NaN → `0`, else number (for display/sums of `"1500.00000"` strings) |
+| `sumAmounts(...v)` | sum, empty counted as 0, rounded to 2 dp |
+| `toIsoOrNull(date)` | local calendar day → `YYYY-MM-DDT00:00:00.000Z` (payload dates) |
+| `parseDateOnly(str)` | backend zone-less date → local `Date` of that day (picker hydration) |
+| `TONE` / `NEUTRAL_TONE` | `{ rgb, text }` colour pairs: SUCCESS, DANGER, WARNING, INFO, NEUTRAL |
+| `STATUS_NAME_TONES` / `toneByName(name, rules?)` | colour by status NAME keyword (complet/approv → green, cancel/reject → red, progress/pending → amber, open/draft → blue, hold/close → grey); first match wins, pass your own `rules` to override |
+
+**`@assetManagement/components/StatusPill.jsx`** — `<StatusPill tone={toneByName(name)}>{name}</StatusPill>`,
+the tinted pill with a dot used on maintenance list/details.
+
+**Rule: backend enum values are data, never hard-code their numbers.** Decide
+status by option NAME (`enumNameIncludes(options, value, 'complet')`,
+`toneByName(name)`), as maintenance does for Completed.
+
+`AssetDisposal.config.js` and `AssetMaintenance.config.jsx` **re-export** the
+helpers other pages already imported from them (`nameWithCode`, `getEnumName`,
+`toIsoOrNull`, `toAmount`, `parseDateOnly`, `NEUTRAL_TONE`, `StatusPill`,
+`toEnumOptions`, `findEnumValueByName`, `hasValue`), so existing imports keep
+working. New code should import from `assetCommon` / `StatusPill` directly.
+Still page-local on purpose: `toUnitOptions`, `toRegistrationOptions`, the
+voucher-preview mappers (disposal), and the maintenance payload builders.
+
 ## Shared UI building blocks (reused from accounting/flight)
 
 ### CommonInputFields (`accounting/components/common/CommonInputFields.jsx`)
@@ -110,3 +150,30 @@ GL/Chart-of-Account picker. `show`, `onClose`, `size`, `criteria` ('p' = parent 
 3. Register the 3 routes (`asset-x`, `/create`, `/update`) in `AssetManagementRoutes.jsx`.
 4. Reuse `CommonTable` / `CommonInputFields` / `CommonCardHeader` / `CommonFilterFields` / `PageTitle` + the asset CRUD hooks (already on the asset base URL).
 5. If the feature uploads files, first extend `use-post.hook.js` with `isMultipart` (see Hook drift).
+
+## Asset Maintenance — business rules (rebuilt 2026-10-27)
+`pages/AssetMaintenance/`: one asset registration, many units
+(`components/MaintenanceUnitLines.jsx`). Endpoints: `GetAll`, `Get/{id}`, `Add`,
+`Update` (PUT), `PreviewVoucher`, `AssetUnitsForMaintenance?assetRegistrationId=`,
+`MaintenanceTypeDropdown`, `WorkOrderStatusDropdown`. No Delete endpoint.
+- **Create** sends `units: [{ assetRegistrationDetailId, estimatedCost }]` only;
+  Actual / Spare Parts are read-only.
+- **Update**: Actual + Spare Parts are editable AND required only while the work
+  order status is **Completed** (by name). Otherwise they are cleared, read-only
+  and NOT sent — each unit is just `{ id, estimatedCost }`. When Completed each
+  unit also sends `actualCost`, `sparePartsCost`, `totalMaintenanceCost`, all
+  numbers (empty → 0, never null). Completion Date is required when Completed.
+- Completed on Update → `PreviewVoucher` → voucher modal → Confirm calls Update.
+  Any other status updates directly.
+- **Closed guard**: `Get/{id}` returns `isEditable`; when false (fallback:
+  saved status Completed/Cancelled) the Update page shows a non-dismissible Swal
+  and returns to `/asset-maintenance` — prevents posting a second voucher. The
+  list hides Edit by the same `isWorkOrderEditable`.
+- Units can be deleted on Update by omission from `units` — backend semantics
+  for a missing unit are unconfirmed.
+- Response fields: `assetRegistrationCode` (not `assetCode`), `supplierCode`,
+  unit `isInWarranty`, `location`, `employeeName`/`employeeCode`.
+  `requestedByName`/`approvedByName` come back null, so Details falls back to
+  the employee dropdown.
+- Details (`AssetMaintenanceDetails.jsx`) loads `Get/{id}`; the list row only
+  supplies the id.
