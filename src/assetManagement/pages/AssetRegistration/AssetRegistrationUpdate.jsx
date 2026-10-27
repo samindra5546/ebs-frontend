@@ -30,6 +30,7 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
 import assetRegistrationUpdateSchema from './assetRegistrationUpdateSchema';
+import AssetNameSelect from './components/AssetNameSelect';
 import ReadOnlyField from './components/ReadOnlyField';
 
 const assetTypeLabel = (value) =>
@@ -60,6 +61,14 @@ const AssetRegistrationUpdate = () => {
     () => ({ ...rowInfo, ...(assetRes?.data ?? {}) }),
     [rowInfo, assetRes]
   );
+
+  const assetGroupId = INFO.assetGroupId;
+  const { data: assetNameRes, isLoading: assetNameQueryLoading } = useGET(
+    API.ASSET_REGISTRATION_ASSET_NAME_DROPDOWN,
+    { assetGroupId },
+    Boolean(assetGroupId)
+  );
+  const assetNameLoading = Boolean(assetGroupId) && assetNameQueryLoading;
 
   const toFormNumber = (value) => {
     if (value === null || value === undefined || value === '') return '';
@@ -138,10 +147,13 @@ const AssetRegistrationUpdate = () => {
     {
       label: 'Asset Name',
       name: 'assetName',
-      type: 'text',
-      placeholder: 'Enter Asset Name',
-      required: true,
-      maxLength: 200
+      type: 'assetNameSelect',
+      names: assetNameRes?.data ?? [],
+      isLoading: assetNameLoading,
+      placeholder: assetNameLoading
+        ? 'Loading...'
+        : 'Select or type an asset name',
+      required: true
     },
     {
       label: 'Asset Serial No / Model No',
@@ -199,15 +211,23 @@ const AssetRegistrationUpdate = () => {
     }
   ].filter((field) => hasStoredValue(field.name));
 
-  const renderField = (field) => (
-    <CommonInputFields
-      key={field.name}
-      control={control}
-      errors={errors}
-      floatingLabel
-      {...field}
-    />
-  );
+  const renderField = (field) =>
+    field.type === 'assetNameSelect' ? (
+      <AssetNameSelect
+        key={field.name}
+        control={control}
+        errors={errors}
+        {...field}
+      />
+    ) : (
+      <CommonInputFields
+        key={field.name}
+        control={control}
+        errors={errors}
+        floatingLabel
+        {...field}
+      />
+    );
 
   return (
     <>
