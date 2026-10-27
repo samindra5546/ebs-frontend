@@ -106,8 +106,7 @@ export const recordTotalCost = (item) => {
 };
 
 const unitCountOf = (item) => {
-  if (hasValue(item?.unitCount)) return item.unitCount;
-  if (hasValue(item?.totalUnits)) return item.totalUnits;
+  if (hasValue(item?.numberOfUnits)) return item.numberOfUnits;
   const units = unitsOf(item);
   return units.length || '';
 };
@@ -139,12 +138,6 @@ export const getHeadings = ({
   {
     label: 'Maintenance Date',
     key: 'maintenanceDate',
-    className: 'text-center',
-    render: (value) => formatDate(value) || '-'
-  },
-  {
-    label: 'Next Schedule',
-    key: 'nextScheduleDate',
     className: 'text-center',
     render: (value) => formatDate(value) || '-'
   },
