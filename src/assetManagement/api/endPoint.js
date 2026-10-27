@@ -73,11 +73,12 @@ export const API = {
 
   //Asset Maintenance
   ASSET_MAINTENANCE_LIST: `${ApiPrefix}/AssetMaintenance/GetAll`,
-  ASSET_MAINTENANCE_PREPARE_TRANSACTION: `${ApiPrefix}/AssetMaintenance/PrepareTransaction`,
-  ASSET_MAINTENANCE_CONFIRM: `${ApiPrefix}/AssetMaintenance/Confirm`,
+  ASSET_MAINTENANCE_GET: `${ApiPrefix}/AssetMaintenance/Get`,
+  ASSET_MAINTENANCE_ADD: `${ApiPrefix}/AssetMaintenance/Add`,
   ASSET_MAINTENANCE_UPDATE: `${ApiPrefix}/AssetMaintenance/Update`,
-  ASSET_MAINTENANCE_DELETE: `${ApiPrefix}/AssetMaintenance/Delete`,
-  ASSET_MAINTENANCE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/Dropdown`,
+  ASSET_MAINTENANCE_PREVIEW_VOUCHER: `${ApiPrefix}/AssetMaintenance/PreviewVoucher`,
+  ASSET_MAINTENANCE_TYPE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/MaintenanceTypeDropdown`,
+  ASSET_MAINTENANCE_WORK_ORDER_STATUS_DROPDOWN: `${ApiPrefix}/AssetMaintenance/WorkOrderStatusDropdown`,
   ASSET_MAINTENANCE_UNIT_DROPDOWN: `${ApiPrefix}/AssetMaintenance/AssetUnitsForMaintenance`,
 
   //WIP Registration

@@ -1,12 +1,11 @@
 // --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { BsEye } from 'react-icons/bs';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
-import useDelete from '@assetManagement/hooks/use-delete';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -19,15 +18,13 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { checkForConfirmation } from '@accounting/utils/other-text';
 
 // --- local ---
 import {
   MAINTENANCE_DROPDOWN_TYPE,
   getHeadings,
   getSearchFields,
-  nameWithCode,
+  isWorkOrderEditable,
   toIsoOrNull
 } from './AssetMaintenance.config';
 import useMaintenanceEnumOptions from './useMaintenanceEnumOptions';
@@ -59,14 +56,6 @@ const AssetMaintenance = () => {
     MAINTENANCE_DROPDOWN_TYPE.WORK_ORDER_STATUS,
     hasViewPermission
   );
-  const warrantyStatusOptions = useMaintenanceEnumOptions(
-    MAINTENANCE_DROPDOWN_TYPE.WARRANTY_STATUS,
-    hasViewPermission
-  );
-  const statusOptions = useMaintenanceEnumOptions(
-    MAINTENANCE_DROPDOWN_TYPE.STATUS,
-    hasViewPermission
-  );
 
   const handleSearchFieldsValue = (payload) => {
     setSearchValues({
@@ -89,41 +78,17 @@ const AssetMaintenance = () => {
     hasViewPermission
   );
 
-  const onDeleteSuccess = (message) => {
-    notifySuccess(message || 'Asset maintenance deleted successfully');
-    refetch();
-  };
-
-  const { mutate: deleteMaintenance } = useDelete(
-    API.ASSET_MAINTENANCE_DELETE,
-    onDeleteSuccess
-  );
-
   const handleAddBtn = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
   };
 
-  // GetAll already returns the full record (same shape as Get/{id}), so the
-  // row travels in router state and no per-record fetch is made.
+  // The update page loads the full record (with its units) from Get/{id}.
   const handleEdit = (row) => {
     navigate('update', { state: { data: row, mode: 'update' } });
   };
 
   const handleDetails = (row) => {
     navigate('details', { state: { data: row, mode: 'view' } });
-  };
-
-  const handleDelete = async (row) => {
-    if (!row?.id) return;
-
-    const confirmed = await checkForConfirmation({
-      title: 'Are you sure?',
-      msg: `Deleting the maintenance record of "${nameWithCode(row?.assetName, row?.assetCode)}", you won't be able to revert this!`,
-      isWarning: true,
-      confirmButtonText: 'Yes, delete it!'
-    });
-
-    if (confirmed) deleteMaintenance(row.id);
   };
 
   const actionIcons = [
@@ -133,7 +98,8 @@ const AssetMaintenance = () => {
       bgColor: 'btn-success',
       tooltip: 'Details',
       tooltipPlacement: 'bottom',
-      componentCode: AccountingComponentCode.View
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
     },
     {
       icon: <MdModeEditOutline color="white" size={16} />,
@@ -141,17 +107,12 @@ const AssetMaintenance = () => {
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       tooltipPlacement: 'bottom',
-      componentCode: AccountingComponentCode.Update
-    },
-    {
-      icon: <MdDelete color="white" size={16} />,
-      handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      tooltipPlacement: 'bottom',
-      componentCode: AccountingComponentCode.Delete
+      componentCode: AccountingComponentCode.Update,
+      isShow: (item) => isWorkOrderEditable(workOrderStatusOptions, item)
     }
   ];
+
+  const enumOptions = { maintenanceTypeOptions, workOrderStatusOptions };
 
   return (
     <>
@@ -172,7 +133,7 @@ const AssetMaintenance = () => {
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
-                fields={getSearchFields(statusOptions)}
+                fields={getSearchFields(enumOptions)}
                 getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
                 refetch={refetch}
@@ -182,15 +143,11 @@ const AssetMaintenance = () => {
             <div className="card-body">
               {hasViewPermission ? (
                 <CommonTable
-                  headings={getHeadings({
-                    maintenanceTypeOptions,
-                    workOrderStatusOptions,
-                    warrantyStatusOptions,
-                    statusOptions
-                  })}
+                  headings={getHeadings(enumOptions)}
                   data={data?.data}
                   isLoading={isLoading}
                   actionIcons={actionIcons}
+                  checkPermission
                   isActionSticky
                   page={page}
                   setPage={setPage}
