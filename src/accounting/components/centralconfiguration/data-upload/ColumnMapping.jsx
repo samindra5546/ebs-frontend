@@ -128,12 +128,10 @@ export default function ColumnMapping({
     );
   });
 
-  // Used with `isOptionDisabled` below: a file column already picked on one
-  // row cannot be picked on another, so two system columns can never map to
-  // the same file column.
-  const usedHeaders = new Set(
-    Object.values(selected).filter((header) => header != null)
-  );
+  // A fresh match needs a file column on every system row before it can be
+  // saved. (A saved mapping is exempt - it may legitimately cover fewer.)
+  const hasUnselectedRow =
+    !isMapped && rows.some((row) => selected[row.order] == null);
 
   // More file columns than the system uses (a saved mapping lists only what was
   // mapped, so it is exempt). The extras are simply left unselected.
@@ -162,12 +160,13 @@ export default function ColumnMapping({
   );
 
   const handleSave = () => {
-    if (missingColumnCount > 0) {
-      notifyError(
-        `Your file has ${missingColumnCount} fewer column(s) than the system expects. Add the missing column(s) to your file and upload it again.`
-      );
-      return;
-    }
+    // Not needed now: Save is disabled until every system row has a column.
+    // if (missingColumnCount > 0) {
+    //   notifyError(
+    //     `Your file has ${missingColumnCount} fewer column(s) than the system expects. Add the missing column(s) to your file and upload it again.`
+    //   );
+    //   return;
+    // }
 
     const columnMappings = rows
       .filter((row) => selected[row.order] != null)
@@ -215,9 +214,6 @@ export default function ColumnMapping({
             value={value}
             getOptionLabel={(o) => `${o.name} (${o.header})`}
             getOptionValue={(o) => o.header}
-            isOptionDisabled={(o) =>
-              usedHeaders.has(o.header) && o.header !== value?.header
-            }
             onChange={(o) =>
               setSelected((prev) => ({
                 ...prev,
@@ -301,7 +297,7 @@ export default function ColumnMapping({
           <Button
             type="button"
             variant="success"
-            disabled={isSaving || missingColumnCount > 0}
+            disabled={isSaving || hasUnselectedRow}
             onClick={handleSave}>
             {isSaving ? 'Saving...' : 'Save'}
           </Button>

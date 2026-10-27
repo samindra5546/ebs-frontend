@@ -85,6 +85,8 @@ export default function DataUpload() {
   useEffect(() => {
     setIsMappingSaved(false);
     setColumnHeaderData(null);
+    // The previous run's error log belongs to the old file.
+    setShowErrTable(false);
   }, [selectedFiles, selectedExcelTypeId]);
 
   const handleMappingSaved = () => {
@@ -298,6 +300,8 @@ export default function DataUpload() {
     // (and its error-log page) so this one is judged on its own frames.
     resetProgress();
     setPage(1);
+    // The error log is hidden on a file change; this run may produce its own.
+    setShowErrTable(true);
 
     fileUploadMutation(formData);
 
