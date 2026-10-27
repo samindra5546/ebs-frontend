@@ -300,7 +300,7 @@ const AssetMaintenanceCreateOrModify = () => {
   );
 
   const { data: unitRes, isLoading: unitLoading } = useGET(
-    API.DISPOSABLE_ASSET_UNIT_DROPDOWN,
+    API.ASSET_MAINTENANCE_UNIT_DROPDOWN,
     { assetRegistrationId: selectedAssetId },
     Boolean(selectedAssetId) && canAccess
   );

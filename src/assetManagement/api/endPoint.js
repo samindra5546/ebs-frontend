@@ -78,6 +78,7 @@ export const API = {
   ASSET_MAINTENANCE_UPDATE: `${ApiPrefix}/AssetMaintenance/Update`,
   ASSET_MAINTENANCE_DELETE: `${ApiPrefix}/AssetMaintenance/Delete`,
   ASSET_MAINTENANCE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/Dropdown`,
+  ASSET_MAINTENANCE_UNIT_DROPDOWN: `${ApiPrefix}/AssetMaintenance/AssetUnitsForMaintenance`,
 
   //WIP Registration
   WIP_REGISTRATION_LIST: `${ApiPrefix}/WIPRegistration/GetAll`,
