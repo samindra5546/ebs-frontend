@@ -108,5 +108,13 @@ export const API = {
   // DEPRECIATION_SCHEDULER_SUMMARY: `${ApiPrefix}/DepreciationScheduler/Summary`,
   DEPRECIATION_SCHEDULER_RUN: `${ApiPrefix}/DepreciationScheduler/Run`,
   DEPRECIATION_SCHEDULER_SUBMIT: `${ApiPrefix}/DepreciationScheduler/Submit`,
-  DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`
+  DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`,
+
+  //Asset Data Upload
+  ASSET_DATA_UPLOAD_DROPDOWN: `${ApiPrefix}/AssetDataUpload/GetDropdownForExcel`,
+  ASSET_DATA_UPLOAD_TEMPLATE: `${ApiPrefix}/AssetDataUpload/ExcelFormatDownload`,
+  ASSET_DATA_UPLOAD_COLUMN_HEADER: `${ApiPrefix}/AssetDataUpload/GetColumnHeader`,
+  ASSET_DATA_UPLOAD_COLUMN_MAPPING_SAVE: `${ApiPrefix}/AssetDataUpload/columnMappingOrderSave`,
+  ASSET_DATA_UPLOAD_FILE: `${ApiPrefix}/AssetDataUpload/UploadExcelFile`,
+  ERROR_LOG: `${ApiPrefix}/ErrorLog`
 };

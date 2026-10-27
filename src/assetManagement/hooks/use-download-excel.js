@@ -1,5 +1,11 @@
+// --- third-party packages ---
 import { useState } from 'react';
-import assetManagementAxiosInstance from '../Utils/assetManagementAxiosInstance';
+
+// --- @assetManagement module ---
+import assetManagementAxiosInstance from '@assetManagement/Utils/assetManagementAxiosInstance';
+
+// --- other modules ---
+import { notifyError } from '@accounting/utils/customToast';
 
 const useExcelDownload = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -13,7 +19,7 @@ const useExcelDownload = () => {
         apiEndPoint,
         searchData,
         {
-          timeout: 3000,
+          timeout: 0,
           responseType: 'blob' // Specify responseType as 'blob' to receive binary data
         }
       );
@@ -41,6 +47,7 @@ const useExcelDownload = () => {
       console.log(err);
       setIsLoading(false);
       setError(err.message);
+      notifyError('Failed to download the file. Please try again.');
     }
   };
   return { downloadExcel, isLoading, error };

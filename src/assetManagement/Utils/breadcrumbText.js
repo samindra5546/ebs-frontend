@@ -116,6 +116,10 @@ export const BREADCRUMB_TEXT = {
     MOTHER_MENU: ASSET_CONFIGURATION,
     ACTIVE_MENU: 'Asset Schedule Report',
     LIST: 'Asset Schedule Report'
+  },
+  assetDataUpload: {
+    MOTHER_MENU: ASSET_CONFIGURATION,
+    ACTIVE_MENU: 'Data Upload'
   }
 };
 
