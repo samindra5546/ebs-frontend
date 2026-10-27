@@ -15,6 +15,13 @@ const STATUS_META = {
   NotMatch: { label: 'Not Match', bg: 'danger' }
 };
 
+// Light background + near-black text so the warning reads clearly in both themes.
+const WARNING_STYLE = {
+  backgroundColor: '#fff8e1',
+  borderColor: '#ffc107',
+  color: '#3d2c00'
+};
+
 const MENU_MAX_HEIGHT = 240;
 const MENU_MIN_HEIGHT = 100;
 const VIEWPORT_MARGIN = 8;
@@ -251,7 +258,11 @@ export default function ColumnMapping({
       </div>
       <div className="card-body">
         {missingColumnCount > 0 && (
-          <Alert variant="warning" data-testid="column-mapping-missing-warning">
+          <Alert
+            variant="warning"
+            className="fw-bold"
+            style={WARNING_STYLE}
+            data-testid="column-mapping-missing-warning">
             Your file has {columnHeaderData.uploadedHeaders.length} columns, but
             the system expects {systemHeaders.length}, so{' '}
             <strong>
@@ -262,7 +273,11 @@ export default function ColumnMapping({
           </Alert>
         )}
         {extraColumnCount > 0 && (
-          <Alert variant="warning" data-testid="column-mapping-extra-warning">
+          <Alert
+            variant="warning"
+            className="fw-bold"
+            style={WARNING_STYLE}
+            data-testid="column-mapping-extra-warning">
             Your file has {columnHeaderData.uploadedHeaders.length} columns, but
             the system only uses {systemHeaders.length}, so{' '}
             <strong>
