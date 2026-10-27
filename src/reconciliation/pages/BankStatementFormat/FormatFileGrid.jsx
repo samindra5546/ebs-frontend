@@ -10,8 +10,9 @@ import { COLUMN_ROLES } from './formatSettings';
 const tint = (tone, percent) =>
   `color-mix(in srgb, var(--${tone}) ${percent}%, var(--card-bg))`;
 
+// Its height comes from `className` - beside the status it matches the status
+// panel's (FormatPreview.module.css).
 const WRAP_STYLE = {
-  maxHeight: '22rem',
   overflow: 'auto',
   border: '1px solid var(--border-color)',
   borderRadius: '0.375rem'
@@ -50,17 +51,32 @@ const CELL_BUTTON_STYLE = {
 
 /**
  * The sample file's first rows, as the backend read them - a spreadsheet
- * view the user can fix the format from instead of typing:
- *  - a row number sets that row as the header row (data then starts on the
- *    next row);
+ * view the format is set from (the typed-in fields are gone, 2026-10-27):
+ *  - a row number opens a menu: make it the header row (data then starts on
+ *    the next row), or the first transaction row;
  *  - a cell in the header row maps that header to a column field.
  *
  * Header row, data start and the column tags follow the LIVE form, so a click
  * shows at once; whether the new settings really read is the next preview's
  * call. Rows above the data are dimmed. Cell text renders as text nodes.
+ *
+ * @param onSetHeaderRow (rowNumber, cells)
+ * @param onSetDataStart (rowNumber)
+ * @param onMapHeader    (field, header) - '' unmaps
+ * @param className      sizes the scrolling wrapper
  */
-const FormatFileGrid = ({ grid, values, onSetHeaderRow, onMapHeader }) => {
-  /** The header cell whose "use as" menu is open: { target, header }. */
+const FormatFileGrid = ({
+  grid,
+  values,
+  onSetHeaderRow,
+  onSetDataStart,
+  onMapHeader,
+  className
+}) => {
+  /**
+   * The open menu: a header cell's "use as" ({ kind: 'header', target,
+   * header }) or a row number's ({ kind: 'row', target, row }).
+   */
   const [menu, setMenu] = useState(null);
 
   if (!grid?.rows?.length) return null;
@@ -87,9 +103,37 @@ const FormatFileGrid = ({ grid, values, onSetHeaderRow, onMapHeader }) => {
     setMenu(null);
   };
 
+  const menuRow = menu?.kind === 'row' ? menu.row : null;
+  // Data cannot start on or above the header row.
+  const canStartDataAt =
+    menuRow && headerRowNumber && menuRow.rowNumber > headerRowNumber;
+
+  const rowMenuItems = menuRow
+    ? [
+        {
+          key: 'header',
+          label: 'Header row',
+          note: 'data starts on the next row',
+          isCurrent: menuRow.rowNumber === headerRowNumber,
+          onClick: () => onSetHeaderRow(menuRow.rowNumber, menuRow.cells)
+        },
+        {
+          key: 'data',
+          label: 'First transaction row',
+          note: canStartDataAt ? null : 'pick a row below the header',
+          isCurrent: menuRow.rowNumber === dataStartRowNumber,
+          disabled: !canStartDataAt,
+          onClick: () => onSetDataStart(menuRow.rowNumber)
+        }
+      ]
+    : [];
+
   return (
     <>
-      <div style={WRAP_STYLE} data-testid="bank-statement-format-grid">
+      <div
+        className={className}
+        style={WRAP_STYLE}
+        data-testid="bank-statement-format-grid">
         <table className="table table-sm mb-0 fs-12">
           <thead>
             <tr>
@@ -129,8 +173,16 @@ const FormatFileGrid = ({ grid, values, onSetHeaderRow, onMapHeader }) => {
                     <button
                       type="button"
                       className="btn btn-link btn-sm p-0 fs-12"
-                      title={`Use row ${row.rowNumber} as the header row`}
-                      onClick={() => onSetHeaderRow(row.rowNumber)}>
+                      title={`Row ${row.rowNumber}: header or first transaction row`}
+                      aria-haspopup="menu"
+                      data-testid={`grid-row-number-${row.rowNumber}`}
+                      onClick={(event) =>
+                        setMenu({
+                          kind: 'row',
+                          target: event.currentTarget,
+                          row
+                        })
+                      }>
                       {row.rowNumber}
                     </button>
                     {isHeader && (
@@ -163,6 +215,7 @@ const FormatFileGrid = ({ grid, values, onSetHeaderRow, onMapHeader }) => {
                           aria-haspopup="menu"
                           onClick={(event) =>
                             setMenu({
+                              kind: 'header',
                               target: event.currentTarget,
                               header: cell
                             })
@@ -190,30 +243,62 @@ const FormatFileGrid = ({ grid, values, onSetHeaderRow, onMapHeader }) => {
         flip
         rootClose
         onHide={() => setMenu(null)}>
-        <Popover data-testid="bank-statement-format-map-menu">
-          <Popover.Header as="div" className="fs-12 fw-semibold">
-            Use &ldquo;{menu?.header}&rdquo; as
-          </Popover.Header>
-          <Popover.Body className="p-1">
-            {COLUMN_ROLES.map((role) => {
-              const isCurrent =
-                values?.[role.field]?.trim?.() === menu?.header?.trim();
-              return (
+        {menuRow ? (
+          <Popover data-testid="bank-statement-format-row-menu">
+            <Popover.Header as="div" className="fs-12 fw-semibold">
+              Use row {menuRow.rowNumber} as
+            </Popover.Header>
+            <Popover.Body className="p-1">
+              {rowMenuItems.map((item) => (
                 <button
-                  key={role.field}
+                  key={item.key}
                   type="button"
                   className="dropdown-item d-flex align-items-center gap-2 fs-12 rounded"
-                  onClick={() => chooseRole(role)}>
+                  disabled={item.disabled}
+                  data-testid={`grid-row-menu-${item.key}`}
+                  onClick={() => {
+                    item.onClick();
+                    setMenu(null);
+                  }}>
                   <span style={{ width: '1rem' }}>
-                    {isCurrent && <MdCheck aria-label="current" />}
+                    {item.isCurrent && <MdCheck aria-label="current" />}
                   </span>
-                  {role.label}
-                  {role.required && <span className="text-danger">*</span>}
+                  <span>
+                    {item.label}
+                    {item.note && (
+                      <span className="d-block text-muted">{item.note}</span>
+                    )}
+                  </span>
                 </button>
-              );
-            })}
-          </Popover.Body>
-        </Popover>
+              ))}
+            </Popover.Body>
+          </Popover>
+        ) : (
+          <Popover data-testid="bank-statement-format-map-menu">
+            <Popover.Header as="div" className="fs-12 fw-semibold">
+              Use &ldquo;{menu?.header}&rdquo; as
+            </Popover.Header>
+            <Popover.Body className="p-1">
+              {COLUMN_ROLES.map((role) => {
+                const isCurrent =
+                  values?.[role.field]?.trim?.() === menu?.header?.trim();
+                return (
+                  <button
+                    key={role.field}
+                    type="button"
+                    className="dropdown-item d-flex align-items-center gap-2 fs-12 rounded"
+                    onClick={() => chooseRole(role)}>
+                    <span style={{ width: '1rem' }}>
+                      {isCurrent && <MdCheck aria-label="current" />}
+                    </span>
+                    {role.label}
+                    {role.required && <span className="text-danger">*</span>}
+                  </button>
+                );
+              })}
+            </Popover.Body>
+          </Popover>
+        )}
       </Overlay>
     </>
   );

@@ -1,0 +1,49 @@
+/*
+ * The preview's two panels - the file grid and its status - side by side
+ * from xl up at ONE height, so their tops and bottoms line up (user,
+ * 2026-10-27); each scrolls inside itself, and the pair fits the viewport
+ * below the fixed header. Below xl they stack, status first, and the grid
+ * keeps a capped height.
+ */
+.panels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* The grid's own wrapper - it is the scroll container its sticky header
+   needs, so it is sized here rather than wrapped. */
+.filePanel {
+  max-height: 34rem;
+  min-height: 0;
+}
+
+.statusPanel {
+  order: -1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.375rem;
+}
+
+@media (min-width: 1200px) {
+  .panels {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    height: min(46rem, calc(100vh - 9rem));
+  }
+
+  .filePanel {
+    max-height: none;
+  }
+
+  .statusPanel {
+    order: 0;
+  }
+}
+
+@media (min-width: 1400px) {
+  .panels {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
