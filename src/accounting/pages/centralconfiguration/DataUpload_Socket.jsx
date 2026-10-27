@@ -80,8 +80,11 @@ export default function DataUpload() {
   // off until the user picks a different file or Excel type.
   const [isMappingSaved, setIsMappingSaved] = useState(false);
 
+  // A different file or Excel type invalidates the matched table on screen (it
+  // describes the previous file), so it is dropped until Match Column is run again.
   useEffect(() => {
     setIsMappingSaved(false);
+    setColumnHeaderData(null);
   }, [selectedFiles, selectedExcelTypeId]);
 
   const handleMappingSaved = () => {
