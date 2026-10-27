@@ -2,13 +2,14 @@ export const FIELD_COL = 'col-12 col-md-6';
 
 export const EMPTY_VALUES = {
   name: '',
-  partnerCode: '',
+  groupCode: '',
   partnerType: '',
   parentGroupId: null
 };
 
 export const PARTNER_GROUP_LIST_HEADINGS = [
   { label: 'Name', className: '', key: 'name' },
+  { label: 'Group Code', className: '', key: 'groupCode' },
   { label: 'Partner Type', className: '', key: 'partnerTypeName' },
   { label: 'Parent Group', className: '', key: 'parentGroupName' }
 ];
@@ -46,19 +47,20 @@ export const getPartnerGroupInfoFields = ({
   hasPartnerType = false
 }) => [
   {
+    label: 'Group Code',
+    name: 'groupCode',
+    type: 'text',
+    placeholder: 'Enter Group Code',
+    required: true
+  },
+  {
     label: 'Name',
     name: 'name',
     type: 'text',
     placeholder: 'Enter Name',
     required: true
   },
-  {
-    label: 'Partner Code',
-    name: 'partnerCode',
-    type: 'text',
-    placeholder: 'Enter Partner Code',
-    required: true
-  },
+
   {
     label: 'Partner Type',
     name: 'partnerType',

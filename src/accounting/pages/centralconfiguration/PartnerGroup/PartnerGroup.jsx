@@ -98,7 +98,7 @@ const PartnerGroup = () => {
       ? EMPTY_VALUES
       : {
           name: editableItem?.name ?? '',
-          partnerCode: editableItem?.partnerCode ?? '',
+          groupCode: editableItem?.groupCode ?? editableItem?.partnerCode ?? '',
           partnerType: editableItem?.partnerType ?? '',
           parentGroupId: editableItem?.parentGroupId ?? null
         }
@@ -120,8 +120,8 @@ const PartnerGroup = () => {
 
     refetchGeneratedCode().then(({ data: res }) => {
       const code = res?.data?.partnerGroupCode;
-      if (code && !getValues('partnerCode')) {
-        setValue('partnerCode', code, { shouldDirty: true });
+      if (code && !getValues('groupCode')) {
+        setValue('groupCode', code, { shouldDirty: true });
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -250,7 +250,7 @@ const PartnerGroup = () => {
   const onSubmit = (data) => {
     const payload = {
       name: data?.name?.trim(),
-      partnerCode: data?.partnerCode?.trim(),
+      groupCode: data?.groupCode?.trim(),
       partnerType: Number(data?.partnerType),
       // id-key convention: never submit '' - either the selected id or null.
       parentGroupId: data?.parentGroupId || null
