@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Accordion, Button } from 'react-bootstrap';
+import { Button } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import { MdUploadFile } from 'react-icons/md';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -28,154 +28,62 @@ import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 // --- local ---
-import DateFormatGuide from './DateFormatGuide';
-import { suggestDateFormats } from './dateFormats';
-import { dateColumnSamples, isPreviewPassed } from './formatPreview';
+// 2026-10-27 (user): the typed-in reading settings are not rendered - see
+// FormatSettingsFields.jsx. To bring them back, restore this import and the
+// render marked below.
+// import { suggestDateFormats } from './dateFormats';
+// import FormatSettingsFields, { FieldHint } from './FormatSettingsFields';
+import { FieldHint } from './FormatSettingsFields';
+import {
+  // dateColumnSamples,
+  isPreviewPassed,
+  toAdoptedSettings,
+  toDateFormatState
+} from './formatPreview';
 import FormatPreviewResult from './FormatPreviewResult';
+import FormatSettingsSummary from './FormatSettingsSummary';
 import {
   COLUMN_ROLES,
-  CSV_DELIMITER_OPTIONS,
   FORMAT_DEFAULT_VALUES,
   FORMAT_FILE_TYPE_LABEL,
   FORMAT_FILE_TYPES,
   formatSchema,
   previewSignature,
+  READING_DEFAULT_VALUES,
+  REQUIRED_COLUMN_FIELDS,
   settingsSignature,
   toFormatPayload,
   toFormValues,
-  toPreviewParams,
-  wholeNumberInput
+  toPreviewParams
 } from './formatSettings';
 
 const LIST_PATH = '/bank-statement-format';
-const MORE_OPTIONS_KEY = 'more-options';
 const FORM_ID = 'bank-statement-format-form';
 
 /** Keeps the dropzone a modest band rather than a tall panel. */
 const DROPZONE_STYLE = { minHeight: '5rem', maxHeight: '7rem' };
 
-/** Two fields across from sm up - the form column is the narrower one. */
-const FIELD_COL = 'col-12 col-sm-6';
+/** What an edit shows of the saved format before a file is previewed. */
+const SAVED_SECTION_KEYS = ['layout', 'csv', 'columns', 'parsing'];
 
-/**
- * `digits` marks a whole-number field: a text input cleaned to at most that
- * many digits as it is typed (wholeNumberInput) - never `type: 'number'`,
- * which takes a "-" and so a negative row.
- */
-const ROW_FIELDS = [
-  {
-    name: 'headerRowNumber',
-    label: 'Header Row',
-    digits: 4,
-    required: true,
-    hint: 'The row with the column headers'
-  },
-  {
-    name: 'dataStartRowNumber',
-    label: 'Data Starts at Row',
-    digits: 4,
-    required: true,
-    hint: 'The first transaction row'
-  }
-];
+const COLUMN_FIELDS = new Set(COLUMN_ROLES.map((role) => role.field));
 
-const toColumnField = (role) => ({
-  name: role.field,
-  label: `${role.label} Column`,
-  required: role.required
-});
-/**
- * The columns in view: the four required ones plus Balance and Reference
- * (user, 2026-10-26). The rest wait in "More options".
- */
-const COLUMNS_IN_VIEW = new Set(['balanceColumn', 'referenceColumn']);
-const isColumnInView = (role) =>
-  role.required || COLUMNS_IN_VIEW.has(role.field);
-
-const COLUMN_FIELDS_IN_VIEW =
-  COLUMN_ROLES.filter(isColumnInView).map(toColumnField);
-const MORE_COLUMN_FIELDS = COLUMN_ROLES.filter(
-  (role) => !isColumnInView(role)
-).map(toColumnField);
-
-/** In view, not in "More options" (user, 2026-10-26) - a wrong one skips every row. */
-const DATE_FORMATS_FIELD = {
-  name: 'dateFormats',
-  label: 'Date Formats',
-  placeholder: 'e.g. dd-MMM-yyyy'
-};
-
-const REFERENCE_PATTERN_FIELD = {
-  name: 'referencePattern',
-  label: 'Reference Pattern',
-  placeholder: 'Optional regular expression',
-  hint: 'Up to 300 characters'
-};
-
-const SHEET_INDEX_FIELD = {
-  name: 'sheetIndex',
-  label: 'Sheet Index',
-  digits: 2,
-  required: true,
-  hint: '0 is the first sheet'
-};
-
-const CSV_COUNT_FIELDS = [
-  { name: 'csvHeadColumnCount', label: 'Head Column Count', digits: 3 },
-  { name: 'csvTailColumnCount', label: 'Tail Column Count', digits: 3 }
-];
-
-/** Every field inside "More options" - it opens when one has an error. */
-const MORE_OPTION_NAMES = [
-  ...MORE_COLUMN_FIELDS.map((field) => field.name),
-  REFERENCE_PATTERN_FIELD.name,
-  SHEET_INDEX_FIELD.name,
-  'csvDelimiter',
-  ...CSV_COUNT_FIELDS.map((field) => field.name)
-];
-
-const hasText = (value) =>
+const hasValue = (value) =>
   value !== null && value !== undefined && String(value).trim() !== '';
 
-/**
- * What is set inside "More options", one line - so a closed section still
- * says what it holds (a balance column, say) without being opened.
- */
-const moreOptionsSummary = (values) => {
-  const parts = MORE_COLUMN_FIELDS.filter((f) => hasText(values?.[f.name])).map(
-    (f) => `${f.label.replace(/ Column$/, '')}: ${values[f.name]}`
-  );
-  if (hasText(values?.referencePattern))
-    parts.push(`Reference pattern: ${values.referencePattern}`);
-  if (hasText(values?.sheetIndex) && Number(values.sheetIndex) !== 0)
-    parts.push(`Sheet ${values.sheetIndex}`);
-  const delimiter = CSV_DELIMITER_OPTIONS.find(
-    (option) => option.id === values?.csvDelimiter
-  );
-  if (hasText(values?.csvDelimiter))
-    parts.push(`Delimiter: ${delimiter?.name ?? values.csvDelimiter}`);
-  return parts.join(' · ');
+const sameHeader = (a, b) =>
+  String(a ?? '')
+    .trim()
+    .toLowerCase() ===
+  String(b ?? '')
+    .trim()
+    .toLowerCase();
+
+/** One string per picked file, so a different file is noticed. */
+const fileKeyOf = (values) => {
+  const file = values?.file?.[0]?.file;
+  return file ? `${file.name}|${file.size}|${file.lastModified}` : null;
 };
-
-/**
- * A field's explanation, muted. Not CommonInputFields' `helpingText`: in the
- * floating-label layout that renders `text-danger`, so a hint reads as an
- * error.
- */
-const FieldHint = ({ name, children }) => (
-  <small
-    className="text-muted d-block fs-12"
-    data-testid={`field-${name}-hint`}>
-    {children}
-  </small>
-);
-
-const SectionTitle = ({ title, note }) => (
-  <div className="mt-4 mb-2">
-    <h5 className="fw-bold mb-0">{title}</h5>
-    {note && <div className="text-muted fs-12">{note}</div>}
-  </div>
-);
 
 /** Before the first preview: what pressing it will show. */
 const PreviewEmptyState = () => (
@@ -185,11 +93,11 @@ const PreviewEmptyState = () => (
     data-testid="bank-statement-format-preview-empty">
     <MdUploadFile size={32} className="mb-2" aria-hidden="true" />
     <div className="fw-semibold">
-      Attach a sample statement and press Preview
+      Select the bank, attach a sample statement and press Preview
     </div>
     <div className="fs-12">
-      You will see whether the file reads, which columns were found, and the
-      file itself - pick headers from it instead of typing them.
+      The header row, the columns and the date format are read from the file.
+      You will see the file beside what was found - fix anything there.
     </div>
   </div>
 );
@@ -199,19 +107,21 @@ const PreviewEmptyState = () => (
  * and `bank-statement-format/:id/edit` (the "New" button and the list's Edit
  * action).
  *
- * Two columns: the format on the left - only what is required in view,
- * everything else in a closed "More options" - and the sample file with its
- * preview on the right, so the verdict sits beside the fields it is about.
- * The preview (`BankStatementFormat/Preview`) also feeds fixes back: a
- * suggested header, a header picked from the file grid, a row number made
- * the header row.
+ * Redesigned 2026-10-27 (user): nothing is typed in. The user picks the bank,
+ * attaches a sample statement and presses Preview (`BankStatementFormat/
+ * Preview` - only those two are required, the bank by this page); what it
+ * detects - header row,
+ * columns, CSV settings, the date format - is taken into the form
+ * (toAdoptedSettings), and the file grid beside the status changes it. The
+ * only choice left is the date format, and only when the dates read more
+ * than one way. The Save payload is unchanged - same DTO, same keys.
  *
- * Save (`BankStatementFormat/Save`, create AND update):
- *  - create: only once a preview has passed, and while the form still
- *    matches it;
+ * Save (`BankStatementFormat/Save`, create AND update) needs the bank, and:
+ *  - create: a passing preview the form still matches (the date format may
+ *    still be picked - it can only be one the preview offered), an answered
+ *    date choice, the rows and the required columns;
  *  - edit: straight away while the reading settings are as saved (Active
- *    changed, say); change how the file is read and it needs a passing
- *    preview first, like create.
+ *    changed, say); otherwise the same as create.
  *
  * Add (0002) opens the create page, Update (0003) the edit page.
  */
@@ -249,7 +159,7 @@ const BankStatementFormatForm = () => {
     getValues,
     setValue,
     reset,
-    formState: { errors, submitCount, isSubmitted }
+    formState: { errors }
   } = useForm({
     resolver: yupResolver(formatSchema),
     defaultValues: FORMAT_DEFAULT_VALUES
@@ -257,7 +167,7 @@ const BankStatementFormatForm = () => {
 
   /**
    * The saved format goes into the form ONCE per id - a later refetch of the
-   * same record must not wipe what the user has typed since.
+   * same record must not wipe what the user has changed since.
    */
   const hydratedIdRef = useRef(null);
   useEffect(() => {
@@ -300,42 +210,73 @@ const BankStatementFormatForm = () => {
     return [...byCode.values()].sort((a, b) => a.name.localeCompare(b.name));
   }, [bankAccountOptions, savedFormat]);
 
-  /** A saved delimiter outside the usual four still shows as itself. */
-  const delimiterOptions = useMemo(() => {
-    const saved = savedFormat?.csvDelimiter;
-    if (!saved || CSV_DELIMITER_OPTIONS.some((option) => option.id === saved))
-      return CSV_DELIMITER_OPTIONS;
-    return [...CSV_DELIMITER_OPTIONS, { id: saved, name: `"${saved}"` }];
-  }, [savedFormat]);
-
-  /** "More options" - closed by default (user, 2026-10-26). */
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  // Opens on a validation error inside it - closed, the error is invisible
-  // and Preview just looks like it did nothing. `submitCount` re-opens it on
-  // every failed attempt, so closing it again still sticks until the next.
-  const hasMoreOptionError = MORE_OPTION_NAMES.some((name) => errors?.[name]);
-  useEffect(() => {
-    if (hasMoreOptionError) setMoreOpen(true);
-  }, [hasMoreOptionError, submitCount]);
-
   /**
-   * The last preview: `{ ok, message, failures, warnings, data }` plus what
-   * it ran on - `signature` (to tell whether the form has changed since) and
-   * `values` (the validated values Save sends). The ref carries the latter
-   * from the click to the response.
+   * The last preview: `{ ok, message, failures, warnings, data }` plus
+   * `values` - what it ran on, with what it detected adopted - and their
+   * `signature`, to tell whether the form has changed since. The ref carries
+   * the request's values from the click to the response.
    */
   const [previewResult, setPreviewResult] = useState(null);
   const pendingPreviewRef = useRef(null);
   const previewResultRef = useRef(null);
 
-  /** Why the last Save was refused, shown at the top of the preview side. */
+  /**
+   * Columns the user unmapped in the grid. A preview offers a header for
+   * every unmapped column, so without this an unmapped column would come
+   * straight back on the next one. Cleared with the reading settings.
+   */
+  const dismissedRef = useRef(new Set());
+
+  /** Why the last Save was refused, shown above the buttons. */
   const [saveFailure, setSaveFailure] = useState(null);
+
+  /** Back to "not detected yet" - the next preview reads the file afresh. */
+  const resetReading = (keep = {}) => {
+    Object.entries({ ...READING_DEFAULT_VALUES, ...keep }).forEach(
+      ([name, value]) => setValue(name, value, { shouldDirty: true })
+    );
+    dismissedRef.current = new Set();
+  };
+
+  /**
+   * A different sample file drops the preview of the old one. On create it
+   * also forgets what was detected from it - a new file is usually a
+   * different layout, so it is read afresh; on edit the saved format is what
+   * is being tested, so it stays.
+   */
+  const fileKey = fileKeyOf(currentValues);
+  const lastFileKeyRef = useRef(fileKey);
+  useEffect(() => {
+    if (lastFileKeyRef.current === fileKey) return;
+    lastFileKeyRef.current = fileKey;
+    setPreviewResult(null);
+    if (!isEdit) resetReading();
+    // resetReading only calls setValue - stable.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fileKey, isEdit]);
+
+  /**
+   * Takes in what the preview detected, then records the preview against
+   * the values that result - so the form, now holding them, matches it and
+   * Save does not ask for a second preview of what the first one read.
+   */
+  const finishPreview = (outcome) => {
+    const sent = pendingPreviewRef.current ?? getValues();
+    const adopted = toAdoptedSettings(outcome.data, sent, dismissedRef.current);
+    Object.entries(adopted).forEach(([name, value]) =>
+      setValue(name, value, { shouldDirty: true })
+    );
+    const previewed = { ...sent, ...adopted };
+    setPreviewResult({
+      ...outcome,
+      values: previewed,
+      signature: previewSignature(previewed)
+    });
+  };
 
   const onPreviewSuccess = (message, data) => {
     const details = toFailureDetails({ message, data });
-    setPreviewResult({
-      ...pendingPreviewRef.current,
+    finishPreview({
       ...details,
       ok: isPreviewPassed(data, details.failures),
       data
@@ -346,8 +287,7 @@ const BankStatementFormatForm = () => {
   // it is what shows the user what went wrong.
   const onPreviewError = (error) => {
     const body = error?.response?.data;
-    setPreviewResult({
-      ...pendingPreviewRef.current,
+    finishPreview({
       ...toFailureDetails(body),
       ok: false,
       data: body?.data ?? null
@@ -383,9 +323,10 @@ const BankStatementFormatForm = () => {
     previewing ? 'Previewing Statement' : 'Saving Bank Statement Format'
   );
 
-  // On a narrow screen the preview sits under the form - bring its verdict
-  // up. Side by side it is already in view, and scrolling would only push
-  // the header's Preview / Save off screen, so then it is left alone.
+  // Bring the preview's verdict up when the preview starts out of view (a
+  // narrow screen, or a page scrolled down to the buttons at the bottom).
+  // When it is already in view it is left alone - scrolling would only move
+  // the page under the user.
   // Focus moves to the verdict either way - where a keyboard or
   // screen-reader user should land.
   //
@@ -421,22 +362,27 @@ const BankStatementFormatForm = () => {
     previewResult.signature === previewSignature(currentValues);
   const isPassedPreviewCurrent = Boolean(previewResult?.ok) && isPreviewCurrent;
 
-  /**
-   * The sample file's dates (from the column the preview matched as Date)
-   * and the formats that read them - highlighted in DateFormatGuide.
-   */
-  const dateSamples = useMemo(
-    () =>
-      dateColumnSamples(
-        previewResult?.data,
-        previewResult?.values?.dataStartRowNumber
-      ),
-    [previewResult]
-  );
-  const dateMatches = useMemo(
-    () => suggestDateFormats(dateSamples),
-    [dateSamples]
-  );
+  const dateState = previewResult
+    ? toDateFormatState(
+        previewResult.data?.dateFormat,
+        currentValues?.dateFormats
+      )
+    : null;
+
+  // Fed DateFormatGuide in FormatSettingsFields - not rendered since
+  // 2026-10-27 (Preview's `dateFormat` replaced the client-side guess).
+  // const dateSamples = useMemo(
+  //   () =>
+  //     dateColumnSamples(
+  //       previewResult?.data,
+  //       previewResult?.values?.dataStartRowNumber
+  //     ),
+  //   [previewResult]
+  // );
+  // const dateMatches = useMemo(
+  //   () => suggestDateFormats(dateSamples),
+  //   [dateSamples]
+  // );
 
   const savedSettings = useMemo(
     () => (savedFormat ? settingsSignature(toFormValues(savedFormat)) : null),
@@ -447,19 +393,38 @@ const BankStatementFormatForm = () => {
     Boolean(savedSettings) &&
     savedSettings === settingsSignature(currentValues);
 
+  const hasBank = hasValue(currentValues?.bankCode);
+  const hasRows =
+    hasValue(currentValues?.headerRowNumber) &&
+    hasValue(currentValues?.dataStartRowNumber);
+  const hasRequiredColumns = REQUIRED_COLUMN_FIELDS.every((field) =>
+    hasValue(currentValues?.[field])
+  );
+  const isPreviewReady =
+    isPassedPreviewCurrent &&
+    !dateState?.needsPick &&
+    hasRows &&
+    hasRequiredColumns;
+
   const canSaveNow =
-    canSave && !saving && (isPassedPreviewCurrent || isUnchangedEdit);
+    canSave && !saving && hasBank && (isUnchangedEdit || isPreviewReady);
 
   /** Why Save is off, in one line beside it. */
   const saveHint = (() => {
     if (canSaveNow) return null;
+    if (!hasBank) return 'Select the bank to preview and save.';
     if (!previewResult)
       return isEdit
-        ? 'You changed how the file is read - preview it to save.'
-        : 'Preview a sample statement to enable Save.';
-    if (!isPreviewCurrent) return 'Settings changed - preview again to save.';
+        ? 'Preview a sample statement to save the changes.'
+        : 'Attach a sample statement and press Preview.';
+    if (!isPreviewCurrent)
+      return 'You changed the format - preview again to save.';
     if (!previewResult.ok)
       return 'Fix what the preview found, then preview again.';
+    if (dateState?.needsPick) return 'Pick how the dates are written to save.';
+    if (!hasRows) return 'Pick the header row in the file to save.';
+    if (!hasRequiredColumns)
+      return 'Map the required columns in the file to save.';
     return null;
   })();
 
@@ -472,16 +437,14 @@ const BankStatementFormatForm = () => {
     setSaveFailure(null);
     setPreviewResult(null);
     // The loading dialog hands focus back to whatever had it when it opened -
-    // the Preview button in the header - and focusing that scrolls the page
-    // back up to it, away from the verdict. Nothing focused, nothing to jump to.
+    // the Preview button, under the preview - and focusing that scrolls the
+    // page to it, away from the verdict. Nothing focused, nothing to jump to.
     if (document.activeElement instanceof HTMLElement)
       document.activeElement.blur();
-    // Signed from the RAW form values, the same reading the live comparison
-    // uses; `values` are the schema-cast ones, which is what Save sends.
-    pendingPreviewRef.current = {
-      signature: previewSignature(getValues()),
-      values
-    };
+    // The RAW form values - what detection compares against and the
+    // signature reads; `values` are the schema-cast ones the query is built
+    // from.
+    pendingPreviewRef.current = { ...getValues() };
 
     const body = new FormData();
     body.append('file', file);
@@ -489,79 +452,66 @@ const BankStatementFormatForm = () => {
   });
 
   /**
-   * Sends what was previewed - identical to the form, or Save would be off -
-   * or, for an edit that left the reading settings alone, the saved format.
-   * Either way with the current Active choice, which a preview does not test.
+   * The form's values - identical to the last preview but for a date format
+   * it offered (or Save would be off), or, for an edit that left the reading
+   * settings alone, the saved format's. Built key by key into the DTO.
    */
   const handleSave = () => {
     if (!canSaveNow) return;
-    const source = isPassedPreviewCurrent
-      ? previewResult.values
-      : toFormValues(savedFormat);
     setSaveFailure(null);
     saveFormat(
-      toFormatPayload(
-        { ...source, isActive: getValues('isActive') },
-        isEdit ? (savedFormat?.id ?? id) : null
-      )
+      toFormatPayload(getValues(), isEdit ? (savedFormat?.id ?? id) : null)
     );
   };
 
-  /** A fix from the preview: a suggested header, or one picked in the grid. */
+  /** A column from the grid or a suggestion; '' unmaps it. */
   const applyFromPreview = (field, value) => {
-    setValue(field, value, { shouldDirty: true, shouldValidate: isSubmitted });
+    if (COLUMN_FIELDS.has(field)) {
+      if (hasValue(value)) dismissedRef.current.delete(field);
+      else dismissedRef.current.add(field);
+    }
+    setValue(field, value, { shouldDirty: true });
   };
 
   /**
-   * A row number clicked in the grid: the header there, and the data from
-   * the very next row - the usual layout, and predictable whichever way the
-   * header moved. A gap row in between is set by hand in the field.
+   * A row made the header row in the grid: data from the very next row - the
+   * usual layout ("First transaction row" in the same menu for a gap). Columns
+   * mapped to headers the new row does not have are cleared, so the next
+   * preview detects them from it rather than reporting them missing.
    */
-  const setHeaderRow = (rowNumber) => {
-    const options = { shouldDirty: true, shouldValidate: isSubmitted };
+  const setHeaderRow = (rowNumber, cells) => {
+    const options = { shouldDirty: true };
     setValue('headerRowNumber', rowNumber, options);
     setValue('dataStartRowNumber', rowNumber + 1, options);
+    COLUMN_ROLES.forEach(({ field }) => {
+      const header = getValues(field);
+      if (
+        hasValue(header) &&
+        !(cells ?? []).some((cell) => sameHeader(cell, header))
+      )
+        setValue(field, '', options);
+    });
   };
 
-  const selectSheet = (index) =>
-    setValue('sheetIndex', index, { shouldDirty: true });
+  const setDataStart = (rowNumber) =>
+    setValue('dataStartRowNumber', rowNumber, { shouldDirty: true });
 
-  /**
-   * "Edit Date Formats" from the preview: focus that field - opening "More
-   * options" first, and waiting for it to expand, when it lives in there.
-   */
-  const editOption = (name) => {
-    const focus = () =>
-      document.querySelector(`[data-testid="field-${name}"] input`)?.focus();
-    if (!MORE_OPTION_NAMES.includes(name)) {
-      focus();
-      return;
-    }
-    setMoreOpen(true);
-    setTimeout(focus, 350);
+  /** Another sheet is another table - read it afresh. */
+  const selectSheet = (index) => {
+    if ((Number(getValues('sheetIndex')) || 0) === index) return;
+    resetReading({ sheetIndex: index });
   };
 
-  const renderField = (field, extra = {}) => (
-    <div className={FIELD_COL} key={field.name}>
-      <CommonInputFields
-        name={field.name}
-        label={field.label}
-        type={field.type ?? 'text'}
-        placeholder={field.placeholder}
-        required={field.required}
-        {...(field.digits && {
-          inputMode: 'numeric',
-          onChangeCustom: wholeNumberInput(field.digits)
-        })}
-        floatingLabel
-        noBottomMargin
-        errors={errors}
-        control={control}
-        {...extra}
-      />
-      {field.hint && <FieldHint name={field.name}>{field.hint}</FieldHint>}
-    </div>
-  );
+  /** One of Preview's own suggestions - needs no second preview. */
+  const pickDateFormat = (format) =>
+    setValue('dateFormats', format, { shouldDirty: true });
+
+  const setNewestFirst = (checked) =>
+    setValue('isNewestFirst', checked, { shouldDirty: true });
+
+  // Opened the old date hint's "Edit Date Formats" - both gone 2026-10-27.
+  // const editOption = (name) => { ... focus `field-<name>`, opening "More
+  //   options" first when it lives there ... };
 
   const pageTitle = (
     <AccPageTitle
@@ -611,7 +561,38 @@ const BankStatementFormatForm = () => {
     );
   }
 
-  const summary = moreOptionsSummary(currentValues);
+  const renderBody = () => {
+    if (previewResult)
+      return (
+        <FormatPreviewResult
+          ref={previewResultRef}
+          result={previewResult}
+          isStale={!isPreviewCurrent}
+          values={currentValues}
+          onApply={applyFromPreview}
+          onSetHeaderRow={setHeaderRow}
+          onSetDataStart={setDataStart}
+          onSelectSheet={selectSheet}
+          onPickDateFormat={pickDateFormat}
+          onSetNewestFirst={setNewestFirst}
+        />
+      );
+    // An edit shows what is saved until a file is previewed against it.
+    if (isEdit)
+      return (
+        <div data-testid="bank-statement-format-saved-settings">
+          <div className="text-muted fs-12 mb-2">
+            The saved settings. Attach a sample statement and press Preview to
+            check them against a file - or to change them from it.
+          </div>
+          <FormatSettingsSummary
+            format={currentValues}
+            sectionKeys={SAVED_SECTION_KEYS}
+          />
+        </div>
+      );
+    return <PreviewEmptyState />;
+  };
 
   return (
     <>
@@ -620,51 +601,19 @@ const BankStatementFormatForm = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            {/* Actions in the header: always in view, however long the
-                preview below grows. */}
-            <div className="card-header border-bottom d-flex flex-wrap align-items-center gap-2">
-              <h4 className="card-title mb-0 me-auto">
+            <div className="card-header border-bottom">
+              <h4 className="card-title mb-0">
                 {isEdit
                   ? BANK_STATEMENT_FORMAT_UPDATE
                   : BANK_STATEMENT_FORMAT_CREATE}
               </h4>
-              {saveHint && (
-                <span
-                  className="text-muted fs-12"
-                  data-testid="bank-statement-format-save-hint">
-                  {saveHint}
-                </span>
-              )}
-              <Button
-                type="button"
-                variant="outline-secondary"
-                disabled={previewing || saving}
-                onClick={() => navigate(LIST_PATH)}>
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                form={FORM_ID}
-                variant="secondary"
-                disabled={previewing || saving}
-                data-testid="bank-statement-format-preview-button">
-                {previewing ? 'Previewing...' : 'Preview'}
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                disabled={!canSaveNow}
-                onClick={handleSave}
-                data-testid="bank-statement-format-save-button">
-                {saving ? 'Saving...' : saveLabel}
-              </Button>
             </div>
 
             <div className="card-body">
+              {/* The bank and the sample file - all there is to fill in. */}
               <form id={FORM_ID} onSubmit={handlePreview} noValidate>
-                <div className="row g-4">
-                  {/* ---- The format ---- */}
-                  <div className="col-12 col-xl-5">
+                <div className="row g-3 align-items-start">
+                  <div className="col-12 col-md-5 col-xl-4">
                     <CommonInputFields
                       name="bankCode"
                       label="Bank"
@@ -697,130 +646,9 @@ const BankStatementFormatForm = () => {
                         control={control}
                       />
                     </div>
-
-                    <SectionTitle title="Rows" />
-                    <div className="row g-3">
-                      {ROW_FIELDS.map((field) => renderField(field))}
-                      <div className="col-12">
-                        <CommonInputFields
-                          name="isNewestFirst"
-                          type="checkbox"
-                          text="Rows are listed newest first"
-                          errors={errors}
-                          control={control}
-                        />
-                      </div>
-                    </div>
-
-                    <SectionTitle
-                      title="Columns"
-                      note="The header text for each, exactly as in the file - or pick it from the file in the preview."
-                    />
-                    <div className="row g-3">
-                      {COLUMN_FIELDS_IN_VIEW.map((field) => renderField(field))}
-                    </div>
-
-                    <SectionTitle title="Dates" />
-                    <div className="row g-3">
-                      {/* The guide is an (i) beside the input, opening on
-                          hover (user, 2026-10-26) - not a panel under it. */}
-                      <div className={FIELD_COL}>
-                        <div className="d-flex align-items-end gap-2">
-                          <div className="flex-grow-1" style={{ minWidth: 0 }}>
-                            <CommonInputFields
-                              name={DATE_FORMATS_FIELD.name}
-                              label={DATE_FORMATS_FIELD.label}
-                              type="text"
-                              placeholder={DATE_FORMATS_FIELD.placeholder}
-                              floatingLabel
-                              noBottomMargin
-                              errors={errors}
-                              control={control}
-                            />
-                          </div>
-                          <DateFormatGuide
-                            value={currentValues?.dateFormats}
-                            matches={dateMatches}
-                            sample={dateSamples[0]}
-                            onPick={(format) =>
-                              applyFromPreview('dateFormats', format)
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    <Accordion
-                      activeKey={moreOpen ? MORE_OPTIONS_KEY : null}
-                      onSelect={(key) => setMoreOpen(key === MORE_OPTIONS_KEY)}
-                      className="mt-4"
-                      data-testid="bank-statement-format-more-options">
-                      <Accordion.Item eventKey={MORE_OPTIONS_KEY}>
-                        <Accordion.Header>
-                          <span
-                            className="d-flex flex-column"
-                            style={{ minWidth: 0 }}>
-                            <span className="fw-bold">More options</span>
-                            <span
-                              className="text-muted fs-12 text-truncate"
-                              data-testid="bank-statement-format-more-summary">
-                              {summary ||
-                                'Cheque number and value date columns, reference pattern, sheet, CSV'}
-                            </span>
-                          </span>
-                        </Accordion.Header>
-                        <Accordion.Body>
-                          <div className="fw-semibold mb-2">More columns</div>
-                          <div className="row g-3">
-                            {MORE_COLUMN_FIELDS.map((field) =>
-                              renderField(field)
-                            )}
-                          </div>
-
-                          <div className="fw-semibold mt-4 mb-2">Parsing</div>
-                          <div className="row g-3">
-                            {renderField(REFERENCE_PATTERN_FIELD)}
-                          </div>
-
-                          <div className="fw-semibold mt-4 mb-2">
-                            Excel
-                            <span className="text-muted fw-normal fs-12 ms-2">
-                              Excel files only
-                            </span>
-                          </div>
-                          <div className="row g-3">
-                            {renderField(SHEET_INDEX_FIELD)}
-                          </div>
-
-                          <div className="fw-semibold mt-4 mb-2">
-                            CSV
-                            <span className="text-muted fw-normal fs-12 ms-2">
-                              CSV files only
-                            </span>
-                          </div>
-                          <div className="row g-3">
-                            {renderField(
-                              { name: 'csvDelimiter', label: 'Delimiter' },
-                              {
-                                type: 'searchableDropdown',
-                                options: delimiterOptions,
-                                labelKey: 'name',
-                                valueKey: 'id',
-                                isClearable: true,
-                                placeholder: 'Default'
-                              }
-                            )}
-                            {CSV_COUNT_FIELDS.map((field) =>
-                              renderField(field)
-                            )}
-                          </div>
-                        </Accordion.Body>
-                      </Accordion.Item>
-                    </Accordion>
                   </div>
 
-                  {/* ---- The sample file, and what Preview made of it ---- */}
-                  <div className="col-12 col-xl-7">
+                  <div className="col-12 col-md-7 col-xl-8">
                     <Label label="Sample Statement" required={true} />
                     <MultiVoucherAttachment
                       control={control}
@@ -838,45 +666,81 @@ const BankStatementFormatForm = () => {
                         {errors.file.message}
                       </small>
                     )}
-
-                    {saveFailure && (
-                      <div
-                        className="rounded py-2 px-3 mt-3"
-                        style={noteStyle('danger')}
-                        data-testid="bank-statement-format-save-failed">
-                        <div className="fw-bold">
-                          {saveFailure.message ||
-                            'The bank statement format could not be saved.'}
-                        </div>
-                        {saveFailure.failures.length > 0 && (
-                          <ul className="mb-0 ps-3">
-                            {saveFailure.failures.map((item, index) => (
-                              <li key={index}>{item}</li>
-                            ))}
-                          </ul>
-                        )}
-                      </div>
-                    )}
-
-                    <div className="mt-3">
-                      {previewResult ? (
-                        <FormatPreviewResult
-                          ref={previewResultRef}
-                          result={previewResult}
-                          isStale={!isPreviewCurrent}
-                          values={currentValues}
-                          onApply={applyFromPreview}
-                          onSetHeaderRow={setHeaderRow}
-                          onSelectSheet={selectSheet}
-                          onEditOption={editOption}
-                        />
-                      ) : (
-                        <PreviewEmptyState />
-                      )}
-                    </div>
                   </div>
                 </div>
+
+                {/*
+                  Not rendered since 2026-10-27 (user) - Preview detects these
+                  and the file grid changes them; restore with the import above.
+                  <FormatSettingsFields
+                    control={control}
+                    errors={errors}
+                    submitCount={submitCount}
+                    values={currentValues}
+                    savedDelimiter={savedFormat?.csvDelimiter}
+                    dateSamples={dateSamples}
+                    dateMatches={dateMatches}
+                    onPickDate={(format) => applyFromPreview('dateFormats', format)}
+                  />
+                */}
               </form>
+
+              <div className="mt-4">{renderBody()}</div>
+
+              {/* Why the last Save was refused - beside the button pressed. */}
+              {saveFailure && (
+                <div
+                  className="rounded py-2 px-3 mt-3"
+                  style={noteStyle('danger')}
+                  data-testid="bank-statement-format-save-failed">
+                  <div className="fw-bold">
+                    {saveFailure.message ||
+                      'The bank statement format could not be saved.'}
+                  </div>
+                  {saveFailure.failures.length > 0 && (
+                    <ul className="mb-0 ps-3">
+                      {saveFailure.failures.map((item, index) => (
+                        <li key={index}>{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+
+              {/* Actions at the bottom (user, 2026-10-27), after the bank,
+                  the file and the preview - in the order they are used. */}
+              <div className="d-flex flex-wrap align-items-center justify-content-end gap-2 mt-4 pt-3 border-top">
+                {saveHint && (
+                  <span
+                    className="text-muted fs-12"
+                    data-testid="bank-statement-format-save-hint">
+                    {saveHint}
+                  </span>
+                )}
+                <Button
+                  type="button"
+                  variant="outline-secondary"
+                  disabled={previewing || saving}
+                  onClick={() => navigate(LIST_PATH)}>
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  form={FORM_ID}
+                  variant="secondary"
+                  disabled={previewing || saving}
+                  data-testid="bank-statement-format-preview-button">
+                  {previewing ? 'Previewing...' : 'Preview'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  disabled={!canSaveNow}
+                  onClick={handleSave}
+                  data-testid="bank-statement-format-save-button">
+                  {saving ? 'Saving...' : saveLabel}
+                </Button>
+              </div>
             </div>
           </div>
         </div>
