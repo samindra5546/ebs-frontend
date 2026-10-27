@@ -1,11 +1,32 @@
+// --- @assetManagement module ---
+import StatusPill from '@assetManagement/components/StatusPill';
+import {
+  NEUTRAL_TONE,
+  TONE,
+  enumNameIncludes,
+  getEnumName,
+  hasValue,
+  nameWithCode,
+  normalizeText,
+  parseDateOnly,
+  sumAmounts,
+  toAmount,
+  toIsoOrNull,
+  toNumberOrNull,
+  toneByName
+} from '@assetManagement/Utils/assetCommon';
+
 // --- other modules ---
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
-import { normalizePreviewVouchers } from '../AssetDisposal/AssetDisposal.config';
+import {
+  normalizePreviewVouchers,
+  toUnitOptions
+} from '../AssetDisposal/AssetDisposal.config';
 
-// `Type` query param of AssetMaintenance/Dropdown — mandatory on the backend.
+// Keys for useMaintenanceEnumOptions; only the first two have an endpoint.
 export const MAINTENANCE_DROPDOWN_TYPE = {
   MAINTENANCE_TYPE: 1,
   WORK_ORDER_STATUS: 2,
@@ -25,78 +46,87 @@ export const MAINTENANCE_STATUS = {
   CANCELLED: 3
 };
 
+export {
+  NEUTRAL_TONE,
+  StatusPill,
+  getEnumName,
+  nameWithCode,
+  parseDateOnly,
+  toAmount,
+  toIsoOrNull
+};
+
 const WORK_ORDER_TONE = {
-  [WORK_ORDER_STATUS.IN_PROGRESS]: { rgb: '47, 125, 225', text: '#2f7de1' },
-  [WORK_ORDER_STATUS.COMPLETED]: { rgb: '31, 157, 99', text: '#1f9d63' },
-  [WORK_ORDER_STATUS.CLOSED]: { rgb: '130, 134, 144', text: '#828690' }
+  [WORK_ORDER_STATUS.IN_PROGRESS]: TONE.INFO,
+  [WORK_ORDER_STATUS.COMPLETED]: TONE.SUCCESS,
+  [WORK_ORDER_STATUS.CLOSED]: TONE.NEUTRAL
 };
 
 const STATUS_TONE = {
-  [MAINTENANCE_STATUS.ALLOCATED]: { rgb: '31, 157, 99', text: '#1f9d63' },
-  [MAINTENANCE_STATUS.RETURNED]: { rgb: '47, 125, 225', text: '#2f7de1' },
-  [MAINTENANCE_STATUS.CANCELLED]: { rgb: '224, 69, 82', text: '#e04552' }
+  [MAINTENANCE_STATUS.ALLOCATED]: TONE.SUCCESS,
+  [MAINTENANCE_STATUS.RETURNED]: TONE.INFO,
+  [MAINTENANCE_STATUS.CANCELLED]: TONE.DANGER
 };
-
-export const NEUTRAL_TONE = { rgb: '130, 134, 144', text: '#828690' };
 
 export const workOrderTone = (value) =>
   WORK_ORDER_TONE[Number(value)] ?? NEUTRAL_TONE;
 
 export const statusTone = (value) => STATUS_TONE[Number(value)] ?? NEUTRAL_TONE;
 
-export const nameWithCode = (name, code) =>
-  name && code ? `${name} (${code})` : name || code || '';
+export const workOrderToneByName = (name) => toneByName(name);
 
-export const getEnumName = (options = [], value) =>
-  options.find((option) => String(option?.value) === String(value))?.name ?? '';
+export const assetRegistrationCodeOf = (item) =>
+  item?.assetRegistrationCode ?? item?.assetCode ?? '';
 
-export const toAmount = (value) => {
-  const num = Number(value);
-  return Number.isNaN(num) ? 0 : num;
+export const isCompletedWorkOrder = (options = [], value) =>
+  enumNameIncludes(options, value, 'complet');
+
+export const MAINTENANCE_LIST_PATH = '/asset-maintenance';
+
+// A completed or cancelled work order is closed for editing.
+export const isWorkOrderEditable = (options = [], item = {}) => {
+  if (typeof item?.isEditable === 'boolean') return item.isEditable;
+  const name =
+    item?.workOrderStatusName || getEnumName(options, item?.workOrderStatus);
+  const normalized = normalizeText(name);
+  return !normalized.includes('complet') && !normalized.includes('cancel');
 };
 
-export const StatusPill = ({ tone, children }) => (
-  <span
-    className="d-inline-flex align-items-center gap-1 rounded-pill fw-semibold text-nowrap"
-    style={{
-      padding: '0.2rem 0.65rem',
-      fontSize: '0.75rem',
-      lineHeight: 1.4,
-      color: tone.text,
-      backgroundColor: `rgba(${tone.rgb}, 0.12)`,
-      border: `1px solid rgba(${tone.rgb}, 0.35)`
-    }}>
-    <span
-      className="rounded-circle"
-      style={{
-        width: '0.45rem',
-        height: '0.45rem',
-        flexShrink: 0,
-        backgroundColor: tone.text
-      }}
-    />
-    {children || '-'}
-  </span>
-);
+const unitsOf = (item) => (Array.isArray(item?.units) ? item.units : []);
+
+// GetAll's per-record total, or the units' totals when only those are sent.
+export const recordTotalCost = (item) => {
+  if (hasValue(item?.totalMaintenanceCost)) {
+    return toAmount(item.totalMaintenanceCost);
+  }
+  return unitsOf(item).reduce(
+    (sum, unit) => sum + toAmount(unit?.totalMaintenanceCost),
+    0
+  );
+};
+
+const unitCountOf = (item) => {
+  if (hasValue(item?.unitCount)) return item.unitCount;
+  if (hasValue(item?.totalUnits)) return item.totalUnits;
+  const units = unitsOf(item);
+  return units.length || '';
+};
 
 export const getHeadings = ({
   maintenanceTypeOptions = [],
-  workOrderStatusOptions = [],
-  warrantyStatusOptions = [],
-  statusOptions = []
+  workOrderStatusOptions = []
 }) => [
   {
     label: 'Asset',
     key: 'assetName',
-    render: (value, item) => nameWithCode(value, item?.assetCode)
+    render: (value, item) =>
+      nameWithCode(value, assetRegistrationCodeOf(item)) || '-'
   },
-  { label: 'Location', key: 'assetLocation' },
   {
-    // The allocated employee, carried on the GetAll row; unallocated assets
-    // have none.
-    label: 'Employee',
-    key: 'employeeName',
-    render: (value, item) => nameWithCode(value, item?.employeeCode) || '-'
+    label: 'Units',
+    key: 'unitCount',
+    className: 'text-center',
+    render: (_value, item) => unitCountOf(item) || '-'
   },
   {
     label: 'Maintenance Type',
@@ -118,61 +148,67 @@ export const getHeadings = ({
     className: 'text-center',
     render: (value) => formatDate(value) || '-'
   },
-  { label: 'Technician', key: 'technicianName' },
+  {
+    label: 'Supplier',
+    key: 'supplierName',
+    render: (value, item) => nameWithCode(value, item?.supplierCode) || '-'
+  },
+  {
+    label: 'Technician',
+    key: 'technicianName',
+    render: (value) => value || '-'
+  },
   {
     label: 'Total Cost',
     key: 'totalMaintenanceCost',
     className: 'text-end',
-    render: (value) => amountFormatter(toAmount(value))
+    render: (_value, item) => amountFormatter(recordTotalCost(item))
   },
   {
-    label: 'Warranty',
-    key: 'warrantyStatus',
-    render: (value, item) =>
-      item?.warrantyStatusName ||
-      getEnumName(warrantyStatusOptions, value) ||
-      '-'
-  },
-  {
-    label: 'Work Order',
+    label: 'Work Order Status',
     key: 'workOrderStatus',
     className: 'text-center',
-    render: (value, item) => (
-      <StatusPill tone={workOrderTone(value)}>
-        {item?.workOrderStatusName ||
-          getEnumName(workOrderStatusOptions, value)}
-      </StatusPill>
-    )
+    render: (value, item) => {
+      const name =
+        item?.workOrderStatusName || getEnumName(workOrderStatusOptions, value);
+      return <StatusPill tone={workOrderToneByName(name)}>{name}</StatusPill>;
+    }
   },
   {
-    label: 'Status',
-    key: 'status',
-    className: 'text-center',
-    render: (value, item) => (
-      <StatusPill tone={statusTone(value)}>
-        {item?.statusName || getEnumName(statusOptions, value)}
-      </StatusPill>
-    )
-  },
-  { label: 'Voucher No', key: 'voucherDocumentNumber' }
+    label: 'Voucher No',
+    key: 'voucherDocumentNumber',
+    render: (value) => value || '-'
+  }
 ];
 
 // Names match the AssetMaintenance/GetAll query params in swagger.
-export const getSearchFields = (statusOptions = []) => [
+export const getSearchFields = ({
+  maintenanceTypeOptions = [],
+  workOrderStatusOptions = []
+}) => [
   {
-    label: 'Asset Name',
-    name: 'AssetName',
+    label: 'Search',
+    name: 'Search',
     type: 'text',
-    placeholder: 'Search'
+    placeholder: 'Work order, asset or technician'
   },
   {
-    label: 'Status',
-    name: 'Status',
+    label: 'Maintenance Type',
+    name: 'MaintenanceType',
     type: 'dropdown',
-    options: statusOptions,
+    options: maintenanceTypeOptions,
     dataLabel: 'name',
     dataValue: 'value',
-    placeholder: 'Select Status'
+    placeholder: 'All Types'
+  },
+  {
+    label: 'Work Order Status',
+    name: 'WorkOrderStatus',
+    type: 'dropdown',
+    options: workOrderStatusOptions,
+    dataLabel: 'name',
+    dataValue: 'value',
+    placeholder: 'All Statuses'
   },
   {
     label: 'Maintenance Date From',
@@ -186,94 +222,149 @@ export const getSearchFields = (statusOptions = []) => [
   }
 ];
 
-export const toIsoOrNull = (value) => {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}T00:00:00.000Z`;
-};
-
-// Backend dates come back without a zone ("2026-09-28T08:58:55.297"); read the
-// calendar day only so the picker never shifts it across midnight.
-export const parseDateOnly = (value) => {
-  if (!value) return '';
-  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-  if (!match) return '';
-  const [, year, month, day] = match;
-  return new Date(Number(year), Number(month) - 1, Number(day));
-};
-
-const toNumberOrNull = (value) => {
-  if (value === '' || value === null || value === undefined) return null;
-  const num = Number(value);
-  return Number.isNaN(num) ? null : num;
-};
-
-// Non-nullable Guid on the backend: an explicit null fails deserialization,
-// so an unpicked optional one is left out of the payload instead.
-const optionalGuid = (key, value) => (value ? { [key]: value } : {});
-
-// actualCost + sparePartsCost IS the total; rounded to the 2 decimals the
-// amount inputs allow so 0.1 + 0.2 never ships as 0.30000000000000004.
 export const sumMaintenanceCost = (actualCost, sparePartsCost) =>
-  Math.round(
-    ((toNumberOrNull(actualCost) ?? 0) +
-      (toNumberOrNull(sparePartsCost) ?? 0)) *
-      100
-  ) / 100;
+  sumAmounts(actualCost, sparePartsCost);
 
-export const UPDATABLE_FIELDS = [
-  'maintenanceType',
-  'workOrderStatus',
-  'warrantyStatus',
-  'downTime',
-  'maintenanceReason',
-  'technicianName',
-  'nextScheduleDate',
-  'status',
-  'issueReported'
-];
+// Create only carries an estimate; once updating, the total is actual + spare.
+export const lineTotal = (row, isUpdate) =>
+  isUpdate
+    ? sumMaintenanceCost(row?.actualCost, row?.sparePartsCost)
+    : (toNumberOrNull(row?.estimatedCost) ?? 0);
 
-export const toUpdatePayload = (payload) =>
-  Object.fromEntries(
-    Object.entries(payload ?? {}).filter(([key]) =>
-      UPDATABLE_FIELDS.includes(key)
-    )
-  );
+// Saved amounts arrive as "1000.00000"; the inputs hold plain strings.
+const savedAmount = (value) => (hasValue(value) ? String(toAmount(value)) : '');
 
-export const buildMaintenancePayload = (data) => ({
-  assetID: data.assetID,
-  assetRegistrationDetailId: data.assetRegistrationDetailId || null,
-  assetLocation: data.assetLocation?.trim() || null,
-  // Nullable: an unallocated asset goes to maintenance with no allocation.
-  assetAllocationID: data.assetAllocationID || null,
-  maintenanceType: toNumberOrNull(data.maintenanceType),
-  issueReported: data.issueReported?.trim(),
-  workOrderStatus: toNumberOrNull(data.workOrderStatus),
-  scheduledDate: toIsoOrNull(data.scheduledDate),
-  maintenanceDate: toIsoOrNull(data.maintenanceDate),
-  maintenanceReason: data.maintenanceReason?.trim(),
-  downTime: data.downTime?.trim(),
-  serviceVendor: data.serviceVendor,
-  technicianName: data.technicianName?.trim(),
-  estimatedCost: toNumberOrNull(data.estimatedCost) ?? 0,
-  actualCost: toNumberOrNull(data.actualCost) ?? 0,
-  sparePartsCost: toNumberOrNull(data.sparePartsCost) ?? 0,
-  totalMaintenanceCost: toNumberOrNull(data.totalMaintenanceCost) ?? 0,
-  warrantyStatus: toNumberOrNull(data.warrantyStatus),
-  nextScheduleDate: toIsoOrNull(data.nextScheduleDate),
-  requestedBy: data.requestedBy,
-  ...optionalGuid('approvedBy', data.approvedBy),
-  status: toNumberOrNull(data.status)
+const warrantyOf = (item) =>
+  Boolean(item?.isWarranty ?? item?.isInWarranty ?? item?.isWarrenty);
+
+export const toMaintenanceUnitOptions = (items = []) =>
+  toUnitOptions(items).map((option, index) => ({
+    ...option,
+    allocatedTo:
+      items?.[index]?.employeeName ?? items?.[index]?.allocatedTo ?? '',
+    employeeCode: items?.[index]?.employeeCode ?? '',
+    isWarranty: warrantyOf(items?.[index])
+  }));
+
+export const buildUnitLine = (option) => ({
+  id: '',
+  assetRegistrationDetailId: option?.value,
+  unitCode: option?.unitCode || option?.label || '',
+  serialOrModelNo: option?.serialOrModelNo ?? '',
+  assetName: option?.assetName ?? '',
+  location: option?.location ?? '',
+  allocatedTo: option?.allocatedTo ?? '',
+  employeeCode: option?.employeeCode ?? '',
+  isWarranty: Boolean(option?.isWarranty),
+  estimatedCost: '',
+  actualCost: '',
+  sparePartsCost: ''
 });
 
-// PrepareTransaction nests the voucher header under moduleWiseTransactionMaster;
-// lift it up so the shared disposal preview mappers find transDate,
-// genParticular and voucherCategoryName where they expect them.
+const fromSavedUnit = (unit = {}) => ({
+  id: unit?.id ?? '',
+  assetRegistrationDetailId: unit?.assetRegistrationDetailId ?? '',
+  unitCode: unit?.unitCode ?? unit?.assetCode ?? '',
+  serialOrModelNo: unit?.serialOrModelNo ?? '',
+  assetName: unit?.assetName ?? '',
+  location: unit?.location ?? unit?.assetLocation ?? '',
+  allocatedTo: unit?.employeeName ?? unit?.allocatedTo ?? '',
+  employeeCode: unit?.employeeCode ?? '',
+  isWarranty: warrantyOf(unit),
+  estimatedCost: savedAmount(unit?.estimatedCost),
+  actualCost: savedAmount(unit?.actualCost),
+  sparePartsCost: savedAmount(unit?.sparePartsCost)
+});
+
+export const buildDefaultValues = () => ({
+  assetGroupId: '',
+  assetRegistrationId: '',
+  units: [],
+  maintenanceType: '',
+  workOrderStatus: '',
+  issueReported: '',
+  maintenanceReason: '',
+  downTime: '',
+  scheduledDate: '',
+  maintenanceDate: new Date(),
+  completionDate: '',
+  nextScheduleDate: '',
+  supplierId: '',
+  technicianName: '',
+  requestedBy: '',
+  approvedBy: ''
+});
+
+export const buildEditValues = (info = {}) => ({
+  ...buildDefaultValues(),
+  assetGroupId: info?.assetGroupId ?? '',
+  assetRegistrationId: info?.assetRegistrationId ?? info?.assetID ?? '',
+  units: unitsOf(info).map(fromSavedUnit),
+  maintenanceType: info?.maintenanceType ?? '',
+  workOrderStatus: info?.workOrderStatus ?? '',
+  issueReported: info?.issueReported ?? '',
+  maintenanceReason: info?.maintenanceReason ?? '',
+  downTime: info?.downTime ?? '',
+  scheduledDate: parseDateOnly(info?.scheduledDate),
+  maintenanceDate: parseDateOnly(info?.maintenanceDate),
+  completionDate: parseDateOnly(info?.completionDate),
+  nextScheduleDate: parseDateOnly(info?.nextScheduleDate),
+  supplierId: info?.supplierId ?? '',
+  technicianName: info?.technicianName ?? '',
+  requestedBy: info?.requestedBy ?? '',
+  approvedBy: info?.approvedBy ?? ''
+});
+
+const buildHeaderPayload = (data) => ({
+  maintenanceType: toNumberOrNull(data.maintenanceType),
+  workOrderStatus: toNumberOrNull(data.workOrderStatus),
+  issueReported: data.issueReported?.trim(),
+  maintenanceReason: data.maintenanceReason?.trim(),
+  downTime: data.downTime?.trim() || null,
+  scheduledDate: toIsoOrNull(data.scheduledDate),
+  maintenanceDate: toIsoOrNull(data.maintenanceDate),
+  nextScheduleDate: toIsoOrNull(data.nextScheduleDate),
+  supplierId: data.supplierId,
+  technicianName: data.technicianName?.trim() || null,
+  requestedBy: data.requestedBy,
+  approvedBy: data.approvedBy || null
+});
+
+// AssetMaintenanceAddDto: estimate only, per unit.
+export const buildAddPayload = (data) => ({
+  ...buildHeaderPayload(data),
+  assetRegistrationId: data.assetRegistrationId,
+  units: (data.units ?? []).map((unit) => ({
+    assetRegistrationDetailId: unit.assetRegistrationDetailId,
+    estimatedCost: toNumberOrNull(unit.estimatedCost) ?? 0
+  }))
+});
+
+// AssetMaintenanceUpdateDto: units are the saved lines, keyed by their own id.
+export const buildUpdatePayload = (data, id, isCompleted = false) => ({
+  ...buildHeaderPayload(data),
+  id,
+  completionDate: toIsoOrNull(data.completionDate),
+  units: (data.units ?? []).map((unit) => {
+    const line = {
+      id: unit.id,
+      estimatedCost: toNumberOrNull(unit.estimatedCost) ?? 0
+    };
+    if (!isCompleted) return line;
+    const actualCost = toNumberOrNull(unit.actualCost) ?? 0;
+    const sparePartsCost = toNumberOrNull(unit.sparePartsCost) ?? 0;
+    return {
+      ...line,
+      actualCost,
+      sparePartsCost,
+      totalMaintenanceCost: sumMaintenanceCost(actualCost, sparePartsCost)
+    };
+  })
+});
+
+// The voucher header may come nested under moduleWiseTransactionMaster; lift
+// it up so the shared disposal preview mappers find transDate, genParticular
+// and voucherCategoryName where they expect them.
 export const normalizeMaintenanceVoucher = (data) =>
   data
     ? normalizePreviewVouchers({
@@ -281,26 +372,6 @@ export const normalizeMaintenanceVoucher = (data) =>
         ...data
       })
     : [];
-
-// AssetInfo/GetByAssetGroup nests each asset's allocations, keyed
-// `allocationId`. That id is what the maintenance record stores and sends as
-// `assetAllocationID` (AssetMaintenanceAdd/UpdateDto). Entries without one are
-// dropped — they cannot be sent.
-export const toAllocationOptions = (items = []) =>
-  (items ?? [])
-    .filter((allocation) => allocation?.allocationId)
-    .map((allocation) => {
-      const employee = nameWithCode(
-        allocation?.employeeName,
-        allocation?.employeeCode
-      );
-      return {
-        ...allocation,
-        displayLabel:
-          [employee, allocation?.location].filter(Boolean).join(' · ') ||
-          allocation.allocationId
-      };
-    });
 
 export const toSupplierOptions = (items = []) =>
   (items ?? []).map((item) => ({

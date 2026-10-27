@@ -38,6 +38,7 @@ export const API = {
   ASSET_REGISTRATION_GL_BY_GROUP: `${ApiPrefix}/AssetGroup/GetGlByAssetGroup`,
   ASSET_REGISTRATION_DEPRECIATION_BY_GROUP: `${ApiPrefix}/DepreciationRule/DepreciationRuleByGroup`,
   ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN: `${ApiPrefix}/AssetRegistration/PaymentModeDropdown`,
+  ASSET_REGISTRATION_ASSET_NAME_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetNameDropdown`,
   DISPOSABLE_ASSET_REGISTRATION_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetRegistrationDropdown`,
   DISPOSABLE_ASSET_UNIT_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetUnitDropdown`,
 
@@ -72,11 +73,13 @@ export const API = {
 
   //Asset Maintenance
   ASSET_MAINTENANCE_LIST: `${ApiPrefix}/AssetMaintenance/GetAll`,
-  ASSET_MAINTENANCE_PREPARE_TRANSACTION: `${ApiPrefix}/AssetMaintenance/PrepareTransaction`,
-  ASSET_MAINTENANCE_CONFIRM: `${ApiPrefix}/AssetMaintenance/Confirm`,
+  ASSET_MAINTENANCE_GET: `${ApiPrefix}/AssetMaintenance/Get`,
+  ASSET_MAINTENANCE_ADD: `${ApiPrefix}/AssetMaintenance/Add`,
   ASSET_MAINTENANCE_UPDATE: `${ApiPrefix}/AssetMaintenance/Update`,
-  ASSET_MAINTENANCE_DELETE: `${ApiPrefix}/AssetMaintenance/Delete`,
-  ASSET_MAINTENANCE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/Dropdown`,
+  ASSET_MAINTENANCE_PREVIEW_VOUCHER: `${ApiPrefix}/AssetMaintenance/PreviewVoucher`,
+  ASSET_MAINTENANCE_TYPE_DROPDOWN: `${ApiPrefix}/AssetMaintenance/MaintenanceTypeDropdown`,
+  ASSET_MAINTENANCE_WORK_ORDER_STATUS_DROPDOWN: `${ApiPrefix}/AssetMaintenance/WorkOrderStatusDropdown`,
+  ASSET_MAINTENANCE_UNIT_DROPDOWN: `${ApiPrefix}/AssetMaintenance/AssetUnitsForMaintenance`,
 
   //WIP Registration
   WIP_REGISTRATION_LIST: `${ApiPrefix}/WIPRegistration/GetAll`,
@@ -108,5 +111,13 @@ export const API = {
   // DEPRECIATION_SCHEDULER_SUMMARY: `${ApiPrefix}/DepreciationScheduler/Summary`,
   DEPRECIATION_SCHEDULER_RUN: `${ApiPrefix}/DepreciationScheduler/Run`,
   DEPRECIATION_SCHEDULER_SUBMIT: `${ApiPrefix}/DepreciationScheduler/Submit`,
-  DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`
+  DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`,
+
+  //Asset Data Upload
+  ASSET_DATA_UPLOAD_DROPDOWN: `${ApiPrefix}/AssetDataUpload/GetDropdownForExcel`,
+  ASSET_DATA_UPLOAD_TEMPLATE: `${ApiPrefix}/AssetDataUpload/ExcelFormatDownload`,
+  ASSET_DATA_UPLOAD_COLUMN_HEADER: `${ApiPrefix}/AssetDataUpload/GetColumnHeader`,
+  ASSET_DATA_UPLOAD_COLUMN_MAPPING_SAVE: `${ApiPrefix}/AssetDataUpload/columnMappingOrderSave`,
+  ASSET_DATA_UPLOAD_FILE: `${ApiPrefix}/AssetDataUpload/UploadExcelFile`,
+  ERROR_LOG: `${ApiPrefix}/ErrorLog`
 };

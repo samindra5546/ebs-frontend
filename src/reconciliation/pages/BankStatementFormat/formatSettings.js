@@ -81,14 +81,25 @@ export const wholeNumberInput = (maxDigits) => (e) => {
     .slice(0, maxDigits);
 };
 
-/** Swagger's defaults for Preview (sheet 0, header row 1, data from row 2). */
-export const FORMAT_DEFAULT_VALUES = {
-  bankCode: '',
-  bankName: '',
-  sheetIndex: 0,
-  headerRowNumber: 1,
-  dataStartRowNumber: 2,
-  isNewestFirst: false,
+/** The required columns' form fields - Save needs every one mapped. */
+export const REQUIRED_COLUMN_FIELDS = COLUMN_ROLES.filter(
+  (role) => role.required
+).map((role) => role.field);
+
+/**
+ * Everything about HOW a file is read - what Preview detects and the file
+ * grid adjusts. Starts unset (2026-10-27, user: Preview has no required
+ * field): an unset key is left off the Preview query, so the backend detects
+ * it from the file instead of being told row 1 is the header. Save still
+ * sends every DTO key - toFormatPayload fills the defaults (sheet 0, oldest
+ * first).
+ */
+export const READING_DEFAULT_VALUES = {
+  sheetIndex: '',
+  headerRowNumber: '',
+  dataStartRowNumber: '',
+  // null, not false: false is a real answer and would go out to Preview.
+  isNewestFirst: null,
   dateColumn: '',
   descriptionColumn: '',
   debitColumn: '',
@@ -98,11 +109,17 @@ export const FORMAT_DEFAULT_VALUES = {
   chequeNumberColumn: '',
   valueDateColumn: '',
   secondaryDescriptionColumn: '',
-  referencePattern: '',
   dateFormats: '',
   csvDelimiter: null,
   csvHeadColumnCount: '',
-  csvTailColumnCount: '',
+  csvTailColumnCount: ''
+};
+
+export const FORMAT_DEFAULT_VALUES = {
+  bankCode: '',
+  bankName: '',
+  ...READING_DEFAULT_VALUES,
+  referencePattern: '',
   isActive: true,
   file: []
 };
@@ -134,7 +151,6 @@ const PREVIEW_PARAM_KEYS = [
 const isEmpty = (value) =>
   value === null || value === undefined || value === '';
 
-/** An optional text field: trimmed, and null when nothing is left. */
 /**
  * A number field as the DTO's int, or null. Not left to yup: an edit that
  * keeps the saved settings saves without a preview, so these values can
@@ -148,6 +164,7 @@ const numberOrNull = (value) => {
   return Number.isFinite(number) ? number : null;
 };
 
+/** An optional text field: trimmed, and null when nothing is left. */
 const textOrNull = (value) => {
   if (typeof value !== 'string') return isEmpty(value) ? null : value;
   const trimmed = value.trim();
@@ -168,32 +185,26 @@ const wholeNumber = (label) =>
     .typeError(`${label} must be a number`)
     .integer(`${label} must be a whole number`);
 
-const requiredText = (label) =>
-  yup.string().trim().required(`${label} is required`);
-
 /**
- * Limits are Swagger's (sheetIndex 0-50, row numbers 1-5001, referencePattern
- * up to 300); required = a DTO string that is not nullable. Whether the
- * mapping actually reads the file is the backend's call - that is Preview.
+ * What Preview checks before it runs: the bank and the file, nothing else
+ * (user, 2026-10-27) - the backend detects the rest, and the mapped columns
+ * are Save's to insist on (BankStatementFormatForm's save rule). The bank is
+ * not the endpoint's to require; it is required here so a format is always
+ * previewed for the bank it will be saved under. Limits are Swagger's
+ * (sheetIndex 0-50, row numbers 1-5001, referencePattern up to 300) - they
+ * hold whenever a value is set.
  */
 export const formatSchema = yup.object().shape({
-  bankCode: requiredText('Bank'),
+  bankCode: yup.string().trim().required('Select the bank to preview'),
   sheetIndex: wholeNumber('Sheet index')
-    .required('Sheet index is required')
     .min(0, 'Sheet index cannot be below 0')
     .max(50, 'Sheet index cannot be above 50'),
   headerRowNumber: wholeNumber('Header row')
-    .required('Header row is required')
     .min(1, 'Header row starts at 1')
     .max(5001, 'Header row cannot be above 5001'),
   dataStartRowNumber: wholeNumber('Data start row')
-    .required('Data start row is required')
     .min(1, 'Data start row starts at 1')
     .max(5001, 'Data start row cannot be above 5001'),
-  dateColumn: requiredText('Date column'),
-  descriptionColumn: requiredText('Description column'),
-  debitColumn: requiredText('Debit column'),
-  creditColumn: requiredText('Credit column'),
   referencePattern: yup
     .string()
     .nullable()
@@ -246,11 +257,17 @@ export const toFormatPayload = (values, id = null) => ({
 /**
  * Preview's query string: the same values as Save, minus `id` / `isActive`,
  * with unset keys left off - '' would not bind as an int, and an absent key
- * falls back to the endpoint's own default. `0` and `false` are real values
- * and are kept.
+ * is one the backend detects. `0` and `false` are real values and are kept.
+ * Sheet and row order are read RAW: the payload fills them in (sheet 0,
+ * oldest first), and sending those fillers would stop the detection.
  */
 export const toPreviewParams = (values) => {
-  const payload = toFormatPayload(values);
+  const payload = {
+    ...toFormatPayload(values),
+    sheetIndex: numberOrNull(values?.sheetIndex),
+    isNewestFirst:
+      typeof values?.isNewestFirst === 'boolean' ? values.isNewestFirst : null
+  };
   return Object.fromEntries(
     PREVIEW_PARAM_KEYS.filter((key) => !isEmpty(payload[key])).map((key) => [
       key,
@@ -279,9 +296,10 @@ export const toFormValues = (format) => {
  * Read from the RAW form values, where a number input holds '1' once typed
  * but 1 from the defaults or a loaded format - so numbers compare as text.
  */
-const signatureOf = (values, withFile) => {
+const signatureOf = (values, { withFile, withDateFormats }) => {
   const settings = toFormatPayload(values);
   delete settings.isActive;
+  if (!withDateFormats) delete settings.dateFormats;
   const file = withFile ? values?.file?.[0]?.file : null;
   return JSON.stringify(
     {
@@ -296,11 +314,17 @@ const signatureOf = (values, withFile) => {
  * What a preview was run ON - settings and file. Save is offered only while
  * the form still matches the last successful preview, so a changed format is
  * never saved untested.
+ *
+ * `dateFormats` is left out: it can only be one the preview itself chose or
+ * offered (`dateFormat.suggestions`) - there is no free-text input for it -
+ * so picking one needs no second preview.
  */
-export const previewSignature = (values) => signatureOf(values, true);
+export const previewSignature = (values) =>
+  signatureOf(values, { withFile: true, withDateFormats: false });
 
 /**
  * The settings alone - an edit that leaves them as saved (only Active
  * changed, say) has nothing new to test, so it can save without a preview.
  */
-export const settingsSignature = (values) => signatureOf(values, false);
+export const settingsSignature = (values) =>
+  signatureOf(values, { withFile: false, withDateFormats: true });

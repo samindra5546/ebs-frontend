@@ -7,12 +7,13 @@ import {
   BsCashStack,
   BsClockHistory,
   BsFileEarmarkText,
-  BsShieldCheck,
   BsTools
 } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
+import { API } from '@assetManagement/api/endPoint';
+import useGET from '@assetManagement/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
@@ -29,14 +30,19 @@ import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
 import {
+  MAINTENANCE_DROPDOWN_TYPE,
   NEUTRAL_TONE,
   StatusPill,
+  assetRegistrationCodeOf,
+  getEnumName,
   nameWithCode,
-  statusTone,
+  recordTotalCost,
+  sumMaintenanceCost,
   toAmount,
   toEmployeeOptions,
-  workOrderTone
+  workOrderToneByName
 } from './AssetMaintenance.config';
+import useMaintenanceEnumOptions from './useMaintenanceEnumOptions';
 
 const hasValue = (value) => value === 0 || Boolean(value);
 
@@ -96,39 +102,197 @@ const InfoCard = ({ title, children }) => (
   </div>
 );
 
+const unitTotal = (unit) =>
+  hasValue(unit?.totalMaintenanceCost)
+    ? toAmount(unit.totalMaintenanceCost)
+    : sumMaintenanceCost(unit?.actualCost, unit?.sparePartsCost);
+
+const UnitsTable = ({ units = [], fallbackAssetName }) => {
+  const totals = units.reduce(
+    (sum, unit) => ({
+      estimated: sum.estimated + toAmount(unit?.estimatedCost),
+      actual: sum.actual + toAmount(unit?.actualCost),
+      spare: sum.spare + toAmount(unit?.sparePartsCost),
+      total: sum.total + unitTotal(unit)
+    }),
+    { estimated: 0, actual: 0, spare: 0, total: 0 }
+  );
+
+  return (
+    <div className="table-responsive">
+      <table
+        className="table table-bordered align-middle mb-0"
+        style={{ minWidth: '70rem' }}>
+        <thead className="thead-primary">
+          <tr>
+            <th>Asset Code / Serial</th>
+            <th>Asset Name</th>
+            <th>Location</th>
+            <th>Allocated To</th>
+            <th className="text-center">Warranty</th>
+            <th className="text-end">Estimated Cost</th>
+            <th className="text-end">Actual Cost</th>
+            <th className="text-end">Spare Parts Cost</th>
+            <th className="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {units.length === 0 ? (
+            <tr>
+              <td colSpan={9} className="text-center text-muted py-3">
+                No assets on this work order
+              </td>
+            </tr>
+          ) : (
+            units.map((unit, index) => (
+              <tr key={unit?.id ?? index}>
+                <td>
+                  <span className="fw-semibold">{unit?.unitCode || '-'}</span>
+                  {unit?.serialOrModelNo && (
+                    <span className="text-muted ms-1">
+                      ({unit.serialOrModelNo})
+                    </span>
+                  )}
+                </td>
+                <td>{unit?.assetName || fallbackAssetName || '-'}</td>
+                <td>{unit?.location || '-'}</td>
+                <td>
+                  {unit?.employeeName ? (
+                    <>
+                      <div>{unit.employeeName}</div>
+                      {unit?.employeeCode && (
+                        <small className="text-muted">
+                          {unit.employeeCode}
+                        </small>
+                      )}
+                    </>
+                  ) : (
+                    <span className="text-muted">Not allocated</span>
+                  )}
+                </td>
+                <td className="text-center">
+                  {unit?.isInWarranty ? (
+                    <span className="badge badge-success">Yes</span>
+                  ) : (
+                    <span className="badge badge-secondary">No</span>
+                  )}
+                </td>
+                <td className="text-end text-nowrap">
+                  {costOrDash(unit?.estimatedCost) || '-'}
+                </td>
+                <td className="text-end text-nowrap">
+                  {costOrDash(unit?.actualCost) || '-'}
+                </td>
+                <td className="text-end text-nowrap">
+                  {costOrDash(unit?.sparePartsCost) || '-'}
+                </td>
+                <td className="text-end fw-semibold text-nowrap">
+                  {amountFormatter(unitTotal(unit))}
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
+        {units.length > 0 && (
+          <tfoot>
+            <tr
+              className="fw-semibold"
+              style={{ background: 'var(--table-row-muted-bg)' }}>
+              <td colSpan={5}>Total</td>
+              <td className="text-end text-nowrap">
+                {amountFormatter(totals.estimated)}
+              </td>
+              <td className="text-end text-nowrap">
+                {amountFormatter(totals.actual)}
+              </td>
+              <td className="text-end text-nowrap">
+                {amountFormatter(totals.spare)}
+              </td>
+              <td className="text-end text-nowrap">
+                {amountFormatter(totals.total)}
+              </td>
+            </tr>
+          </tfoot>
+        )}
+      </table>
+    </div>
+  );
+};
+
 const AssetMaintenanceDetails = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  // GetAll returns the same record as Get/{id}, so the list row is the source.
-  const info = location.state?.data ?? {};
+  const rowInfo = location.state?.data ?? {};
+  const maintenanceId = rowInfo?.id;
 
   const { hasViewPermission } = useAccessPermission();
+  const canLoad = hasViewPermission && Boolean(maintenanceId);
 
   const { MOTHER_MENU, ACTIVE_MENU, VIEW } = BREADCRUMB_TEXT.assetMaintenance;
 
+  const { data: savedRes, isLoading } = useGET(
+    `${API.ASSET_MAINTENANCE_GET}/${maintenanceId}`,
+    null,
+    canLoad
+  );
+  const info = useMemo(
+    () => ({ ...rowInfo, ...(savedRes?.data ?? {}) }),
+    [rowInfo, savedRes]
+  );
+  const units = Array.isArray(info?.units) ? info.units : [];
+
+  const maintenanceTypeOptions = useMaintenanceEnumOptions(
+    MAINTENANCE_DROPDOWN_TYPE.MAINTENANCE_TYPE,
+    canLoad
+  );
+  const workOrderStatusOptions = useMaintenanceEnumOptions(
+    MAINTENANCE_DROPDOWN_TYPE.WORK_ORDER_STATUS,
+    canLoad
+  );
+  const maintenanceTypeName =
+    info?.maintenanceTypeName ||
+    getEnumName(maintenanceTypeOptions, info?.maintenanceType);
+  const workOrderStatusName =
+    info?.workOrderStatusName ||
+    getEnumName(workOrderStatusOptions, info?.workOrderStatus);
+
+  const needsEmployeeLookup =
+    (info?.requestedBy && !info?.requestedByName) ||
+    (info?.approvedBy && !info?.approvedByName);
   const { data: employeeRes } = useAccountingGET(
     ACCOUNTING_API.EMPLOYEE_DD,
     null,
-    hasViewPermission && Boolean(info?.id)
+    canLoad && Boolean(needsEmployeeLookup)
   );
-
   const employeeOptions = useMemo(
     () => toEmployeeOptions(employeeRes?.data),
     [employeeRes]
   );
-  const employeeName = (id) =>
-    id
+  const employeeName = (name, id) =>
+    name ||
+    (id
       ? employeeOptions.find(
           (employee) => String(employee?.employeeId) === String(id)
         )?.displayLabel
-      : '';
+      : '');
+
+  const totalEstimated = hasValue(info?.totalEstimatedCost)
+    ? toAmount(info.totalEstimatedCost)
+    : units.reduce((sum, unit) => sum + toAmount(unit?.estimatedCost), 0);
 
   const renderBody = () => {
     if (!hasViewPermission) return <UnauthorizedError />;
-    if (!info?.id) {
+    if (!maintenanceId) {
       return (
         <div className="text-center text-muted py-5">
           No maintenance record selected. Go back to the list and choose one.
+        </div>
+      );
+    }
+    if (isLoading) {
+      return (
+        <div className="text-center text-muted py-5">
+          Loading maintenance details...
         </div>
       );
     }
@@ -152,18 +316,23 @@ const AssetMaintenanceDetails = () => {
             <div>
               <div className="d-flex flex-wrap align-items-center gap-2">
                 <h4 className="mb-0">
-                  {nameWithCode(info?.assetName, info?.assetCode) || '-'}
+                  {nameWithCode(
+                    info?.assetName,
+                    assetRegistrationCodeOf(info)
+                  ) || '-'}
                 </h4>
-                {info?.maintenanceTypeName && (
+                {maintenanceTypeName && (
                   <StatusPill tone={NEUTRAL_TONE}>
-                    {info.maintenanceTypeName}
+                    {maintenanceTypeName}
                   </StatusPill>
                 )}
-                <StatusPill tone={workOrderTone(info?.workOrderStatus)}>
-                  {info?.workOrderStatusName}
-                </StatusPill>
+                {workOrderStatusName && (
+                  <StatusPill tone={workOrderToneByName(workOrderStatusName)}>
+                    {workOrderStatusName}
+                  </StatusPill>
+                )}
               </div>
-              <div className="text-muted">{info?.assetLocation || '-'}</div>
+              <div className="text-muted">{info?.assetGroupName || '-'}</div>
             </div>
           </div>
 
@@ -183,19 +352,24 @@ const AssetMaintenanceDetails = () => {
 
         <div className="row">
           <SummaryTile
+            icon={<BsBoxSeam size={20} />}
+            label="Assets"
+            value={info?.numberOfUnits ?? units.length}
+          />
+          <SummaryTile
+            icon={<BsCashStack size={20} />}
+            label="Estimated Cost"
+            value={amountFormatter(totalEstimated)}
+          />
+          <SummaryTile
             icon={<BsCashStack size={20} />}
             label="Total Maintenance Cost"
-            value={amountFormatter(toAmount(info?.totalMaintenanceCost))}
+            value={amountFormatter(recordTotalCost(info))}
           />
           <SummaryTile
             icon={<BsClockHistory size={20} />}
             label="Down Time"
             value={info?.downTime}
-          />
-          <SummaryTile
-            icon={<BsShieldCheck size={20} />}
-            label="Warranty"
-            value={info?.warrantyStatusName}
           />
           <SummaryTile
             icon={<BsCalendar3 size={20} />}
@@ -204,43 +378,16 @@ const AssetMaintenanceDetails = () => {
           />
         </div>
 
-        <div className="row">
-          <div className="col-lg-6 mb-3">
-            <InfoCard title="Asset">
-              <PropRow label="Asset Name" value={info?.assetName} />
-              <PropRow label="Asset Code" value={info?.assetCode} />
-              <PropRow label="Location" value={info?.assetLocation} />
-              <PropRow
-                label="Allocated To"
-                value={
-                  info?.assetAllocationID
-                    ? nameWithCode(info?.employeeName, info?.employeeCode)
-                    : 'Unallocated'
-                }
-              />
-              <PropRow
-                label="Status"
-                value={
-                  <StatusPill tone={statusTone(info?.status)}>
-                    {info?.statusName}
-                  </StatusPill>
-                }
-              />
-            </InfoCard>
-          </div>
+        <div className="mb-3">
+          <h5 className="mb-2">Assets Under Maintenance</h5>
+          <UnitsTable units={units} fallbackAssetName={info?.assetName} />
+        </div>
 
-          <div className="col-lg-6 mb-3">
-            <InfoCard title="Maintenance">
-              <PropRow
-                label="Maintenance Type"
-                value={info?.maintenanceTypeName}
-              />
-              <PropRow
-                label="Work Order Status"
-                value={info?.workOrderStatusName}
-              />
-              <PropRow label="Supplier" value={info?.supplierName} />
-              <PropRow label="Technician" value={info?.technicianName} />
+        <div className="row">
+          <div className="col-lg-4 mb-3">
+            <InfoCard title="Work Order">
+              <PropRow label="Maintenance Type" value={maintenanceTypeName} />
+              <PropRow label="Work Order Status" value={workOrderStatusName} />
               <PropRow label="Issue Reported" value={info?.issueReported} />
               <PropRow
                 label="Maintenance Reason"
@@ -248,11 +395,9 @@ const AssetMaintenanceDetails = () => {
               />
             </InfoCard>
           </div>
-        </div>
 
-        <div className="row">
-          <div className="col-lg-6 mb-3">
-            <InfoCard title="Schedule & Cost">
+          <div className="col-lg-4 mb-3">
+            <InfoCard title="Schedule">
               <PropRow
                 label="Scheduled Date"
                 value={dateFormatter(info?.scheduledDate)}
@@ -262,33 +407,31 @@ const AssetMaintenanceDetails = () => {
                 value={dateFormatter(info?.maintenanceDate)}
               />
               <PropRow
+                label="Completion Date"
+                value={dateFormatter(info?.completionDate)}
+              />
+              <PropRow
                 label="Next Schedule Date"
                 value={dateFormatter(info?.nextScheduleDate)}
               />
-              <PropRow
-                label="Estimated Cost"
-                value={costOrDash(info?.estimatedCost)}
-              />
-              <PropRow
-                label="Actual Cost"
-                value={costOrDash(info?.actualCost)}
-              />
-              <PropRow
-                label="Spare Parts Cost"
-                value={costOrDash(info?.sparePartsCost)}
-              />
+              <PropRow label="Down Time" value={info?.downTime} />
             </InfoCard>
           </div>
 
-          <div className="col-lg-6 mb-3">
-            <InfoCard title="Approval & Audit">
+          <div className="col-lg-4 mb-3">
+            <InfoCard title="Service & Approval">
+              <PropRow
+                label="Supplier"
+                value={nameWithCode(info?.supplierName, info?.supplierCode)}
+              />
+              <PropRow label="Technician" value={info?.technicianName} />
               <PropRow
                 label="Requested By"
-                value={employeeName(info?.requestedBy)}
+                value={employeeName(info?.requestedByName, info?.requestedBy)}
               />
               <PropRow
                 label="Approved By"
-                value={employeeName(info?.approvedBy)}
+                value={employeeName(info?.approvedByName, info?.approvedBy)}
               />
               <PropRow label="Voucher No" value={info?.voucherDocumentNumber} />
               <PropRow

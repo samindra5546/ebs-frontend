@@ -108,25 +108,26 @@ const GL_VALUE_STYLE = { color: 'var(--text-main)' };
 
 /**
  * The GL account the selected bank account posts to (user, 2026-10-25) -
- * `chartOfAccountNo` / `chartOfAccountName` from the BankAccounts lookup row
- * already in hand, so no extra request. Read-only, and not part of the form:
+ * `chartOfAccountCode` / `chartOfAccountName` from the BankAccounts lookup
+ * row already in hand, so no extra request. The code (e.g. 10011102005), not
+ * `chartOfAccountNo` (100111020000059) - user, 2026-10-27. Read-only, and not part of the form:
  * nothing here is sent with the upload. Server text renders as text nodes.
  *
  * Always rendered, with a placeholder until an account is picked, so the
  * dates below never jump when the GL appears.
  */
 const BankAccountGlInfo = ({ account }) => {
-  const glNo = account?.chartOfAccountNo;
+  const glCode = account?.chartOfAccountCode;
   const glName = account?.chartOfAccountName;
 
   let content = (
     <span className="text-muted">Shown once a bank account is selected</span>
   );
-  if (account && (glNo || glName)) {
+  if (account && (glCode || glName)) {
     content = (
       <>
         <span className="fw-semibold" style={GL_VALUE_STYLE}>
-          {glNo || '-'}
+          {glCode || '-'}
         </span>
         <span className="text-muted" aria-hidden="true">
           ·

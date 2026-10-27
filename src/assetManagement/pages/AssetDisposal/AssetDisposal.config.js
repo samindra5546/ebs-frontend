@@ -1,7 +1,29 @@
+// --- @assetManagement module ---
+import {
+  findEnumValueByName,
+  firstDefined,
+  getEnumName,
+  hasValue,
+  nameWithCode,
+  normalizeText,
+  toEnumOptions,
+  toIsoOrNull,
+  toNumberOrNull
+} from '@assetManagement/Utils/assetCommon';
+
 // --- other modules ---
 import { withoutEmptyValues } from '@accounting/utils/commonFunc';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter from '@accounting/utils/other-text';
+
+export {
+  findEnumValueByName,
+  getEnumName,
+  hasValue,
+  nameWithCode,
+  toEnumOptions,
+  toIsoOrNull
+};
 
 export const VOUCHER_NO_PLACEHOLDER = 'XX-XX-XXX-XXXX';
 
@@ -17,31 +39,6 @@ export const SALE_PAYMENT_TYPE = {
   Credit: 2
 };
 
-const firstDefined = (...values) =>
-  values.find((value) => value !== undefined && value !== null && value !== '');
-
-export const nameWithCode = (name, code) =>
-  name && code ? `${name} (${code})` : name || code || '';
-
-const normalizeText = (value) =>
-  String(value ?? '')
-    .trim()
-    .toLowerCase();
-
-export const toEnumOptions = (items = []) =>
-  (items ?? []).map((item) => ({
-    ...item,
-    value: firstDefined(item?.value, item?.id),
-    name: firstDefined(item?.name, item?.label, item?.text) ?? ''
-  }));
-
-export const findEnumValueByName = (options = [], keyword) =>
-  options.find((option) => normalizeText(option?.name).includes(keyword))
-    ?.value;
-
-export const getEnumName = (options = [], value) =>
-  options.find((option) => String(option?.value) === String(value))?.name ?? '';
-
 export const toRegistrationOptions = (items = []) =>
   (items ?? []).map((item) => {
     const id = firstDefined(item?.assetRegistrationId, item?.id, item?.value);
@@ -49,12 +46,6 @@ export const toRegistrationOptions = (items = []) =>
     const code = firstDefined(item?.assetCode, item?.code);
     return { ...item, id, displayLabel: nameWithCode(name, code) || id };
   });
-
-const toNumberOrNull = (value) => {
-  if (value === '' || value === null || value === undefined) return null;
-  const num = Number(value);
-  return Number.isNaN(num) ? null : num;
-};
 
 export const toUnitOptions = (items = []) =>
   (items ?? []).map((item) => {
@@ -115,9 +106,6 @@ export const findUnitByScan = (units = [], scanned) => {
   );
 };
 
-export const hasValue = (value) =>
-  value !== null && value !== undefined && value !== '';
-
 export const unitColumnsWithData = (columns = [], units = []) =>
   columns.filter(
     (column) =>
@@ -140,17 +128,6 @@ export const toCustomerOptions = (items = []) =>
       displayLabel: nameWithCode(customerName, customerCode)
     };
   });
-
-export const toIsoOrNull = (value) => {
-  if (!value) return null;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}T00:00:00.000Z`;
-};
 
 export const buildDisposalPayload = (data, { isSale, isCreditSale }) => {
   const hasCustomer = isCreditSale && Boolean(data.customerId);

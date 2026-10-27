@@ -6,16 +6,12 @@ export const buildBasicInfoFields = ({
   assetGroupOptions,
   selectedAssetType,
   assetGroupLoading,
+  selectedAssetGroupId,
+  assetNameOptions,
+  assetNameLoading,
   handleAssetTypeChange,
   handleAssetGroupChange
 }) => [
-  {
-    label: 'Asset Name',
-    name: 'assetName',
-    type: 'text',
-    placeholder: 'Enter Asset Name',
-    required: true
-  },
   {
     label: 'Asset Type',
     name: 'assetType',
@@ -47,6 +43,20 @@ export const buildBasicInfoFields = ({
     readOnly: !selectedAssetType,
     optionMaxWidth: '100%',
     onChangeHandler: handleAssetGroupChange
+  },
+  {
+    label: 'Asset Name',
+    name: 'assetName',
+    type: 'assetNameSelect',
+    names: assetNameOptions,
+    isLoading: assetNameLoading,
+    placeholder: selectedAssetGroupId
+      ? assetNameLoading
+        ? 'Loading...'
+        : 'Select or type an asset name'
+      : 'Select asset group first',
+    required: true,
+    readOnly: !selectedAssetGroupId
   },
   {
     label: 'Asset Code',
