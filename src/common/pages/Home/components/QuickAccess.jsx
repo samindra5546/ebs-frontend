@@ -1,5 +1,21 @@
 // --- third-party packages ---
 import {
+  closestCenter,
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  rectSortingStrategy,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable
+} from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import {
   FiBarChart2,
   FiEdit2,
   FiFileText,
@@ -9,6 +25,7 @@ import {
   FiSettings,
   FiX
 } from 'react-icons/fi';
+import { MdDragIndicator } from 'react-icons/md';
 import { Link } from 'react-router-dom';
 
 // --- local ---
@@ -40,9 +57,23 @@ const TILE_TINTS = [
 
 const QuickAccessTile = ({ page, index, isSaving, onRemove }) => {
   const Icon = iconForPage(page.label);
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging
+  } = useSortable({ id: page.route, disabled: isSaving });
+
   return (
     <div
-      className={styles.tile}
+      ref={setNodeRef}
+      className={`${styles.tile}${isDragging ? ` ${styles.tileDragging}` : ''}`}
+      // Translate, not Transform: the grid strategy also scales, which would
+      // squash a tile whose text wraps differently from its neighbour's.
+      style={{ transform: CSS.Translate.toString(transform), transition }}
       data-testid={`quick-access-tile-${page.route}`}>
       <Link
         to={`/${page.route}`}
@@ -76,57 +107,108 @@ const QuickAccessTile = ({ page, index, isSaving, onRemove }) => {
         data-testid={`quick-access-remove-${page.route}`}>
         <FiX aria-hidden="true" />
       </button>
+      {/* Drag from this handle only, never the whole tile: the tile is a
+          Link, and dnd-kit stops the click after a drop without preventing
+          its default, so the browser would follow the href. A handle also
+          leaves touch scrolling over the tiles alone. Keyboard: Space picks
+          up, arrows move, Space drops, Escape cancels. */}
+      <button
+        type="button"
+        ref={setActivatorNodeRef}
+        className={styles.tileDrag}
+        {...attributes}
+        {...listeners}
+        aria-label={`Reorder ${page.label}`}
+        title="Drag to reorder"
+        data-testid={`quick-access-drag-${page.route}`}>
+        <MdDragIndicator aria-hidden="true" />
+      </button>
     </div>
   );
 };
 
-const QuickAccess = ({ pages, isLoading, isSaving, onAdd, onRemove }) => (
-  <section
-    aria-labelledby="landing-quick-access-title"
-    data-testid="landing-quick-access">
-    <h2 id="landing-quick-access-title" className={styles.sectionTitle}>
-      Quick access
-    </h2>
-    <p className={styles.sectionHint}>
-      Pin up to {QUICK_ACCESS_LIMIT} pages you use most
-    </p>
+const QuickAccess = ({
+  pages,
+  isLoading,
+  isSaving,
+  onAdd,
+  onRemove,
+  onReorder
+}) => {
+  const sensors = useSensors(
+    // Same threshold as CommonTable's row reorder: a plain click on the
+    // handle does nothing rather than starting a drag.
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates
+    })
+  );
 
-    <div
-      className={`${styles.quickGrid}${isLoading ? ' placeholder-glow' : ''}`}>
-      {isLoading ? (
-        [0, 1, 2].map((key) => (
-          <span
-            key={key}
-            className={`placeholder rounded ${styles.tileSkeleton}`}
-            aria-hidden="true"
-          />
-        ))
-      ) : (
-        <>
-          {pages.map((page, index) => (
-            <QuickAccessTile
-              key={page.route}
-              page={page}
-              index={index}
-              isSaving={isSaving}
-              onRemove={onRemove}
+  const handleDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+    const routes = pages.map((page) => page.route);
+    onReorder(
+      arrayMove(pages, routes.indexOf(active.id), routes.indexOf(over.id))
+    );
+  };
+
+  return (
+    <section
+      aria-labelledby="landing-quick-access-title"
+      data-testid="landing-quick-access">
+      <h2 id="landing-quick-access-title" className={styles.sectionTitle}>
+        Quick access
+      </h2>
+      <p className={styles.sectionHint}>
+        Pin up to {QUICK_ACCESS_LIMIT} pages you use most
+      </p>
+
+      <div
+        className={`${styles.quickGrid}${isLoading ? ' placeholder-glow' : ''}`}>
+        {isLoading ? (
+          [0, 1, 2].map((key) => (
+            <span
+              key={key}
+              className={`placeholder rounded ${styles.tileSkeleton}`}
+              aria-hidden="true"
             />
-          ))}
-          {pages.length < QUICK_ACCESS_LIMIT && (
-            <button
-              type="button"
-              className={styles.addTile}
-              disabled={isSaving}
-              onClick={onAdd}
-              data-testid="quick-access-add">
-              <FiPlus aria-hidden="true" />
-              Add page
-            </button>
-          )}
-        </>
-      )}
-    </div>
-  </section>
-);
+          ))
+        ) : (
+          <>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}>
+              <SortableContext
+                items={pages.map((page) => page.route)}
+                strategy={rectSortingStrategy}>
+                {pages.map((page, index) => (
+                  <QuickAccessTile
+                    key={page.route}
+                    page={page}
+                    index={index}
+                    isSaving={isSaving}
+                    onRemove={onRemove}
+                  />
+                ))}
+              </SortableContext>
+            </DndContext>
+            {pages.length < QUICK_ACCESS_LIMIT && (
+              <button
+                type="button"
+                className={styles.addTile}
+                disabled={isSaving}
+                onClick={onAdd}
+                data-testid="quick-access-add">
+                <FiPlus aria-hidden="true" />
+                Add page
+              </button>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  );
+};
 
 export default QuickAccess;

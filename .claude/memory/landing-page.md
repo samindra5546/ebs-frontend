@@ -51,6 +51,29 @@ the same way.
 - Old `usb.landing.quickAccess.<userId>` localStorage keys are simply ignored
   (never deployed; logout clears storage anyway).
 
+### Drag to reorder (2026-10-28)
+- **Save:** `PUT /api/QuickAccess/QuickAccessReorder`, ONE pin per call, body
+  = the full saved pin (`id, menuId, frontendRoute, displayOrder`) with its new
+  `displayOrder`. Not in dev swagger when built - shape taken from the user.
+- A drop sends a call only for pins whose order changed, **one at a time in
+  the new order**, stops at the first failure, then refetches once. The moved
+  pins swap the order NUMBERS they already held (`toOrderSlots`), so pins
+  hidden on this branch keep theirs.
+- Orders are unique (an add always goes last), except after a reorder that
+  failed midway - per-pin calls are not atomic, so two pins can share a number
+  (verified: `qa-a1 qa-c1`). `toOrderSlots` forces the slots strictly
+  increasing so the next reorder heals it; the display tolerates ties (stable
+  sort). A one-call, whole-list reorder endpoint would remove this case.
+- **Grip handle, not whole-tile drag** (`MdDragIndicator`, under the remove
+  button, `@dnd-kit` like CommonTable's row reorder, PointerSensor distance 4
+  + KeyboardSensor). The tile is a `Link`, and dnd-kit's pointer sensor only
+  `stopPropagation`s the click after a drop - it does not `preventDefault`, so
+  a whole-tile drag would let the browser follow the href. The handle also has
+  `touch-action: none` so touch scrolling over tiles still works.
+- `useSortable({ disabled: isSaving })` - no drag while a save is in flight.
+- `CSS.Translate`, not `CSS.Transform`: rectSortingStrategy also scales.
+- Tile tints follow POSITION (index), so a moved tile changes colour on drop.
+
 ## Recently visited storage (localStorage, no API)
 - Key `usb.landing.recentPages.<userId>` - per user, because people share
   browsers. Limit 5.
@@ -115,3 +138,12 @@ remove body = the saved record, hidden pin untouched on the server, a 400
 toasts the server message and reverts, reload shows server pins, no
 quickAccess localStorage key, Recently visited still from localStorage.
 **Not run against the real backend** (no login in the sandbox).
+
+## Verified (2026-10-28, drag reorder)
+Mock with a hidden pin between visible ones (20/20): mouse drag via handle ->
+new order at once, drag disabled mid-save, drop does not navigate, PUTs
+`[c->1, a->3, b->4]` with full bodies, hidden pin untouched; click on handle
+sends nothing; keyboard Space/Arrow/Space reorders and keeps focus; Escape
+cancels; tile link still navigates; a 400 on the 2nd PUT stops, toasts, shows
+the server's partial state, and the next drag heals the duplicate; handle
+always visible at 390px touch, no x-scroll.

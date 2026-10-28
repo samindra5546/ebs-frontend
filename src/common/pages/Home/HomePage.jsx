@@ -28,7 +28,7 @@ const HomePage = () => {
   const { userData } = useUserContext() ?? {};
   const userId = userData?.id;
   const { pages, getPage, getPageByMenuId, isLoading } = usePageDirectory();
-  const { pins, isSaving, addPin, removePin } = useQuickAccess();
+  const { pins, isSaving, addPin, removePin, reorderPins } = useQuickAccess();
   const [showPicker, setShowPicker] = useState(false);
 
   // Read once: this page is not a menu route, so nothing gets recorded while
@@ -85,6 +85,11 @@ const HomePage = () => {
 
   const unpinPage = useCallback((page) => removePin(page.pin), [removePin]);
 
+  const reorderPages = useCallback(
+    (orderedPages) => reorderPins(orderedPages.map((page) => page.pin)),
+    [reorderPins]
+  );
+
   return (
     <div className={styles.page} data-testid="landing-page">
       <Helmet>
@@ -110,6 +115,7 @@ const HomePage = () => {
         isSaving={isSaving}
         onAdd={() => setShowPicker(true)}
         onRemove={unpinPage}
+        onReorder={reorderPages}
       />
 
       <div className={styles.columns}>

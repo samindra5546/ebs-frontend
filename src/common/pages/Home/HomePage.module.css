@@ -173,9 +173,67 @@
   color: var(--text-main);
 }
 
-/* No hover on touch screens, so the remove button must always show there. */
+/* Under the remove button, in the right-hand column the tile's padding
+   already keeps clear of the text. */
+.tileDrag {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: grab;
+  opacity: 0;
+  /* The pointer sensor needs the gesture; without this a touch drag scrolls
+     the page instead. */
+  touch-action: none;
+  transition: opacity 0.15s ease-in-out;
+}
+
+.tile:hover .tileDrag,
+.tileDrag:focus-visible {
+  opacity: 1;
+}
+
+.tileDrag:hover {
+  background: var(--menu-group-bg);
+  color: var(--text-main);
+}
+
+.tileDrag:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.tileDrag[aria-disabled='true'] {
+  cursor: progress;
+}
+
+/* Lifted above its neighbours while it moves. */
+.tileDragging {
+  z-index: 2;
+}
+
+.tileDragging .tileLink {
+  box-shadow: 0 8px 20px rgba(16, 24, 40, 0.18);
+}
+
+.tileDragging .tileDrag {
+  opacity: 1;
+  cursor: grabbing;
+}
+
+/* No hover on touch screens, so the remove and drag buttons must always show
+   there. */
 @media (hover: none) {
-  .tileRemove {
+  .tileRemove,
+  .tileDrag {
     opacity: 1;
   }
 }
