@@ -73,4 +73,10 @@
     ):not(.modal-fullscreen) {
     max-width: calc(100% - 1rem);
   }
+
+  // On a phone, `100vw - 15rem` left Possible Match about 195px wide on a
+  // 390px screen (2026-10-28) - the same margin as every other dialog here.
+  .modal-dialog.modal-xl.modal-widest {
+    max-width: calc(100% - 1rem);
+  }
 }

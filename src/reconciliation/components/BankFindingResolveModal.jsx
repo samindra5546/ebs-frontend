@@ -201,18 +201,29 @@ const linesHeading = (lines) => {
   return isSeveral ? 'Bank lines' : 'Bank line';
 };
 
-/** A GL-side line: voucher no. and date, amount and side, its narration. */
-const GlLineSummary = ({ line }) => {
+/**
+ * A GL-side line: voucher no. and date, amount and side, its narration.
+ * `copyVoucherNo` puts a copy button beside the voucher no. (user,
+ * 2026-10-28) - for the line a modal is about, not for the tickable rows of a
+ * pick list, where a button would sit inside the clickable row.
+ */
+const GlLineSummary = ({ line, copyVoucherNo = false }) => {
   const gl = (Array.isArray(line?.glLines) ? line.glLines : [])[0] ?? null;
+  const date = dateFormatter(line?.lineDate ?? gl?.transDate);
 
   return (
     <>
       <div className="d-flex justify-content-between gap-2">
-        <span className="fs-12 text-muted">
-          {[gl?.transNo, dateFormatter(line?.lineDate ?? gl?.transDate)]
-            .filter(Boolean)
-            .join(' · ')}
-        </span>
+        {copyVoucherNo && gl?.transNo ? (
+          <span className="fs-12 text-muted d-inline-flex flex-wrap align-items-center gap-1">
+            <CreatedVoucherNo voucherNo={gl.transNo} showLabel={false} />
+            {date && <span>· {date}</span>}
+          </span>
+        ) : (
+          <span className="fs-12 text-muted">
+            {[gl?.transNo, date].filter(Boolean).join(' · ')}
+          </span>
+        )}
         <span className="fw-semibold text-nowrap">
           {amountFormatter(line?.amount)}
           <span className="text-muted fw-normal ms-1">
@@ -249,8 +260,9 @@ const voucherLineDetail = (line) =>
         .join(' · ');
 
 /** One bank line: row, date, amount and side, then its description. */
-export const LineSummary = ({ line }) => {
-  if (isGlOnlyLine(line)) return <GlLineSummary line={line} />;
+export const LineSummary = ({ line, copyVoucherNo = false }) => {
+  if (isGlOnlyLine(line))
+    return <GlLineSummary line={line} copyVoucherNo={copyVoucherNo} />;
 
   const side = lineSide(line);
 

@@ -433,6 +433,68 @@ new voucher's number:
   partly refused attempt (see [Voucher numbers](#voucher-numbers)).
 - A refusal without per-line entries shows the plain message.
 
+### Possible Matches count opens the voucher entry (both findings tabs)
+
+User, 2026-10-28: on Findings - Bank Side and Findings - GL Side, the
+**Possible Matches** count is a button when it is above 0
+(`data-testid="bank-possible-match-count"`). It opens **Possible Match**
+(`components/BankPossibleMatchModal.jsx`).
+
+- **Its purpose** (user): show the person reconciling the actual voucher entry
+  in Accounting. For information only; matching stays on the row's Possible
+  Match action.
+- **No request:** read from the line's own `possibleMatchDetail`:
+  `{ reason, voucherNo, voucherDate, voucherAmount, legCount, legs: [{ runLineId,
+amount, accountCode, particular, bankDate, bankDescription }] }`.
+  `particular` is the voucher row's **Account Name**: it matches that column
+  of Voucher Details, and it is labelled so.
+- **The window:** Reason, Voucher No. (with copy), Voucher Date, Voucher
+  Amount and Legs. Then the legs: Account No., Account Name, the statement
+  line each pairs with (Bank Date, Bank Description), Amount, and a Total, as
+  Voucher Details has one.
+  - `voucherSplit` reads "Voucher split", with a note. Any other reason is
+    shown by splitting its camelCase.
+  - A leg whose `runLineId` is this line is tinted and badged "This line".
+  - "Showing N of the voucher's M legs" when `legs` is shorter than
+    `legCount`.
+  - A count with no `possibleMatchDetail` opens a short note instead.
+- **The matching modal's left column** (`BankManualMatchModal`,
+  `data-testid="bank-match-breakdown"`) shows a "Voucher entry" block under
+  the line's summary, only when the line has a `possibleMatchDetail`.
+  - It is trimmed to what that modal does not already show (user, same day):
+    one row per leg with **account no., account name and amount**.
+  - Dropped as repeated: the per-leg statement line and date (the Suggested
+    list on the right), the total (the GL entry amount and the GL total), and
+    the explanatory sentence.
+  - GL-side line: no voucher header, because the GL entry box above is that
+    voucher's bank leg. The box plus these rows make up the whole voucher.
+  - Bank-side line: the voucher is shown nowhere else, so its header (number
+    with copy, date, amount) stays, with the "This line" mark and the
+    "N of M legs" note.
+- **Backend ask:** on a bank-side line, `legs` came back with that line's own
+  leg only (1 of 3 on the sample). To show the whole voucher entry there too,
+  every leg of the voucher is needed.
+- One component draws both: `components/PossibleMatchBreakdown.jsx`
+  (`variant="table"` / `"compact"`).
+- **Also in the matching modal** (user, same day):
+  - The **Picked (N)** list under the totals is commented out, with the
+    `picked` array and the `MdClose` import. The ticked rows on the right and
+    the totals already show what is picked, and the Match button still counts
+    it ("Match (3)").
+  - The **GL entry box's voucher no. has a copy button**
+    (`LineSummary … copyVoucherNo`), so it can be looked up in Accounting.
+    It is only on the box the modal is about, not inside the tickable rows on
+    the right, where a button would sit inside the clickable row.
+- **`CreatedVoucherNo`'s copy button is now a plain button** with the shared
+  `IconButton.module.css` class, not `btn btn-link`. The app forces `.btn` to
+  2.5rem, which made it 33px tall and stretched every line it sat in, the
+  Match / Mismatched "↳" rows included. It now measures 12px; the icon and the
+  "Copied" toast are unchanged.
+- **Phone width of the matching modal, fixed at the same time:**
+  `.modal-widest` was `calc(100vw - 15rem)`, i.e. about 195px on a 390px
+  screen. Below 42.5rem it is now `calc(100% - 1rem)`, like every other dialog
+  (`_odoo-modal.scss`).
+
 ### Possible Match with the other side (both findings tabs)
 
 Built 2026-10-12; three tabs and carried items 2026-10-14.

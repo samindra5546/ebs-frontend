@@ -1,9 +1,13 @@
 // --- other modules ---
 import copyToClipboard from '@accounting/utilities/AccCopyToClipBoard';
 
+// --- local ---
+import styles from './IconButton.module.css';
+
 /**
- * The surrounding text colour: `btn-link`'s own is `--primary`, a light grey
- * since the 2026-07 rebrand - near-invisible on a white modal.
+ * The surrounding text colour, so the icon reads like the number beside it
+ * (`btn-link`'s own was `--primary`, a light grey since the 2026-07 rebrand -
+ * near-invisible on a white modal).
  */
 const COPY_BUTTON_STYLE = { color: 'inherit', lineHeight: 1 };
 
@@ -26,9 +30,12 @@ const CreatedVoucherNo = ({ voucherNo, className = '', showLabel = true }) => {
       <span className="fw-semibold" data-testid="bank-created-voucher-no">
         {voucherNo}
       </span>
+      {/* A plain button with the shared icon-button class, not `.btn btn-link`:
+          the app forces `.btn` to 2.5rem tall, which made this 33px and
+          stretched every line it sat in (2026-10-28). */}
       <button
         type="button"
-        className="btn btn-link p-0"
+        className={styles.iconButton}
         style={COPY_BUTTON_STYLE}
         title="Copy"
         aria-label={`Copy voucher number ${voucherNo}`}

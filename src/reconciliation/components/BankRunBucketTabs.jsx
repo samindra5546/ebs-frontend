@@ -20,6 +20,7 @@ import {
   useFindingSelection
 } from '@reconciliation/components/BankFindingSelection';
 import BankManualMatchModal from '@reconciliation/components/BankManualMatchModal';
+import BankPossibleMatchModal from '@reconciliation/components/BankPossibleMatchModal';
 import BankReconSummaryList from '@reconciliation/components/BankReconSummaryList';
 import BankRunLogModal from '@reconciliation/components/BankRunLogModal';
 import BankRunPairedLines from '@reconciliation/components/BankRunPairedLines';
@@ -53,6 +54,9 @@ import {
 } from '@accounting/utilities/acc_dateFormatter';
 import amountFormatter from '@accounting/utils/other-text';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+// --- local ---
+import iconStyles from './IconButton.module.css';
 
 const DEFAULT_PAGE = 1;
 
@@ -309,7 +313,12 @@ const SELECTION_HINTS = {
 /**
  * How many lines the backend suggests this one could match
  * (`possibleMatchLineIds`, 2026-10-12) - green when there are some, the same
- * green as the row's Possible Match button. Module-level, like VoucherNoCell.
+ * green as the row's Possible Match button.
+ *
+ * A button since 2026-10-28 (user): it opens BankPossibleMatchModal with the
+ * line's `possibleMatchDetail`. A plain <button> with the shared icon-button
+ * class for its focus ring - not a `.btn`, whose forced height would stretch
+ * the row (see IconButton.module.css).
  */
 const POSSIBLE_MATCH_PILL_STYLE = {
   display: 'inline-block',
@@ -323,15 +332,19 @@ const POSSIBLE_MATCH_PILL_STYLE = {
   color: 'var(--text-main)'
 };
 
-const PossibleMatchCountCell = ({ getValue }) => {
-  const count = getValue();
+const PossibleMatchCount = ({ count, onOpen }) => {
   if (!count) return <span className="text-muted">0</span>;
   return (
-    <span
-      style={POSSIBLE_MATCH_PILL_STYLE}
+    <button
+      type="button"
+      className={iconStyles.iconButton}
+      style={{ ...POSSIBLE_MATCH_PILL_STYLE, cursor: 'pointer' }}
+      title="Show the possible match"
+      aria-label={`Show the possible match (${count})`}
+      onClick={onOpen}
       data-testid="bank-possible-match-count">
       {count}
-    </span>
+    </button>
   );
 };
 
@@ -668,6 +681,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
   /** The line whose activity log is open (user, 2026-10-15). */
   const [logLine, setLogLine] = useState(null);
 
+  /** The line whose possible-match detail is open (user, 2026-10-28). */
+  const [matchDetailLine, setMatchDetailLine] = useState(null);
+
   /** A resolve makes the whole run stale - see useRefreshRun. */
   const refreshRun = useRefreshRun(runId, run?.bankAccountId);
 
@@ -919,7 +935,12 @@ const BankRunBucketTabs = ({ runId, run }) => {
         // Findings tabs only (see DEFAULT_EXCLUDED_COLUMNS).
         header: 'Possible Matches',
         accessorKey: 'possibleMatchCount',
-        cell: PossibleMatchCountCell,
+        cell: ({ row, getValue }) => (
+          <PossibleMatchCount
+            count={getValue()}
+            onOpen={() => setMatchDetailLine(row.original)}
+          />
+        ),
         size: 130,
         meta: { align: 'center' },
         enableColumnFilter: false
@@ -1108,6 +1129,13 @@ const BankRunBucketTabs = ({ runId, run }) => {
           </FindingSelectionProvider>
         )}
       </div>
+
+      {matchDetailLine && (
+        <BankPossibleMatchModal
+          line={matchDetailLine}
+          onClose={() => setMatchDetailLine(null)}
+        />
+      )}
 
       {logLine && (
         <BankRunLogModal

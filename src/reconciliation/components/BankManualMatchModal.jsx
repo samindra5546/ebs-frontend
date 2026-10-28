@@ -2,7 +2,10 @@
 import { useMemo, useState } from 'react';
 import { Button, Nav } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { MdClose, MdSearch } from 'react-icons/md';
+// MdClose went with the Picked list's remove buttons, commented out
+// 2026-10-28 (user).
+// import { MdClose, MdSearch } from 'react-icons/md';
+import { MdSearch } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
@@ -17,6 +20,7 @@ import {
   RuleNote,
   SUGGESTION_RULE
 } from '@reconciliation/components/BucketRuleNote';
+import PossibleMatchBreakdown from '@reconciliation/components/PossibleMatchBreakdown';
 import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
 import useBankLineEnums from '@reconciliation/hooks/use-bank-line-enums.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
@@ -615,21 +619,25 @@ const BankManualMatchModal = ({
     }
   ];
 
-  /** Everything picked, across tabs and pages - with a way to undo each. */
-  const picked = [
-    ...[...linePicks.values()].map((item) => ({
-      key: `line-${item.id}`,
-      name: lineName(item),
-      amount: item?.amount,
-      remove: () => pickLine(item, false)
-    })),
-    ...[...carriedPicks.values()].map((item) => ({
-      key: `carried-${item.id}`,
-      name: `Carried ${item?.normalizedReference || ''}`.trim(),
-      amount: item?.amount,
-      remove: () => pickCarried(item, false)
-    }))
-  ];
+  /*
+   * Everything picked, across tabs and pages - with a way to undo each. Only
+   * the Picked list below used it; commented out with it 2026-10-28 (user).
+   *
+   * const picked = [
+   *   ...[...linePicks.values()].map((item) => ({
+   *     key: `line-${item.id}`,
+   *     name: lineName(item),
+   *     amount: item?.amount,
+   *     remove: () => pickLine(item, false)
+   *   })),
+   *   ...[...carriedPicks.values()].map((item) => ({
+   *     key: `carried-${item.id}`,
+   *     name: `Carried ${item?.normalizedReference || ''}`.trim(),
+   *     amount: item?.amount,
+   *     remove: () => pickCarried(item, false)
+   *   }))
+   * ];
+   */
 
   return (
     <CommonModal
@@ -651,8 +659,23 @@ const BankManualMatchModal = ({
           <div className="col-12 col-lg-4 col-xxl-3">
             <div className="fs-12 fw-semibold mb-1">{sourceLabel}</div>
             <div className="rounded p-2" style={RESOLVE_PANEL_STYLE}>
-              <LineSummary line={line} />
+              {/* The voucher no. can be copied, to look it up in Accounting
+                  (user, 2026-10-28). */}
+              <LineSummary line={line} copyVoucherNo />
             </div>
+
+            {/* What the backend matched this line against, broken down by
+                leg - for information, the same as the Possible Matches count
+                opens (user, 2026-10-28). Only when the line carries a
+                `possibleMatchDetail`. */}
+            {line?.possibleMatchDetail && (
+              <div
+                className="rounded p-2 mt-2"
+                style={RESOLVE_PANEL_STYLE}
+                data-testid="bank-match-breakdown">
+                <PossibleMatchBreakdown line={line} variant="compact" />
+              </div>
+            )}
 
             <div
               className="rounded p-2 mt-2 fs-12"
@@ -698,6 +721,10 @@ const BankManualMatchModal = ({
               picked in one tab shows as picked in the others.
             </p>
 
+            {/* The Picked list - commented out 2026-10-28 (user): not needed;
+                the ticked lines on the right show what is picked, and the
+                totals above add them up. Restore `picked` (above) and the
+                MdClose import with it.
             {picked.length > 0 && (
               <div data-testid="bank-match-picked">
                 <div className="fs-12 fw-semibold mb-1">
@@ -726,7 +753,7 @@ const BankManualMatchModal = ({
                   </div>
                 ))}
               </div>
-            )}
+            )} */}
           </div>
 
           <div className="col-12 col-lg-8 col-xxl-9">
