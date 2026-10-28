@@ -550,7 +550,10 @@ const BankRunSummaryCard = ({
           ))}
           <Fact label="Bank Code">{run?.bankCode}</Fact>
           <Fact label="Bank Account No.">{run?.bankAccountNo}</Fact>
-          <Fact label="GL Account No.">{run?.chartOfAccountNo}</Fact>
+          {/* The GL code (user, 2026-10-28), as on Previous Bank Runs - it
+              showed the chart of account no. until then:
+          <Fact label="GL Account No.">{run?.chartOfAccountNo}</Fact> */}
+          <Fact label="GL Account No.">{run?.glCode}</Fact>
           <Fact label="Statement Opening Balance">
             {renderAmount(run?.statementOpeningBalance)}
           </Fact>

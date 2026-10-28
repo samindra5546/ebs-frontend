@@ -11,8 +11,9 @@ import useGET from '@reconciliation/hooks/use-get.hook';
 import { isRunDraft } from '@reconciliation/Utils/bankReconLines';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
 import {
-  isCancelBlocked,
-  noteStyle
+  isCancelBlocked
+  // noteStyle - only the Delete help note below used it, and that note is
+  // commented out (user); commented out with it 2026-10-28.
 } from '@reconciliation/Utils/cancelBlocked';
 import {
   datePickerFieldNames,
@@ -234,7 +235,10 @@ const BankRunHistory = () => {
       // },
       {
         header: 'GL Account No.',
-        accessorKey: 'chartOfAccountNo',
+        // The GL code (user, 2026-10-28) - it showed the chart of account no.
+        // until then:
+        // accessorKey: 'chartOfAccountNo',
+        accessorKey: 'glCode',
         filterFn: 'customFilter'
       },
       {

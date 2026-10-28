@@ -912,6 +912,12 @@ with a dated note at the spot, so it can be brought back by uncommenting.
 
 ### Previous Bank Runs (`/bank-run-history`)
 
+- **GL Account No. column** (2026-10-28, user): shows the run's `glCode` (e.g.
+  `11102001`), no longer `chartOfAccountNo` (e.g. `100111020000011`). The old
+  accessor is commented out beside it. The run record also carries
+  `bankGlName`, which is not shown.
+- The run card's **Run Details** shows `glCode` as its GL Account No. too
+  (same day), in `BankRunSummaryCard.jsx`.
 - **Delete** (2026-10-12) is the red row action after View. It is the run
   card's **Cancel Run** under another name (user): the same
   `POST BankReconciliationRun/Cancel` with exactly `{ runId, reason }`.
