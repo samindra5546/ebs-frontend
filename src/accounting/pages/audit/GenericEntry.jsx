@@ -1,32 +1,37 @@
+// --- third-party packages ---
 import React, { useEffect, useMemo, useState } from 'react';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { Button, Col, Row } from 'react-bootstrap';
-import CommonInputFields from '../../components/common/CommonInputFields';
-// import CommonTable from '../../components/common/CommonTable';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { API } from '../../api/endpoints';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import SortingCommonTable from '../../components/common/SortingCommonTable';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 import {
   MdClose,
   MdDelete,
   MdModeEditOutline,
   MdContentCopy
 } from 'react-icons/md';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import useDelete from '../../hooks/use-delete';
-import { notifySuccess } from '@accounting/utils/customToast';
 import Swal from 'sweetalert2';
-import CommonModal from '../../components/common/CommonModal';
-import styles from '../../pages/chequeManagement/common.module.css';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
+import * as yup from 'yup';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+// import CommonTable from '@accounting/components/common/CommonTable';
+import SortingCommonTable from '@accounting/components/common/SortingCommonTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
 const GenericEntry = () => {
   const { hasViewPermission } = useAccessPermission();

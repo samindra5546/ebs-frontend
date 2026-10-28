@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, {
   useState,
   useRef,
@@ -6,25 +7,24 @@ import React, {
   useEffect
 } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
 import * as yup from 'yup';
 
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import { MdDelete, MdModeEditOutline, MdAdd, MdClose } from 'react-icons/md';
-import { Button } from 'react-bootstrap';
-import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
+// --- @accounting module ---
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useDelete from '@accounting/hooks/use-delete';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
-import useDelete from '../../../hooks/use-delete';
-import { useForm } from 'react-hook-form';
-import usePut from '../../../hooks/use-put.hook';
-import usePost from '../../../hooks/use-post.hook';
 
-import {
-  UpdateOperationForm,
-  UpdateVoucherTypeForm,
-  UpdateVoucherTypeParticularForm,
-  UpdateCOAParticularForm
-} from './UpdateFormComponents';
+// --- other modules ---
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
+// --- local ---
 import {
   ServicesColumn,
   OperationsColumn,
@@ -47,8 +47,12 @@ import {
   voucherTypeParticularCreateEndpoint,
   COA_ParticularCreateEndpoint
 } from './IntegratedDataConfig';
-import useAccessPermission from '../../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
+import {
+  UpdateOperationForm,
+  UpdateVoucherTypeForm,
+  UpdateVoucherTypeParticularForm,
+  UpdateCOAParticularForm
+} from './UpdateFormComponents';
 
 const getRandomId = () => {
   return Math.random().toString(36).substr(2, 9);

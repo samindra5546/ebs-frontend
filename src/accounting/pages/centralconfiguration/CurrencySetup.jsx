@@ -16,17 +16,17 @@ import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import renderUnicode from '@accounting/utilities/unicodeRenderer';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
 import CurrencyList from '@accounting/utils/CurrencyList.json';
 import { notifySuccess } from '@accounting/utils/customToast';
-import renderUnicode from '@accounting/utilities/unicodeRenderer';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { useUserContext } from '@/context/UserProvider';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const {
   CONFIG_TITLE_TXT,

@@ -1,30 +1,33 @@
+// --- third-party packages ---
 import React from 'react';
-import PreviewInvoiceAttachments from '../../components/invoice/PreviewInvoiceAttachments';
-import { groupAttachmentsByRow } from '../../components/invoice/normalizeAttachment';
-import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
-import useGET from '../../hooks/use-get.hook';
-import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { API } from '../../api/endpoints';
-import NoData from '../../components/common/NoData';
-
 import { Button, Col, Row } from 'react-bootstrap';
-import { checkForConfirmation } from '../../utils/other-text';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import usePost from '../../hooks/use-post.hook';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import errorMessageHandler from '../../hooks/errorMessageHandler';
-import { getSCEIndicator } from '../../utils/constants';
-import { getActiveBranch } from '../../../utilities/localStorage';
-import useCompanyDimensions from '../../components/DynamicDimensions/useCompanyDimensions';
-import { buildDimensionNamesOrdered } from '../../components/GLmodule/Helpers365/initialConfiguration';
 
-import '../../components/GLmodule/Helpers365/__common_styles_365.css';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import NoData from '@accounting/components/common/NoData';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import InvoiceCommonDetails from '@accounting/components/invoice/InvoiceCommonDetails';
+import { groupAttachmentsByRow } from '@accounting/components/invoice/normalizeAttachment';
+import PreviewInvoiceAttachments from '@accounting/components/invoice/PreviewInvoiceAttachments';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { getSCEIndicator } from '@accounting/utils/constants';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+
+// --- other modules ---
+import { getActiveBranch } from '@/utilities/localStorage';
+import '@accounting/components/GLmodule/Helpers365/__common_styles_365.css';
 
 const BatchWiseTransactionDetails = () => {
   const { pathname, state } = useLocation();

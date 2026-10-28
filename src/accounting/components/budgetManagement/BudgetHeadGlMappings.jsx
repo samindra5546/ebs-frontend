@@ -15,11 +15,11 @@ import usePostQuery from '@accounting/hooks/use-post-query.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const {
   BUDGET_HEAD_GL_MAPPING_LIST,

@@ -1,38 +1,42 @@
+// --- third-party packages ---
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
-import * as yup from 'yup';
-import { useForm } from 'react-hook-form';
-import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Col, Form, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { BsEye } from 'react-icons/bs';
 import {
   MdDelete
   //  MdLocalPostOffice
 } from 'react-icons/md';
-import { BsEye } from 'react-icons/bs';
+import { useNavigate, useLocation } from 'react-router-dom';
+import * as yup from 'yup';
 
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import { FORM_TEXTS } from '@accounting/utils/formText';
-import amountFormatter, { checkForConfirmation } from '@accounting/utils/other-text';
-
-import { useUserContext } from '@/context/UserProvider';
-import { getLastWeekDate } from '@/utilities/dateFormatter';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import amountFormatter, {
+  checkForConfirmation
+} from '@accounting/utils/other-text';
 // import useLoadingToast from '@accounting/utils/useLoadingToast';
 
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { useUserContext } from '@/context/UserProvider';
+import { getLastWeekDate } from '@/utilities/dateFormatter';
 import '@accounting/components/GLmodule/Helpers365/__common_styles_365.css';
 
 const Voucher365List = () => {
