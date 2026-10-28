@@ -46,7 +46,7 @@ const OPTIONAL_COLUMNS = [
  * names.
  *
  * Row actions: View, which opens the format in a modal fetched by id
- * (`BankStatementFormat/{id}`), and Edit. "New" and Edit both open
+ * (`BankStatementFormat/Get/{id}`), and Edit. "New" and Edit both open
  * BankStatementFormatForm (`/create`, `/:id/edit`), which previews a sample
  * file before it saves.
  */

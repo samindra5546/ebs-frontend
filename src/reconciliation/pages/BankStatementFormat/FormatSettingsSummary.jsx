@@ -5,7 +5,7 @@ import FormatStatusBadge from './FormatStatusBadge';
  * A format's settings, grouped the way the format is used when a statement
  * is read: which bank, where in the file the data sits, the CSV-only
  * options, which header each field comes from, and how values are parsed.
- * Keys are `BankStatementFormat/{id}`'s own field names - the Save DTO's,
+ * Keys are `BankStatementFormat/Get/{id}`'s own field names - the Save DTO's,
  * so the create / edit form's values render here too.
  *
  * `kind` picks the renderer (renderValue); absent = the value as text.

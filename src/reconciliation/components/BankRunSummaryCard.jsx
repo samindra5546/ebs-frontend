@@ -253,7 +253,7 @@ const Fact = ({ label, children }) => (
 );
 
 /**
- * One bank reconciliation run - the `BankReconciliationRun/{runId}` record.
+ * One bank reconciliation run - the `BankReconciliationRun/Get/{runId}` record.
  *
  * Shared by Bank Run Details (a stored run opened from history) and Bank
  * Reconciliation (the run just started from an upload), the same split OTA

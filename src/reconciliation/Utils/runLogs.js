@@ -6,7 +6,7 @@ import {
 import amountFormatter from '@accounting/utils/other-text';
 
 /**
- * Reading `GET BankReconciliationRun/{runId}/Logs[?runLineId=]` (user,
+ * Reading `GET BankReconciliationRun/Logs/{runId}[?runLineId=]` (user,
  * 2026-10-15) - a run's activity log, or one line's. Both answer the same
  * entry shape (sample from the user, 2026-10-15):
  *

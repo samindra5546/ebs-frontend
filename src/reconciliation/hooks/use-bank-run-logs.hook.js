@@ -16,12 +16,12 @@ const LOG_QUERY_OPTIONS = { cacheTime: 0, refetchOnMount: 'always' };
 
 /**
  * A run's activity log - or, with `runLineId`, one line's (user, 2026-10-15):
- * `GET BankReconciliationRun/{runId}/Logs[?runLineId=]`. Read-only, so it is
+ * `GET BankReconciliationRun/Logs/{runId}[?runLineId=]`. Read-only, so it is
  * offered in every run status. Entries come back normalised (Utils/runLogs.js).
  */
 const useBankRunLogs = ({ runId, runLineId, enabled = true }) => {
   const url = runId
-    ? `${API.BANK_RECON_RUN_GET}/${runId}/Logs${runLineId ? `?runLineId=${runLineId}` : ''}`
+    ? `${API.BANK_RECON_RUN_LOGS}/${runId}${runLineId ? `?runLineId=${runLineId}` : ''}`
     : null;
 
   const { data, isFetching, isError, error, refetch } = useGET(

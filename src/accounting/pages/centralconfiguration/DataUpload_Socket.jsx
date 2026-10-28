@@ -80,8 +80,15 @@ export default function DataUpload() {
   // off until the user picks a different file or Excel type.
   const [isMappingSaved, setIsMappingSaved] = useState(false);
 
+  // A different file or Excel type invalidates the matched table on screen (it
+  // describes the previous file), so it is dropped until Match Column is run again.
   useEffect(() => {
     setIsMappingSaved(false);
+    setColumnHeaderData(null);
+    // The previous run's error log belongs to the old file.
+    setShowErrTable(false);
+    // So does its failure message (e.g. "Data upload failed due to validation errors.").
+    setFileError(null);
   }, [selectedFiles, selectedExcelTypeId]);
 
   const handleMappingSaved = () => {
@@ -295,6 +302,8 @@ export default function DataUpload() {
     // (and its error-log page) so this one is judged on its own frames.
     resetProgress();
     setPage(1);
+    // The error log is hidden on a file change; this run may produce its own.
+    setShowErrTable(true);
 
     fileUploadMutation(formData);
 

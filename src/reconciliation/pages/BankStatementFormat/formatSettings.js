@@ -276,7 +276,7 @@ export const toPreviewParams = (values) => {
   );
 };
 
-/** A saved format (`BankStatementFormat/{id}`) as form values. */
+/** A saved format (`BankStatementFormat/Get/{id}`) as form values. */
 export const toFormValues = (format) => {
   const values = { ...FORMAT_DEFAULT_VALUES };
   Object.keys(FORMAT_DEFAULT_VALUES).forEach((key) => {
