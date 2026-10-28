@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { MdSearch } from 'react-icons/md';
 
 // --- other modules ---
@@ -16,6 +16,10 @@ const matches = (page, query) =>
 // unmounts its body while hidden.
 const PickerBody = ({ pages, pinnedRoutes, onPick }) => {
   const [query, setQuery] = useState('');
+  // -1 = nothing highlighted (fresh query, no arrow press yet).
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const optionRefs = useRef([]);
+  const listId = useId();
 
   const candidates = useMemo(() => {
     const pinned = new Set(pinnedRoutes);
@@ -25,12 +29,37 @@ const PickerBody = ({ pages, pinnedRoutes, onPick }) => {
     );
   }, [pages, pinnedRoutes, query]);
 
-  // Enter picks the result once the search has narrowed to exactly one - the
-  // same rule as the navbar's menu search.
+  useEffect(() => {
+    optionRefs.current[highlightedIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [highlightedIndex]);
+
+  // Same keys as the navbar's menu search (OdooMenuSearch.jsx): ArrowDown /
+  // ArrowUp move a wrapping highlight, Enter picks the highlighted page, or
+  // the only one left when nothing is highlighted yet.
   const handleKeyDown = (event) => {
-    if (event.key === 'Enter' && candidates.length === 1) {
+    if (!candidates.length) return;
+
+    if (event.key === 'ArrowDown') {
       event.preventDefault();
-      onPick(candidates[0].route);
+      setHighlightedIndex((prev) =>
+        prev >= candidates.length - 1 ? 0 : prev + 1
+      );
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setHighlightedIndex((prev) =>
+        prev <= 0 ? candidates.length - 1 : prev - 1
+      );
+    } else if (event.key === 'Enter') {
+      const target =
+        highlightedIndex >= 0
+          ? candidates[highlightedIndex]
+          : candidates.length === 1
+            ? candidates[0]
+            : null;
+      if (target) {
+        event.preventDefault();
+        onPick(target.route);
+      }
     }
   };
 
@@ -47,21 +76,46 @@ const PickerBody = ({ pages, pinnedRoutes, onPick }) => {
           className="form-control"
           autoFocus
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            // Reset in the same update: a new list could leave the old index
+            // past its end or on a different page.
+            setHighlightedIndex(-1);
+          }}
           onKeyDown={handleKeyDown}
           placeholder="Search pages"
           aria-label="Search pages"
+          role="combobox"
+          aria-expanded={candidates.length > 0}
+          aria-controls={listId}
+          aria-activedescendant={
+            highlightedIndex >= 0
+              ? `${listId}-option-${highlightedIndex}`
+              : undefined
+          }
           data-testid="quick-access-picker-search"
         />
       </div>
 
       {candidates.length ? (
-        <ul className={styles.pickerList}>
-          {candidates.map((page) => (
-            <li key={page.route}>
+        <ul className={styles.pickerList} id={listId} role="listbox">
+          {candidates.map((page, index) => (
+            <li key={page.route} role="none">
               <button
                 type="button"
-                className={styles.pickerOption}
+                ref={(el) => (optionRefs.current[index] = el)}
+                id={`${listId}-option-${index}`}
+                role="option"
+                aria-selected={index === highlightedIndex}
+                className={`${styles.pickerOption}${
+                  index === highlightedIndex
+                    ? ` ${styles.pickerOptionActive}`
+                    : ''
+                }`}
+                // mousemove, not mouseenter: an arrow key scrolls the list
+                // under a resting cursor, and the mouseenter that causes
+                // would pull the highlight back to wherever the cursor is.
+                onMouseMove={() => setHighlightedIndex(index)}
                 onClick={() => onPick(page.route)}
                 data-testid={`quick-access-option-${page.route}`}>
                 <span>{page.label}</span>

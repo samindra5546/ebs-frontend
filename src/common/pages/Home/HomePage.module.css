@@ -343,6 +343,18 @@
   background: var(--menu-group-bg);
 }
 
+/* Arrow-key highlight (hover sets it too). Two classes so it ties :hover on
+   specificity and wins on order - the navbar menu search's highlight. */
+.pickerOption.pickerOptionActive {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.pickerOptionActive .pickerModule {
+  color: inherit;
+  opacity: 0.8;
+}
+
 .pickerModule {
   flex-shrink: 0;
   max-width: 45%;

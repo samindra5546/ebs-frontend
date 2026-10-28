@@ -56,6 +56,18 @@ Right-hand label in Recently visited: root menu name, else the module name
 query, which the shell keeps mounted. Verified: one module request per full
 page load, landing page or not.
 
+## Picker keyboard (2026-10-28)
+Same keys as the navbar menu search: ArrowDown/ArrowUp move a wrapping
+highlight (focus stays in the search box, `aria-activedescendant`), Enter picks
+the highlighted page or the only match, Escape closes. Hover uses
+**`onMouseMove`, not `onMouseEnter`**: an arrow key scrolls the list under a
+resting cursor, and Chrome fires `mouseenter` on whatever option slides under
+it, dragging the highlight back (measured: 6 -> 4 instead of 7). The highlight
+resets inside the search `onChange`, not in an effect, so it is never one
+frame stale. `OdooMenuSearch.jsx` had the same hijack once its results
+scrolled; switched to `onMouseMove` the same day (verified: 40 ArrowDowns over
+31 scrolling results with a resting cursor, every step +1 with wrap).
+
 ## Need help
 Static placeholder, deliberately plain text (no links/buttons) until there is
 somewhere to send people.

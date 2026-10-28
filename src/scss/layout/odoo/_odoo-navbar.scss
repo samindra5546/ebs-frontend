@@ -906,7 +906,7 @@
   }
 
   // Keyboard (ArrowUp/ArrowDown) highlight — mouse hover sets the same
-  // highlightedIndex (OdooMenuSearch.jsx's onMouseEnter), so this must also
+  // highlightedIndex (OdooMenuSearch.jsx's onMouseMove), so this must also
   // win over :hover, not just apply alongside it. `&--active` alone compiles
   // to a single-class selector (0,1,0) — lower specificity than `:hover`
   // (0,2,0) above — so hovering an already-keyboard-highlighted result showed

@@ -176,7 +176,10 @@ const OdooMenuSearch = ({ show, onClose }) => {
                       ? ' odoo-menu-search-result--active'
                       : ''
                   }`}
-                  onMouseEnter={() => setHighlightedIndex(index)}
+                  // mousemove, not mouseenter: an arrow key scrolls the
+                  // results under a resting cursor, and the mouseenter that
+                  // causes would pull the highlight back to the cursor.
+                  onMouseMove={() => setHighlightedIndex(index)}
                   onClick={() => goToMenu(menu)}>
                   {menuLabel(menu)}
                 </button>
