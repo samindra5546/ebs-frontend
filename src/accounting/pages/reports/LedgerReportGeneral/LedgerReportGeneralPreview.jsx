@@ -429,7 +429,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       },
       {
         header: 'Reference Number',
-        accessorKey: 'referenceCode',
+        id: 'referenceCode',
+        accessorKey: 'referenceNumber',
         enableSorting: false,
         filterFn: 'customFilter'
       },
@@ -540,7 +541,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     reconGlName: (item) => item?.reconGlName,
     accName: (item) => item?.accName,
     docTypeName: (item) => item?.docTypeName,
-    referenceCode: (item) => item?.referenceCode,
+    referenceCode: (item) => item?.referenceNumber,
     drAmount: (item) => item?.drAmount,
     crAmount: (item) => item?.crAmount,
     currentBal: (item) => {
@@ -611,7 +612,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           reconGlName: obj.reconGlName || '',
           accName: obj.accName || '',
           docTypeName: obj.docTypeName || '',
-          referenceCode: obj.referenceCode || '',
+          referenceCode: obj.referenceNumber || '',
           drAmount: dr,
           crAmount: cr,
           currentBal: currentAmt,
@@ -845,7 +846,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         { text: item.reconGlName || '', alignment: 'left' },
         { text: item.accName || '', alignment: 'left' },
         { text: item.docTypeName || '', alignment: 'center' },
-        { text: item.referenceCode || '', alignment: 'center' },
+        { text: item.referenceNumber || '', alignment: 'center' },
         {
           text: item.drAmount ? amountFormatter(Number(item.drAmount)) : '0.00',
           alignment: 'right'
