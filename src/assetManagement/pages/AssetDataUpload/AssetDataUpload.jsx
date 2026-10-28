@@ -41,7 +41,7 @@ import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
 // --- local ---
-import ColumnMapping from './components/ColumnMapping';
+import AssetColumnMapping from './components/AssetColumnMapping';
 
 const { MOTHER_MENU, ACTIVE_MENU } = BREADCRUMB_TEXT.assetDataUpload;
 
@@ -57,7 +57,7 @@ export default function AssetDataUpload() {
     mode: 'onChange',
     resolver: yupResolver(
       yup.object().shape({
-        excelTypeId: yup.number().required('Excel File Id required.'),
+        excelTypeId: yup.number().required('Excel Type is required.'),
         files: yup.mixed().required('File is required.')
       })
     ),
@@ -77,6 +77,8 @@ export default function AssetDataUpload() {
   useEffect(() => {
     setIsMappingSaved(false);
     setColumnHeaderData(null);
+    setShowErrTable(false);
+    setFileError(null);
   }, [selectedFiles, selectedExcelTypeId]);
 
   useEffect(() => {
@@ -224,6 +226,7 @@ export default function AssetDataUpload() {
 
     resetProgress();
     setPage(1);
+    setShowErrTable(true);
 
     fileUploadMutation(formData);
   };
@@ -471,7 +474,7 @@ export default function AssetDataUpload() {
             </div>
 
             {columnHeaderData && (
-              <ColumnMapping
+              <AssetColumnMapping
                 key={columnHeaderKey}
                 fileTypeId={selectedExcelTypeId}
                 columnHeaderData={columnHeaderData}

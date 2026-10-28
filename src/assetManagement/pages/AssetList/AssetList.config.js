@@ -191,6 +191,9 @@ export const enrichAssetTree = (nodes = [], parentContext = {}) =>
     return {
       ...node,
       ...context,
+      ...(node?.nodeLevel === NODE_LEVEL.NAME && {
+        rowKey: `${context?.assetGroupId}:${node?.name}`
+      }),
       children: enrichAssetTree(node?.children ?? [], context)
     };
   });

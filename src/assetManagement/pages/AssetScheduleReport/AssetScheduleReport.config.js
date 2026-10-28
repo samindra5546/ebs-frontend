@@ -6,6 +6,11 @@ const money = (value) =>
     ? ''
     : amountFormatter(Number(value));
 
+const rate = (value) =>
+  value === null || value === undefined || value === ''
+    ? '-'
+    : amountFormatter(Number(value));
+
 const amountColumn = (header, accessorKey) => ({
   header,
   accessorKey,
@@ -39,7 +44,7 @@ export const columns = [
       {
         header: 'Dep. Rate %',
         accessorKey: 'depRate',
-        cell: ({ getValue }) => getValue() ?? '-',
+        cell: ({ getValue }) => rate(getValue()),
         size: 100,
         meta: { align: 'center' }
       }
@@ -137,8 +142,11 @@ const groupHeaders = columns.map((col) => ({
 
 const isAmount = (key) => AMOUNT_KEYS.includes(key);
 
-const pdfCell = (row, key) =>
-  isAmount(key) ? money(row?.[key]) : (row?.[key] ?? '-');
+const pdfCell = (row, key) => {
+  if (isAmount(key)) return money(row?.[key]);
+  if (key === 'depRate') return rate(row?.[key]);
+  return row?.[key] ?? '-';
+};
 
 export const buildPdfContent = (rows, total) => {
   const groupRow = groupHeaders.flatMap(({ title, colspan }) => [
@@ -184,6 +192,18 @@ export const excelDecoration = exportColumns.map(({ key, label }) => ({
   width: key === 'particulars' ? 25 : 15,
   ...(isAmount(key)
     ? { format: '#,##0.00', render: (row) => Number(row?.[key] ?? 0) }
+    : {}),
+  ...(key === 'depRate'
+    ? {
+        format: '0.00',
+        align: 'center',
+        render: (row) =>
+          row?.depRate === null ||
+          row?.depRate === undefined ||
+          row?.depRate === ''
+            ? ''
+            : Number(row.depRate)
+      }
     : {})
 }));
 

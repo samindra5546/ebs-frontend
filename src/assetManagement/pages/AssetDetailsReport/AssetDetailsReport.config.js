@@ -106,6 +106,7 @@ export const getColumns = (page, size) => [
   {
     header: 'Dep. Rate',
     accessorKey: 'depreciationRate',
+    cell: ({ getValue }) => amountFormatter(getValue()),
     size: 80,
     meta: { align: 'right' }
   },

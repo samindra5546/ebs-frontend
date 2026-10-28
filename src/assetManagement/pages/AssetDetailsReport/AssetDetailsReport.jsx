@@ -116,7 +116,7 @@ const AssetDetailsReport = () => {
       item?.brand ?? '',
       item?.model ?? '',
       item?.serialNo ?? '',
-      item?.depreciationRate ?? '',
+      amountFormatter(item?.depreciationRate),
       amountFormatter(item?.accumulatedDepreciation),
       amountFormatter(item?.writtenDownValue)
     ]);
