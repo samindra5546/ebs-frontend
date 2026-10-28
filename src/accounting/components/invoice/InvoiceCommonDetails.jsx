@@ -225,6 +225,9 @@ const InvoiceCommonDetails = ({
             <th scope="col" className="fs-6 fw-normal py-1">
               Description
             </th>
+            <th scope="col" className="fs-6 fw-normal py-1">
+              Reference
+            </th>
             {shouldShowTaxColumn && (
               <th
                 scope="col"
@@ -237,7 +240,7 @@ const InvoiceCommonDetails = ({
 
         <tbody>
           {cModuleWiseTransactionDetails?.length === 0 ? (
-            <TableNoDataFound colSpan={showGlText ? 8 : 7} />
+            <TableNoDataFound colSpan={showGlText ? 9 : 8} />
           ) : (
             orderTransactionDataWithSorting(
               cModuleWiseTransactionDetails,
@@ -306,6 +309,15 @@ const InvoiceCommonDetails = ({
                         whiteSpace: 'normal'
                       }}>
                       {item?.accountParticular ?? ''}
+                    </td>
+
+                    <td
+                      style={{
+                        maxWidth: '300px',
+                        wordWrap: 'break-word',
+                        whiteSpace: 'normal'
+                      }}>
+                      {item?.reference ?? ''}
                     </td>
 
                     {shouldShowTaxColumn && (
@@ -377,7 +389,7 @@ const InvoiceCommonDetails = ({
             )}) :`}
             value={amountFormatter(totalInUSD) || ''}
             leadingColSpan={leadingColSpan}
-            trailingColSpan={shouldShowTaxColumn ? 2 : 1}
+            trailingColSpan={shouldShowTaxColumn ? 3 : 2}
           />
           <ConversionRow
             isOpen={showConversions}
@@ -387,7 +399,7 @@ const InvoiceCommonDetails = ({
             )}) :`}
             value={amountFormatter(totalInBDT) || ''}
             leadingColSpan={leadingColSpan}
-            trailingColSpan={shouldShowTaxColumn ? 2 : 1}
+            trailingColSpan={shouldShowTaxColumn ? 3 : 2}
           />
         </tbody>
       </Table>
