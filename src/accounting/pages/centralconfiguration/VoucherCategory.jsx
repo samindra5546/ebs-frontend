@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import { yupResolver } from '@hookform/resolvers/yup';
 import { useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
@@ -26,13 +26,13 @@ import {
   allowOnlyIntegerNumber,
   isEmptyObject
 } from '@accounting/utils/commonFunc';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 const VoucherCategory = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;

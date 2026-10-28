@@ -1,9 +1,9 @@
 // --- third-party packages ---
 import React, { useMemo, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as XLSX from 'xlsx';
 
 // --- @accounting module ---
@@ -21,13 +21,13 @@ import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 
 // --- local ---
 import {

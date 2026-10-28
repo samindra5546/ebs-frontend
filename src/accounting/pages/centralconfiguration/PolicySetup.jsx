@@ -1,21 +1,26 @@
+// --- third-party packages ---
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import AccPageTitle from '../../components/common/AccPageTitle';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { CreateOrUpdatePolicy } from '@accounting/components/centralconfiguration';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { API } from '../../api/endpoints';
-import { CreateOrUpdatePolicy } from '../../components/centralconfiguration';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTable from '../../components/common/CommonTable';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import usePut from '../../hooks/use-put.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const searchFields = [
   {

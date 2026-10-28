@@ -1,34 +1,39 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
-
-//CRUD HOOKS
-import { API } from '../../api/endpoints';
-import useDelete from '../../hooks/use-delete';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useIsSearching from '../../hooks/useIsSearching';
-
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 import { BiSearch } from 'react-icons/bi';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import * as yup from 'yup';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import SearchModal from '../../components/common/SearchModal';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { isEmptyObject } from '../../utils/commonFunc';
-import { postingKeyTypes, postingKeyTypesMap } from '../../utils/constants';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import SearchModal from '@accounting/components/common/SearchModal';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import {
+  postingKeyTypes,
+  postingKeyTypesMap
+} from '@accounting/utils/constants';
+import { notifySuccess } from '@accounting/utils/customToast';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const GLindicator = () => {
   const { CONFIG_TITLE_TXT } = BREADCRUMB_TEXT.config;

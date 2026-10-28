@@ -1,25 +1,30 @@
+// --- third-party packages ---
 import React, { Suspense, useMemo, useState } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import DataTable from '../../components/common/DataTable/DataTable';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { API } from '../../api/endpoints';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import { Button } from 'react-bootstrap';
-import { FORM_TEXTS } from '../../utils/formText';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import CommonModal from '../../components/common/CommonModal';
-import { useForm, useWatch } from 'react-hook-form';
-import { notifyError, notifySuccess } from '../../utils/customToast';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import * as yup from 'yup';
 import { yupResolver } from '@hookform/resolvers/yup';
-import useDelete from '../../hooks/use-delete';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
+import { Button } from 'react-bootstrap';
+import { useForm, useWatch } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- other modules ---
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const columns = [
   {

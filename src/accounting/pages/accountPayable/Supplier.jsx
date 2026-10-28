@@ -30,6 +30,7 @@ import {
   allowOnlyPhoneNumber,
   isEmptyObject
 } from '@accounting/utils/commonFunc';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
@@ -42,7 +43,6 @@ import styles from '@accounting/pages/chequeManagement/common.module.css';
 // import SectionTitle from '@/common/components/SectionTitle';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
 import { getActiveBranch } from '@/utilities/localStorage';
 
 const Supplier = () => {

@@ -1,31 +1,37 @@
+// --- third-party packages ---
 import React, { Fragment, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import {
   MdDelete,
   MdModeEditOutline,
   MdArrowForward,
   MdVisibility
 } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
 
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { API } from '../../api/endpoints';
-import { CreateOrUpdateBudgetHead } from '../../components/centralconfiguration';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { CreateOrUpdateBudgetHead } from '@accounting/components/centralconfiguration';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
+import { notifySuccess } from '@accounting/utils/customToast';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+// --- local ---
+import AccPageTitle from '../common/AccPageTitle';
 import CommonCardHeader from '../common/CommonCardHeader';
 import CommonFilterFields from '../common/CommonFilterFields';
 import CommonTable from '../common/CommonTable';
 import CommonTooltip from '../common/CommonTooltip';
-import useDelete from '../../hooks/use-delete';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useGET from '../../hooks/use-get.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { CRUD_ACTION_TYPE } from '../../utils/crudActionTypes';
 import GLListModal from './GLListModal';
-import { notifySuccess } from '../../utils/customToast';
-import AccPageTitle from '../common/AccPageTitle';
 
 const { BUDGET_HEAD_TXT, BUDGET_HEAD_LIST_TXT, BUDGET_HEAD_CREATE_TXT } =
   BREADCRUMB_TEXT.config;

@@ -1,6 +1,12 @@
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { deleteConfirmation } from '@/flight/helpers/swalConfirmations';
+// --- third-party packages ---
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import * as yup from 'yup';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -17,14 +23,13 @@ import useIsSearching from '@accounting/hooks/useIsSearching';
 import authAxiosInstance from '@accounting/utils/authAxiosInstance';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { withoutEmptyValues } from '@accounting/utils/commonFunc';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Col, Row } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import * as yup from 'yup';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const VoucherTypeWiseGLMapping = () => {
   const { CONFIG_TITLE_TXT, VOUCHER_TYPE_WISE_GL_MAPPING } =

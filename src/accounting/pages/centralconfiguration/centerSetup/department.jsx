@@ -1,23 +1,28 @@
+// --- third-party packages ---
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import AccPageTitle from '../../../components/common/AccPageTitle';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { CreateorUpdateDepartment } from '@accounting/components/centralconfiguration';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
 import { notifySuccess } from '@accounting/utils/customToast';
-import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
-import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
-import { API } from '../../../api/endpoints';
-import { CreateorUpdateDepartment } from '../../../components/centralconfiguration';
-import CommonCardHeader from '../../../components/common/CommonCardHeader';
-import CommonFilterFields from '../../../components/common/CommonFilterFields';
-import CommonTable from '../../../components/common/CommonTable';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import useDelete from '../../../hooks/use-delete';
-import useExcelDownload from '../../../hooks/use-download-excel';
-import useGET from '../../../hooks/use-get.hook';
-import useAccessPermission from '../../../hooks/useAccessPermission';
-import useIsSearching from '../../../hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const {
   CONFIG_TITLE_TXT,

@@ -1,6 +1,5 @@
+// --- third-party packages ---
 import React, { Fragment, useEffect, useMemo, useState } from 'react';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
 import {
   MdAdd,
   MdCheck,
@@ -8,17 +7,23 @@ import {
   MdDelete,
   MdModeEditOutline
 } from 'react-icons/md';
-import { notifyError, notifySuccess } from '../../utils/customToast';
-import { deleteConfirmation } from '../../../flight/helpers/swalConfirmations';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useDelete from '../../hooks/use-delete';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import PermissionWrapper from '../../../common/components/AuthorizationComponents/PermissionWrapper';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+
+// --- other modules ---
+import PermissionWrapper from '@/common/components/AuthorizationComponents/PermissionWrapper';
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const DimensionSetup = () => {
   const {

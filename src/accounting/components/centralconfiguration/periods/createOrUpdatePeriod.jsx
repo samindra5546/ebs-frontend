@@ -1,30 +1,35 @@
+// --- third-party packages ---
 import React, { Fragment, useCallback, useEffect, useState } from 'react';
-import { API } from '../../../api/endpoints';
-import useGET from '../../../hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '../../../utils/breadcrumbText';
-import CommonCardHeader from '../../common/CommonCardHeader';
-import CommonFilterFields from '../../common/CommonFilterFields';
-import CommonTable from '../../common/CommonTable';
-import UnauthorizedError from '../../../../common/pages/Error/UnauthorizedError';
-import useAccessPermission from '../../../hooks/useAccessPermission';
-import CommonTooltip from '../../common/CommonTooltip';
-import useIsSearching from '../../../hooks/useIsSearching';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '../../../../flight/helpers/swalConfirmations';
-import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { AccountingComponentCode } from '../../../../constants/PermissionComponentCode';
-import useDelete from '../../../hooks/use-delete';
-import CommonInputFields from '../../common/CommonInputFields';
-import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import * as yup from 'yup';
-import { FORM_TEXTS } from '../../../utils/formText';
-import usePost from '../../../hooks/use-post.hook';
-import usePut from '../../../hooks/use-put.hook';
-import { CRUD_ACTION_TYPE } from '../../../utils/crudActionTypes';
-import formatDate from '../../../utils/formatDate';
-import { formatDateWithMonth } from '../../../utilities/acc_dateFormatter';
-import AccPageTitle from '../../common/AccPageTitle';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useDelete from '@accounting/hooks/use-delete';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { CRUD_ACTION_TYPE } from '@accounting/utils/crudActionTypes';
+import { notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const { CONFIG_TITLE_TXT, PERIOD_TXT, PERIOD_LIST_TXT, PERIOD_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
