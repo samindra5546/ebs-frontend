@@ -163,6 +163,14 @@ const transactionPDFMaker = ({
       color: headerText,
       fillColor: headerBg,
       border: [false, false, false, false]
+    },
+    {
+      text: 'Reference',
+      bold: true,
+      alignment: 'center',
+      color: headerText,
+      fillColor: headerBg,
+      border: [false, false, false, false]
     }
   ];
 
@@ -186,6 +194,7 @@ const transactionPDFMaker = ({
       accName,
       accNo,
       accountParticular,
+      reference,
       crAmount,
       drAmount,
       indicator,
@@ -214,6 +223,7 @@ const transactionPDFMaker = ({
         glText: glText || '',
         indicator: indicator || '',
         accountParticular: accountParticular || '',
+        reference: reference || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
         crAmount: amountFormatter(Math.abs(crAmount) || 0)
       };
@@ -258,6 +268,10 @@ const transactionPDFMaker = ({
       {
         text: item['accountParticular'],
         alignment: ''
+      },
+      {
+        text: item['reference'],
+        alignment: ''
       }
     ]),
     [
@@ -275,6 +289,7 @@ const transactionPDFMaker = ({
         text: amountFormatter(totalDrCrAmount || 0),
         alignment: 'right'
       },
+      {},
       {}
     ]
     // [
@@ -381,12 +396,12 @@ const transactionPDFMaker = ({
             // Rescaled for portrait (was [20, 80, 100, 100, 65, 65, '*']
             // under landscape's wider usable page area).
             // SL, Account No, Account Name, [GL Text], Sub Ledger, Dr, Cr,
-            // Description. Portrait content width is ~515pt; the fixed columns
+            // Description, Reference. Portrait content width is ~515pt; the fixed columns
             // come to 314 (370 with GL Text), leaving the Description star
             // enough to wrap in either case. Account No is kept narrow and
             // Debit/Credit wide so a long amount plus the currency code in
             // the header fits without wrapping.
-            widths: [14, 54, 80, ...(showGlText ? [56] : []), 68, 65, 65, '*'],
+            widths: [14, 54, 80, ...(showGlText ? [56] : []), 68, 65, 65, '*', 60],
             body: tableBody
           },
           layout: {

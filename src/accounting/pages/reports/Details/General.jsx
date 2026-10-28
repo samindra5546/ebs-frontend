@@ -1,20 +1,25 @@
+// --- third-party packages ---
 import React, { Fragment, useMemo, useRef } from 'react';
 import { Modal } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { API } from '../../../api/endpoints';
-import CommonTooltip from '../../../components/common/CommonTooltip';
-import useCompanyDimensions from '../../../components/DynamicDimensions/useCompanyDimensions';
-import { buildDimensionNamesOrdered } from '../../../components/GLmodule/Helpers365/initialConfiguration';
-import InvoiceCommonDetails from '../../../components/invoice/InvoiceCommonDetails';
-import transactionPDFMaker from '../../../components/pdf/transactionPDFMaker';
-import useGET from '../../../hooks/use-get.hook';
-import { getSCEIndicator } from '../../../utils/constants';
-import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
-import PreviewInvoiceAttachments from '../../../components/invoice/PreviewInvoiceAttachments';
-import { groupAttachmentsByRow } from '../../../components/invoice/normalizeAttachment';
-import LogTimeline from '../../../components/invoice/LogTimeline';
-import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import { buildDimensionNamesOrdered } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import InvoiceCommonDetails from '@accounting/components/invoice/InvoiceCommonDetails';
+import LogTimeline from '@accounting/components/invoice/LogTimeline';
+import { groupAttachmentsByRow } from '@accounting/components/invoice/normalizeAttachment';
+import PreviewInvoiceAttachments from '@accounting/components/invoice/PreviewInvoiceAttachments';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
 import { toReportPayloadCurrency } from '@accounting/hooks/useDynamicCurrencyOptions';
+import useGET from '@accounting/hooks/use-get.hook';
+import { getSCEIndicator } from '@accounting/utils/constants';
+import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
+
+// --- other modules ---
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const General = ({ show, handleClose, id, currencyCode }) => {
   const reportRef = useRef();
@@ -112,7 +117,7 @@ const General = ({ show, handleClose, id, currencyCode }) => {
       backdrop="static"
       keyboard={false}>
       <Modal.Header closeButton>
-        <Modal.Title>Transaction Details</Modal.Title>
+        <Modal.Title>Voucher Details</Modal.Title>
       </Modal.Header>
       {isLoading ? (
         <Modal.Body>
