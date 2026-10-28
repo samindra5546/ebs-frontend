@@ -85,6 +85,14 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
   const queryParams = params;
   const selectedAccountType = parseInt(queryParams?.filteringAccountType) || 0;
+  const referenceKey =
+    selectedAccountType === postingKeyTypes.GL
+      ? 'referenceNumber'
+      : 'referenceCode';
+  const getReferenceNumber = useCallback(
+    (item) => item?.[referenceKey],
+    [referenceKey]
+  );
 
   const onSuccess = (message, data) => {
     const apiData = data?.details || [];
@@ -144,7 +152,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
     return [
       {
-        referenceCode: 'Sub Total: ',
+        referenceNumber: 'Sub Total: ',
         drAmount: amountFormatter(pageTotal?.drAmount) || '0.00',
         crAmount: amountFormatter(pageTotal?.crAmount) || '0.00',
         runningBalance: '',
@@ -152,7 +160,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         alignment: 'right'
       },
       {
-        referenceCode: 'Grand Total: ',
+        referenceNumber: 'Grand Total: ',
         drAmount: amountFormatter(grandTotal?.drAmount) || '0.00',
         crAmount: amountFormatter(grandTotal?.crAmount) || '0.00',
         runningBalance: '',
@@ -429,7 +437,8 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
       },
       {
         header: 'Reference Number',
-        accessorKey: 'referenceCode',
+        id: 'referenceNumber',
+        accessorFn: getReferenceNumber,
         enableSorting: false,
         filterFn: 'customFilter'
       },
@@ -514,7 +523,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         cell: renderNarrationCell
       }
     ],
-    []
+    [getReferenceNumber]
   );
 
   const titleTextByAccountType = {
@@ -540,7 +549,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
     reconGlName: (item) => item?.reconGlName,
     accName: (item) => item?.accName,
     docTypeName: (item) => item?.docTypeName,
-    referenceCode: (item) => item?.referenceCode,
+    referenceNumber: getReferenceNumber,
     drAmount: (item) => item?.drAmount,
     crAmount: (item) => item?.crAmount,
     currentBal: (item) => {
@@ -611,7 +620,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
           reconGlName: obj.reconGlName || '',
           accName: obj.accName || '',
           docTypeName: obj.docTypeName || '',
-          referenceCode: obj.referenceCode || '',
+          referenceNumber: getReferenceNumber(obj) || '',
           drAmount: dr,
           crAmount: cr,
           currentBal: currentAmt,
@@ -633,7 +642,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         documentNumber: '',
         accName: '',
         docTypeName: '',
-        referenceCode: 'Grand Total: ',
+        referenceNumber: 'Grand Total: ',
         drAmount: Math.abs(parseFloat(grandTotal?.drAmount)),
         crAmount: Math.abs(parseFloat(grandTotal?.crAmount)),
         currentBal: Math.abs(parseFloat(grandTotal?.currentAmount)),
@@ -655,7 +664,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         { key: 'accName', label: 'Narration', width: 30 },
         { key: 'docTypeName', label: 'Voucher Type', width: 15 },
         {
-          key: 'referenceCode',
+          key: 'referenceNumber',
           label: 'Reference Number',
           width: 20,
           extra: {
@@ -845,7 +854,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         { text: item.reconGlName || '', alignment: 'left' },
         { text: item.accName || '', alignment: 'left' },
         { text: item.docTypeName || '', alignment: 'center' },
-        { text: item.referenceCode || '', alignment: 'center' },
+        { text: getReferenceNumber(item) || '', alignment: 'center' },
         {
           text: item.drAmount ? amountFormatter(Number(item.drAmount)) : '0.00',
           alignment: 'right'
@@ -870,7 +879,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
         // new Particular column falls INSIDE this spanned region. Keeping the
         // span in step is what stops the Dr/Cr/Balance cells after it shifting
         // one column to the right.
-        text: footerRows[0].referenceCode,
+        text: footerRows[0].referenceNumber,
         colSpan: 7,
         alignment: 'right',
         bold: true
@@ -908,7 +917,7 @@ const LedgerReportGeneralPreview = ({ params = {} }) => {
 
       const fullFooterRows = [
         {
-          referenceCode: 'Grand Total: ',
+          referenceNumber: 'Grand Total: ',
           drAmount: amountFormatter(totalDr),
           crAmount: amountFormatter(totalCr),
 
