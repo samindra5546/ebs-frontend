@@ -17,7 +17,7 @@ import FormatSettingsSummary from './FormatSettingsSummary';
 /**
  * One bank statement format, read-only - opened from the list's View action.
  *
- * Fetches `BankStatementFormat/{id}` rather than trusting the list row, so
+ * Fetches `BankStatementFormat/Get/{id}` rather than trusting the list row, so
  * the modal always shows the stored format. The row is still used for the
  * subtitle, which is therefore there before the request answers. All server
  * text renders as React text nodes, never markup.

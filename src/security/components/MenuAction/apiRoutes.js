@@ -1,6 +1,6 @@
 /**
  * `apiRoute` travels to and from the backend as ONE comma-separated string
- * ("BankReconciliationRun/GetAll, BankReconciliationRun/{runId}, ..."). The
+ * ("BankReconciliationRun/GetAll, BankReconciliationRun/Get/{runId}, ..."). The
  * Menu Action form edits it as a list instead, so these helpers convert
  * between the two and own the one definition of "the same route".
  */

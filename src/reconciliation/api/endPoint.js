@@ -115,9 +115,9 @@ export const API = {
   // Paginated. Query params (case-insensitive binding): search (string),
   // isActive (boolean), pageNumber, pageSize (both required).
   BANK_STATEMENT_FORMAT_LIST: `${ApiPrefix}/BankStatementFormat/GetAll`,
-  // One format: `BankStatementFormat/{id}` - the id is a PATH segment,
-  // appended by the caller, directly after the controller (no `Get/`).
-  BANK_STATEMENT_FORMAT_GET: `${ApiPrefix}/BankStatementFormat`,
+  // One format: `BankStatementFormat/Get/{id}` - the id is a PATH segment,
+  // appended by the caller (was `BankStatementFormat/{id}` until 2026-10-27).
+  BANK_STATEMENT_FORMAT_GET: `${ApiPrefix}/BankStatementFormat/Get`,
   // POST JSON - Swagger's BankStatementFormatRequestDto,
   // `additionalProperties: false`; `id` null creates, set updates (user,
   // 2026-10-26: create and update share this one endpoint). Row numbers are
@@ -137,15 +137,18 @@ export const API = {
   // Previous bank runs. Query params: bankAccountId, status (1-5, see
   // BANK_RECON_ENUM_RUN_STATUSES), from, to, search, pageNumber, pageSize.
   BANK_RECON_RUN_LIST: `${ApiPrefix}/BankReconciliationRun/GetAll`,
-  // One run: `BankReconciliationRun/{runId}` - the id is a PATH segment,
-  // appended by the caller, directly after the controller (no `Get/`).
-  // Its activity log is `BankReconciliationRun/{runId}/Logs`, and one line's
-  // `.../Logs?runLineId={lineId}` (user, 2026-10-15) - built on this constant
-  // by useBankRunLogs. GET; Swagger documents no response schema - both
-  // answer `data: [{ id, bankReconciliationRunId, bankReconciliationRunLineId,
+  // One run: `BankReconciliationRun/Get/{runId}` - the id is a PATH segment,
+  // appended by the caller (was `BankReconciliationRun/{runId}` until
+  // 2026-10-27).
+  BANK_RECON_RUN_GET: `${ApiPrefix}/BankReconciliationRun/Get`,
+  // A run's activity log: `BankReconciliationRun/Logs/{runId}`, and one
+  // line's `.../Logs/{runId}?runLineId={lineId}` (user, 2026-10-15) - the id
+  // appended by useBankRunLogs (was `BankReconciliationRun/{runId}/Logs` until
+  // 2026-10-27). GET; Swagger documents no response schema - both answer
+  // `data: [{ id, bankReconciliationRunId, bankReconciliationRunLineId,
   // action (Actions enum), actorUserId, actorRole, occurredAt, detail }]`
   // (user's sample, 2026-10-15).
-  BANK_RECON_RUN_GET: `${ApiPrefix}/BankReconciliationRun`,
+  BANK_RECON_RUN_LOGS: `${ApiPrefix}/BankReconciliationRun/Logs`,
   // POST JSON - exactly { bankAccountId, bankStatementUploadId, periodFrom,
   // periodTo }: Swagger's BankReconciliationRunRequestDto is
   // `additionalProperties: false`, the first two required. The 200 has no

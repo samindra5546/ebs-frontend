@@ -349,7 +349,7 @@ const BankReconciliation = () => {
    * 2026-10-04): the money is nested under `balance`, and it has no
    * `canSubmit`/`submitBlockedReason`, `bankAccountId`, `createdDate`, lookup months
    * or workflow fields. Rendering it directly would drop the "Cannot submit
-   * yet" reason and blank half the facts. `BankReconciliationRun/{runId}` is
+   * yet" reason and blank half the facts. `BankReconciliationRun/Get/{runId}` is
    * what Bank Run Details reads, so both screens show the same thing.
    */
   const startedRunId = startedRun?.id ?? null;

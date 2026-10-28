@@ -41,7 +41,7 @@ const uploadHeaderFromRun = (run) => ({
 /**
  * Bank Run Details - route `bank-run-history/:id/details`.
  *
- * Reads `BankReconciliationRun/{runId}`, which answers the run record
+ * Reads `BankReconciliationRun/Get/{runId}`, which answers the run record
  * directly under `data` (no `{ header, lines }` split, unlike the OTA
  * `ReconciliationRun/Get/{id}`), and renders it through BankRunSummaryCard -
  * the same card Bank Reconciliation shows for a run it has just started -

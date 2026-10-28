@@ -14,7 +14,7 @@ const EMPTY_GUID = '00000000-0000-0000-0000-000000000000';
 
 /**
  * A bank run's id. Same value, two names (both confirmed 2026-10-04): the
- * stored record (`BankReconciliationRun/{runId}`) calls it `id`, the
+ * stored record (`BankReconciliationRun/Get/{runId}`) calls it `id`, the
  * `BankReconciliationRun/Start` response calls it `runId`. Lives here (moved
  * from BankRunSummaryCard, 2026-10-14) so useStartBankRun can read it without
  * the card -> Re-Run button -> hook -> card import cycle.
