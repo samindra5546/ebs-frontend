@@ -6,7 +6,8 @@ import { useNavigate } from 'react-router-dom';
 // --- @revenue module ---
 import { API } from '@revenue/api/endPoint';
 import FileDownloadButton from '@revenue/components/FileDownloadButton';
-import StatusPill, { importStatusTone } from '@revenue/components/StatusPill';
+import MultiFileDownloadButton from '@revenue/components/MultiFileDownloadButton';
+import StatusPill,{ importStatusTone } from '@revenue/components/StatusPill';
 import useGET from '@revenue/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@revenue/Utils/breadcrumbText';
 
@@ -21,18 +22,35 @@ import { formatDateWithTime12H } from '@accounting/utilities/acc_dateFormatter';
 const { TITLE_TEXT, DATA_UPLOAD_TITLE_TEXT, DATA_UPLOAD_LIST } =
   BREADCRUMB_TEXT.dataUpload;
 
+// Longer messages are cut to this many characters with an ellipsis; the full
+// text stays available as the native hover tooltip.
+const STATUS_MESSAGE_MAX_LENGTH = 50;
+
 const headings = [
-  { label: 'File Name', key: 'fileName', className: 'text-center' },
-  { label: 'Type', key: 'type', className: 'text-center' },
+  { label: 'File Name', key: 'fileName', className: 'text-left' },
+  { label: 'Type', key: 'type', className: 'text-left' },
   {
     label: 'Status',
     key: 'status',
-    className: 'text-center',
+    className: 'text-left',
     render: (value) => (
       <StatusPill tone={importStatusTone(value)}>{value}</StatusPill>
     )
   },
-  { label: 'Status Message', key: 'statusMessage', className: 'text-center' },
+  {
+    label: 'Status Message',
+    key: 'statusMessage',
+    className: 'text-left',
+    render: (value) => {
+      const message = value ?? '';
+      if (message.length <= STATUS_MESSAGE_MAX_LENGTH) return message;
+      return (
+        <span title={message}>
+          {`${message.slice(0, STATUS_MESSAGE_MAX_LENGTH)}...`}
+        </span>
+      );
+    }
+  },
   {
     label: 'Upload Date',
     key: 'uploadDate',
@@ -40,11 +58,24 @@ const headings = [
     render: (value) => formatDateWithTime12H(value)
   },
   {
-    label: 'Download',
+    label: 'Upload File Download',
     key: 'download',
     className: 'text-center',
     render: (_value, item) => (
       <FileDownloadButton fileKey={item?.s3Path} fileName={item?.fileName} />
+    )
+  },
+  {
+    label: 'Error Log File',
+    key: 'errorFileS3Path',
+    className: 'text-center',
+    // Same button as the Transaction Log's "Error Log Download"; it disables
+    // itself while `errorFileS3Path` is null/empty.
+    render: (_value, item) => (
+      <MultiFileDownloadButton
+        s3Path={item?.errorFileS3Path}
+        fileName={item?.errorFileName}
+      />
     )
   }
 ];
