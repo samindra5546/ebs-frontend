@@ -3,7 +3,7 @@ import React, { useCallback, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsEye, BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -41,6 +41,8 @@ const AssetList = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetList;
 
   const navigate = useNavigate();
+  const location = useLocation();
+  const [highlightRowKey] = useState(() => location.state?.highlightRowKey);
 
   const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
 
@@ -63,6 +65,10 @@ const AssetList = () => {
   }, []);
 
   const handleView = (node) => {
+    navigate(location.pathname, {
+      replace: true,
+      state: { highlightRowKey: node?.rowKey }
+    });
     navigate('details', {
       state: {
         data: {
@@ -185,6 +191,8 @@ const AssetList = () => {
               showColVisibilitySetting={false}
               isHeaderSticky
               actionIcons={actionIcons}
+              highlightValue={highlightRowKey}
+              highlightKey="rowKey"
               rowClassName={(node) =>
                 node?.nodeLevel === NODE_LEVEL.TYPE ? 'fw-bold' : undefined
               }
