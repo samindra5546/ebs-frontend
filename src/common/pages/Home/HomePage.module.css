@@ -168,7 +168,7 @@
   opacity: 1;
 }
 
-.tileRemove:hover {
+.tileRemove:not(:disabled):hover {
   background: var(--menu-group-bg);
   color: var(--text-main);
 }
@@ -194,8 +194,20 @@
   font-weight: 500;
 }
 
-.addTile:hover {
+.addTile:not(:disabled):hover {
   background: var(--card-bg);
+}
+
+/* Briefly, while a Quick access change is saving. Not `opacity` on the remove
+   button: it is hidden until hover, and a value here would show it on every
+   tile. */
+.addTile:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.tileRemove:disabled {
+  cursor: progress;
 }
 
 /* `height`, not `min-height`: Bootstrap's `.placeholder` sets its own

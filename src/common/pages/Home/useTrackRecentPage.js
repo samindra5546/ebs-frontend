@@ -6,7 +6,7 @@ import { useLocation } from 'react-router-dom';
 import { useUserContext } from '@/context/UserProvider';
 
 // --- local ---
-import { recordRecentPage } from './landingPageStore';
+import { recordRecentPage } from './recentPagesStore';
 
 const containsRoute = (route, nodes = []) =>
   nodes.some(

@@ -12,7 +12,7 @@ import {
 import { Link } from 'react-router-dom';
 
 // --- local ---
-import { QUICK_ACCESS_LIMIT } from '../landingPageStore';
+import { QUICK_ACCESS_LIMIT } from '../useQuickAccess';
 import styles from '../HomePage.module.css';
 
 // What a page is, guessed from its name - the menu permission list carries no
@@ -38,7 +38,7 @@ const TILE_TINTS = [
   'tile-tint-red'
 ];
 
-const QuickAccessTile = ({ page, index, onRemove }) => {
+const QuickAccessTile = ({ page, index, isSaving, onRemove }) => {
   const Icon = iconForPage(page.label);
   return (
     <div
@@ -67,7 +67,10 @@ const QuickAccessTile = ({ page, index, onRemove }) => {
       <button
         type="button"
         className={styles.tileRemove}
-        onClick={() => onRemove(page.route)}
+        // Disabled while a change is saving: a pin just added has no id
+        // yet, so removing it now would post an add instead.
+        disabled={isSaving}
+        onClick={() => onRemove(page)}
         aria-label={`Remove ${page.label} from Quick access`}
         title="Remove from Quick access"
         data-testid={`quick-access-remove-${page.route}`}>
@@ -77,7 +80,7 @@ const QuickAccessTile = ({ page, index, onRemove }) => {
   );
 };
 
-const QuickAccess = ({ pages, isLoading, onAdd, onRemove }) => (
+const QuickAccess = ({ pages, isLoading, isSaving, onAdd, onRemove }) => (
   <section
     aria-labelledby="landing-quick-access-title"
     data-testid="landing-quick-access">
@@ -105,6 +108,7 @@ const QuickAccess = ({ pages, isLoading, onAdd, onRemove }) => (
               key={page.route}
               page={page}
               index={index}
+              isSaving={isSaving}
               onRemove={onRemove}
             />
           ))}
@@ -112,6 +116,7 @@ const QuickAccess = ({ pages, isLoading, onAdd, onRemove }) => (
             <button
               type="button"
               className={styles.addTile}
+              disabled={isSaving}
               onClick={onAdd}
               data-testid="quick-access-add">
               <FiPlus aria-hidden="true" />

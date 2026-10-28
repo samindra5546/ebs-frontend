@@ -3,7 +3,7 @@ import { FiClock } from 'react-icons/fi';
 import { Link } from 'react-router-dom';
 
 // --- local ---
-import { RECENT_PAGES_LIMIT } from '../landingPageStore';
+import { RECENT_PAGES_LIMIT } from '../recentPagesStore';
 import styles from '../HomePage.module.css';
 
 const SKELETON_WIDTHS = ['55%', '40%', '62%', '48%'];

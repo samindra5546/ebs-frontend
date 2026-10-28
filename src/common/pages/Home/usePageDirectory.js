@@ -23,8 +23,12 @@ const byModuleThenLabel = (a, b) =>
  * instead of fetching again.
  *
  * @returns {{
- *   pages: { route: string, label: string, moduleName: string | null }[],
+ *   pages: {
+ *     route: string, menuId: string | null, label: string,
+ *     moduleName: string | null
+ *   }[],
  *   getPage: (route: string) => object | null,
+ *   getPageByMenuId: (menuId: string) => object | null,
  *   isLoading: boolean
  * }}
  */
@@ -56,6 +60,9 @@ const usePageDirectory = () => {
       if (!route || map.has(route)) return;
       map.set(route, {
         route,
+        // Same fallback as the menu search's key. Unconfirmed which of the
+        // two the permission rows carry - Quick access sends it as `menuId`.
+        menuId: menu?.menuId ?? menu?.id ?? null,
         label: menuLabel(menu),
         moduleName: moduleNames.get(`${menu?.moduleId}`) || null
       });
@@ -73,10 +80,25 @@ const usePageDirectory = () => {
     [pagesByRoute]
   );
 
+  const pagesByMenuId = useMemo(
+    () =>
+      new Map(
+        [...pagesByRoute.values()]
+          .filter((page) => page.menuId)
+          .map((page) => [`${page.menuId}`, page])
+      ),
+    [pagesByRoute]
+  );
+
+  const getPageByMenuId = useCallback(
+    (menuId) => (menuId ? (pagesByMenuId.get(`${menuId}`) ?? null) : null),
+    [pagesByMenuId]
+  );
+
   // `userLoading` already covers the menu-permission request (UserProvider
   // folds it in only when there is a role to fetch for), so this never sticks
   // on a disabled query.
-  return { pages, getPage, isLoading: !!userLoading };
+  return { pages, getPage, getPageByMenuId, isLoading: !!userLoading };
 };
 
 export default usePageDirectory;

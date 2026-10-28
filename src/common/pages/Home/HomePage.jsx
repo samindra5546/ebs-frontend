@@ -4,7 +4,6 @@ import { Helmet } from 'react-helmet-async';
 import { FiUser } from 'react-icons/fi';
 
 // --- other modules ---
-import { notifyError } from '@accounting/utils/customToast';
 import { useUserContext } from '@/context/UserProvider';
 
 // --- local ---
@@ -12,12 +11,9 @@ import NeedHelp from './components/NeedHelp';
 import QuickAccess from './components/QuickAccess';
 import QuickAccessPicker from './components/QuickAccessPicker';
 import RecentlyVisited from './components/RecentlyVisited';
-import {
-  loadQuickAccess,
-  loadRecentPages,
-  saveQuickAccess
-} from './landingPageStore';
+import { loadRecentPages } from './recentPagesStore';
 import usePageDirectory from './usePageDirectory';
+import useQuickAccess from './useQuickAccess';
 import styles from './HomePage.module.css';
 
 /**
@@ -31,22 +27,33 @@ import styles from './HomePage.module.css';
 const HomePage = () => {
   const { userData } = useUserContext() ?? {};
   const userId = userData?.id;
-  const { pages, getPage, isLoading } = usePageDirectory();
-
-  const [pinnedRoutes, setPinnedRoutes] = useState(() =>
-    loadQuickAccess(userId)
-  );
+  const { pages, getPage, getPageByMenuId, isLoading } = usePageDirectory();
+  const { pins, isSaving, addPin, removePin } = useQuickAccess();
   const [showPicker, setShowPicker] = useState(false);
 
   // Read once: this page is not a menu route, so nothing gets recorded while
   // it is open.
   const recentEntries = useMemo(() => loadRecentPages(userId), [userId]);
 
-  // Routes the user can no longer open (role or branch changed, menu removed)
-  // resolve to null and drop out here.
-  const pinnedPages = useMemo(
-    () => pinnedRoutes.map(getPage).filter(Boolean),
-    [pinnedRoutes, getPage]
+  // Pins the user cannot open here (another branch's role, menu removed)
+  // resolve to null and are hidden - but stay saved, so they come back on a
+  // branch that can open them. Matched on menu id first, which survives a
+  // route rename, then on the route saved with the pin.
+  const pinnedPages = useMemo(() => {
+    const seen = new Set();
+    return pins
+      .map((pin) => {
+        const page = getPageByMenuId(pin.menuId) ?? getPage(pin.frontendRoute);
+        if (!page || seen.has(page.route)) return null;
+        seen.add(page.route);
+        return { ...page, pin };
+      })
+      .filter(Boolean);
+  }, [pins, getPage, getPageByMenuId]);
+
+  const pinnedRoutes = useMemo(
+    () => pinnedPages.map((page) => page.route),
+    [pinnedPages]
   );
 
   const recentPages = useMemo(
@@ -67,34 +74,16 @@ const HomePage = () => {
     [recentEntries, getPage]
   );
 
-  // Rewrites the list from what is VISIBLE, so a pin the user can no longer
-  // open is dropped on the next change rather than silently holding one of
-  // the six slots.
-  const updatePins = useCallback(
-    (routes) => {
-      setPinnedRoutes(routes);
-      if (!saveQuickAccess(userId, routes)) {
-        notifyError('Quick access could not be saved in this browser.');
-      }
-    },
-    [userId]
-  );
-
   const pinPage = useCallback(
     (route) => {
       setShowPicker(false);
-      updatePins([...pinnedPages.map((page) => page.route), route]);
+      const page = getPage(route);
+      if (page) addPin(page);
     },
-    [pinnedPages, updatePins]
+    [getPage, addPin]
   );
 
-  const unpinPage = useCallback(
-    (route) =>
-      updatePins(
-        pinnedPages.map((page) => page.route).filter((item) => item !== route)
-      ),
-    [pinnedPages, updatePins]
-  );
+  const unpinPage = useCallback((page) => removePin(page.pin), [removePin]);
 
   return (
     <div className={styles.page} data-testid="landing-page">
@@ -118,6 +107,7 @@ const HomePage = () => {
       <QuickAccess
         pages={pinnedPages}
         isLoading={isLoading}
+        isSaving={isSaving}
         onAdd={() => setShowPicker(true)}
         onRemove={unpinPage}
       />

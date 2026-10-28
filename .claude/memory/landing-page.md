@@ -18,21 +18,46 @@ the same way.
 | File | Role |
 |---|---|
 | `HomePage.jsx` | page: welcome, Quick access, Recently visited, Need help |
-| `landingPageStore.js` | **INTERIM localStorage seam** - swap for the Quick access API here |
-| `usePageDirectory.js` | route -> `{ route, label, moduleName }` from the user's menu permissions |
+| `useQuickAccess.js` | Quick access pins - server-side (2026-10-28), see below |
+| `recentPagesStore.js` | Recently visited - localStorage (no API); was `landingPageStore.js` |
+| `usePageDirectory.js` | route -> `{ route, menuId, label, moduleName }` from the user's menu permissions; `getPage(route)`, `getPageByMenuId(id)` |
 | `useTrackRecentPage.js` | records visits; called from `MenuProvider` |
 | `components/QuickAccess.jsx`, `QuickAccessPicker.jsx`, `RecentlyVisited.jsx`, `NeedHelp.jsx` | sections |
 
-## Storage (no API yet)
-- Keys `usb.landing.quickAccess.<userId>` / `usb.landing.recentPages.<userId>`
-  - per user, because people share browsers. Limits: 6 pins, 5 recent.
-- Both store MENU ROUTES only (`frontendRoute`), never labels. Names come from
+## Quick access - server-side since 2026-10-28
+- **Read:** `quickAccessMenus` on `GET /api/User/GetUserInfobyToken`
+  (auth service, `securityAPI`), items `{ id, menuId, frontendRoute,
+  displayOrder }`, sorted by `displayOrder` on the client. All of the user's
+  pins, NOT filtered by branch.
+- **Write:** `POST /api/QuickAccess/QuickAccessAddRemove`, ONE pin per call.
+  Body WITH the saved `id` = remove that pin; WITHOUT `id` = add. The DTO
+  (`QuickAccessAddDto`) has `additionalProperties: false`, so `toRequestBody`
+  sends exactly `id?, menuId, frontendRoute, displayOrder`. The response body
+  is not used.
+- New pin's `displayOrder` = max over ALL saved pins (hidden ones too) + 1.
+- After every call (success or failure) `userRefetch()` reloads the user
+  info, so the list is what the server holds. Meanwhile the expected list is
+  shown at once (`isSaving`), and **Add and every remove button are disabled
+  until the refetch lands** - a just-added pin has no `id` yet, and removing it
+  would post a body without one, i.e. an ADD. Don't make them clickable
+  during a save.
+- Pins are matched to pages by `menuId` first (survives a route rename), then
+  the saved `frontendRoute`. A pin this branch's role cannot open is hidden but
+  **stays saved** (no more pruning) and does not count toward the 6 - the
+  limit is per branch, as agreed with the backend.
+- **Unconfirmed:** which field on GetRoleWiseMenuPermission rows is the menu
+  id. `usePageDirectory` reads `menuId ?? id` (same fallback as the menu
+  search's key). If the first real add posts a wrong `menuId`, fix it there.
+- Old `usb.landing.quickAccess.<userId>` localStorage keys are simply ignored
+  (never deployed; logout clears storage anyway).
+
+## Recently visited storage (localStorage, no API)
+- Key `usb.landing.recentPages.<userId>` - per user, because people share
+  browsers. Limit 5.
+- Stores MENU ROUTES only (`frontendRoute`), never labels. Names come from
   `authorizedMenus` on every render (`menuLabel`, exported from
   `OdooMenuSearch.jsx`, so a page is named the same as in the search), so
   renames show up and a page the user lost access to just drops out.
-- A pin the user can no longer open is hidden, and **pruned on the next
-  add/remove** - otherwise it would hold one of the 6 slots invisibly. Cost:
-  switching to a role without that page and then editing pins loses it.
 - Recent entries also store `menuName`, the navbar ROOT menu the page sat
   under. It must be captured at visit time: only the current submodule's menu
   tree is ever loaded, and the flat permission list has no folder nodes.
@@ -80,3 +105,13 @@ menu name incl. cross-module, module-name fallback, `/accounting-dashboard`
 with breadcrumb, app-grid module switch lands on `/`, stale pin hidden then
 pruned, per-user keys, dark mode, 390 px (no x-scroll). `npm run build` green,
 eslint clean. **Not run:** `npm run e2e` (shared dev backend).
+
+## Verified (2026-10-28, Quick access API)
+Real app on :3000 against a stateful mock of both endpoints (18/18): server
+order by displayOrder, hidden pin skipped, old-route pin matched by menuId,
+add body exact (no `id`, max+1 incl. hidden), POST + X-Branch-Id, one user-info
+refetch per change, tiles update at once with Add/remove disabled mid-save,
+remove body = the saved record, hidden pin untouched on the server, a 400
+toasts the server message and reverts, reload shows server pins, no
+quickAccess localStorage key, Recently visited still from localStorage.
+**Not run against the real backend** (no login in the sandbox).
