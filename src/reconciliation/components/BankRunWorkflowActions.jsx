@@ -69,11 +69,18 @@ const STEP = {
   }
 };
 
-/** "on 14 Oct 2026 04:01 PM by A. Person", from whatever the run carries. */
-const stamp = (date, by) =>
-  [date && `on ${formatDateWithTime12H(date)}`, by && `by ${by}`]
-    .filter(Boolean)
-    .join(' ');
+/**
+ * "on 14 Oct 2026 04:01 PM", from whatever the run carries. The "by A. Person"
+ * part is commented out 2026-10-29 (user): `submittedBy` / `reviewedBy` come
+ * back as user ids, not names, which mean nothing to the reader. Callers
+ * still pass the id; restore it here once the backend sends a name:
+ *
+ * const stamp = (date, by) =>
+ *   [date && `on ${formatDateWithTime12H(date)}`, by && `by ${by}`]
+ *     .filter(Boolean)
+ *     .join(' ');
+ */
+const stamp = (date) => (date ? `on ${formatDateWithTime12H(date)}` : '');
 
 /**
  * The run's approval workflow, under the Reconciliation Summary (user,

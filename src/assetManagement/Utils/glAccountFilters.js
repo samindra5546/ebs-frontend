@@ -11,8 +11,9 @@ export const GL_FILTERS = {
     isRecon: false
   },
   accumulatedDepreciation: {
-    accTypeIds: [ChartOfAccounts.Liability],
-    isRecon: false
+    accTypeIds: [ChartOfAccounts.Asset],
+    isRecon: false,
+    isContraGL: true
   },
   gainLoss: { accTypeIds: [ChartOfAccounts.Income], isRecon: false },
   revaluationReserve: {
@@ -48,13 +49,14 @@ export const glNameCode = (name, code) =>
 
 export const matchesGlFilter = (
   gl,
-  { accTypeIds, accSubTypeIds, isRecon, reconGLFor }
+  { accTypeIds, accSubTypeIds, isRecon, reconGLFor, isContraGL }
 ) =>
   (accTypeIds === undefined || accTypeIds.includes(gl.accTypeId)) &&
   (accSubTypeIds === undefined ||
     accSubTypeIds.includes(Number(gl.accountSubType))) &&
   (isRecon === undefined || Boolean(gl.isReconGL) === isRecon) &&
-  (reconGLFor === undefined || gl.reconGLFor === reconGLFor);
+  (reconGLFor === undefined || gl.reconGLFor === reconGLFor) &&
+  (isContraGL === undefined || Boolean(gl.isContraGL) === isContraGL);
 
 export const withSavedGl = (filteredOptions, allOptions, savedGlId) => {
   if (!savedGlId || filteredOptions.some((gl) => gl.id === savedGlId)) {

@@ -18,6 +18,7 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
 import { formatAccount, toGlRows } from './depreciationRule.config';
@@ -163,7 +164,11 @@ const DepreciationRuleDetails = () => {
               <PropRow label="Method" value={info?.depreciationMethodName} />
               <PropRow
                 label="Depreciation Rate (in %)"
-                value={info?.depreciationRate}
+                value={
+                  hasValue(info?.depreciationRate)
+                    ? amountFormatter(info.depreciationRate)
+                    : info?.depreciationRate
+                }
               />
               <PropRow label="Calculation Formula" value={formula} />
             </InfoCard>

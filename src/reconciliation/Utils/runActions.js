@@ -33,13 +33,19 @@ const unavailable = (reason, next = null) => ({
 
 const statusOf = (run) => Number(run?.status);
 
-/** " on 14 Oct 2026 04:01 PM by A. Person", or ''. */
-const stamp = (date, by) => {
-  const text = [date && `on ${formatDateWithTime12H(date)}`, by && `by ${by}`]
-    .filter(Boolean)
-    .join(' ');
-  return text ? ` ${text}` : '';
-};
+/**
+ * " on 14 Oct 2026 04:01 PM", or ''. The " by A. Person" part is commented
+ * out 2026-10-29 (user), as in BankRunWorkflowActions: the backend sends a
+ * user id, not a name. Callers still pass it; restore once a name arrives:
+ *
+ * const stamp = (date, by) => {
+ *   const text = [date && `on ${formatDateWithTime12H(date)}`, by && `by ${by}`]
+ *     .filter(Boolean)
+ *     .join(' ');
+ *   return text ? ` ${text}` : '';
+ * };
+ */
+const stamp = (date) => (date ? ` on ${formatDateWithTime12H(date)}` : '');
 
 const FINAL = 'Approval is final - a completed reconciliation is not changed.';
 const ASK_SEND_BACK =

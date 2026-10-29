@@ -177,3 +177,21 @@ GL/Chart-of-Account picker. `show`, `onClose`, `size`, `criteria` ('p' = parent 
   the employee dropdown.
 - Details (`AssetMaintenanceDetails.jsx`) loads `Get/{id}`; the list row only
   supplies the id.
+
+## Asset Group GL columns — Accumulated Depreciation = contra GLs only (2026-10-29)
+User rule: the **Accumulated Depreciation GL** dropdown on Asset Group
+Create and Update lists **only GLs with `isContraGL: true`** (accumulated
+depreciation is a contra-asset account). The contra check is ADDED to the
+existing filter, never a replacement (user correction): the GL must still be
+Liability type and non-recon, AND contra.
+- Rule lives in ONE place: `GL_FILTERS.accumulatedDepreciation = { accTypeIds: [Liability], isRecon: false, isContraGL: true }`
+  in `@assetManagement/Utils/glAccountFilters.js`; `matchesGlFilter` gained an
+  optional `isContraGL` check (undefined = don't care), so every other GL filter
+  is unchanged.
+- Both pages read it through `useFilteredGlOptions` (`ChartofAccount/GetByGLCode?getAll=true&isActive=true`).
+- Update keeps a group's already-saved GL visible even if it is not contra
+  (`withSavedGl`), so old groups still display. Pick a contra GL to change it.
+- **Unconfirmed:** that `GetByGLCode` rows carry `isContraGL`. If the dropdown
+  shows "No matching GL" on a company that has contra GLs, the field is missing
+  from that response — a backend change, not a filter bug.
+- Contra GLs are set up on Subsidiary GL create/update (`isContraGL` radio).
