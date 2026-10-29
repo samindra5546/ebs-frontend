@@ -11,7 +11,7 @@ export const GL_FILTERS = {
     isRecon: false
   },
   accumulatedDepreciation: {
-    accTypeIds: [ChartOfAccounts.Liability],
+    accTypeIds: [ChartOfAccounts.Asset],
     isRecon: false,
     isContraGL: true
   },
