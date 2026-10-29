@@ -102,8 +102,17 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
     queryParams: PURCHASE_REFERENCE_PARAMS,
     isEnable: isPartnerType
   });
+  // The dropdown shows the requisition CODE as its label; `name` stays as the
+  // fallback for a row that carries no code. The stored value is still the id.
   const purchaseRefOptions = useMemo(
-    () => purchaseRefRes?.data ?? [],
+    () =>
+      (purchaseRefRes?.data ?? []).map((option) => ({
+        ...option,
+        // This endpoint's rows carry the code as `code` (see
+        // useRequisitionLink); `requisitionCode` is tried too in case it moves.
+        requisitionCode:
+          option?.code || option?.requisitionCode || option?.name
+      })),
     [purchaseRefRes]
   );
 
@@ -125,7 +134,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
           label="Purchase Reference"
           placeholder="Select Purchase Reference"
           options={purchaseRefOptions}
-          labelKey="name"
+          labelKey="requisitionCode"
           valueKey="id"
           isClearable
         />

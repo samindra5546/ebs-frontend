@@ -660,7 +660,19 @@ export default function RequisitionCreateOrUpdate({
 
             <div className="row mx-0 ">
               {/* ----- start requisition details table ----- */}
-              <h5 className="mt-2"># Requisition Details</h5>
+              <div className="d-flex align-items-center gap-2 mt-2">
+                <h5 className="mb-0"># Requisition Details</h5>
+                {purchaseRefId && purchaseRefRes?.data?.requisitionCode && (
+                  <span
+                    className="badge"
+                    style={{
+                      backgroundColor: 'var(--primary)',
+                      color: 'var(--on-primary)'
+                    }}>
+                    Loaded from {purchaseRefRes.data.requisitionCode}
+                  </span>
+                )}
+              </div>
               {/* Same CommonTable Purchase Order's items table uses. The Grand
                   Total row is passed as `children`, which CommonTable renders
                   at the end of its <tbody>. */}
