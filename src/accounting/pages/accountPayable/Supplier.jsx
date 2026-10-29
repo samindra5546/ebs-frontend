@@ -415,7 +415,7 @@ const Supplier = () => {
   const GroupsDropDown =
     GrDropDown?.data?.length > 0
       ? GrDropDown?.data?.map((gr) => ({
-          name: `${gr.name}`,
+          name: gr?.groupCode ? `${gr.name} (${gr.groupCode})` : `${gr.name}`,
           id: gr.id
         }))
       : [];
@@ -1134,7 +1134,11 @@ const Supplier = () => {
       isSearchable: true,
       type: 'searchableDropdown',
       placeholder: 'Select Group',
-      options: groupDropDown?.data || []
+      options:
+        groupDropDown?.data?.map((gr) => ({
+          ...gr,
+          name: gr?.groupCode ? `${gr.name} (${gr.groupCode})` : gr?.name
+        })) || []
     },
     {
       label: 'Supplier Name',

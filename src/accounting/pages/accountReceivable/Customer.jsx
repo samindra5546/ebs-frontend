@@ -420,7 +420,7 @@ const Customer = () => {
   const GroupsDropDown =
     GrDropDown?.data?.length > 0
       ? GrDropDown?.data?.map((gr) => ({
-          name: `${gr.name}`,
+          name: gr?.groupCode ? `${gr.name} (${gr.groupCode})` : `${gr.name}`,
           id: gr.id
         }))
       : [];
@@ -859,7 +859,11 @@ const Customer = () => {
       name: 'customerGroupId',
       isSearchable: true,
       type: 'searchableDropdown',
-      options: customerGroupOptions?.data || [],
+      options:
+        customerGroupOptions?.data?.map((gr) => ({
+          ...gr,
+          name: gr?.groupCode ? `${gr.name} (${gr.groupCode})` : gr?.name
+        })) || [],
       placeholder: 'Select Group'
     },
     {
