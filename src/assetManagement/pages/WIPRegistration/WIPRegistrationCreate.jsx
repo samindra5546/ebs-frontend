@@ -23,7 +23,6 @@ import useGroupPartyOptions, {
   GROUP_PARTY
 } from '@assetManagement/hooks/useGroupPartyOptions';
 import usePost from '@assetManagement/hooks/use-post.hook';
-import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
@@ -172,7 +171,9 @@ const WIPRegistrationCreate = () => {
     null,
     hasGroup
   );
-  const groupAssetType = hasGroup ? (groupRes?.data?.assetType ?? '') : '';
+  const groupAssetTypeName = hasGroup
+    ? groupRes?.data?.assetTypeName || wipTypeLabel(groupRes?.data?.assetType)
+    : '';
 
   const { data: wipRes, isLoading: wipLoading } = useGET(
     API.WIP_REGISTRATION_DROPDOWN,
@@ -199,7 +200,7 @@ const WIPRegistrationCreate = () => {
       (option) =>
         current.find(
           (wip) => String(wip?.wipRegistrationId) === String(option?.value)
-        ) ?? buildExistingWipRow(option, groupAssetType)
+        ) ?? buildExistingWipRow(option)
     );
     const next = [
       ...existing,
@@ -211,23 +212,13 @@ const WIPRegistrationCreate = () => {
     if (!unchanged) setValue('wips', next);
   }, [selectedWips, getValues, setValue]);
 
-  useEffect(() => {
-    if (!groupAssetType) return;
-    (getValues('wips') ?? []).forEach((wip, index) => {
-      if (!wip?.wipType) setValue(`wips.${index}.wipType`, groupAssetType);
-    });
-  }, [groupAssetType, getValues, setValue]);
-
   const handleAssetGroupChange = () => {
     setValue('selectedWips', []);
     setValue('wips', []);
   };
 
   const handleAddNewWip = () => {
-    setValue('wips', [
-      ...(getValues('wips') ?? []),
-      buildNewWipRow(groupAssetType)
-    ]);
+    setValue('wips', [...(getValues('wips') ?? []), buildNewWipRow()]);
   };
 
   const handleRemoveWip = (row) => {
@@ -402,27 +393,9 @@ const WIPRegistrationCreate = () => {
         )
     },
     {
-      label: <RequiredLabel text="WIP Type" />,
+      label: 'WIP Type',
       key: 'wipType',
-      render: (value, row) =>
-        row.wipRegistrationId && row.wipTypeLocked ? (
-          wipTypeLabel(value) || '-'
-        ) : (
-          <div style={{ minWidth: '9rem' }}>
-            <CommonInputFields
-              control={control}
-              errors={errors}
-              nestedData
-              noBottomMargin
-              type="searchableDropdown"
-              name={rowField(row, 'wipType')}
-              options={ASSET_TYPE_OPTIONS}
-              labelKey="label"
-              valueKey="value"
-              placeholder="Select Type"
-            />
-          </div>
-        )
+      render: (_value, row) => row.assetTypeName || groupAssetTypeName || '-'
     },
     {
       label: 'Start Date',
