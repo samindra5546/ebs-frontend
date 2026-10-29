@@ -196,6 +196,7 @@ const EXCLUDED_COLUMNS_BY_BUCKET = {
 const DEFAULT_EXCLUDED_COLUMNS = [
   'lineDate',
   'createdVoucherNo',
+  'glVoucherNoText',
   'possibleMatchCount',
   'glDebitAmount',
   'glCreditAmount'
@@ -234,6 +235,7 @@ const COLUMN_ORDER_BY_BUCKET = {
     'glDebitAmount',
     'glCreditAmount',
     'directionName',
+    'glVoucherNoText',
     'glEntriesText',
     'possibleMatchCount'
     // 'amount',
@@ -352,6 +354,36 @@ const VoucherNoCell = ({ getValue }) => (
   <CreatedVoucherNo voucherNo={getValue()} showLabel={false} />
 );
 
+/** A line's GL voucher numbers (`glLines[].transNo`), each once. */
+const glVoucherNos = (glLines) => [
+  ...new Set(glLines.map((gl) => gl?.transNo?.trim()).filter(Boolean))
+];
+
+/**
+ * The GL entries' voucher numbers, each with a copy button (user,
+ * 2026-10-29) - its own column beside Particular, so the number can be
+ * copied from the table.
+ */
+const GlVoucherNoCell = ({ row }) => {
+  const glLines = Array.isArray(row?.original?.glLines)
+    ? row.original.glLines
+    : [];
+  const voucherNos = glVoucherNos(glLines);
+  if (!voucherNos.length) return '';
+
+  return (
+    <div className="d-flex flex-column gap-1">
+      {voucherNos.map((voucherNo) => (
+        <CreatedVoucherNo
+          key={voucherNo}
+          voucherNo={voucherNo}
+          showLabel={false}
+        />
+      ))}
+    </div>
+  );
+};
+
 /** An empty cell, rather than "0.00", for a missing amount. */
 const amountCell = ({ getValue }) => {
   const value = getValue();
@@ -393,9 +425,31 @@ const enumColumn = (header, accessorKey) => ({
 });
 
 /**
- * The GL entries a line was matched against - `glLines`, an ARRAY per line.
- * One voucher per line of the cell: number, date and amount, with the
- * voucher's narration on hover (a text attribute, never markup).
+ * The voucher narrations (`genParticular`) of a line's GL entries, one per
+ * distinct narration - legs of one voucher share it. Duplicates are dropped
+ * from the text so the column's search matches what is on screen.
+ */
+const glNarrations = (glLines) => [
+  ...new Set(glLines.map((gl) => gl?.genParticular?.trim()).filter(Boolean))
+];
+
+/**
+ * The GL entries a line was matched against - `glLines`, an ARRAY per line -
+ * as their voucher narration, with the leg's account name on hover (a text
+ * attribute, never markup), as the paired Match / Mismatched tables show it.
+ *
+ * It was "voucher no. · date · amount" until 2026-10-29 (user): on Findings -
+ * GL Side, the only tab showing this column, that restated the Reference,
+ * Date and Dr. / Cr. columns beside it, while the narration - what the
+ * voucher was for - was only on hover:
+ *
+ * <span key={gl?.id ?? index} title={gl?.genParticular ?? ''}>
+ *   <span className="fw-semibold">{gl?.transNo || '-'}</span>
+ *   {gl?.transDate ? ` · ${dateFormatter(gl.transDate)}` : ''}
+ *   {gl?.drCrAmount != null && gl?.drCrAmount !== ''
+ *     ? ` · ${amountFormatter(gl.drCrAmount)}`
+ *     : ''}
+ * </span>
  */
 const GlEntriesCell = ({ row }) => {
   const glLines = Array.isArray(row?.original?.glLines)
@@ -405,15 +459,21 @@ const GlEntriesCell = ({ row }) => {
 
   return (
     <div className="d-flex flex-column gap-1">
-      {glLines.map((gl, index) => (
-        <span key={gl?.id ?? index} title={gl?.genParticular ?? ''}>
-          <span className="fw-semibold">{gl?.transNo || '-'}</span>
-          {gl?.transDate ? ` · ${dateFormatter(gl.transDate)}` : ''}
-          {gl?.drCrAmount != null && gl?.drCrAmount !== ''
-            ? ` · ${amountFormatter(gl.drCrAmount)}`
-            : ''}
-        </span>
-      ))}
+      {glNarrations(glLines).map((narration) => {
+        const accountNames = [
+          ...new Set(
+            glLines
+              .filter((gl) => gl?.genParticular?.trim() === narration)
+              .map((gl) => gl?.accountParticular)
+              .filter(Boolean)
+          )
+        ].join(', ');
+        return (
+          <span key={narration} title={accountNames}>
+            {narration}
+          </span>
+        );
+      })}
     </div>
   );
 };
@@ -713,11 +773,9 @@ const BankRunBucketTabs = ({ runId, run }) => {
         possibleMatchCount: Array.isArray(line?.possibleMatchLineIds)
           ? line.possibleMatchLineIds.length
           : 0,
-        // Searchable text for the GL column - its cell renders the list.
-        glEntriesText: glLines
-          .map((gl) => gl?.transNo)
-          .filter(Boolean)
-          .join(', '),
+        // Searchable text for the GL columns - their cells render the lists.
+        glVoucherNoText: glVoucherNos(glLines).join(', '),
+        glEntriesText: glNarrations(glLines).join(', '),
         // The GL-side tab's Debit / Credit - its bank ones are always empty.
         glDebitAmount: glTotals.debit,
         glCreditAmount: glTotals.credit
@@ -896,7 +954,15 @@ const BankRunBucketTabs = ({ runId, run }) => {
       enumColumn('Match Origin', 'matchOriginName'),
       enumColumn('Mismatch Reason', 'mismatchReasonName'),
       {
-        header: 'GL Entries',
+        // GL-side tab only (see COLUMN_ORDER_BY_BUCKET).
+        header: 'Voucher No.',
+        accessorKey: 'glVoucherNoText',
+        cell: GlVoucherNoCell,
+        filterFn: 'customFilter'
+      },
+      {
+        // "GL Entries" until 2026-10-29 (user) - it shows the narration now.
+        header: 'Particular',
         accessorKey: 'glEntriesText',
         size: 300,
         cell: GlEntriesCell,

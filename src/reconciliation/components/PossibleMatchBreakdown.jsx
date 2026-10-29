@@ -85,18 +85,20 @@ const Fact = ({ label, children }) => (
  *     legs: [{ runLineId, amount, accountCode, particular, bankDate,
  *              bankDescription }] }
  *
- * `particular` is the voucher row's Account Name (it matches that column of
- * Voucher Details), so it is labelled so. A leg whose `runLineId` is `line` is
+ * `particular` is the leg's own description - the voucher row's Particular,
+ * e.g. "Office rent Sharif plaza (3rd Floor)" - and is labelled so (user,
+ * 2026-10-29; it was headed "Account Name" until then, read off a sample
+ * where the two looked alike). A leg whose `runLineId` is `line` is
  * marked "This line" (on Findings - GL Side every leg is a statement line, so
  * none is). When `legs` lists fewer than `legCount`, it says so.
  *
  * Two layouts:
  *  - `table` - BankPossibleMatchModal: the voucher's facts, then a table of
- *    its legs (account, the statement line each pairs with, amount) and a
- *    total, as Voucher Details has one;
+ *    its legs (account no., particular, the statement line each pairs with,
+ *    amount) and a total, as Voucher Details has one;
  *  - `compact` - the left column of BankManualMatchModal, trimmed to what that
- *    modal does not already show (user, 2026-10-28): just account no., account
- *    name and amount per leg. No voucher header on a GL-side line - the GL
+ *    modal does not already show (user, 2026-10-28): just account no.,
+ *    particular and amount per leg. No voucher header on a GL-side line - the GL
  *    entry box above is that voucher (its bank leg) - no per-leg statement
  *    line or date (the Suggested list on the right has them), no total (the
  *    GL entry amount and the GL total already say it). On a bank-side line the
@@ -222,7 +224,7 @@ const PossibleMatchBreakdown = ({ line, variant = 'table' }) => {
               <tr>
                 <th style={HEAD_CELL_STYLE}>SL</th>
                 <th style={HEAD_CELL_STYLE}>Account No.</th>
-                <th style={HEAD_CELL_STYLE}>Account Name</th>
+                <th style={HEAD_CELL_STYLE}>Particular</th>
                 <th style={HEAD_CELL_STYLE}>Bank Date</th>
                 <th style={HEAD_CELL_STYLE}>Bank Description</th>
                 <th style={{ ...HEAD_CELL_STYLE, textAlign: 'right' }}>

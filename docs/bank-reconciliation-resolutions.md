@@ -446,10 +446,11 @@ User, 2026-10-28: on Findings - Bank Side and Findings - GL Side, the
 - **No request:** read from the line's own `possibleMatchDetail`:
   `{ reason, voucherNo, voucherDate, voucherAmount, legCount, legs: [{ runLineId,
 amount, accountCode, particular, bankDate, bankDescription }] }`.
-  `particular` is the voucher row's **Account Name**: it matches that column
-  of Voucher Details, and it is labelled so.
+  `particular` is the leg's own description, the voucher row's
+  **Particular** (e.g. "Office rent Sharif plaza( 3rd Floor)"), and is
+  labelled so. It was headed "Account Name" until 2026-10-29 (user).
 - **The window:** Reason, Voucher No. (with copy), Voucher Date, Voucher
-  Amount and Legs. Then the legs: Account No., Account Name, the statement
+  Amount and Legs. Then the legs: Account No., Particular, the statement
   line each pairs with (Bank Date, Bank Description), Amount, and a Total, as
   Voucher Details has one.
   - `voucherSplit` reads "Voucher split", with a note. Any other reason is
@@ -462,7 +463,7 @@ amount, accountCode, particular, bankDate, bankDescription }] }`.
   `data-testid="bank-match-breakdown"`) shows a "Voucher entry" block under
   the line's summary, only when the line has a `possibleMatchDetail`.
   - It is trimmed to what that modal does not already show (user, same day):
-    one row per leg with **account no., account name and amount**.
+    one row per leg with **account no., particular and amount**.
   - Dropped as repeated: the per-leg statement line and date (the Suggested
     list on the right), the total (the GL entry amount and the GL total), and
     the explanatory sentence.
@@ -569,9 +570,9 @@ Built 2026-10-12; three tabs and carried items 2026-10-14.
 GL entries the bank statement has not shown yet.
 
 **Columns** (user, 2026-10-25): SL, Date, Reference, Debit, Credit, Direction,
-GL Entries, Possible Matches, plus the checkbox and the action buttons. Amount,
-Resolved, Resolved Action, Resolved At and Remark are commented out of
-`COLUMN_ORDER_BY_BUCKET`.
+Voucher No. (2026-10-29), Particular (was GL Entries), Possible Matches, plus
+the checkbox and the action buttons. Amount, Resolved, Resolved Action, Resolved At and Remark are
+commented out of `COLUMN_ORDER_BY_BUCKET`.
 
 - **Debit / Credit come from the GL entries.** A GL-side line's bank
   debit/credit are always empty. They are `glDebitAmount` / `glCreditAmount`,
@@ -580,6 +581,16 @@ Resolved, Resolved Action, Resolved At and Remark are commented out of
 - So a −5,000.00 GL entry shows under **Credit**, while Direction (the bank's
   side of it) reads Withdrawal. This was checked against real data: direction
   2 is a bank deposit (GL debit) and 1 a withdrawal (GL credit).
+- **Particular shows the voucher narration** (`glLines[].genParticular`), one
+  line per distinct narration (legs of one voucher share it), with the leg's
+  account name (`accountParticular`) on hover — as the paired tables show it.
+  It was headed "GL Entries" and showed "voucher no. · date · amount" until
+  2026-10-29 (user), which restated Reference, Date and Debit / Credit beside
+  it. The column's search text is the narration too, so search matches what is
+  on screen.
+- **Voucher No.** sits beside it (user, 2026-10-29): `glLines[].transNo`, each
+  number once, with the same copy button as a created voucher's number, so it
+  can be copied from the table. Searchable by the number.
 
 > **Mark as Open Item restored 2026-10-12 (user)**, with a bulk version. It
 > was commented out on 2026-10-10 as deprecated, which left the tab
