@@ -4,8 +4,6 @@ import * as yup from 'yup';
 const isEmpty = (value) =>
   value === undefined || value === null || String(value).trim() === '';
 
-const WIP_TYPES = [1, 2];
-
 const isNewWip = (ctx) => !ctx.parent?.wipRegistrationId;
 
 const wipSchema = yup.object({
@@ -17,12 +15,6 @@ const wipSchema = yup.object({
       return !isNewWip(this) || !isEmpty(value);
     }),
   serialOrModelNo: yup.string().nullable().trim(),
-  wipType: yup
-    .mixed()
-    .test('required', 'WIP Type is required', (value) => !isEmpty(value))
-    .test('enum', 'WIP Type must be Tangible or Intangible', (value) =>
-      isEmpty(value) ? true : WIP_TYPES.includes(Number(value))
-    ),
   startDate: yup
     .mixed()
     .nullable()

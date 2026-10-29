@@ -55,27 +55,25 @@ const nextRowKey = () => {
   return `wip-new-${Date.now()}-${rowKeySeed}`;
 };
 
-export const buildExistingWipRow = (option, wipType) => ({
+export const buildExistingWipRow = (option) => ({
   rowKey: option?.value,
   wipRegistrationId: option?.value,
   wipaCode: option?.wipaCode ?? '',
   wipName: option?.wipName ?? '',
   serialOrModelNo: option?.serialOrModelNo ?? '',
-  wipType: option?.wipType ?? wipType ?? '',
-  wipTypeLocked: Boolean(option?.wipType),
+  assetTypeName: option?.assetTypeName || wipTypeLabel(option?.assetType),
   startDate: option?.startDate ? new Date(option.startDate) : new Date(),
   currentCost: toAmount(option?.totalCost),
   cost: 0,
   breakdowns: []
 });
 
-export const buildNewWipRow = (wipType) => ({
+export const buildNewWipRow = () => ({
   rowKey: nextRowKey(),
   wipRegistrationId: null,
   wipaCode: '',
   wipName: '',
   serialOrModelNo: '',
-  wipType: wipType ?? '',
   startDate: new Date(),
   currentCost: 0,
   cost: 0,
@@ -102,7 +100,6 @@ export const buildWipRegistrationPayload = (data) => ({
       : {}),
     wipName: trimOrNull(wip?.wipName),
     serialOrModelNo: trimOrNull(wip?.serialOrModelNo),
-    wipType: toAmount(wip?.wipType) || null,
     startDate: toIsoOrNull(wip?.startDate),
     cost: sumBreakdowns(wip?.breakdowns),
     breakdowns: (wip?.breakdowns ?? []).map((line) => ({
@@ -122,7 +119,6 @@ export const buildWipUpdatePayload = (info, data) =>
         wipRegistrationId: info?.id,
         wipName: info?.wipName,
         serialOrModelNo: info?.serialOrModelNo,
-        wipType: info?.wipType,
         startDate: info?.startDate,
         breakdowns: data?.lines ?? []
       }
