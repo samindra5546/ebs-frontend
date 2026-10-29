@@ -788,10 +788,16 @@ statement vs resolution:
       Before, all three requests went out on every visit.
     - None of the three ever repeated on re-render: each URL is one cached
       query, refreshed only by a resolve.
-  - **Pending Approval:** "Submitted for approval on … by …", Send Back
+  - **Pending Approval:** "Submitted for approval on …", Send Back
     (`canSendBack`) and Approve (`canApprove`).
-  - **Completed:** "Approved on … by … - this reconciliation is final."; every
+  - **Completed:** "Approved on … - this reconciliation is final."; every
     button faded.
+  - **No "by …"** (user, 2026-10-29): `submittedBy` / `reviewedBy` arrive as
+    user ids (e.g. `3fa85f64-…`), not names, so the "by" part is commented out
+    wherever it appeared. That covers this note, the faded buttons' "why"
+    dialogs (`Utils/runActions.js`) and Run Details' Submitted / Reviewed on
+    the run card; each now shows the date only. Restore them once the backend
+    sends a name.
 
 ## Activity log (2026-10-15)
 
