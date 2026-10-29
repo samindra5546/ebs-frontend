@@ -40,6 +40,7 @@ export const API = {
   ASSET_REGISTRATION_PAYMENT_MODE_DROPDOWN: `${ApiPrefix}/AssetRegistration/PaymentModeDropdown`,
   ASSET_REGISTRATION_ASSET_NAME_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetNameDropdown`,
   DISPOSABLE_ASSET_REGISTRATION_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetRegistrationDropdown`,
+  ASSET_REGISTRATION_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetRegistrationDropdown`,
   DISPOSABLE_ASSET_UNIT_DROPDOWN: `${ApiPrefix}/AssetRegistration/EffectiveAssetUnitDropdown`,
 
   //Shared master data (same backend as accounting)

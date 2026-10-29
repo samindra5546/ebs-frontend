@@ -88,7 +88,10 @@ const AssetDisposalReport = () => {
     assetInfo,
     handleCascadeSelect,
     toReportParams
-  } = useAssetUnitFilterCascade(hasViewPermission);
+  } = useAssetUnitFilterCascade(
+    hasViewPermission,
+    API.ASSET_REGISTRATION_DROPDOWN
+  );
 
   const methodOptions = useDisposalEnumOptions(
     API.ASSET_DISPOSAL_METHOD_DROPDOWN,
