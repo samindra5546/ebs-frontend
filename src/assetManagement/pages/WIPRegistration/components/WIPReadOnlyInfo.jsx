@@ -122,9 +122,15 @@ export const ExistingBreakdownTable = ({ breakdowns = [] }) => (
     size={breakdowns.length || 1}
     disablePagination>
     {breakdowns.length > 0 && (
-      <tr className="fw-bold">
-        <td colSpan={4}>Total</td>
-        <td className="text-end">{formatAmount(sumBreakdowns(breakdowns))}</td>
+      <tr
+        className="fw-bold"
+        style={{ background: 'var(--table-row-muted-bg)' }}>
+        <td colSpan={4} className="text-end">
+          Total
+        </td>
+        <td className="text-end text-nowrap">
+          {formatAmount(sumBreakdowns(breakdowns))}
+        </td>
       </tr>
     )}
   </CommonTable>
