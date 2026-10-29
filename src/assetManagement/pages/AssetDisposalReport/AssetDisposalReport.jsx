@@ -137,7 +137,12 @@ const AssetDisposalReport = () => {
     };
 
     setSearchValues(values);
-    setQueryParams(toReportParams(values));
+    setQueryParams({
+      ...toReportParams(values),
+      ...(values?.AssetRegistrationId
+        ? { AssetRegistrationId: values.AssetRegistrationId }
+        : {})
+    });
   };
 
   // ------------------------------ report ------------------------------
