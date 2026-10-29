@@ -22,13 +22,23 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import amountFormatter from '@accounting/utils/other-text';
+
+const formatRate = (value) =>
+  value === null || value === undefined || value === ''
+    ? ''
+    : amountFormatter(value);
 
 const SORTABLE_COLUMNS = [
   { label: 'Rule ID', key: 'ruleCode' },
   { label: 'Rule Name', key: 'ruleName' },
   { label: 'Asset Group', key: 'assetGroupName' },
   { label: 'Method', key: 'depreciationMethodName' },
-  { label: 'Depreciation Rate (in %)', key: 'depreciationRate' },
+  {
+    label: 'Depreciation Rate (in %)',
+    key: 'depreciationRate',
+    render: formatRate
+  },
   { label: 'Financial Year', key: 'financialYearName' }
 ];
 
@@ -70,8 +80,9 @@ const DepreciationRuleManagementInfo = () => {
 
   const handleSort = (key) => setSort((current) => nextSort(current, key));
 
-  const headings = SORTABLE_COLUMNS.map(({ label, key }) => ({
+  const headings = SORTABLE_COLUMNS.map(({ label, key, render }) => ({
     key,
+    render,
     label: (
       <SortableLabel
         label={label}
