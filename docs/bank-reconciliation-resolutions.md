@@ -67,8 +67,9 @@ only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
 - **Status bar** on the run card (`components/RunStatusBar.jsx`, 2026-10-15):
   every `RunStatuses` member as a chevron step, in value order. Replaces the
   status badge (kept only until the enum arrives).
-  - Each status has its own colour and icon (`TONE`, keyed on the enum
-    CODE): Draft info `MdEditNote`, Pending Approval warning
+  - Each status has its own colour and icon (`RUN_STATUS_TONE` in
+    `Utils/runStatusTone.js`, keyed on the enum CODE; moved out of
+    RunStatusBar 2026-10-29): Draft info `MdEditNote`, Pending Approval warning
     `MdHourglassTop`, Completed success `MdTaskAlt`, Rejected danger
     `MdBlock`, Reopened secondary `MdLockOpen`. The icon is what tells them
     apart without colour.
@@ -78,6 +79,18 @@ only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
   - **Done** steps (earlier on the approval path): a light tint of their own
     colour with a tick. **Later** steps: muted, their icon in their own
     colour.
+- **Run History Status column** (`components/RunStatusPill.jsx`,
+  2026-10-29, user: "for easy visibility in the table ... color coded"): each
+  run's status as a pill, filled like the status bar's current step - same
+  colour, same icon. The colour is picked from the enum's `code` (the list
+  reads it off `BankReconciliationEnum/RunStatuses`, keyed by `value`); an
+  unknown status gets a neutral grey pill with no icon. Search and the column
+  filter still match the status name.
+- **Run History Difference column** (2026-10-29, user): coloured by sign -
+  positive green, negative red, both semibold; zero stays plain. The colours
+  are success / danger mixed 65% toward `--table-body-text`, which darkens them
+  on the white row and lightens them on the dark one (measured 5.2 / 6.0:1
+  light, 7.3 / 6.3:1 dark; the raw theme colours are under 3:1 on white).
 - Reject / Reopen are gone from Swagger; Send Back is new.
 - **Renamed run fields** (backend, 2026-10-15): `blockedReason` →
   `submitBlockedReason`, `rejectionReason` → `sendBackReason`,
@@ -1331,6 +1344,8 @@ All under `src/reconciliation/`:
 | `Utils/runLogs.js`                                   | Reads a Logs response (action named from the Actions enum, newest first); `lineLogSubtitle()` for the modal                                         |
 | `components/CopyValue.jsx`                           | "Ref. ABC-123 [copy]" - the Summary card's reference; a plain button (`IconButton.module.css`)                                                      |
 | `components/RunStatusBar.jsx`                        | The run's status as chevron steps, each status with its own colour and icon                                                                         |
+| `components/RunStatusPill.jsx`                       | A run's status as a solid pill in its own colour and icon (Run History's Status column)                                                             |
+| `Utils/runStatusTone.js`                             | Each run status's colour and icon by enum code (`RUN_STATUS_TONE`), shared by the status bar and the pill                                           |
 | `components/BankManualMatchModal.jsx`                | Possible Match: suggested lines via `LinesByIds`, exact-total rule, required remark, `MatchFindings` (one bank line + GL lines)                     |
 | `hooks/use-run-lines-by-ids.hook.js`                 | `POST BankReconciliationRun/LinesByIds { runId, ids }` as a query                                                                                   |
 | `components/BankCarriedItems.jsx`                    | Carried Items tab: the account's carried items, Open/Closed/All, age colour bands, refetch on every visit                                           |

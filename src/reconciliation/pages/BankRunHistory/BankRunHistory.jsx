@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
 import ReasonActionModal from '@reconciliation/components/ReasonActionModal';
+import RunStatusPill from '@reconciliation/components/RunStatusPill';
 import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-options.hook';
 import useGET from '@reconciliation/hooks/use-get.hook';
 import { isRunDraft } from '@reconciliation/Utils/bankReconLines';
@@ -50,7 +51,13 @@ const TEXT_PARAM_KEYS = ['search'];
  * Workflow stamps that stay null until a run is submitted / reviewed - hidden
  * by default, revealable from the table's settings panel.
  */
-const OPTIONAL_COLUMNS = ['submittedDate', 'reviewedDate'];
+const OPTIONAL_COLUMNS = [
+  'isBalanced',
+  'totalLines',
+  'unresolvedCount',
+  'submittedDate',
+  'reviewedDate'
+];
 
 /**
  * Which run the Delete modal is about, from its list row - account, period,
@@ -106,6 +113,28 @@ const amountColumn = (header, accessorKey) => ({
   meta: { align: 'right' },
   enableColumnFilter: false
 });
+
+/**
+ * Difference's text colour by sign (user, 2026-10-29): positive green,
+ * negative red, zero left plain. Each is mixed toward the table's own text
+ * colour rather than used raw - the theme's success / danger are too light
+ * for text on a white row (about 2.4:1 and 2.9:1), and mixing toward
+ * `--table-body-text` darkens them in light mode and lightens them in dark,
+ * so both land above 4.5:1 in either theme.
+ */
+const SIGN_TEXT_COLOR = {
+  positive: 'color-mix(in srgb, var(--success) 65%, var(--table-body-text))',
+  negative: 'color-mix(in srgb, var(--danger) 65%, var(--table-body-text))'
+};
+
+const signedAmountStyle = (value) => {
+  const amount = parseFloat(value);
+  if (!(amount > 0 || amount < 0)) return undefined; // zero, empty, NaN
+  return {
+    color: amount > 0 ? SIGN_TEXT_COLOR.positive : SIGN_TEXT_COLOR.negative,
+    fontWeight: 600
+  };
+};
 
 /**
  * Bank Reconciliation Run History - route `bank-run-history`.
@@ -184,9 +213,25 @@ const BankRunHistory = () => {
   );
 
   /**
+   * `value -> code` ("PendingApproval"), for the Status pill's colour - read
+   * off the raw enum, since toEnumOptions keeps only id and name. Colour is
+   * keyed on the code, not the int (see Utils/runStatusTone.js).
+   */
+  const runStatusCodes = useMemo(
+    () =>
+      new Map(
+        (runStatusResponse?.data ?? [])
+          .filter((item) => (item?.value ?? item?.id) != null)
+          .map((item) => [String(item?.value ?? item?.id), item?.code])
+      ),
+    [runStatusResponse]
+  );
+
+  /**
    * The page's rows with two display labels resolved: `bankAccountLabel`
    * (the row has `bankAccountId`/`bankAccountNo` but no account NAME) and
-   * `statusName` (the row has only the int).
+   * `statusName` (the row has only the int) - plus `statusCode`, which only
+   * picks the Status pill's colour.
    *
    * Resolved INTO the data rather than in a column's `accessorFn`: TanStack
    * Table caches accessor results per row and recomputes them only when the
@@ -205,9 +250,11 @@ const BankRunHistory = () => {
         ...row,
         bankAccountLabel:
           bankAccountNames.get(row?.bankAccountId) ?? row?.bankAccountNo ?? '',
-        statusName: runStatusNames.get(String(row?.status)) ?? row?.status ?? ''
+        statusName:
+          runStatusNames.get(String(row?.status)) ?? row?.status ?? '',
+        statusCode: runStatusCodes.get(String(row?.status)) ?? null
       })),
-    [data, bankAccountNames, runStatusNames]
+    [data, bankAccountNames, runStatusNames, runStatusCodes]
   );
 
   // Columns from a real `BankReconciliationRun/GetAll` row (2026-10-04).
@@ -258,7 +305,17 @@ const BankRunHistory = () => {
       // negative, so the sign is kept.
       amountColumn('Statement Closing Balance', 'statementClosingBalance'),
       amountColumn('GL Closing Balance', 'glClosingBalance'),
-      amountColumn('Difference', 'difference'),
+      {
+        ...amountColumn('Difference', 'difference'),
+        // Coloured by sign (user, 2026-10-29) - see SIGN_TEXT_COLOR.
+        cell: ({ getValue }) => (
+          <span
+            style={signedAmountStyle(getValue())}
+            data-testid="bank-run-difference-cell">
+            {amountFormatter(getValue())}
+          </span>
+        )
+      },
       {
         header: 'Balanced',
         accessorKey: 'isBalanced',
@@ -281,6 +338,12 @@ const BankRunHistory = () => {
       {
         header: 'Status',
         accessorKey: 'statusName',
+        // Colour-coded per status (user, 2026-10-29). Search and the column
+        // filter still read the name.
+        cell: ({ getValue, row }) => (
+          <RunStatusPill code={row.original?.statusCode} name={getValue()} />
+        ),
+        meta: { align: 'center' },
         filterFn: 'customFilter'
       },
       {

@@ -45,7 +45,7 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
 
 /** Null in every sample so far - declared, but hidden until it carries data. */
-const OPTIONAL_COLUMNS = ['remarks'];
+const OPTIONAL_COLUMNS = ['remarks', 'totalLinesImported', 'createdDate'];
 
 /**
  * Which statement the Delete modal is about, from its list row - file, bank,
@@ -224,14 +224,16 @@ const BankUploaded = () => {
         accessorKey: 'openingBalance',
         cell: ({ getValue }) => amountFormatter(getValue()),
         meta: { align: 'right' },
-        enableColumnFilter: false
+        enableColumnFilter: false,
+        size: 260
       },
       {
         header: 'Statement Closing Balance',
         accessorKey: 'closingBalance',
         cell: ({ getValue }) => amountFormatter(getValue()),
         meta: { align: 'right' },
-        enableColumnFilter: false
+        enableColumnFilter: false,
+        size: 260
       },
       {
         header: 'Total Imported Lines',
