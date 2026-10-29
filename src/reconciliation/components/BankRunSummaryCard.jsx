@@ -564,14 +564,19 @@ const BankRunSummaryCard = ({
           <Fact label="Created At">
             {formatDateWithTime12H(run?.createdDate) || '-'}
           </Fact>
+          {/* The date only. " by <submittedBy>" / " by <reviewedBy>" are
+              commented out 2026-10-29 (user): the backend sends user ids,
+              not names. They were:
+          `${formatDateWithTime12H(run.submittedDate)}${run?.submittedBy ? ` by ${run.submittedBy}` : ''}`
+          `${formatDateWithTime12H(run.reviewedDate)}${run?.reviewedBy ? ` by ${run.reviewedBy}` : ''}` */}
           <Fact label="Submitted">
             {run?.submittedDate
-              ? `${formatDateWithTime12H(run.submittedDate)}${run?.submittedBy ? ` by ${run.submittedBy}` : ''}`
+              ? formatDateWithTime12H(run.submittedDate)
               : 'Not submitted'}
           </Fact>
           <Fact label="Reviewed">
             {run?.reviewedDate
-              ? `${formatDateWithTime12H(run.reviewedDate)}${run?.reviewedBy ? ` by ${run.reviewedBy}` : ''}`
+              ? formatDateWithTime12H(run.reviewedDate)
               : 'Not reviewed'}
           </Fact>
         </div>
