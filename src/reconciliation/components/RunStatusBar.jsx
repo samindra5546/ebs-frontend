@@ -1,15 +1,12 @@
 // --- third-party packages ---
-import {
-  MdBlock,
-  MdCheck,
-  MdEditNote,
-  MdHourglassTop,
-  MdLockOpen,
-  MdTaskAlt
-} from 'react-icons/md';
+import { MdCheck } from 'react-icons/md';
 
 // --- @reconciliation module ---
 import { RUN_STATUS } from '@reconciliation/Utils/bankReconLines';
+import {
+  runStatusToneOf,
+  solidRunStatusFill
+} from '@reconciliation/Utils/runStatusTone';
 
 /** How deep each chevron's point (and the next step's notch) is. */
 const ARROW = '0.6rem';
@@ -18,47 +15,13 @@ const ARROW = '0.6rem';
 const MAIN_PATH = new Set(Object.values(RUN_STATUS));
 
 /**
- * Each status's own colour and icon (user, 2026-10-15: "use different colors
- * ... like Draft, Pending Approval"), keyed on the enum's CODE like the old
- * badge, so a renumbering on the backend cannot recolour a status:
- *   Draft - info (being worked on), Pending Approval - warning (waiting),
- *   Completed - success, Rejected - danger, Reopened - secondary.
- * The icon is what tells them apart without colour.
+ * Each status's colour and icon is RUN_STATUS_TONE in Utils/runStatusTone.js
+ * (moved there 2026-10-29, shared with the Run History list's Status pill).
  *
- * `onDark`: the text a SOLID fill of that colour needs. The theme's info /
- * success / danger / secondary are too light for white text on their own
- * (info #63C2DE is about 2:1), so `solidFill` darkens them to 60% under black
- * - every one then passes 4.5:1 with white (success 5.9, info 5.2, danger
- * 6.8). Warning is the opposite: amber takes dark text as it is (about 11:1).
- * The same values in both theme variants, so one rule serves both.
- */
-const TONE = {
-  Draft: { color: 'var(--info)', icon: MdEditNote },
-  PendingApproval: {
-    color: 'var(--warning)',
-    icon: MdHourglassTop,
-    darkText: true
-  },
-  Completed: { color: 'var(--success)', icon: MdTaskAlt },
-  Rejected: { color: 'var(--danger)', icon: MdBlock },
-  Reopened: { color: 'var(--secondary)', icon: MdLockOpen }
-};
-const FALLBACK_TONE = { color: 'var(--secondary)', icon: null };
-
-/**
  * Step fills: the CURRENT step solid in its own colour; DONE steps (earlier
  * on the approval path) a light tint of theirs, with a tick; LATER ones the
  * muted row colour, their icon still in their own colour as a hint.
  */
-const solidFill = (tone) =>
-  tone.darkText
-    ? { backgroundColor: tone.color, color: '#212529', fontWeight: 600 }
-    : {
-        backgroundColor: `color-mix(in srgb, ${tone.color} 60%, #000)`,
-        color: '#ffffff',
-        fontWeight: 600
-      };
-
 const doneFill = (tone) => ({
   backgroundColor: `color-mix(in srgb, ${tone.color} 22%, var(--card-bg))`,
   color: 'var(--text-main)'
@@ -83,7 +46,7 @@ const chevron = (isFirst, isLast) => {
  * The run's status as a step bar (user, 2026-10-15) - every member of
  * `BankReconciliationEnum/RunStatuses`, in value order, so the user sees
  * where the run is in the workflow at a glance:
- *   - the current status is filled in its own colour (TONE);
+ *   - the current status is filled in its own colour (RUN_STATUS_TONE);
  *   - the approval-path statuses before it are tinted as done, with a tick;
  *   - the rest are muted.
  * Only the approval path (Draft -> Pending Approval -> Completed) counts as
@@ -116,9 +79,9 @@ const RunStatusBar = ({ statuses, current }) => {
           currentOnPath &&
           MAIN_PATH.has(value) &&
           value < currentValue;
-        const tone = TONE[step.code] ?? FALLBACK_TONE;
+        const tone = runStatusToneOf(step.code);
         let fill = LATER_FILL;
-        if (isCurrent) fill = solidFill(tone);
+        if (isCurrent) fill = solidRunStatusFill(tone);
         else if (isDone) fill = doneFill(tone);
         const Icon = isDone ? MdCheck : tone.icon;
         const isFirst = index === 0;

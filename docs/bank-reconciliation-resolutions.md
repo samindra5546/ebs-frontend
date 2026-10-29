@@ -67,8 +67,9 @@ only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
 - **Status bar** on the run card (`components/RunStatusBar.jsx`, 2026-10-15):
   every `RunStatuses` member as a chevron step, in value order. Replaces the
   status badge (kept only until the enum arrives).
-  - Each status has its own colour and icon (`TONE`, keyed on the enum
-    CODE): Draft info `MdEditNote`, Pending Approval warning
+  - Each status has its own colour and icon (`RUN_STATUS_TONE` in
+    `Utils/runStatusTone.js`, keyed on the enum CODE; moved out of
+    RunStatusBar 2026-10-29): Draft info `MdEditNote`, Pending Approval warning
     `MdHourglassTop`, Completed success `MdTaskAlt`, Rejected danger
     `MdBlock`, Reopened secondary `MdLockOpen`. The icon is what tells them
     apart without colour.
@@ -78,6 +79,18 @@ only on the run's own flag; `Utils/bankReconLines.js` has `RUN_STATUS`,
   - **Done** steps (earlier on the approval path): a light tint of their own
     colour with a tick. **Later** steps: muted, their icon in their own
     colour.
+- **Run History Status column** (`components/RunStatusPill.jsx`,
+  2026-10-29, user: "for easy visibility in the table ... color coded"): each
+  run's status as a pill, filled like the status bar's current step - same
+  colour, same icon. The colour is picked from the enum's `code` (the list
+  reads it off `BankReconciliationEnum/RunStatuses`, keyed by `value`); an
+  unknown status gets a neutral grey pill with no icon. Search and the column
+  filter still match the status name.
+- **Run History Difference column** (2026-10-29, user): coloured by sign -
+  positive green, negative red, both semibold; zero stays plain. The colours
+  are success / danger mixed 65% toward `--table-body-text`, which darkens them
+  on the white row and lightens them on the dark one (measured 5.2 / 6.0:1
+  light, 7.3 / 6.3:1 dark; the raw theme colours are under 3:1 on white).
 - Reject / Reopen are gone from Swagger; Send Back is new.
 - **Renamed run fields** (backend, 2026-10-15): `blockedReason` →
   `submitBlockedReason`, `rejectionReason` → `sendBackReason`,
@@ -446,10 +459,11 @@ User, 2026-10-28: on Findings - Bank Side and Findings - GL Side, the
 - **No request:** read from the line's own `possibleMatchDetail`:
   `{ reason, voucherNo, voucherDate, voucherAmount, legCount, legs: [{ runLineId,
 amount, accountCode, particular, bankDate, bankDescription }] }`.
-  `particular` is the voucher row's **Account Name**: it matches that column
-  of Voucher Details, and it is labelled so.
+  `particular` is the leg's own description, the voucher row's
+  **Particular** (e.g. "Office rent Sharif plaza( 3rd Floor)"), and is
+  labelled so. It was headed "Account Name" until 2026-10-29 (user).
 - **The window:** Reason, Voucher No. (with copy), Voucher Date, Voucher
-  Amount and Legs. Then the legs: Account No., Account Name, the statement
+  Amount and Legs. Then the legs: Account No., Particular, the statement
   line each pairs with (Bank Date, Bank Description), Amount, and a Total, as
   Voucher Details has one.
   - `voucherSplit` reads "Voucher split", with a note. Any other reason is
@@ -462,7 +476,7 @@ amount, accountCode, particular, bankDate, bankDescription }] }`.
   `data-testid="bank-match-breakdown"`) shows a "Voucher entry" block under
   the line's summary, only when the line has a `possibleMatchDetail`.
   - It is trimmed to what that modal does not already show (user, same day):
-    one row per leg with **account no., account name and amount**.
+    one row per leg with **account no., particular and amount**.
   - Dropped as repeated: the per-leg statement line and date (the Suggested
     list on the right), the total (the GL entry amount and the GL total), and
     the explanatory sentence.
@@ -569,9 +583,9 @@ Built 2026-10-12; three tabs and carried items 2026-10-14.
 GL entries the bank statement has not shown yet.
 
 **Columns** (user, 2026-10-25): SL, Date, Reference, Debit, Credit, Direction,
-GL Entries, Possible Matches, plus the checkbox and the action buttons. Amount,
-Resolved, Resolved Action, Resolved At and Remark are commented out of
-`COLUMN_ORDER_BY_BUCKET`.
+Voucher No. (2026-10-29), Particular (was GL Entries), Possible Matches, plus
+the checkbox and the action buttons. Amount, Resolved, Resolved Action, Resolved At and Remark are
+commented out of `COLUMN_ORDER_BY_BUCKET`.
 
 - **Debit / Credit come from the GL entries.** A GL-side line's bank
   debit/credit are always empty. They are `glDebitAmount` / `glCreditAmount`,
@@ -580,6 +594,16 @@ Resolved, Resolved Action, Resolved At and Remark are commented out of
 - So a −5,000.00 GL entry shows under **Credit**, while Direction (the bank's
   side of it) reads Withdrawal. This was checked against real data: direction
   2 is a bank deposit (GL debit) and 1 a withdrawal (GL credit).
+- **Particular shows the voucher narration** (`glLines[].genParticular`), one
+  line per distinct narration (legs of one voucher share it), with the leg's
+  account name (`accountParticular`) on hover — as the paired tables show it.
+  It was headed "GL Entries" and showed "voucher no. · date · amount" until
+  2026-10-29 (user), which restated Reference, Date and Debit / Credit beside
+  it. The column's search text is the narration too, so search matches what is
+  on screen.
+- **Voucher No.** sits beside it (user, 2026-10-29): `glLines[].transNo`, each
+  number once, with the same copy button as a created voucher's number, so it
+  can be copied from the table. Searchable by the number.
 
 > **Mark as Open Item restored 2026-10-12 (user)**, with a bulk version. It
 > was commented out on 2026-10-10 as deprecated, which left the tab
@@ -1320,6 +1344,8 @@ All under `src/reconciliation/`:
 | `Utils/runLogs.js`                                   | Reads a Logs response (action named from the Actions enum, newest first); `lineLogSubtitle()` for the modal                                         |
 | `components/CopyValue.jsx`                           | "Ref. ABC-123 [copy]" - the Summary card's reference; a plain button (`IconButton.module.css`)                                                      |
 | `components/RunStatusBar.jsx`                        | The run's status as chevron steps, each status with its own colour and icon                                                                         |
+| `components/RunStatusPill.jsx`                       | A run's status as a solid pill in its own colour and icon (Run History's Status column)                                                             |
+| `Utils/runStatusTone.js`                             | Each run status's colour and icon by enum code (`RUN_STATUS_TONE`), shared by the status bar and the pill                                           |
 | `components/BankManualMatchModal.jsx`                | Possible Match: suggested lines via `LinesByIds`, exact-total rule, required remark, `MatchFindings` (one bank line + GL lines)                     |
 | `hooks/use-run-lines-by-ids.hook.js`                 | `POST BankReconciliationRun/LinesByIds { runId, ids }` as a query                                                                                   |
 | `components/BankCarriedItems.jsx`                    | Carried Items tab: the account's carried items, Open/Closed/All, age colour bands, refetch on every visit                                           |

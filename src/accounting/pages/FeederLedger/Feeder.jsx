@@ -111,7 +111,9 @@ const Feeder = () => {
     () =>
       groupDropDown?.data?.map((group) => ({
         value: group?.id,
-        label: group?.name
+        label: group?.groupCode
+          ? `${group?.name} (${group?.groupCode})`
+          : group?.name
       })) ?? [],
     [groupDropDown]
   );
