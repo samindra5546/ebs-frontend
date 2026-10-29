@@ -1,6 +1,7 @@
 // --- third-party packages ---
 import { useState } from 'react';
 import { MdSend, MdUndo, MdVerified } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -9,6 +10,7 @@ import RunActionButton from '@reconciliation/components/RunActionButton';
 import useRefreshRun from '@reconciliation/hooks/use-refresh-run.hook';
 import {
   RUN_STATUS,
+  isRunDraft,
   submitBlockedReasonOf
 } from '@reconciliation/Utils/bankReconLines';
 import {
@@ -91,11 +93,19 @@ const stamp = (date) => (date ? `on ${formatDateWithTime12H(date)}` : '');
  *                      beside it;
  *   Pending Approval - Approve (`canApprove`) and Send Back (`canSendBack`);
  *   Completed        - nothing: approval is final.
- * All three buttons show in EVERY status (user, 2026-10-15), so the user sees
- * the whole workflow; one that cannot be used now is faded and its click says
- * why and what to do (Utils/runActions.js). Approve and Send Back are still
- * HIDDEN from a role without Approve Recon (7300) - a permission is not
- * something the user can fix, so there is nothing to explain.
+ * Send Back and Approve show in EVERY status (user, 2026-10-15), so the user
+ * sees the whole workflow; one that cannot be used now is faded and its click
+ * says why and what to do (Utils/runActions.js). They are still HIDDEN from a
+ * role without Approve Recon (7300) - a permission is not something the user
+ * can fix, so there is nothing to explain. Submit for Approval shows on a
+ * DRAFT only, and only with Run Recon (7100), the preparer's code (user,
+ * 2026-10-29): offered on a submitted or approved run it read as a next step,
+ * and an approver should not submit a preparer's run.
+ *
+ * After any of the three succeeds the user is taken back to Previous Bank
+ * Runs (user, 2026-10-29), as Cancel Run already does - the run's status has
+ * changed, and staying on it invited a second, wrong action (an approver who
+ * had just sent a run back saw Submit for Approval on it).
  * (Re-run and Cancel are on the run card.) Each step asks for its note in
  * ReasonActionModal, then the whole run is refreshed - its status and flags
  * change, and with them every line action.
@@ -103,11 +113,29 @@ const stamp = (date) => (date ? `on ${formatDateWithTime12H(date)}` : '');
 const BankRunWorkflowActions = ({ run, runId, openCount }) => {
   const [step, setStep] = useState(null);
   const refreshRun = useRefreshRun(runId, run?.bankAccountId);
+  const navigate = useNavigate();
+
+  /**
+   * The step is done: refresh the run's cached queries (the list will show
+   * its new status), then leave it - `replace`, so Back does not return to
+   * the run as it was.
+   */
+  const handleDone = () => {
+    refreshRun();
+    navigate('/bank-run-history', { replace: true });
+  };
 
   // Approve and Send Back need Approve Recon (7300) on the menu as well as
   // the run's flags (user, 2026-10-15) - an approver's code, not a preparer's.
   const { hasPermission: hasApprovePermission } = useAccessPermission(
     AccountingComponentCode.ApproveReconciliation
+  );
+
+  // Submit for Approval needs Run Recon (7100) - the preparer's code, the one
+  // Re-Run checks (user, 2026-10-29). An approver without it who sends a run
+  // back no longer finds Submit for Approval on the draft it left behind.
+  const { hasPermission: hasRunPermission } = useAccessPermission(
+    AccountingComponentCode.RunReconciliation
   );
 
   if (!run) return null;
@@ -150,15 +178,19 @@ const BankRunWorkflowActions = ({ run, runId, openCount }) => {
 
   const buttons = (
     <>
-      <RunActionButton
-        availability={submitAvailability(run, { openCount })}
-        label="Submit for Approval"
-        icon={MdSend}
-        variant="primary"
-        title="Submit this reconciliation for approval"
-        onClick={() => setStep('submit')}
-        testId="bank-run-submit"
-      />
+      {/* A draft's step only, and the preparer's: Run Recon (7100) (user,
+          2026-10-29) - see above. */}
+      {isRunDraft(run) && hasRunPermission && (
+        <RunActionButton
+          availability={submitAvailability(run, { openCount })}
+          label="Submit for Approval"
+          icon={MdSend}
+          variant="primary"
+          title="Submit this reconciliation for approval"
+          onClick={() => setStep('submit')}
+          testId="bank-run-submit"
+        />
+      )}
       {hasApprovePermission && (
         <>
           <RunActionButton
@@ -214,7 +246,7 @@ const BankRunWorkflowActions = ({ run, runId, openCount }) => {
           failureFallback={current.failureFallback}
           testIdPrefix={`bank-run-${step}`}
           onClose={() => setStep(null)}
-          onDone={refreshRun}>
+          onDone={handleDone}>
           {current.text}
         </ReasonActionModal>
       )}

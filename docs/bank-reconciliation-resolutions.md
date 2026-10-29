@@ -771,9 +771,24 @@ statement vs resolution:
 - **Page size 10** by default (2026-10-15), so the workflow buttons under the
   list stay within easy reach.
 - **Under the list — the run's workflow** (`components/BankRunWorkflowActions.jsx`):
-  - Submit for Approval, Send Back and Approve are **always shown** (Send
-    Back / Approve only with 7300); the ones the status or flags do not allow
-    are faded and explain themselves on click (2026-10-15).
+  - Send Back and Approve are **always shown** (with 7300 only); the ones the
+    status or flags do not allow are faded and explain themselves on click
+    (2026-10-15).
+  - **Submit for Approval shows on a Draft only, and only with Run Recon
+    (7100)** (user, 2026-10-29), the preparer's code that Re-Run also checks.
+    It was always shown and faded; on a submitted or approved run that read as
+    a next step. Without 7100 it is hidden, as Send Back / Approve are without
+    7300, so an approver who sends a run back does not find Submit on the
+    draft. A role with both codes still sees both. As with every code, a menu
+    with no component codes yet allows everything. The run card's **"Not ready to submit for approval"** notice is
+    draft-only too, for the same reason: on a submitted run it read "A
+    reconciliation in PendingApproval cannot be submitted."
+  - **After Submit, Send Back or Approve succeeds**, the user is taken to
+    Previous Bank Runs (`/bank-run-history`, `replace`), as Cancel Run already
+    does (user, 2026-10-29). The run's cached queries are refreshed first, and
+    the list refetches on arrival, so it shows the new status. Staying on the
+    run invited a second, wrong action: an approver who had just sent a run
+    back saw Submit for Approval on it.
   - **Draft:** Submit for Approval, usable on `canSubmit`; beside it the
     backend's `blockedReason`, else how many lines are still open. The yellow
     rule and `canSubmit` can disagree: `canSubmit` may block only on
