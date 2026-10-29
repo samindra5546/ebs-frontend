@@ -13,6 +13,7 @@ import useBankAccountOptions from '@reconciliation/hooks/use-bank-account-option
 import useGET from '@reconciliation/hooks/use-get.hook';
 import {
   bankRunIdOf,
+  isRunDraft,
   sendBackReasonOf,
   submitBlockedReasonOf
 } from '@reconciliation/Utils/bankReconLines';
@@ -425,17 +426,22 @@ const BankRunSummaryCard = ({
       {/* Field names per the backend's 2026-10-15 rename (blockedReason ->
           submitBlockedReason, rejectionReason -> sendBackReason), read with
           a fallback to the old names. */}
-      {run?.canSubmit === false && submitBlockedReasonOf(run) && (
-        <RunNotice
-          // A warning, not just information (user, 2026-10-25): the run
-          // cannot move on until these are resolved.
-          tone="warning"
-          icon={MdWarningAmber}
-          title="Not ready to submit for approval"
-          testId="bank-run-submit-blocked">
-          {submitBlockedReasonOf(run)}
-        </RunNotice>
-      )}
+      {/* A draft only (user, 2026-10-29): on a submitted run the backend's
+          reason reads "A reconciliation in PendingApproval cannot be
+          submitted", a notice about a step that is not on offer. */}
+      {isRunDraft(run) &&
+        run?.canSubmit === false &&
+        submitBlockedReasonOf(run) && (
+          <RunNotice
+            // A warning, not just information (user, 2026-10-25): the run
+            // cannot move on until these are resolved.
+            tone="warning"
+            icon={MdWarningAmber}
+            title="Not ready to submit for approval"
+            testId="bank-run-submit-blocked">
+            {submitBlockedReasonOf(run)}
+          </RunNotice>
+        )}
       {sendBackReasonOf(run) && (
         <RunNotice
           tone="danger"
