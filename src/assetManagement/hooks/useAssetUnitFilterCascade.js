@@ -16,13 +16,16 @@ export const CASCADE_FIELDS = {
   UNIT: 'AssetRegistrationDetailId'
 };
 
-const useAssetUnitFilterCascade = (condition = true) => {
+const useAssetUnitFilterCascade = (
+  condition = true,
+  registrationEndpoint = API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN
+) => {
   const [assetGroupId, setAssetGroupId] = useState('');
   const [registrationId, setRegistrationId] = useState('');
   const [unitId, setUnitId] = useState('');
 
   const { data: registrationRes, isLoading: registrationQueryLoading } = useGET(
-    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
+    registrationEndpoint,
     { assetGroupId },
     Boolean(assetGroupId) && condition
   );

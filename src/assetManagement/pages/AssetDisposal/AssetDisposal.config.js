@@ -199,7 +199,8 @@ export const normalizePreviewVouchers = (data) =>
       ...lineAmounts(line),
       accountNumber: lineAccountNo(line),
       accountName: lineAccountName(line),
-      remarks: lineParticular(line)
+      remarks: lineParticular(line),
+      partyName: line?.partyName ?? ''
     }));
     const totalDebit =
       Number(firstDefined(voucher?.totalDebit, voucher?.totalDrCrAmount)) ||
@@ -215,6 +216,7 @@ export const mapVoucherLines = (voucher) =>
       chartofAccountName: line.accountName,
       drCrAmount: isDebitAmount ? line.drAmount : -line.crAmount,
       accountParticular: line.remarks,
+      partyName: line.partyName ?? '',
       isDebitAmount
     };
   });
@@ -251,6 +253,7 @@ export const mapVoucherPdfRows = (voucher) =>
     accName: line.accountName,
     chartofAccountName: line.accountName,
     accountParticular: line.remarks,
+    indicator: line.partyName ?? '',
     drAmount: line.drAmount,
     crAmount: line.crAmount
   }));
