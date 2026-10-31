@@ -84,3 +84,38 @@ export const directExcelExport = (mappedArray = [], filename) => {
   XLSX.writeFile(wb, `${getFormattedFileName(filename)}.xlsx`);
 };
 
+export const buildListExportRows = (
+  columns = [],
+  rows = [],
+  { visibleColumnIds = null, slOffset = 0, sourceRows = null } = {}
+) => {
+  const exportColumns = columns.filter(
+    (col) =>
+      !visibleColumnIds ||
+      visibleColumnIds.includes(col?.id ?? col?.accessorKey)
+  );
+
+  return rows.map((row, index) =>
+    Object.fromEntries(
+      exportColumns.map((col) => {
+        if ((col?.id ?? col?.accessorKey) === 'sl') {
+          const position = sourceRows ? sourceRows.indexOf(row) : index;
+          return [col.header, slOffset + position + 1];
+        }
+
+        const value = col?.accessorFn
+          ? col.accessorFn(row, index)
+          : row?.[col?.accessorKey];
+        const option = col?.meta?.filterOptions?.find(
+          (item) =>
+            item?.value !== '' &&
+            (typeof item?.value === 'boolean'
+              ? item.value === Boolean(value)
+              : item?.value === value)
+        );
+
+        return [col.header, option ? option.label : (value ?? '')];
+      })
+    )
+  );
+};

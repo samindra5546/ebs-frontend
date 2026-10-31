@@ -91,6 +91,11 @@ export const buildFeederColumns = ({ page, size }) => [
   },
   { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
   {
+    header: 'Group Code',
+    accessorKey: 'groupCode',
+    filterFn: 'customFilter'
+  },
+  {
     header: 'Feeder Code',
     accessorKey: 'feederCode',
     filterFn: 'customFilter'

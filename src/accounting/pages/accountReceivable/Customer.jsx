@@ -19,12 +19,13 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import SearchModal from '@accounting/components/common/SearchModal';
 import useDelete from '@accounting/hooks/use-delete';
-import useExcelDownload from '@accounting/hooks/use-download-excel';
+// import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import useListExcelExport from '@accounting/hooks/useListExcelExport';
 import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
@@ -91,6 +92,11 @@ const Customer = () => {
         filterFn: 'customFilter'
       },
       {
+        header: 'Group Code',
+        accessorKey: 'groupCode',
+        filterFn: 'customFilter'
+      },
+      {
         header: 'Customer Name',
         accessorKey: 'customerName',
         filterFn: 'customFilter'
@@ -129,12 +135,12 @@ const Customer = () => {
   );
 
   //export customer list
-  const { downloadExcel } = useExcelDownload();
-  const customerExport = API.CUSTOMER_EXPORT;
-  const handleExport = () => {
-    const fileName = 'Customer';
-    downloadExcel(customerExport, searchValues, fileName);
-  };
+  // const { downloadExcel } = useExcelDownload();
+  // const customerExport = API.CUSTOMER_EXPORT;
+  // const handleExport = () => {
+  //   const fileName = 'Customer';
+  //   downloadExcel(customerExport, searchValues, fileName);
+  // };
 
   // Get all customer list
   const { data, isLoading, refetch } = useGET(
@@ -143,6 +149,14 @@ const Customer = () => {
     searchValues,
     hasViewPermission
   );
+
+  const { handleExport, onFilteredDataChange, onVisibleColumnsChange } =
+    useListExcelExport({
+      columns,
+      rows: data?.data?.data,
+      slOffset: size * (page - 1),
+      fileName: 'Customer'
+    });
 
   const { data: reconGLList } = useGET(
     `${API.SP_CODE_DD}`,
@@ -1176,6 +1190,8 @@ const Customer = () => {
                   totalRecords={data?.data?.totalRecords}
                   actionIcons={actionIcons}
                   isHeaderSticky={true}
+                  onFilteredDataChange={onFilteredDataChange}
+                  onVisibleColumnsChange={onVisibleColumnsChange}
                 />
               ) : (
                 <UnauthorizedError />

@@ -23,6 +23,9 @@ import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import { formatDateWithTime12H } from '@accounting/utilities/acc_dateFormatter';
 import formatDate from '@accounting/utils/formatDate';
 
+// --- local ---
+import styles from './RevenueTransactionLog.module.css';
+
 const { TITLE_TEXT, TRANSACTION_LOG_TITLE_TEXT } =
   BREADCRUMB_TEXT.transactionLog;
 
@@ -47,10 +50,64 @@ const WRAP_CELL_STYLE = { whiteSpace: 'normal', overflowWrap: 'anywhere' };
 
 const columnLabel = (key) => COLUMN_LABELS[key] ?? humanize(key);
 
-const cellText = (value) =>
-  value !== null && typeof value === 'object'
-    ? JSON.stringify(value)
-    : String(value ?? '');
+const isPlainObject = (value) =>
+  value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const isScalar = (value) => value === null || typeof value !== 'object';
+
+const cellText = (value) => {
+  if (Array.isArray(value) && value.every(isScalar)) return value.join(', ');
+  return isScalar(value) ? String(value ?? '') : JSON.stringify(value);
+};
+
+// Short values (dates, references, codes) stay on one line; longer text wraps
+// at spaces, so a long message stays inside the modal. Serialized JSON has no
+// spaces, so it may also break mid-word; plain text may not, or a short word
+// beside it would be split to make room.
+const NOWRAP_MAX_LENGTH = 24;
+
+const resultCellStyle = (value) => ({
+  whiteSpace: cellText(value).length <= NOWRAP_MAX_LENGTH ? 'nowrap' : 'normal',
+  verticalAlign: 'top',
+  overflowWrap: isScalar(value) ? 'break-word' : 'anywhere'
+});
+
+// A list item that is not an object becomes a one-column row named after the
+// list, so `['B-1', 'B-2']` reads as a column of values, not as indexes.
+const toRow = (item, key) => (isPlainObject(item) ? item : { [key]: item });
+
+/**
+ * The tables one step's `data` renders as. A list is one table. An object's
+ * own plain values stay together as one row, and each list inside it (capping
+ * answers `{ batches: [...], errors: [...] }`) gets its own table titled by its
+ * key - one JSON cell holding every error ran far past the modal. Empty lists
+ * are left out: the step's message already says nothing was produced.
+ */
+const toTables = (stepKey, data) => {
+  if (Array.isArray(data)) {
+    return data.length
+      ? [{ key: 'list', rows: data.map((item) => toRow(item, stepKey)) }]
+      : [];
+  }
+  if (!isPlainObject(data)) return [];
+
+  const entries = Object.entries(data);
+  const plain = entries.filter(([, value]) => !Array.isArray(value));
+  const lists = entries.filter(
+    ([, value]) => Array.isArray(value) && value.length > 0
+  );
+
+  return [
+    ...(plain.length
+      ? [{ key: 'row', rows: [Object.fromEntries(plain)] }]
+      : []),
+    ...lists.map(([key, items]) => ({
+      key: `list:${key}`,
+      title: columnLabel(key),
+      rows: items.map((item) => toRow(item, key))
+    }))
+  ];
+};
 
 const isFailed = (statusCode) => Number(statusCode) >= 400;
 
@@ -82,25 +139,20 @@ const extractSteps = (body) => {
       message: value.message,
       failed: isFailed(value.statusCode),
       // `data` may be a list, one object, or null (e.g. on a failed step).
-      rows: Array.isArray(value.data)
-        ? value.data
-        : value.data && typeof value.data === 'object'
-          ? [value.data]
-          : []
+      tables: toTables(key, value.data)
     }));
 };
 
-const ProcessStep = ({ step }) => {
-  const columns = [...new Set(step.rows.flatMap((row) => Object.keys(row)))];
-  const tone = step.failed ? 'text-danger' : 'text-success';
+const ResultTable = ({ title, rows }) => {
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
 
   return (
-    <div className="border rounded p-3 mb-3">
-      <strong>{step.title}</strong>
-      {step.message && <div className={tone}>{step.message}</div>}
-
-      {columns.length > 0 && (
-        <table className="table table-bordered table-sm mt-2 mb-0">
+    <div className="mt-2">
+      {title && <div className="fw-semibold mb-1">{title}</div>}
+      {/* Last resort for a value that cannot wrap (a long unbroken token):
+          the table scrolls inside the modal instead of spilling out of it. */}
+      <div className="table-responsive">
+        <table className="table table-bordered table-sm mb-0">
           <thead>
             <tr>
               {columns.map((column) => (
@@ -109,17 +161,34 @@ const ProcessStep = ({ step }) => {
             </tr>
           </thead>
           <tbody>
-            {step.rows.map((row, index) => (
+            {rows.map((row, index) => (
               // eslint-disable-next-line react/no-array-index-key
               <tr key={index}>
                 {columns.map((column) => (
-                  <td key={column}>{cellText(row[column])}</td>
+                  <td key={column} style={resultCellStyle(row[column])}>
+                    {cellText(row[column])}
+                  </td>
                 ))}
               </tr>
             ))}
           </tbody>
         </table>
-      )}
+      </div>
+    </div>
+  );
+};
+
+const ProcessStep = ({ step }) => {
+  const tone = step.failed ? 'text-danger' : 'text-success';
+
+  return (
+    <div className="border rounded p-3 mb-3">
+      <strong>{step.title}</strong>
+      {step.message && <div className={tone}>{step.message}</div>}
+
+      {step.tables.map((table) => (
+        <ResultTable key={table.key} title={table.title} rows={table.rows} />
+      ))}
     </div>
   );
 };
@@ -202,7 +271,7 @@ function RevenueTransactionLog() {
           canOpenBatchVouchers && getValue() ? (
             <button
               type="button"
-              className="btn btn-link p-0 text-start"
+              className={`btn-link ${styles.batchLink}`}
               style={WRAP_CELL_STYLE}
               onClick={() => openBatchVouchers(row.original)}>
               {getValue()}
