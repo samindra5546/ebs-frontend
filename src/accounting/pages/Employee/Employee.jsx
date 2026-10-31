@@ -12,13 +12,14 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
-import useExcelDownload from '@accounting/hooks/use-download-excel';
+// import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import useListExcelExport from '@accounting/hooks/useListExcelExport';
 import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
@@ -36,7 +37,7 @@ import {
   buildEmployeeFormSections,
   buildEmployeeSearchFields,
   employeeInitialValues,
-  toEmployeeExportFilter,
+  // toEmployeeExportFilter,
   toEmployeeFormValues,
   toEmployeePayload
 } from './employeeConfig';
@@ -156,13 +157,13 @@ const Employee = () => {
   const { mutate: deleteEmployee } = useDelete(API.DELETE_EMPLOYEE, onSuccess);
 
   // Same filter and page as the list, so the file matches what is on screen.
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const handleExport = () =>
-    downloadExcel(
-      API.EMPLOYEE_EXPORT,
-      toEmployeeExportFilter(searchValues, { pageNumber, pageSize: size }),
-      'Employee'
-    );
+  // const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  // const handleExport = () =>
+  //   downloadExcel(
+  //     API.EMPLOYEE_EXPORT,
+  //     toEmployeeExportFilter(searchValues, { pageNumber, pageSize: size }),
+  //     'Employee'
+  //   );
 
   // ------------------------------ handlers ------------------------------
   function closeModals() {
@@ -225,6 +226,14 @@ const Employee = () => {
     [page, size]
   );
 
+  const { handleExport, onFilteredDataChange, onVisibleColumnsChange } =
+    useListExcelExport({
+      columns,
+      rows: data?.data?.data,
+      slOffset: size * (page - 1),
+      fileName: 'Employee'
+    });
+
   const sections = useMemo(
     () => buildEmployeeFormSections({ reconGlOptions }),
     [reconGlOptions]
@@ -278,7 +287,7 @@ const Employee = () => {
               disabledAdd={!hasAddPermission}
               enableExport={hasDownloadPermission}
               handleExport={handleExport}
-              excelIsLoading={excelLoading}
+              // excelIsLoading={excelLoading}
             />
 
             {/*...................... Add / Update ......................*/}
@@ -331,6 +340,8 @@ const Employee = () => {
                   totalRecords={data?.data?.totalRecords}
                   actionIcons={actionIcons}
                   isHeaderSticky={true}
+                  onFilteredDataChange={onFilteredDataChange}
+                  onVisibleColumnsChange={onVisibleColumnsChange}
                 />
               ) : (
                 <UnauthorizedError />

@@ -93,6 +93,12 @@ export const buildEmployeeColumns = ({ page, size }) => [
     enableGlobalFilter: false,
     enableColumnFilter: false
   },
+  { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
+  {
+    header: 'Group Code',
+    accessorKey: 'groupCode',
+    filterFn: 'customFilter'
+  },
   {
     header: 'Employee Code',
     accessorKey: 'employeeCode',
