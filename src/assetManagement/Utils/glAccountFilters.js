@@ -32,6 +32,7 @@ export const GL_FILTERS = {
     reconGLFor: reconGlTypes.Customer
   },
   cash: { accTypeIds: [ChartOfAccounts.Asset], isRecon: false },
+  renovation: { accTypeIds: [ChartOfAccounts.Asset], isRecon: false },
   cashAndBank: {
     accTypeIds: [ChartOfAccounts.Asset],
     accSubTypeIds: [

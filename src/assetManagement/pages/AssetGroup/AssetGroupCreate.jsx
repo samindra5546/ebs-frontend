@@ -49,7 +49,12 @@ const GL_COLUMNS = [
     label: 'Receivable GL',
     filter: GL_FILTERS.receivable
   },
-  { key: 'cashAccId', label: 'Cash GL', filter: GL_FILTERS.cash }
+  { key: 'cashAccId', label: 'Cash GL', filter: GL_FILTERS.cash },
+  {
+    key: 'renovationAccId',
+    label: 'WIP GL',
+    filter: GL_FILTERS.renovation
+  }
 ];
 
 const GL_COLUMN_FILTERS = Object.fromEntries(
@@ -124,6 +129,7 @@ const AssetGroupCreate = () => {
       values[`expenseAccId_${node.id}`] = node.expenseAccId ?? null;
       values[`receivableAccId_${node.id}`] = node.receivableAccId ?? null;
       values[`cashAccId_${node.id}`] = node.cashAccId ?? null;
+      values[`renovationAccId_${node.id}`] = node.renovationAccId ?? null;
     });
     return values;
   }, [flatRows]);
@@ -245,6 +251,9 @@ const AssetGroupCreate = () => {
         ? (formValues[`receivableAccId_${node.id}`] ?? null)
         : null,
       cashAccId: isLeaf ? (formValues[`cashAccId_${node.id}`] ?? null) : null,
+      renovationAccId: isLeaf
+        ? (formValues[`renovationAccId_${node.id}`] ?? null)
+        : null,
       children: includedChildren.map((child) =>
         buildAssetGroupNode(child, node, formValues)
       )

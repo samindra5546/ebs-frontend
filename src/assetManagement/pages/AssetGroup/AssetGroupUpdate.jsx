@@ -40,7 +40,8 @@ const GL_FIELD_FILTERS = {
   payableGLId: GL_FILTERS.payable,
   expenseAccId: GL_FILTERS.expense,
   receivableAccId: GL_FILTERS.receivable,
-  cashAccId: GL_FILTERS.cash
+  cashAccId: GL_FILTERS.cash,
+  renovationAccId: GL_FILTERS.renovation
 };
 
 const ASSET_TYPE_LABELS = { 1: 'Tangible', 2: 'Intangible' };

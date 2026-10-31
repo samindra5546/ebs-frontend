@@ -1,3 +1,16 @@
+// --- third-party packages ---
+import { Fragment, useCallback, useState } from 'react';
+import { MdDelete, MdEdit } from 'react-icons/md';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useNavigate } from 'react-router-dom';
+
+// --- @assetManagement module ---
+import { API } from '@assetManagement/api/endPoint';
+import useDelete from '@assetManagement/hooks/use-delete';
+import useGET from '@assetManagement/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
+
+// --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -8,14 +21,6 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { exportToExcel } from '@accounting/utils/exportToExcel';
 import { checkForConfirmation } from '@accounting/utils/other-text';
-import { API } from '@assetManagement/api/endPoint';
-import useDelete from '@assetManagement/hooks/use-delete';
-import useGET from '@assetManagement/hooks/use-get.hook';
-import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
-import { Fragment, useCallback, useState } from 'react';
-import { MdDelete, MdEdit } from 'react-icons/md';
-import { SiMicrosoftexcel } from 'react-icons/si';
-import { useNavigate } from 'react-router-dom';
 
 const AssetGroupList = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetGroup;
@@ -71,6 +76,8 @@ const AssetGroupList = () => {
     receivableAcc: (item) =>
       nameCode(item?.receivableAccName, item?.receivableAccNo),
     cashAcc: (item) => nameCode(item?.cashAccName, item?.cashAccNo),
+    renovationAcc: (item) =>
+      nameCode(item?.renovationAccName, item?.renovationAccNo),
     description: (item) => item?.description
   };
 
@@ -225,6 +232,15 @@ const AssetGroupList = () => {
       size: 200
     },
     {
+      header: 'WIP GL',
+      id: 'renovationAcc',
+      accessorFn: (row) =>
+        nameCode(row?.renovationAccName, row?.renovationAccNo),
+      enableColumnFilter: true,
+      filterFn: 'customFilter',
+      size: 200
+    },
+    {
       header: 'Description',
       id: 'description',
       accessorFn: (row) => row?.description,
@@ -312,6 +328,7 @@ const AssetGroupList = () => {
     'Expense GL': nameCode(item?.expenseAccName, item?.expenseAccNo),
     'Receivable GL': nameCode(item?.receivableAccName, item?.receivableAccNo),
     'Cash GL': nameCode(item?.cashAccName, item?.cashAccNo),
+    'WIP GL': nameCode(item?.renovationAccName, item?.renovationAccNo),
     Description: item?.description ?? ''
   });
 
