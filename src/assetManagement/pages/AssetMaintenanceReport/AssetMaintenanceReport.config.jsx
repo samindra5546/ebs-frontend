@@ -7,7 +7,6 @@ import {
   StatusPill,
   getEnumName,
   nameWithCode,
-  statusTone,
   toAmount,
   workOrderTone
 } from '../AssetMaintenance/AssetMaintenance.config';
@@ -27,8 +26,8 @@ export const PDF_HEADER = [
   'Spare Parts',
   'Total',
   'Warranty',
-  'Work Order',
-  'Status'
+  'Work Order'
+  // 'Status'
 ];
 
 // Same sizing rule as AssetDetailsReport: the free-text columns (asset,
@@ -50,8 +49,8 @@ export const PDF_COLUMN_WIDTHS = [
   45, // Spare Parts
   45, // Total
   45, // Warranty
-  45, // Work Order
-  42 // Status
+  45 // Work Order
+  // 42 // Status
 ];
 
 export const getColumns = ({
@@ -147,19 +146,19 @@ export const getColumns = ({
     ),
     size: 120,
     meta: { align: 'center' }
-  },
-  {
-    header: 'Status',
-    id: 'status',
-    accessorFn: (row) => row?.statusName ?? '',
-    cell: ({ row, getValue }) => (
-      <StatusPill tone={statusTone(row?.original?.status)}>
-        {getValue()}
-      </StatusPill>
-    ),
-    size: 120,
-    meta: { align: 'center' }
   }
+  //   {
+  //     header: 'Status',
+  //     id: 'status',
+  //     accessorFn: (row) => row?.statusName ?? '',
+  //     cell: ({ row, getValue }) => (
+  //       <StatusPill tone={statusTone(row?.original?.status)}>
+  //         {getValue()}
+  //       </StatusPill>
+  //     ),
+  //     size: 120,
+  //     meta: { align: 'center' }
+  //   }
 ];
 
 const registrationPlaceholder = (hasAssetGroup, isLoading) => {
@@ -365,8 +364,8 @@ export const EXCEL_DECORATION = [
     width: 15,
     align: 'center'
   },
-  { key: 'workOrder', label: 'Work Order', width: 14, align: 'center' },
-  { key: 'statusName', label: 'Status', width: 14, align: 'center' }
+  { key: 'workOrder', label: 'Work Order', width: 14, align: 'center' }
+  // { key: 'statusName', label: 'Status', width: 14, align: 'center' }
 ];
 
 export const toPdfRow = (item) => [
@@ -384,8 +383,8 @@ export const toPdfRow = (item) => [
   amountFormatter(toAmount(item?.sparePartsCost)),
   amountFormatter(toAmount(item?.totalCost)),
   item?.warrantyStatusName ?? '',
-  item?.workOrder ?? '',
-  item?.statusName ?? ''
+  item?.workOrder ?? ''
+  // item?.statusName ?? ''
 ];
 
 // Same mapping AssetMaintenanceCreateOrModify uses for this endpoint — one
