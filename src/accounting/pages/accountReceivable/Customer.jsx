@@ -91,6 +91,11 @@ const Customer = () => {
         filterFn: 'customFilter'
       },
       {
+        header: 'Group Code',
+        accessorKey: 'groupCode',
+        filterFn: 'customFilter'
+      },
+      {
         header: 'Customer Name',
         accessorKey: 'customerName',
         filterFn: 'customFilter'

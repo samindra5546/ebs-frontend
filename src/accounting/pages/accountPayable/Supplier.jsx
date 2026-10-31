@@ -87,6 +87,11 @@ const Supplier = () => {
       },
       { header: 'Group', accessorKey: 'groupName', filterFn: 'customFilter' },
       {
+        header: 'Group Code',
+        accessorKey: 'groupCode',
+        filterFn: 'customFilter'
+      },
+      {
         header: 'Supplier Name',
         accessorKey: 'name',
         filterFn: 'customFilter'
