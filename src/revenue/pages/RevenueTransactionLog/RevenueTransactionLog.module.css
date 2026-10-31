@@ -1,0 +1,20 @@
+/* The batch code link. A plain button, not `.btn btn-link`: the vendored
+   Bootstrap `.btn` forces `height: 2.5rem; line-height: 0` (both !important),
+   so a code that wrapped drew its two lines on top of each other. Without
+   `.btn` it takes the cell's own font and line height, like the File Name
+   beside it; the colour still comes from `.btn-link`. */
+.batchLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* `* { outline: none }` (_reset.scss) strips focus rings app-wide, so a ring
+   for keyboard users needs !important; :focus-visible keeps mouse clicks
+   ring-free. Same rule as reconciliation's IconButton.module.css. */
+.batchLink:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: 1px;
+}
