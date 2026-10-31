@@ -15,12 +15,13 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
-import useExcelDownload from '@accounting/hooks/use-download-excel';
+// import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import useListExcelExport from '@accounting/hooks/useListExcelExport';
 import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
@@ -39,7 +40,7 @@ import {
   buildFeederSearchFields,
   FEEDER_RECON_GL_FOR,
   feederInitialValues,
-  toFeederExportFilter,
+  // toFeederExportFilter,
   toFeederFormValues,
   toFeederPayload
 } from './feederConfig';
@@ -177,13 +178,13 @@ const Feeder = () => {
   const { mutate: deleteFeeder } = useDelete(API.DELETE_FEEDER, onSuccess);
 
   // Same filter and page as the list, so the file matches what is on screen.
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const handleExport = () =>
-    downloadExcel(
-      API.FEEDER_EXPORT,
-      toFeederExportFilter(searchValues, { pageNumber, pageSize: size }),
-      'Feeder'
-    );
+  // const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  // const handleExport = () =>
+  //   downloadExcel(
+  //     API.FEEDER_EXPORT,
+  //     toFeederExportFilter(searchValues, { pageNumber, pageSize: size }),
+  //     'Feeder'
+  //   );
 
   const pendingGroupActionRef = useRef('select');
   const [showCreateAndEditConfirm, setShowCreateAndEditConfirm] =
@@ -313,6 +314,14 @@ const Feeder = () => {
     [page, size]
   );
 
+  const { handleExport, onFilteredDataChange, onVisibleColumnsChange } =
+    useListExcelExport({
+      columns,
+      rows: data?.data?.data,
+      slOffset: size * (page - 1),
+      fileName: 'Feeder'
+    });
+
   const sections = useMemo(
     () =>
       buildFeederFormSections({
@@ -375,7 +384,7 @@ const Feeder = () => {
               disabledAdd={!hasAddPermission}
               enableExport={hasDownloadPermission}
               handleExport={handleExport}
-              excelIsLoading={excelLoading}
+              // excelIsLoading={excelLoading}
             />
 
             {/*...................... Add / Update ......................*/}
@@ -460,6 +469,8 @@ const Feeder = () => {
                   totalRecords={data?.data?.totalRecords}
                   actionIcons={actionIcons}
                   isHeaderSticky={true}
+                  onFilteredDataChange={onFilteredDataChange}
+                  onVisibleColumnsChange={onVisibleColumnsChange}
                 />
               ) : (
                 <UnauthorizedError />

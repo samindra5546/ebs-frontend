@@ -18,12 +18,13 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import SearchModal from '@accounting/components/common/SearchModal';
 import useDelete from '@accounting/hooks/use-delete';
-import useExcelDownload from '@accounting/hooks/use-download-excel';
+// import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import useListExcelExport from '@accounting/hooks/useListExcelExport';
 import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import {
@@ -374,16 +375,16 @@ const Supplier = () => {
   };
 
   //export supplier list
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  const supplierDownload = API.DOWNLOAD_SUPPLIER;
-  const handleExport = () => {
-    const fileName = 'Suppliers';
-    downloadExcel(
-      supplierDownload,
-      { ...searchValues, isOperatingSupplier: isOperatingSupplier },
-      fileName
-    );
-  };
+  // const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
+  // const supplierDownload = API.DOWNLOAD_SUPPLIER;
+  // const handleExport = () => {
+  //   const fileName = 'Suppliers';
+  //   downloadExcel(
+  //     supplierDownload,
+  //     { ...searchValues, isOperatingSupplier: isOperatingSupplier },
+  //     fileName
+  //   );
+  // };
 
   // Get all supplier list
   const { data, isLoading, isError, error, refetch } = useGET(
@@ -392,6 +393,14 @@ const Supplier = () => {
     searchValues,
     hasViewPermission
   );
+
+  const { handleExport, onFilteredDataChange, onVisibleColumnsChange } =
+    useListExcelExport({
+      columns,
+      rows: data?.data?.data,
+      slOffset: size * (page - 1),
+      fileName: 'Suppliers'
+    });
 
   //all drop downs
   // const { data: groupDropDown } = useGET(API.SUPPLIER_GROUPS_DD);
@@ -1192,6 +1201,8 @@ const Supplier = () => {
       totalRecords={data?.data?.totalRecords}
       actionIcons={actionIcons}
       isHeaderSticky={true}
+      onFilteredDataChange={onFilteredDataChange}
+      onVisibleColumnsChange={onVisibleColumnsChange}
     />
   );
 
