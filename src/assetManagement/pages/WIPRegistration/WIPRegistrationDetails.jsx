@@ -16,7 +16,9 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 
 // --- local ---
 import {
-  ExistingBreakdownTable,
+  CostAdditionHistory,
+  countBreakdowns,
+  getCostAdditions,
   WIPInfoPanel
 } from './components/WIPReadOnlyInfo';
 import WIPToAssetModal from './components/WIPToAssetModal';
@@ -39,7 +41,7 @@ const WIPRegistrationDetails = () => {
     Boolean(id) && hasViewPermission
   );
   const info = data?.data ?? rowInfo;
-  const breakdowns = info?.breakdowns ?? [];
+  const costAdditions = getCostAdditions(info);
 
   const canRegisterAsset =
     hasAddPermission && !isLoading && info?.isCompleted === false;
@@ -69,8 +71,10 @@ const WIPRegistrationDetails = () => {
     return (
       <>
         <WIPInfoPanel info={info} />
-        <h5 className="mb-3">Cost Breakdown ({breakdowns.length})</h5>
-        <ExistingBreakdownTable breakdowns={breakdowns} />
+        <h5 className="mb-3">
+          {`Cost Additions (${costAdditions.length}) · Breakdown Lines (${countBreakdowns(costAdditions)})`}
+        </h5>
+        <CostAdditionHistory costAdditions={costAdditions} />
       </>
     );
   };

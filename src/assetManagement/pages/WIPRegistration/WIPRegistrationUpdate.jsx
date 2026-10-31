@@ -29,7 +29,9 @@ import useLoadingToast from '@accounting/utils/useLoadingToast';
 import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
 import BreakdownLinesEditor from './components/BreakdownLinesEditor';
 import {
-  ExistingBreakdownTable,
+  CostAdditionHistory,
+  countBreakdowns,
+  getCostAdditions,
   WIPInfoPanel
 } from './components/WIPReadOnlyInfo';
 import {
@@ -83,7 +85,7 @@ const WIPRegistrationUpdate = () => {
     Boolean(id) && hasUpdatePermission
   );
   const info = data?.data ?? rowInfo;
-  const existingBreakdowns = info?.breakdowns ?? [];
+  const costAdditions = getCostAdditions(info);
 
   const {
     control,
@@ -172,9 +174,9 @@ const WIPRegistrationUpdate = () => {
         <WIPInfoPanel info={info} />
 
         <SectionCard
-          title={`Existing Cost Breakdown (${existingBreakdowns.length})`}
+          title={`Existing Cost Additions (${costAdditions.length}) · Breakdown Lines (${countBreakdowns(costAdditions)})`}
           subtitle="Already booked against this WIP - read only">
-          <ExistingBreakdownTable breakdowns={existingBreakdowns} />
+          <CostAdditionHistory costAdditions={costAdditions} />
         </SectionCard>
 
         <SectionCard
