@@ -1,8 +1,10 @@
 // --- third-party packages ---
-import React from 'react';
+import React, { useState } from 'react';
+import { Table } from 'react-bootstrap';
+import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 
 // --- other modules ---
-import CommonTable from '@accounting/components/common/CommonTable';
+import { format, isValid } from '@/shared/utils/dateFns';
 import formatDate from '@accounting/utils/formatDate';
 
 // --- local ---
@@ -14,6 +16,7 @@ import {
 import {
   formatAmount,
   sumBreakdowns,
+  toAmount,
   wipTypeLabel
 } from '../WIPRegistration.config';
 
@@ -21,6 +24,23 @@ const COMPLETED_TONE = { rgb: '31, 157, 99', text: '#1f9d63' };
 const IN_PROGRESS_TONE = { rgb: '47, 125, 225', text: '#2f7de1' };
 
 const hasValue = (value) => value === 0 || Boolean(value);
+
+const formatDateTime = (value) => {
+  const date = value ? new Date(value) : null;
+  return date && isValid(date) ? format(date, 'yyyy-MM-dd hh:mm a') : '';
+};
+
+export const getCostAdditions = (info = {}) => {
+  if (Array.isArray(info?.costAdditions)) return info.costAdditions;
+  const breakdowns = info?.breakdowns ?? [];
+  return breakdowns.length ? [{ breakdowns }] : [];
+};
+
+export const countBreakdowns = (costAdditions = []) =>
+  costAdditions.reduce(
+    (sum, addition) => sum + (addition?.breakdowns?.length ?? 0),
+    0
+  );
 
 const PropRow = ({ label, value }) => (
   <div className="row py-2 border-bottom align-items-center mx-0">
@@ -77,61 +97,172 @@ export const WIPInfoPanel = ({ info = {} }) => (
         <PropRow label="Created By" value={info?.createdByName} />
         <PropRow label="Created Date" value={formatDate(info?.createdDate)} />
         <PropRow
-          label="Cost Lines"
-          value={String(info?.breakdowns?.length ?? 0)}
+          label="Cost Additions"
+          value={String(
+            info?.numberOfCostAdditions ?? getCostAdditions(info).length
+          )}
         />
       </div>
     </div>
   </>
 );
 
-const breakdownHeadings = [
-  {
-    label: 'Cost Description',
-    key: 'costDescription',
-    render: (value) => value || '-'
-  },
-  {
-    label: 'Supplier',
-    key: 'supplierName',
-    render: (value, item) => nameWithCode(value, item?.supplierCode) || '-'
-  },
-  {
-    label: 'Remarks',
-    key: 'remarks',
-    render: (value) => (
-      <div style={{ whiteSpace: 'normal', minWidth: '12rem' }}>
-        {value?.trim() || '-'}
-      </div>
-    )
-  },
-  {
-    label: 'Amount',
-    key: 'amount',
-    className: 'text-end',
-    render: (value) => formatAmount(value)
-  }
-];
+const TABLE_COLUMN_COUNT = 8;
 
-export const ExistingBreakdownTable = ({ breakdowns = [] }) => (
-  <CommonTable
-    headings={breakdownHeadings}
-    data={breakdowns}
-    isLoading={false}
-    page={1}
-    size={breakdowns.length || 1}
-    disablePagination>
-    {breakdowns.length > 0 && (
-      <tr
-        className="fw-bold"
-        style={{ background: 'var(--table-row-muted-bg)' }}>
-        <td colSpan={4} className="text-end">
-          Total
+const addedCostOf = (addition) =>
+  hasValue(addition?.addedCost)
+    ? addition.addedCost
+    : sumBreakdowns(addition?.breakdowns);
+
+const CostAdditionRows = ({ addition, index, isCollapsed, onToggle }) => {
+  const breakdowns = addition?.breakdowns ?? [];
+  const voucherNo =
+    addition?.voucherDocumentNumber || addition?.transactionMasterNo;
+  const wipsInBatch = Number(addition?.totalWIPNumber) || 0;
+  const remarks = addition?.remarks?.trim();
+
+  return (
+    <>
+      <tr className="fw-semibold">
+        <td className="text-center align-middle">
+          {breakdowns.length > 0 && (
+            <button
+              type="button"
+              aria-label={isCollapsed ? 'Expand' : 'Collapse'}
+              onClick={onToggle}
+              style={{
+                cursor: 'pointer',
+                border: 'none',
+                background: 'none'
+              }}>
+              {isCollapsed ? <BsChevronRight /> : <BsChevronDown />}
+            </button>
+          )}
         </td>
-        <td className="text-end text-nowrap">
-          {formatAmount(sumBreakdowns(breakdowns))}
+        <td className="text-center align-middle">{index + 1}</td>
+        <td className="align-middle text-nowrap">
+          {formatDateTime(addition?.entryDate) || '-'}
+        </td>
+        <td className="align-middle">
+          <div className="text-nowrap">{voucherNo || '-'}</div>
+          {remarks && (
+            <div className="small text-muted fw-normal">{remarks}</div>
+          )}
+        </td>
+        <td className="align-middle">{addition?.createdByName || '-'}</td>
+        <td className="text-end align-middle">
+          {hasValue(addition?.costBefore)
+            ? formatAmount(addition.costBefore)
+            : '-'}
+        </td>
+        <td className="text-end align-middle">
+          <div>{formatAmount(addedCostOf(addition))}</div>
+          <div className="small text-muted fw-normal text-nowrap">
+            {breakdowns.length} line{breakdowns.length === 1 ? '' : 's'}
+            {wipsInBatch > 1 &&
+              ` · batch of ${wipsInBatch} WIPs (${formatAmount(addition?.batchTotalCost)})`}
+          </div>
+        </td>
+        <td className="text-end align-middle">
+          {hasValue(addition?.costAfter)
+            ? formatAmount(addition.costAfter)
+            : '-'}
         </td>
       </tr>
-    )}
-  </CommonTable>
-);
+      {!isCollapsed &&
+        breakdowns.map((line, lineIndex) => (
+          <tr key={line?.id ?? lineIndex}>
+            <td></td>
+            <td className="text-center align-middle text-muted small">
+              {index + 1}.{lineIndex + 1}
+            </td>
+            <td
+              colSpan={3}
+              className="align-middle"
+              style={{ paddingLeft: '2.25rem' }}>
+              <div>{line?.costDescription || '-'}</div>
+              <div className="small text-muted">
+                Supplier:{' '}
+                {nameWithCode(line?.supplierName, line?.supplierCode) || '-'}
+              </div>
+            </td>
+            <td></td>
+            <td className="text-end align-middle">
+              {formatAmount(line?.amount)}
+            </td>
+            <td></td>
+          </tr>
+        ))}
+    </>
+  );
+};
+
+export const CostAdditionHistory = ({ costAdditions = [] }) => {
+  const [collapsedKeys, setCollapsedKeys] = useState({});
+
+  const keyOf = (addition, index) => addition?.wipCostId ?? index;
+  const toggle = (key) =>
+    setCollapsedKeys((prev) => ({ ...prev, [key]: !prev[key] }));
+
+  const totalAdded = costAdditions.reduce(
+    (sum, addition) => sum + toAmount(addedCostOf(addition)),
+    0
+  );
+
+  return (
+    <div className="table-responsive mb-3">
+      <Table bordered hover className="mb-0">
+        <thead className="thead-primary">
+          <tr>
+            <th style={{ width: '2.5rem' }}></th>
+            <th style={{ width: '3.5rem' }} className="text-center">
+              SL
+            </th>
+            <th>Entry Date</th>
+            <th>Voucher No</th>
+            <th>Cost Added By</th>
+            <th className="text-end">Cost Before</th>
+            <th className="text-end">Added Cost</th>
+            <th className="text-end">Cost After</th>
+          </tr>
+        </thead>
+        <tbody>
+          {costAdditions.length === 0 && (
+            <tr>
+              <td
+                colSpan={TABLE_COLUMN_COUNT}
+                className="text-center text-muted py-4">
+                No cost has been added yet.
+              </td>
+            </tr>
+          )}
+          {costAdditions.map((addition, index) => {
+            const key = keyOf(addition, index);
+            return (
+              <CostAdditionRows
+                key={key}
+                addition={addition}
+                index={index}
+                isCollapsed={Boolean(collapsedKeys[key])}
+                onToggle={() => toggle(key)}
+              />
+            );
+          })}
+          {costAdditions.length > 0 && (
+            <tr
+              className="fw-bold"
+              style={{ background: 'var(--table-row-muted-bg)' }}>
+              <td colSpan={6} className="text-end">
+                Total
+              </td>
+              <td className="text-end text-nowrap">
+                {formatAmount(totalAdded)}
+              </td>
+              <td></td>
+            </tr>
+          )}
+        </tbody>
+      </Table>
+    </div>
+  );
+};

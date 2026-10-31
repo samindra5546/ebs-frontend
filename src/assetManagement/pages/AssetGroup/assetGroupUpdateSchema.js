@@ -9,7 +9,8 @@ export const GL_FIELDS = [
   { key: 'payableGLId', label: 'Payable GL' },
   { key: 'expenseAccId', label: 'Expense GL' },
   { key: 'receivableAccId', label: 'Receivable GL' },
-  { key: 'cashAccId', label: 'Cash GL' }
+  { key: 'cashAccId', label: 'Cash GL' },
+  { key: 'renovationAccId', label: 'WIP GL' }
 ];
 
 const requiredSelect = (label) =>
