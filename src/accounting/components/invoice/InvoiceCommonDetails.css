@@ -1,4 +1,4 @@
-/* Accordion-style expand/collapse for the "Converted to USD / BDT" total rows.
+/* Accordion-style expand/collapse for the "Converted to <base currency>" total row.
  *
  * A <tr> can't be wrapped in a <div>, and height on a table row isn't reliably
  * animatable, so the rows stay mounted and the animation is split in two:

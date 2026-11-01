@@ -49,6 +49,7 @@ import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { toReportPayloadCurrency } from '@accounting/hooks/useDynamicCurrencyOptions';
 import {
   dateFormatter,
   formatDateWithMonth,
@@ -319,6 +320,16 @@ export default function InvoiceList() {
 
   const baseURL = `${ModuleWiseTransactionReport}?branchIds=${activeBranch?.branchId}`;
   const [searchURL, setSearchURL] = useState('');
+
+  // Currency the list is showing, read back off the URL it was fetched with -
+  // that also covers the filterState restored on return from the editor, which
+  // never re-populates searchValues. The filter omits currencyCode when the
+  // branch's own currency is selected, so absent means "as booked". Same rule
+  // General.jsx applies to the report detail modals (toReportPayloadCurrency).
+  const detailsCurrencyCode = toReportPayloadCurrency(
+    new URLSearchParams(searchURL.split('?')[1]).get('currencyCode'),
+    activeBranch?.currencyCode
+  );
 
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
@@ -831,7 +842,11 @@ export default function InvoiceList() {
   // get and show view info
   async function fetchShowInfo(apiEndpoint, rowStatus) {
     try {
-      const response = await accountingAxiosInstance.get(apiEndpoint);
+      const response = await accountingAxiosInstance.get(apiEndpoint, {
+        params: detailsCurrencyCode
+          ? { currencyCode: detailsCurrencyCode }
+          : undefined
+      });
 
       setAttachmentFiles(response?.data?.data?.voucherAttachments);
 
@@ -1000,7 +1015,21 @@ export default function InvoiceList() {
         componentCode: Delete
       }
     ];
-  }, [isChecker, key, status, isPosted, userData?.id]);
+    // The handlers close over these, so a filter submit or page change must
+    // rebuild them: detailsCurrencyCode for View / posted Edit, and
+    // searchValues/page/size/state for the filterState Edit hands the editor.
+  }, [
+    isChecker,
+    key,
+    status,
+    isPosted,
+    userData?.id,
+    detailsCurrencyCode,
+    searchValues,
+    page,
+    size,
+    state
+  ]);
 
   const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
     PostTransaction,

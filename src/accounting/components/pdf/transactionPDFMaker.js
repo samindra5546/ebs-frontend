@@ -3,10 +3,16 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 
 // --- @accounting module ---
 import {
+  formatBaseAmount,
+  formatBaseConversionRate,
+  isBaseAmountShown
+} from '@accounting/components/invoice/baseCurrencyAmount';
+import {
   dateFormatter,
   formatDateWithMonth
 } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { getPdfCompany } from '@accounting/utilities/pdfCompanyStore';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
@@ -14,6 +20,13 @@ import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 import amountFormatter, {
   parseAmountToNumber
 } from '@accounting/utils/other-text';
+
+// One size for every table in this PDF (header, line items, words/users), so
+// they stay visually consistent. 7pt rather than the app-wide 8pt default:
+// the line-item table can carry up to 10 columns on a portrait page, and the
+// smaller size lets more of each row fit before it wraps. The title keeps its
+// own 'header' style.
+const PDF_FONT_SIZE = 7;
 
 const readCssVar = (name, fallback) => {
   if (typeof window === 'undefined' || !document?.documentElement)
@@ -56,8 +69,8 @@ const transactionPDFMaker = ({
     postingStatus = false,
 
     currencyInformationCode = '',
-    totalInBDT = '',
-    totalInUSD = ''
+    totalInBaseCurrency = '',
+    baseToBranchCurrencyRate
 
     // prePostingTransactionId: prePostingTrnsactionId,
     // transactionMasterId,
@@ -77,11 +90,15 @@ const transactionPDFMaker = ({
    */
   const currencyCode = resolveCurrencyCode(currencyInformationCode);
 
-  const usdConversionRate =
-    voucherInfo?.moduleWiseTransactionDetails?.[0]?.usdConversionRate;
+  // Same Base Amount column as the screen (InvoiceCommonDetails), on the same
+  // rule. This builder is not a component, so the company comes from the PDF
+  // store UserProvider keeps in sync instead of from context.
+  const baseCurrencyCode =
+    getPdfCompany().company?.baseCurrencyCode?.toUpperCase() ?? '';
+  const showBaseAmount = isBaseAmountShown(baseCurrencyCode);
 
-  const bdtConversionRate =
-    voucherInfo?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate;
+  // Code only in the label, no symbol - see the currencyCode note above.
+  const baseConversionRate = formatBaseConversionRate(baseToBranchCurrencyRate);
 
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
@@ -156,6 +173,18 @@ const transactionPDFMaker = ({
       fillColor: headerBg,
       border: [false, false, false, false]
     },
+    ...(showBaseAmount
+      ? [
+          {
+            text: `Base Amount (${baseCurrencyCode})`,
+            bold: true,
+            alignment: 'center',
+            color: headerText,
+            fillColor: headerBg,
+            border: [false, false, false, false]
+          }
+        ]
+      : []),
     {
       text: 'Description',
       bold: true,
@@ -199,6 +228,7 @@ const transactionPDFMaker = ({
       drAmount,
       indicator,
       glText,
+      exchangeRateInfo,
 
       chartofAccountName,
       dimensionNamesOrdered,
@@ -225,7 +255,8 @@ const transactionPDFMaker = ({
         accountParticular: accountParticular || '',
         reference: reference || '',
         drAmount: amountFormatter(Math.abs(drAmount) || 0),
-        crAmount: amountFormatter(Math.abs(crAmount) || 0)
+        crAmount: amountFormatter(Math.abs(crAmount) || 0),
+        baseAmount: formatBaseAmount(exchangeRateInfo, baseCurrencyCode)
       };
     }
   );
@@ -265,6 +296,14 @@ const transactionPDFMaker = ({
         text: item['crAmount'],
         alignment: 'right'
       },
+      ...(showBaseAmount
+        ? [
+            {
+              text: item['baseAmount'],
+              alignment: 'right'
+            }
+          ]
+        : []),
       {
         text: item['accountParticular'],
         alignment: ''
@@ -289,48 +328,38 @@ const transactionPDFMaker = ({
         text: amountFormatter(totalDrCrAmount || 0),
         alignment: 'right'
       },
+      ...(showBaseAmount ? [{}] : []),
       {},
       {}
-    ]
-    // [
-    //   {
-    //     text: `Converted to USD (${amountFormatter(usdConversionRate)}):`, //\u0024
-    //     colSpan: 4,
-    //     alignment: 'right'
-    //   },
-    //   {},
-    //   {},
-    //   {},
-    //   {
-    //     text: amountFormatter(totalInUSD || 0),
-    //     alignment: 'right'
-    //   },
-    //   {
-    //     text: amountFormatter(totalInUSD || 0),
-    //     alignment: 'right'
-    //   },
-    //   {}
-    // ],
-    // [
-    //   {
-    //     // text: `Converted to BDT (৳ ${amountFormatter(bdtConversionRate)}):`,
-    //     text: `Converted to BDT (${amountFormatter(bdtConversionRate)}):`, //\u09F3
-    //     colSpan: 4,
-    //     alignment: 'right'
-    //   },
-    //   {},
-    //   {},
-    //   {},
-    //   {
-    //     text: amountFormatter(totalInBDT || 0),
-    //     alignment: 'right'
-    //   },
-    //   {
-    //     text: amountFormatter(totalInBDT || 0),
-    //     alignment: 'right'
-    //   },
-    //   {}
-    // ]
+    ],
+    // "Converted to <base>" - the screen's row, on the same rule as the Base
+    // Amount column. Always printed (the screen's +/- toggle has no PDF
+    // counterpart).
+    ...(showBaseAmount
+      ? [
+          [
+            {
+              text: `Converted to ${baseCurrencyCode}${
+                baseConversionRate ? ` (${baseConversionRate})` : ''
+              }:`,
+              colSpan: totalLabelColSpan,
+              alignment: 'right'
+            },
+            ...totalLabelPlaceholders,
+            {
+              text: amountFormatter(totalInBaseCurrency || 0),
+              alignment: 'right'
+            },
+            {
+              text: amountFormatter(totalInBaseCurrency || 0),
+              alignment: 'right'
+            },
+            {},
+            {},
+            {}
+          ]
+        ]
+      : [])
   ];
 
   const docDef = createDocDef(
@@ -338,7 +367,7 @@ const transactionPDFMaker = ({
       pageOrientation: 'portrait',
       content: [
         {
-          fontSize: 8,
+          fontSize: PDF_FONT_SIZE,
           table: {
             widths: ['*', '*'],
             body: [
@@ -390,18 +419,29 @@ const transactionPDFMaker = ({
         { text: '.', color: '#fff' },
         { text: '.', color: '#fff' },
         {
-          fontSize: 8,
+          fontSize: PDF_FONT_SIZE,
           table: {
             headerRows: 1,
-            // Rescaled for portrait (was [20, 80, 100, 100, 65, 65, '*']
-            // under landscape's wider usable page area).
-            // SL, Account No, Account Name, [GL Text], Sub Ledger, Dr, Cr,
-            // Description, Reference. Portrait content width is ~515pt; the fixed columns
-            // come to 314 (370 with GL Text), leaving the Description star
-            // enough to wrap in either case. Account No is kept narrow and
-            // Debit/Credit wide so a long amount plus the currency code in
-            // the header fits without wrapping.
-            widths: [14, 54, 80, ...(showGlText ? [56] : []), 68, 65, 65, '*', 60],
+            // Fitted by pdfmake to the portrait page (~515pt between the
+            // margins) rather than hand-set point widths. Fixed widths had to
+            // be re-summed for every optional column and never counted the
+            // 8pt cell padding + 1pt rule each column adds - with Base Amount
+            // (or GL Text) on, the table ran off the right edge.
+            //   'auto' - figures and short codes: exactly as wide as their
+            //            widest value, and a number is never wrapped mid-way.
+            //   '*'    - the free text: shares whatever width is left.
+            widths: [
+              'auto', // SL
+              'auto', // Account No
+              '*', // Account Name
+              ...(showGlText ? ['*'] : []),
+              'auto', // Sub Ledger
+              'auto', // Debit
+              'auto', // Credit
+              ...(showBaseAmount ? ['auto'] : []),
+              '*', // Description
+              'auto' // Reference
+            ],
             body: tableBody
           },
           layout: {
@@ -412,7 +452,7 @@ const transactionPDFMaker = ({
 
         { text: '.', color: '#fff' },
         {
-          fontSize: 8,
+          fontSize: PDF_FONT_SIZE,
           table: {
             headerRows: 1,
             widths: ['*', '*'],
