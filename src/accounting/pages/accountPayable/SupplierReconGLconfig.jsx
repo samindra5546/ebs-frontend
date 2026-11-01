@@ -1,11 +1,11 @@
-import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
+// --- third-party packages ---
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdClose } from 'react-icons/md';
 import { MultiSelect } from 'react-multi-select-component';
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -17,9 +17,15 @@ import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
-import styles from '@accounting/pages/chequeManagement/common.module.css';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const SupplierReconGLconfig = () => {
   const {
@@ -91,7 +97,8 @@ const SupplierReconGLconfig = () => {
   };
 
   const initialValues = {
-    reconGlId: ''
+    reconGlId: '',
+    groupId: ''
   };
 
   const {
@@ -163,7 +170,10 @@ const SupplierReconGLconfig = () => {
   };
 
   const handleDropdownChange = (val) => {
-    setValue('reconGlId', val.id);
+    setValue('reconGlId', val?.id ?? '');
+    // The supplier list belongs to a Recon GL + Group pair, so a new Recon GL
+    // starts over at Group.
+    setValue('groupId', '');
   };
 
   const { data, isLoading, refetch } = useGET(
@@ -206,14 +216,25 @@ const SupplierReconGLconfig = () => {
     );
   };
 
+  const { data: { data: groupOptions = [] } = {} } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: postingKeyTypes.Vendor },
+    isAdd
+  );
+
+  const selectedReconGlId = watch('reconGlId');
+  const selectedGroupId = watch('groupId');
+
+  // Nothing is fetched on picking the Recon GL - the supplier list loads only
+  // once a Group is chosen as well.
   const {
     data: SupplierReconData,
     isLoading: supplierGlLoading,
     isSuccess
   } = useGET(
-    `${API.SUPPLIER_RECON_GL_MAP}?reconGlId=${watch('reconGlId')}`,
-    null,
-    watch('reconGlId') ? true : false
+    API.SUPPLIER_RECON_GL_MAP,
+    { reconGlId: selectedReconGlId, groupId: selectedGroupId },
+    Boolean(selectedReconGlId && selectedGroupId)
   );
 
   //transformed data
@@ -262,7 +283,23 @@ const SupplierReconGLconfig = () => {
           label: 'Recon GL',
           name: 'reconGlId',
           type: 'searchableDropdown',
-          options: sanitizedReconList
+          options: sanitizedReconList,
+          isClearable: true,
+          onChangeHandler: handleDropdownChange
+        },
+        {
+          label: 'Group',
+          name: 'groupId',
+          type: 'searchableDropdown',
+          options: groupOptions,
+          labelKey: 'name',
+          valueKey: 'id',
+          // Locked until a Recon GL is picked, rather than left looking empty.
+          readOnly: !selectedReconGlId,
+          placeholder: selectedReconGlId
+            ? 'Select Group'
+            : 'Select a Recon GL first',
+          isClearable: true
         }
       ]
     }
@@ -372,12 +409,17 @@ const SupplierReconGLconfig = () => {
                                       //   required={field?.required}
                                       errors={errors}
                                       control={control}
+                                      isClearable={true}
                                       {...(field?.type ===
                                         'searchableDropdown' && {
                                         dataLabel: field?.dataLabel,
                                         dataValue: field?.dataValue,
+                                        labelKey: field?.labelKey,
+                                        valueKey: field?.valueKey,
                                         options: field?.options,
-                                        onChangeHandler: handleDropdownChange,
+                                        readOnly: field?.readOnly,
+                                        isClearable: field?.isClearable,
+                                        onChangeHandler: field?.onChangeHandler,
                                         optionMaxWidth: '400px'
                                       })}
                                     />
@@ -407,6 +449,9 @@ const SupplierReconGLconfig = () => {
                           className={`mb-3 ${styles.rmsc}`}
                           value={selected}
                           onChange={handleSelection}
+                          // Stays locked until a Group is picked - the list
+                          // only loads for a Recon GL + Group pair.
+                          disabled={!(selectedReconGlId && selectedGroupId)}
                           // isCreatable={true}
                           overrideStrings={{
                             selectSomeItems: 'Select one or more',
