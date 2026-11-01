@@ -10,7 +10,6 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useDelete from '@accounting/hooks/use-delete';
-import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
@@ -30,7 +29,6 @@ const VoucherOperationMap = () => {
   const {
     hasViewPermission,
     hasAddPermission,
-    hasDownloadPermission,
     hasUpdatePermission
   } = useAccessPermission();
 
@@ -39,8 +37,6 @@ const VoucherOperationMap = () => {
     INTEGRATION_TITLE_TXT,
     VOUCHER_TYPE_OPERATION_MAP_LIST
   } = BREADCRUMB_TEXT.otaIntegration;
-
-  const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -100,11 +96,6 @@ const VoucherOperationMap = () => {
         mode: 'update'
       }
     });
-  };
-
-  const handleExport = () => {
-    const fileName = 'Bank Account';
-    downloadExcel(API.EXCEL_ACCOUNT, searchValues, fileName);
   };
 
   // check is in searching mode or not
@@ -168,12 +159,9 @@ const VoucherOperationMap = () => {
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               addbtn={isAdd}
-              handleExport={handleExport}
-              excelIsLoading={excelLoading}
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
-              enableExport={hasDownloadPermission}
             />
 
             {/*...................... Filter Component  ......................*/}
