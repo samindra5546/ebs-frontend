@@ -1,9 +1,8 @@
 // --- third-party packages ---
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdClose } from 'react-icons/md';
-import { MultiSelect } from 'react-multi-select-component';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
@@ -43,6 +42,8 @@ const SupplierReconGLconfig = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+
+  const multiSelectClearAllRef = useRef(null);
 
   const isSearching = useIsSearching(searchValues);
 
@@ -94,6 +95,7 @@ const SupplierReconGLconfig = () => {
     // setIsReset((prev) => !prev);
     reset();
     setSelected([]);
+    multiSelectClearAllRef.current?.clearAll();
   };
 
   const initialValues = {
@@ -126,8 +128,15 @@ const SupplierReconGLconfig = () => {
   );
 
   const prepareFinalData = (initialArr, finalArr, reconGlId) => {
-    const initialMap = new Map(initialArr.map((item) => [item.value, item]));
-    const finalMap = new Map(finalArr.map((item) => [item.value, item]));
+    const filterSelectable = (arr = []) =>
+      arr.filter((item) => !item?.isDisabled);
+
+    const initialMap = new Map(
+      filterSelectable(initialArr).map((item) => [item.value, item])
+    );
+    const finalMap = new Map(
+      filterSelectable(finalArr).map((item) => [item.value, item])
+    );
 
     const addedItems = Array.from(finalMap.values())
       .filter((item) => !initialMap.has(item.value))
@@ -242,8 +251,8 @@ const SupplierReconGLconfig = () => {
     const option = {
       label: `${item?.name} (${item?.code})`,
       value: item?.id,
-      disabled: item?.supplierReconGlMap?.isEditable === false,
-      mapId: item?.supplierReconGlMap?.id
+      isDisabled: item?.supplierReconGlMap?.isEditable === false,
+      mapId: item?.supplierReconGlMap?.id ?? null
     };
     return option;
   });
@@ -263,6 +272,7 @@ const SupplierReconGLconfig = () => {
         label: `${item?.name} (${item?.code})`,
         value: item?.id,
         isSelected: !!item?.supplierReconGlMap?.id,
+        isDisabled: item?.supplierReconGlMap?.isEditable === false,
         mapId: item?.supplierReconGlMap?.id
       }))
       ?.filter((item) => item?.isSelected === true);
@@ -273,35 +283,32 @@ const SupplierReconGLconfig = () => {
     );
   }, [isSuccess, SupplierReconData]);
 
-  const sections = [
+  const fields = [
     {
-      id: 2,
-      name: 'glInfo',
-      title: 'Recon GL',
-      fields: [
-        {
-          label: 'Recon GL',
-          name: 'reconGlId',
-          type: 'searchableDropdown',
-          options: sanitizedReconList,
-          isClearable: true,
-          onChangeHandler: handleDropdownChange
-        },
-        {
-          label: 'Group',
-          name: 'groupId',
-          type: 'searchableDropdown',
-          options: groupOptions,
-          labelKey: 'name',
-          valueKey: 'id',
-          // Locked until a Recon GL is picked, rather than left looking empty.
-          readOnly: !selectedReconGlId,
-          placeholder: selectedReconGlId
-            ? 'Select Group'
-            : 'Select a Recon GL first',
-          isClearable: true
-        }
-      ]
+      label: 'Recon GL',
+      name: 'reconGlId',
+      type: 'searchableDropdown',
+      options: sanitizedReconList,
+      onChangeHandler: handleDropdownChange
+    },
+    {
+      label: 'Group',
+      name: 'groupId',
+      type: 'searchableDropdown',
+      options: groupOptions,
+      labelKey: 'name',
+      valueKey: 'id',
+      // Locked until a Recon GL is picked, rather than left looking empty.
+      readOnly: !selectedReconGlId,
+      placeholder: selectedReconGlId
+        ? 'Select Group'
+        : 'Select a Recon GL first'
+    },
+    {
+      label: 'Supplier',
+      name: 'supplierIds',
+      type: 'accCustomSearchableMultiselectDropdown',
+      options: supplierGLlist
     }
   ];
 
@@ -333,7 +340,6 @@ const SupplierReconGLconfig = () => {
   ];
 
   const handleSelection = (data) => {
-    // const filtered = data?.filter((item) => !item?.disabled);
     setSelected(data);
   };
 
@@ -361,135 +367,115 @@ const SupplierReconGLconfig = () => {
             />
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
-              <>
-                <CommonModal show={true}>
-                  <div className="form-validation">
-                    <form
-                      className="form-valide"
-                      action="#"
-                      method="post"
-                      onSubmit={handleSubmit(onSubmit)}>
-                      <div className="d-flex justify-content-between">
-                        <h3 className="mb-3">{`Modify Supplier Recon GL`}</h3>
-                        {/* <h3 className="mb-3">{`${isUpdating ? 'Update' : 'Add'} Supplier Recon GL`}</h3> */}
-                        <div
-                          onClick={modalClose}
-                          className={styles.hoverEffectPointer}>
-                          <MdClose size={20} />
-                        </div>
-                      </div>
+              <CommonModal show={true}>
+                <div className="form-validation">
+                  <form onSubmit={handleSubmit(onSubmit)}>
+                    <div className="d-flex justify-content-between">
+                      <h3 className="mb-3">{`Modify Supplier Recon GL`}</h3>
                       <div
-                      // style={{ border: '1px solid red' }}
-                      >
-                        {sections?.map((item, index) => (
-                          <fieldset
-                            key={item?.id}
-                            className="border rounded"
-                            style={{
-                              marginBottom: '2%',
-                              paddingLeft: '2%',
-                              paddingRight: '2%'
-                            }}>
-                            <legend className="float-none w-auto fs-4 fw-bold">
-                              {item?.title}
-                            </legend>
-
-                            <Row>
-                              {item?.fields?.map((field) => (
-                                <Col key={field?.name}>
-                                  <div
-                                    //   style={{ border: '1px solid red' }}
-                                    className={`${field?.type === 'autocomplete' ? 'position-relative' : ''}`}>
-                                    <CommonInputFields
-                                      type={field?.type}
-                                      name={field?.name}
-                                      //label={field?.label}
-                                      placeholder={field?.placeholder}
-                                      disabled={field?.disabled}
-                                      //   required={field?.required}
-                                      errors={errors}
-                                      control={control}
-                                      isClearable={true}
-                                      {...(field?.type ===
-                                        'searchableDropdown' && {
-                                        dataLabel: field?.dataLabel,
-                                        dataValue: field?.dataValue,
-                                        labelKey: field?.labelKey,
-                                        valueKey: field?.valueKey,
-                                        options: field?.options,
-                                        readOnly: field?.readOnly,
-                                        isClearable: field?.isClearable,
-                                        onChangeHandler: field?.onChangeHandler,
-                                        optionMaxWidth: '400px'
-                                      })}
-                                    />
-                                  </div>
-                                </Col>
-                              ))}
-                            </Row>
-                          </fieldset>
-                        ))}
+                        onClick={modalClose}
+                        className={styles.hoverEffectPointer}>
+                        <MdClose size={20} />
                       </div>
+                    </div>
 
-                      <fieldset
-                        className="border rounded"
-                        style={{
-                          marginBottom: '2%',
-                          paddingLeft: '2%',
-                          paddingRight: '2%'
-                        }}>
-                        <legend className="float-none w-auto fs-4 fw-bold">
-                          Supplier
-                        </legend>
-                        <MultiSelect
-                          // isOpen={true}
-                          options={
-                            supplierGLlist?.length > 0 ? supplierGLlist : []
-                          }
-                          className={`mb-3 ${styles.rmsc}`}
-                          value={selected}
-                          onChange={handleSelection}
-                          // Stays locked until a Group is picked - the list
-                          // only loads for a Recon GL + Group pair.
-                          disabled={!(selectedReconGlId && selectedGroupId)}
-                          // isCreatable={true}
-                          overrideStrings={{
-                            selectSomeItems: 'Select one or more',
-                            allItemsAreSelected: 'All are selected'
-                          }}
-                          ClearSelectedIcon={null}
-                          valueRenderer={() => {
-                            if (
-                              selected?.length > 0 &&
-                              supplierGLlist?.length > 0 &&
-                              selected?.length !== supplierGLlist?.length
-                            )
-                              return `${selected?.length} Selected out of ${supplierGLlist?.length}`;
-                            else return;
-                          }}
-                        />
-                      </fieldset>
+                    {/* --- form body --- */}
+                    <Row>
+                      {fields?.map((field) => (
+                        <Col
+                          key={field?.name}
+                          xs={12}
+                          // The shared multiselect has no `disabled` prop, so
+                          // it is locked from here until a Group is picked:
+                          // no clicks, greyed, not-allowed cursor.
+                          {...(field?.type ===
+                            'accCustomSearchableMultiselectDropdown' &&
+                            !(selectedReconGlId && selectedGroupId) && {
+                              'aria-disabled': true,
+                              style: {
+                                pointerEvents: 'none',
+                                opacity: 0.6,
+                                cursor: 'not-allowed'
+                              }
+                            })}>
+                          <CommonInputFields
+                            // Remounts the multiselect when the recon GL or
+                            // group changes, so its internal selection can't
+                            // carry over from the previous pair.
+                            key={
+                              field?.type ===
+                              'accCustomSearchableMultiselectDropdown'
+                                ? `supplier-${selectedReconGlId}-${selectedGroupId}`
+                                : `supplier-${selectedReconGlId}`
+                            }
+                            type={field?.type}
+                            name={field?.name}
+                            label={field?.label}
+                            placeholder={field?.placeholder}
+                            disabled={field?.disabled}
+                            errors={errors}
+                            control={control}
+                            floatingLabel
+                            {...(field?.type === 'searchableDropdown' && {
+                              dataLabel: field?.dataLabel,
+                              dataValue: field?.dataValue,
+                              labelKey: field?.labelKey,
+                              valueKey: field?.valueKey,
+                              options: field?.options,
+                              readOnly: field?.readOnly,
+                              onChangeHandler: field?.onChangeHandler,
+                              isClearable: true,
+                              optionMaxWidth: '400px'
+                            })}
+                            {...(field?.type ===
+                              'accCustomSearchableMultiselectDropdown' && {
+                              propOptions:
+                                field?.options?.length > 0
+                                  ? field?.options
+                                  : [],
+                              ref: multiSelectClearAllRef,
+                              dataValue: 'value',
+                              dataLabel: 'label',
+                              // Same as the Customer/Employee/Feeder pages. Until
+                              // a Group is picked the query is disabled, and a
+                              // disabled React Query v4 query reports isLoading,
+                              // so the spinner doubles as the "waiting for
+                              // Group" indicator once a Recon GL is chosen.
+                              isLoading:
+                                !!selectedReconGlId && supplierGlLoading,
+                              onChangeCustom: handleSelection,
+                              preselectedIds:
+                                supplierGLlist
+                                  ?.filter((item) => !!item?.mapId)
+                                  ?.map((item) => item?.value) || [],
+                              isAllPreselected: false,
+                              showDisabledCount: true
+                            })}
+                          />
+                        </Col>
+                      ))}
+                    </Row>
 
-                      <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
-                        <Button
-                          type="reset"
-                          variant="danger"
-                          onClick={resetFormHandler}
-                          disabled={addInProgress || !isDirty}>
-                          {FORM_TEXTS.CLEAR}
-                        </Button>
+                    {/* --- buttons --- */}
+                    <div className="d-flex align-items-center justify-content-center mt-3 gap-3">
+                      <Button
+                        type="reset"
+                        variant="danger"
+                        onClick={resetFormHandler}
+                        disabled={addInProgress || !isDirty}>
+                        {FORM_TEXTS.CLEAR}
+                      </Button>
 
-                        <Button
-                          type="submit"
-                          variant="success"
-                          disabled={addInProgress || !isDirty}>
-                          {FORM_TEXTS.SUBMIT}
-                        </Button>
-                      </div>
-                    </form>
-                  </div>
-                </CommonModal>
-              </>
+                      <Button
+                        type="submit"
+                        variant="success"
+                        disabled={addInProgress || !isDirty}>
+                        {FORM_TEXTS.SUBMIT}
+                      </Button>
+                    </div>
+                  </form>
+                </div>
+              </CommonModal>
             )}
 
             {/*...................... Filter Component  ......................*/}

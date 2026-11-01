@@ -380,7 +380,22 @@ const EmployeeReconGLconfig = () => {
                     {/* --- form body --- */}
                     <Row>
                       {fields?.map((field) => (
-                        <Col key={field?.name} xs={12}>
+                        <Col
+                          key={field?.name}
+                          xs={12}
+                          // The shared multiselect has no `disabled` prop, so
+                          // it is locked from here until a Group is picked:
+                          // no clicks, greyed, not-allowed cursor.
+                          {...(field?.type ===
+                            'accCustomSearchableMultiselectDropdown' &&
+                            !(selectedReconGlId && selectedGroupId) && {
+                              'aria-disabled': true,
+                              style: {
+                                pointerEvents: 'none',
+                                opacity: 0.6,
+                                cursor: 'not-allowed'
+                              }
+                            })}>
                           <CommonInputFields
                             // Remounts the multiselect when the recon GL
                             // changes, so its internal selection can't carry
