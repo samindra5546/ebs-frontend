@@ -212,3 +212,49 @@
 .select__menu-portal {
   z-index: 9999 !important;
 }
+
+.autocomplete-option-list {
+  padding: 4px;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--odoo-radius, 4px);
+  box-shadow: var(--dropdown-shadow);
+
+  .list-group-item,
+  .list-group-item + .list-group-item,
+  .list-group-item + .list-group-item.active {
+    border-width: 0;
+    margin-top: 0;
+  }
+
+  .list-group-item {
+    margin-bottom: 2px;
+    padding: 6px 10px;
+    border-radius: var(--odoo-radius, 4px);
+    background-color: transparent;
+    color: var(--text-main);
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+
+    &.active {
+      background-color: var(--btn-secondary-bg);
+      color: var(--text-main);
+    }
+  }
+}
+
+[data-theme-version='dark'] .autocomplete-option-list {
+  .list-group-item {
+    background-color: transparent;
+    color: $white;
+  }
+
+  .list-group-item.active,
+  .list-group-item.active:hover,
+  .list-group-item.active:focus {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: $white;
+  }
+}

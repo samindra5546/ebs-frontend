@@ -1046,13 +1046,13 @@ label {
 // for --on-primary so the highlight is legible, and so it matches what
 // `.select__option--is-focused` (below) now uses. Scoped to this list rather
 // than patching `.list-group-item.active` globally, which other screens use.
-.autocomplete-option-list {
-  .list-group-item.active {
-    background-color: var(--primary);
-    border-color: var(--primary);
-    color: var(--on-primary);
-  }
-}
+// .autocomplete-option-list {
+//   .list-group-item.active {
+//     background-color: var(--primary);
+//     border-color: var(--primary);
+//     color: var(--on-primary);
+//   }
+// }
 
 // .select__menu,
 // .select__menu-portal {
