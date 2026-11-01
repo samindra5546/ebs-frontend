@@ -145,7 +145,7 @@ const AccReactSelectInputController = ({
               value={value == null || value === '' ? null : selectedOption}
               menuPortalTarget={document?.body}
               isClearable={isClearable}
-              formatOptionLabel={(option) => (
+              formatOptionLabel={(option, { context }) => (
                 // <span
                 //   style={{
                 //     color: '#000000'
@@ -162,7 +162,7 @@ const AccReactSelectInputController = ({
                     position: 'relative',
                     cursor: 'pointer'
                   }}
-                  title={option[labelKey]} // Add a title attribute to show a tooltip on hover
+                  title={context === 'value' ? option[labelKey] : undefined} // Add a title attribute to show a tooltip on hover
                 >
                   {option[labelKey]}
                 </div>

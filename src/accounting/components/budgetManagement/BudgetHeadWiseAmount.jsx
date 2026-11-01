@@ -13,6 +13,7 @@ import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -64,9 +65,13 @@ const BudgetHeadWiseAmount = () => {
     { label: 'Category', key: 'budgetCategoryName' },
     { label: 'Code', key: 'budgetCode' },
     { label: 'Head Name', key: 'budgetHeadName' },
-    { label: 'Initial Amount', key: 'initialAmount' },
-    { label: 'Adjusted Amount', key: 'adjustedAmount' },
-    { label: 'Total Amount', key: 'totalAmount' },
+    { label: 'Initial Amount', key: 'initialAmount', render: amountFormatter },
+    {
+      label: 'Adjusted Amount',
+      key: 'adjustedAmount',
+      render: amountFormatter
+    },
+    { label: 'Total Amount', key: 'totalAmount', render: amountFormatter },
     { label: 'Remarks', key: 'remarks' }
   ];
 
@@ -243,4 +248,3 @@ const BudgetHeadWiseAmount = () => {
 };
 
 export default BudgetHeadWiseAmount;
-
