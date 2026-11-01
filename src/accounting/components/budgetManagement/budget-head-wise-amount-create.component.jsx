@@ -1,12 +1,18 @@
+// --- third-party packages ---
 import React, { Fragment, useEffect } from 'react';
 import { Button, Table } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { API } from '../../api/endpoints';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- local ---
 import AccPageTitle from '../common/AccPageTitle';
 import CommonInputFields from '../common/CommonInputFields';
 
@@ -179,9 +185,9 @@ const BudgetHeadWiseAmountCreate = () => {
                               control={control}
                             />
                           </td>
-                          <td>{head.initialAmount}</td>
-                          <td>{head.adjustedAmount}</td>
-                          <td>{head.totalAmount}</td>
+                          <td>{amountFormatter(head.initialAmount)}</td>
+                          <td>{amountFormatter(head.adjustedAmount)}</td>
+                          <td>{amountFormatter(head.totalAmount)}</td>
                           <td>
                             <CommonInputFields
                               type="text"
