@@ -58,6 +58,76 @@
   }
 }
 
+.select__menu,
+.select__menu-portal {
+  .select__option {
+    box-sizing: border-box;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: auto !important;
+    margin: 0 4px;
+    padding: 0 10px !important;
+    border-top: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+    background-clip: padding-box;
+    border-radius: var(--odoo-radius, 4px);
+    color: var(--text-main) !important;
+    white-space: nowrap;
+    overflow-x: hidden;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    > * {
+      min-width: 0;
+    }
+
+    &--is-focused {
+      background-color: var(--btn-secondary-bg) !important;
+    }
+
+    &--is-selected {
+      background-color: var(--rgba-primary-1) !important;
+      color: var(--primary) !important;
+      font-weight: 600;
+
+      &::after {
+        content: 'check';
+        font-family: 'Material Icons', sans-serif;
+        font-style: normal;
+        font-weight: normal;
+        font-feature-settings: 'liga';
+        -webkit-font-smoothing: antialiased;
+        font-size: 1rem;
+        line-height: 1;
+        margin-left: auto;
+        flex-shrink: 0;
+      }
+    }
+
+    &--is-selected.select__option--is-focused {
+      background-color: var(--rgba-primary-2) !important;
+    }
+
+    &--is-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+  }
+
+  .select__menu__list::-webkit-scrollbar {
+    width: 0.25rem;
+  }
+}
+
+.select__menu-portal .select__menu {
+  margin: 4px 0 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+}
+
 // Dark theme overrides for react-select
 [data-theme-version='dark'] {
   .select__control {
@@ -90,7 +160,8 @@
 
   .select__menu {
     background-color: var(--card-bg) !important;
-    border: 1px solid var(--focus-highlight);
+    // border: 1px solid var(--focus-highlight);
+    border: 1px solid var(--border-color);
 
     .select__option {
       // `!important` is required, not decorative: the light-mode rule in
@@ -105,12 +176,22 @@
       transition: background-color 0.15s ease;
 
       &--is-focused {
-        background-color: rgba(255, 255, 255, 0.12) !important;
+        // background-color: rgba(255, 255, 255, 0.12) !important;
+        background-color: rgba(255, 255, 255, 0.08) !important;
       }
 
       &--is-selected {
-        background-color: var(--focus-highlight) !important;
+        // background-color: var(--focus-highlight) !important;
+        background-color: var(--rgba-primary-2) !important;
         color: $white !important;
+
+        &::after {
+          color: var(--focus-highlight);
+        }
+      }
+
+      &--is-selected.select__option--is-focused {
+        background-color: var(--rgba-primary-3) !important;
       }
     }
   }
