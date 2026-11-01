@@ -1068,6 +1068,7 @@ const FinancialReportPreview = ({ params = {} }) => {
                 // dateFilter: queryParams?.dateFilter,
                 isIgnoreZero: queryParams?.isIgnoreZero,
                 IsIgnoreClosingYear: queryParams?.isIgnoreClosingYear,
+                currencyCode: queryParams?.currencyCode,
                 accountNumber: item?.accountNo,
                 accTypeId: item?.accTypeId,
                 accountName: item?.accountName,
