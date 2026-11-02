@@ -84,7 +84,18 @@ const InvoiceCommonDetails = ({
    * `glText` is only meaningful on the ACC Integration map previews, where a
    * row may describe an account by text before one is mapped to it.
    */
-  showGlText = false
+  showGlText = false,
+  /**
+   * Allows the Base Amount column and the "Converted to <base>" row (still only
+   * when the branch currency differs from the base - see baseCurrencyAmount.js).
+   *
+   * Opt-in, default off: only SAVED vouchers carry the figures they show
+   * (`exchangeRateInfo` per row, `totalInBaseCurrency`, `baseToBranchCurrencyRate`).
+   * The previews this component also renders - OTA map previews, the asset
+   * voucher previews - have none of them and would print an empty column and a
+   * 0.00 row. Pass it wherever transactionPDFMaker gets it too.
+   */
+  showBaseCurrency = false
 
   // prePostingTransactionId,
   // transactionMasterId,
@@ -146,7 +157,8 @@ const InvoiceCommonDetails = ({
   // base-currency branch the row would just restate the total at a rate of 1.
   // See baseCurrencyAmount.js.
   const baseCurrencyCode = companyInfo?.baseCurrencyCode?.toUpperCase() ?? '';
-  const showBaseAmount = isBaseAmountShown(baseCurrencyCode);
+  const showBaseAmount =
+    showBaseCurrency && isBaseAmountShown(baseCurrencyCode);
 
   const baseConversionRate = formatBaseConversionRate(baseToBranchCurrencyRate);
   const baseConversionRateText = baseConversionRate

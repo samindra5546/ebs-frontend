@@ -39,7 +39,9 @@ export default function ViewPostedUnPostedInvoiceDetails({
   showActivityLog = false,
   isChecker = false,
   onApprove,
-  onReject
+  onReject,
+  // Forwarded to InvoiceCommonDetails + transactionPDFMaker - see there.
+  showBaseCurrency = false
 }) {
   const { Pending, Approved } = ActionTypeNames;
   const voucherStatus = voucherInfo?.status;
@@ -100,7 +102,8 @@ export default function ViewPostedUnPostedInvoiceDetails({
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     voucherDetails,
-    voucherInfo
+    voucherInfo,
+    showBaseCurrency
   });
 
   return (
@@ -131,6 +134,7 @@ export default function ViewPostedUnPostedInvoiceDetails({
           register={register}
           disabledNarration={disabledNarration}
           voucherInfo={voucherInfo}
+          showBaseCurrency={showBaseCurrency}
 
           // prePostingTransactionId={prePostingTrnsactionId}
           // transactionMasterId={transactionMasterId}

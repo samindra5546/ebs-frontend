@@ -1411,6 +1411,7 @@ export default function InvoiceList() {
         showCloseButton
         title={`${stringListRemover(postingKeyConfig[pathname]?.activeMenu)} Details`}>
         <ViewPostedUnPostedInvoiceDetails
+          showBaseCurrency
           cModuleWiseTransactionDetails={enrichedCModuleWiseTransactionDetails}
           voucherInfo={voucherInfo}
           voucherDetails={enrichedVoucherDetails}
@@ -1451,6 +1452,7 @@ export default function InvoiceList() {
         showCloseButton
         title="Posted Voucher Details">
         <ViewPostedUnPostedInvoiceDetails
+          showBaseCurrency
           voucherInfo={voucherInfo}
           cModuleWiseTransactionDetails={enrichedCModuleWiseTransactionDetails}
           voucherDetails={enrichedVoucherDetails}

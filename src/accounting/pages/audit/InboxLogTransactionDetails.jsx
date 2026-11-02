@@ -1,14 +1,15 @@
+// --- third-party packages ---
 import React, { useRef } from 'react';
 import { Modal } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
 // --- @accounting module ---
-import { API } from '../../api/endpoints';
-import CommonTooltip from '../../components/common/CommonTooltip';
-import InvoiceCommonDetails from '../../components/invoice/InvoiceCommonDetails';
-import transactionPDFMaker from '../../components/pdf/transactionPDFMaker';
-import useGET from '../../hooks/use-get.hook';
-import { getSCEIndicator } from '../../utils/constants';
+import { API } from '@accounting/api/endpoints';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import InvoiceCommonDetails from '@accounting/components/invoice/InvoiceCommonDetails';
+import transactionPDFMaker from '@accounting/components/pdf/transactionPDFMaker';
+import useGET from '@accounting/hooks/use-get.hook';
+import { getSCEIndicator } from '@accounting/utils/constants';
 
 /**
  * Same "Transaction Details" design as `pages/reports/Details/General.jsx`,
@@ -49,7 +50,8 @@ const InboxLogTransactionDetails = ({ show, handleClose, eventId }) => {
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     voucherDetails,
-    voucherInfo
+    voucherInfo,
+    showBaseCurrency: true
   });
 
   return (
@@ -87,6 +89,7 @@ const InboxLogTransactionDetails = ({ show, handleClose, eventId }) => {
       <Modal.Body className="pt-0" ref={reportRef}>
         <InvoiceCommonDetails
           isReport={true}
+          showBaseCurrency
           genParticularValue={transaction?.genParticular}
           cModuleWiseTransactionDetails={transaction?.moduleWiseTransactionDetails}
           voucherInfo={voucherInfo}

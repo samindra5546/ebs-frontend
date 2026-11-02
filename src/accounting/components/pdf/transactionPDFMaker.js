@@ -49,7 +49,13 @@ const transactionPDFMaker = ({
    * Integration map previews. Pass it wherever the screen passes its own flag,
    * or the download stops matching what was on screen.
    */
-  showGlText = false
+  showGlText = false,
+  /**
+   * The on-screen twin's `showBaseCurrency`: allows the Base Amount column and
+   * the "Converted to <base>" row. Saved vouchers only - previews carry none of
+   * the base-currency figures. Pass it wherever the screen passes its own flag.
+   */
+  showBaseCurrency = false
 }) => {
   const headerBg = readCssVar('--primary', '#c2c5cc');
   const headerText = readCssVar('--on-primary', '#212529');
@@ -95,7 +101,8 @@ const transactionPDFMaker = ({
   // store UserProvider keeps in sync instead of from context.
   const baseCurrencyCode =
     getPdfCompany().company?.baseCurrencyCode?.toUpperCase() ?? '';
-  const showBaseAmount = isBaseAmountShown(baseCurrencyCode);
+  const showBaseAmount =
+    showBaseCurrency && isBaseAmountShown(baseCurrencyCode);
 
   // Code only in the label, no symbol - see the currencyCode note above.
   const baseConversionRate = formatBaseConversionRate(baseToBranchCurrencyRate);

@@ -105,7 +105,8 @@ const General = ({ show, handleClose, id, currencyCode }) => {
 
   const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
     voucherDetails,
-    voucherInfo
+    voucherInfo,
+    showBaseCurrency: true
   });
 
   return (
@@ -154,6 +155,7 @@ const General = ({ show, handleClose, id, currencyCode }) => {
           <Modal.Body className="pt-0" ref={reportRef}>
             <InvoiceCommonDetails
               isReport={true}
+              showBaseCurrency
               genParticularValue={transactionReportDetailsData?.genParticular}
               cModuleWiseTransactionDetails={enrichedTransactionTableData}
               voucherInfo={voucherInfo}
