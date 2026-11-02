@@ -3,11 +3,16 @@ import React, { useEffect, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
+import {
+  MdAccountBox,
+  MdCorporateFare,
+  MdLogout,
+  MdPerson
+} from 'react-icons/md';
 import { Link, useNavigate } from 'react-router-dom';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
-import { notifyError } from '@/flight/components/SharedLayouts/Toaster';
 import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
 import { removeFirebaseServiceWorker } from '@/utilities/firebaseFcm';
 import {
@@ -16,10 +21,21 @@ import {
   getRefreshToken
 } from '@/utilities/localStorage';
 import { useBranchContext } from '@accounting/context/BranchProvider';
+import { notifyError } from '@accounting/utils/customToast';
 
 // --- local ---
 import BranchSwitchModal from './BranchSwitchModal';
 import { BranchWelcomeAnimation } from './BranchWelcomeAnimation';
+
+// Menu icons are inline SVGs, not the Material Icons font, on purpose. The menu
+// stays hidden until its first open, and a browser only downloads a web font
+// once something visible uses it - so with font ligatures the font started
+// loading on that first click. Until it arrived, each icon was laid out as its
+// ligature WORD ("account_box", "corporate_fare": 82-176px instead of 24px), so
+// the menu opened ~293px wide and snapped to ~199px a frame later - the
+// expand-then-collapse flicker. SVGs need no download. Sized to the 24px the
+// font rendered at.
+const MENU_ICON_SIZE = 24;
 
 const ProfileMenu = () => {
   const queryClient = useQueryClient();
@@ -71,6 +87,15 @@ const ProfileMenu = () => {
     // Full page redirect - this clears all React state and query cache
     window.location.href = '/login';
   };
+
+  // Same first-open reflow, from the TEXT font: the bold name and "Switch
+  // Branch" are Poppins 700, which a page often has no other use for, so it
+  // too only downloaded on the first open (fallback bold first, then the real
+  // weight ~11px narrower). Asking for it on mount has it ready before any
+  // click. Fire-and-forget: a failed load just leaves the old behaviour.
+  useEffect(() => {
+    document.fonts?.load?.('700 1em Poppins').catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
@@ -163,7 +188,7 @@ const ProfileMenu = () => {
           <Dropdown.Item
             className="dropdown-item ai-icon ms-1 d-flex align-items-center"
             onClick={(e) => e.preventDefault()}>
-            <i className="material-icons">person</i>
+            <MdPerson size={MENU_ICON_SIZE} />
             <span className="ms-2 text-uppercase fw-bold">
               {userData.userName}
             </span>
@@ -175,7 +200,7 @@ const ProfileMenu = () => {
             as={Link}
             to={'/user-profile'}
             className="dropdown-item ai-icon ms-1 d-flex align-items-center">
-            <i className="material-icons">account_box</i>
+            <MdAccountBox size={MENU_ICON_SIZE} />
             <span className="ms-2">User Profile</span>
           </Dropdown.Item>
           {
@@ -193,7 +218,7 @@ const ProfileMenu = () => {
                   e.preventDefault();
                   setShowBranchModal(true);
                 }}>
-                <i className="material-icons">corporate_fare</i>
+                <MdCorporateFare size={MENU_ICON_SIZE} />
                 <span className="ms-2 fw-bold">Switch Branch</span>
               </Dropdown.Item>
             )
@@ -201,7 +226,7 @@ const ProfileMenu = () => {
           <button
             className="dropdown-item ai-icon ms-1 d-flex align-items-center"
             onClick={() => logoutHandler()}>
-            <i className="material-icons">logout</i>
+            <MdLogout size={MENU_ICON_SIZE} />
             <span className="ms-2">Logout</span>
           </button>
         </Dropdown.Menu>
