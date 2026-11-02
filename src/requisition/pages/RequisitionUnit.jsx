@@ -1,33 +1,42 @@
+// --- third-party packages ---
 import React, { useState } from 'react';
-import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import CommonTable from '@accounting/components/common/CommonTable';
-import CommonModal from '@accounting/components/common/CommonModal';
-import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useIsSearching from '@accounting/hooks/useIsSearching';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { checkForConfirmation } from '@accounting/utils/other-text';
-
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-
-import styles from '@requisition/pages/common.module.css';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
+// --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
+import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
-import useDelete from '@requisition/hooks/useDelete';
+import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 import unitInfoSchema from '@requisition/validation/unitInfoSchema';
 
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+
+// --- local ---
+import styles from './common.module.css';
+
 const RequisitionUnit = () => {
-  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
-    useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDownloadPermission
+  } = useAccessPermission();
 
   const { REQUISITION_TITLE__TXT, REQUISITION_UNIT } = BREADCRUMB_TEXT;
 
@@ -36,6 +45,7 @@ const RequisitionUnit = () => {
   const [searchLayout, setSearchLayout] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const [searchValues, setSearchValues] = useState({});
+  const [isExporting, setIsExporting] = useState(false);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -154,6 +164,26 @@ const RequisitionUnit = () => {
     }
   };
 
+  const handleExport = () => {
+    const rows = data?.data?.data ?? [];
+    if (!rows.length) {
+      notifyError('No data to download');
+      return;
+    }
+    const transformProperties = (obj) => {
+      return {
+        'Unit Name': obj?.name ?? ''
+      };
+    };
+    exportToExcel(
+      rows,
+      'Requisition Unit',
+      setIsExporting,
+      transformProperties,
+      true
+    );
+  };
+
   // actions
   const actionIcons = [
     {
@@ -191,6 +221,9 @@ const RequisitionUnit = () => {
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
+              handleExport={handleExport}
+              excelIsLoading={isExporting}
             />
             {/*...................... Modal Form ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (

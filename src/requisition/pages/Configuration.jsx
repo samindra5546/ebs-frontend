@@ -1,36 +1,44 @@
+// --- third-party packages ---
 import React, { useState } from 'react';
-import { MdModeEditOutline, MdDelete, MdClose } from 'react-icons/md';
-import { deleteConfirmation } from '@accounting/utils/confirmations';
-import { notifySuccess } from '@accounting/utils/customToast';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-
-import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Controller, useForm } from 'react-hook-form';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 import Select from 'react-select';
-import { useUserContext } from '../../context/UserProvider';
-import CommonModal from '../../accounting/components/common/CommonModal';
 import * as yup from 'yup';
 
-//CRUD HOOKS
-import { API } from '../api/endpoints';
-import useDelete from '../hooks/useDelete';
-import useGET from '../hooks/useGet';
-import usePost from '../hooks/usePost';
-import usePut from '../hooks/usePut';
-import useIsSearching from '../../accounting/hooks/useIsSearching';
+// --- @requisition module ---
+import { API } from '@requisition/api/endpoints';
+import useDelete from '@requisition/hooks/useDelete';
+import useGET from '@requisition/hooks/useGet';
+import usePost from '@requisition/hooks/usePost';
+import usePut from '@requisition/hooks/usePut';
+import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+
+// --- local ---
 import styles from './common.module.css';
-import useAccessPermission from '../../accounting/hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
 
 const Configuration = () => {
-  const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
-    useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDownloadPermission
+  } = useAccessPermission();
 
   const { REQUISITION_TITLE__TXT, REQUISITION_CONFIG } = BREADCRUMB_TEXT;
   const { userData } = useUserContext();
@@ -40,6 +48,7 @@ const Configuration = () => {
   const [editableItem, setEditableItem] = useState({});
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
+  const [isExporting, setIsExporting] = useState(false);
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
@@ -202,6 +211,28 @@ const Configuration = () => {
     { label: 'Category', className: '', key: 'userTypeName' }
   ];
 
+  const handleExport = () => {
+    const rows = data?.data?.data ?? [];
+    if (!rows.length) {
+      notifyError('No data to download');
+      return;
+    }
+    const transformProperties = (obj) => {
+      return {
+        'User Name': obj?.userName ?? '',
+        'User Email': obj?.userEmail ?? '',
+        Category: obj?.userTypeName ?? ''
+      };
+    };
+    exportToExcel(
+      rows,
+      'Notifier Approver Configuration',
+      setIsExporting,
+      transformProperties,
+      true
+    );
+  };
+
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
@@ -264,6 +295,9 @@ const Configuration = () => {
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
+              enableExport={hasDownloadPermission}
+              handleExport={handleExport}
+              excelIsLoading={isExporting}
             />
 
             {/*...................... Modal for Create Form ......................*/}
