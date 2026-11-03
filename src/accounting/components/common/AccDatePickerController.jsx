@@ -18,6 +18,7 @@ const DATETIME_HINT = 'DD MMM YYYY - HH:MM AM';
 // handling and onNextMonth/onPrevMonth behave exactly as with a mouse click.
 // rsuite prepends `rs-` to classPrefix, so match on the stable suffix.
 const POPUP_SELECTOR = '[class*="custom-date-picker-popup-date"]';
+const YEAR_MONTH_SELECTOR = '[class*="month-dropdown"]';
 const WHEEL_THROTTLE_MS = 150; // a trackpad flick fires dozens of events
 
 const useMonthWheel = (isOpen) => {
@@ -27,6 +28,8 @@ const useMonthWheel = (isOpen) => {
     const onWheel = (e) => {
       const popup = e.target?.closest?.(POPUP_SELECTOR);
       if (!popup || !e.deltaY) return;
+      // The month/year chooser is its own scrollable list - leave it alone.
+      if (e.target.closest(YEAR_MONTH_SELECTOR)) return;
       e.preventDefault();
       const now = Date.now();
       if (now - lastStep < WHEEL_THROTTLE_MS) return;
