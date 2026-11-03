@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { Controller, useForm } from 'react-hook-form';
@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
+import useAssetNameUnitOptions from '@assetManagement/hooks/useAssetNameUnitOptions';
 import useGroupPartyOptions, {
   GROUP_PARTY
 } from '@assetManagement/hooks/useGroupPartyOptions';
@@ -32,7 +33,6 @@ import {
   DISPOSAL_METHOD,
   normalizePreviewVouchers,
   SALE_PAYMENT_TYPE,
-  toRegistrationOptions,
   toUnitOptions
 } from './AssetDisposal.config';
 import assetDisposalSchema from './assetDisposalSchema';
@@ -42,7 +42,7 @@ import useDisposalEnumOptions from './useDisposalEnumOptions';
 
 const buildDefaultValues = () => ({
   assetGroupId: '',
-  assetRegistrationId: '',
+  assetName: '',
   assetRegistrationDetailIds: [],
   disposalDate: new Date(),
   disposalMethod: '',
@@ -127,7 +127,7 @@ const AssetDisposalCreate = () => {
   });
 
   const assetGroupId = watch('assetGroupId');
-  const assetRegistrationId = watch('assetRegistrationId');
+  const assetName = watch('assetName');
   const selectedUnits = watch('assetRegistrationDetailIds');
   const disposalMethod = watch('disposalMethod');
   const paymentType = watch('paymentType');
@@ -144,25 +144,18 @@ const AssetDisposalCreate = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: registrationRes, isLoading: registrationLoading } = useGET(
-    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
-    { assetGroupId },
-    Boolean(assetGroupId) && hasAddPermission
-  );
-  const registrationOptions = useMemo(
-    () => toRegistrationOptions(registrationRes?.data),
-    [registrationRes]
-  );
-
-  const { data: unitRes, isLoading: unitLoading } = useGET(
-    API.DISPOSABLE_ASSET_UNIT_DROPDOWN,
-    { assetRegistrationId },
-    Boolean(assetRegistrationId) && hasAddPermission
-  );
-  const unitOptions = useMemo(() => toUnitOptions(unitRes?.data), [unitRes]);
-  const selectedRegistration = registrationOptions.find(
-    (option) => String(option?.id) === String(assetRegistrationId)
-  );
+  const {
+    assetNameOptions,
+    assetNameLoading,
+    unitOptions,
+    unitLoading,
+    hasAssetName
+  } = useAssetNameUnitOptions({
+    assetGroupId,
+    assetName,
+    mapUnits: toUnitOptions,
+    enabled: hasAddPermission
+  });
 
   const {
     options: customerOptions,
@@ -187,12 +180,7 @@ const AssetDisposalCreate = () => {
   };
 
   const handleAssetGroupChange = () => {
-    setValue('assetRegistrationId', '');
-    setValue('assetRegistrationDetailIds', []);
-    clearDisposalDetails();
-  };
-
-  const handleRegistrationChange = () => {
+    setValue('assetName', '');
     setValue('assetRegistrationDetailIds', []);
     clearDisposalDetails();
   };
@@ -271,25 +259,23 @@ const AssetDisposalCreate = () => {
       onChangeHandler: handleAssetGroupChange
     },
     {
-      label: 'Asset Registration',
-      name: 'assetRegistrationId',
+      label: 'Asset Name',
+      name: 'assetName',
       type: 'searchableDropdown',
-      options: registrationOptions,
-      labelKey: 'displayLabel',
+      options: assetNameOptions,
+      labelKey: 'name',
       valueKey: 'id',
-      isLoading: Boolean(assetGroupId) && registrationLoading,
+      isLoading: assetNameLoading,
       readOnly: !assetGroupId,
       placeholder: !assetGroupId
         ? 'Select asset group first'
-        : registrationLoading
+        : assetNameLoading
           ? 'Loading...'
-          : registrationOptions.length
-            ? 'Search asset registration'
+          : assetNameOptions.length
+            ? 'Search asset name'
             : 'No disposable asset in this group',
-      required: true,
       isClearable: true,
-      optionMaxWidth: '100%',
-      onChangeHandler: handleRegistrationChange
+      optionMaxWidth: '100%'
     }
   ];
 
@@ -411,7 +397,7 @@ const AssetDisposalCreate = () => {
                   <StepSection
                     number={1}
                     title="Select Asset"
-                    subtitle="Pick the asset group, the asset registration and the assets to dispose"
+                    subtitle="Pick the asset group, the asset name and the assets to dispose"
                     done={isAssetStepDone}>
                     <div className="row">
                       {assetFields.map((field) => (
@@ -425,15 +411,12 @@ const AssetDisposalCreate = () => {
                       control={control}
                       render={({ field, fieldState }) => (
                         <DisposalUnitLines
-                          key={assetRegistrationId || 'no-registration'}
+                          key={assetGroupId || 'no-group'}
                           units={unitOptions}
                           value={field.value}
                           onChange={field.onChange}
-                          disabled={!assetRegistrationId}
-                          isLoading={
-                            Boolean(assetRegistrationId) && unitLoading
-                          }
-                          fallbackAssetName={selectedRegistration?.assetName}
+                          disabled={!hasAssetName}
+                          isLoading={unitLoading}
                           error={fieldState.error?.message}
                         />
                       )}

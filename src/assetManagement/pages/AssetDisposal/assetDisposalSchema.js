@@ -19,10 +19,6 @@ const isEmpty = (value) =>
 const assetDisposalSchema = yup
   .object({
     assetGroupId: yup.string().nullable().required('Asset Group is required'),
-    assetRegistrationId: yup
-      .string()
-      .nullable()
-      .required('Asset Registration is required'),
     assetRegistrationDetailIds: yup
       .array()
       .min(1, 'Select at least one Asset')

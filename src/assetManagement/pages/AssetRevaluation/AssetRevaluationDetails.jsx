@@ -157,12 +157,8 @@ const AssetRevaluationDetails = () => {
               <BsGraphUpArrow size={22} />
             </span>
             <div>
-              <h4 className="mb-0">{info?.assetName || '-'}</h4>
-              <div className="text-muted">
-                {[info?.assetRegistrationCode, info?.assetGroupName]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </div>
+              <h4 className="mb-0">{info?.assetNames || '-'}</h4>
+              <div className="text-muted">{info?.assetGroupName || '-'}</div>
             </div>
           </div>
 
@@ -209,11 +205,8 @@ const AssetRevaluationDetails = () => {
         <div className="row">
           <div className="col-lg-6 mb-3">
             <InfoCard title="Asset">
-              <PropRow label="Asset Name" value={info?.assetName} />
-              <PropRow
-                label="Registration Code"
-                value={info?.assetRegistrationCode}
-              />
+              <PropRow label="Asset Names" value={info?.assetNames} />
+              <PropRow label="Asset Codes" value={info?.assetCodes} />
               <PropRow label="Asset Group" value={info?.assetGroupName} />
               <PropRow
                 label="Number of Units"
