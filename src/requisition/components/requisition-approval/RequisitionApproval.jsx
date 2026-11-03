@@ -2,13 +2,12 @@
 import { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 
 // --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
 import RequisitionReadOnly from '@requisition/components/requisition-view/RequisitionReadOnly';
 import usePut from '@requisition/hooks/usePut';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
+import useReturnToDashboard from '@requisition/hooks/useReturnToDashboard';
 import RequisitionSchema from '@requisition/validation/requisition-schema';
 
 // --- other modules ---
@@ -78,7 +77,8 @@ export default function RequisitionApprovalCreate({
     sendForApproval: 5
   };
 
-  const navigate = useNavigate();
+  // Back to the dashboard list this was opened from (tile filter and page).
+  const returnToDashboard = useReturnToDashboard();
 
   const _requisitionData = {
     ...requisitionData,
@@ -191,7 +191,7 @@ export default function RequisitionApprovalCreate({
 
         handleReset();
         setIsCreateLoading(false);
-        navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
+        returnToDashboard();
       } catch (error) {
         setIsCreateLoading(false);
         errorMessageHandler(error);
@@ -270,7 +270,7 @@ export default function RequisitionApprovalCreate({
             <button
               type="button"
               className="btn btn-secondary odoo-btn mt-2"
-              onClick={() => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)}>
+              onClick={returnToDashboard}>
               Open Dashboard
             </button>
           </div>

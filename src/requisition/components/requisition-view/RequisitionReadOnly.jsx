@@ -48,6 +48,7 @@ const REMARK_HEADINGS = [
   {
     label: 'Status',
     key: 'approverStatusName',
+    className: 'text-center',
     render: (value) =>
       value ? (
         <span className={`odoo-badge odoo-badge--${statusTone(value)}`}>

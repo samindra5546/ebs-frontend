@@ -17,8 +17,10 @@ import DashboardQuickInfo, {
 } from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
 import RequisitionStatusChip from '@requisition/components/requisition-dashboard/RequisitionStatusChip';
 import getDefinition from '@requisition/helpers/pdfDocumentDefinition';
+import useDashboardListParams from '@requisition/hooks/useDashboardListParams';
 import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
+import { dashboardReturnState } from '@requisition/hooks/useReturnToDashboard';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
@@ -86,16 +88,39 @@ function RequisitionDashboard() {
   const [approversListModal, setApproversListModal] = useState(false);
   const [addBtn] = useState(false);
   const [searchValues, setSearchValues] = useState({});
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
   const [searchPage, setSearchPage] = useState(1);
   const [approvers, setApprovers] = useState([]);
-  const [searchStatus, setSearchStatus] = useState({});
+
+  // Status tile, page and page size live in the URL, so opening a requisition
+  // and coming back (or a refresh) keeps the list as it was. The Filters panel
+  // values and their page (`searchPage`) are not kept.
+  const {
+    statusKey,
+    setStatusKey,
+    page: listPage,
+    setPage: setListPage,
+    pageSize,
+    setPageSize,
+    dashboardUrl
+  } = useDashboardListParams();
+
+  const searchStatus =
+    statusKey === ALL_STATUS_KEY
+      ? {}
+      : {
+          key: statusKey,
+          statusCode: STATUS_CODE_REF?.[statusKey],
+          statusName: STATUS_NAME_REF?.[statusKey]
+        };
 
   const navigate = useNavigate();
 
+  // Every page opened from here gets this list's URL to return to.
+  const openFromDashboard = (path) =>
+    navigate(path, { state: dashboardReturnState(dashboardUrl) });
+
   function handleAddBtn() {
-    navigate(REQUISITION_CREATION__ROUTE_PATH);
+    openFromDashboard(REQUISITION_CREATION__ROUTE_PATH);
   }
 
   function handleCloseSearchLayout() {
@@ -131,18 +156,18 @@ function RequisitionDashboard() {
   // -- requisition data --
   const isSearching = useIsSearching(searchValues);
 
-  // A status tile pages through `searchPage`, same as a Filters search. The
-  // query, the pager's display and its setter must agree on this - the pager
-  // used to drive `pageNo` while a tile was selected, so its clicks did nothing.
-  const usesSearchPage = isSearching || Boolean(searchStatus?.statusCode);
+  // A Filters search pages through `searchPage`; the tiles (All included)
+  // through the URL-kept `listPage`. The query, the pager's display and its
+  // setter must agree on this - the pager once drove one page while the query
+  // read the other, so its clicks did nothing.
+  const page = isSearching ? searchPage : listPage;
+  const setPage = isSearching ? setSearchPage : setListPage;
 
   // The tile whose filter is applied right now. cParams ignores the tiles while
   // the Filters panel holds values, so no tile is marked then; with nothing
   // picked yet the list is the "All" query.
   const activeStatusKey =
-    Object.keys(searchValues)?.length > 0
-      ? null
-      : (searchStatus?.key ?? ALL_STATUS_KEY);
+    Object.keys(searchValues)?.length > 0 ? null : statusKey;
 
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
@@ -171,9 +196,7 @@ function RequisitionDashboard() {
     isLoading: loadingRequisitionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      usesSearchPage ? searchPage : pageNo
-    }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${page}&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues,
     isEnable: hasViewPermission,
     noCache: true
@@ -373,7 +396,7 @@ function RequisitionDashboard() {
       // whatever preceded it. The View and Approval actions below always
       // pushed normally - this was the odd one out.
       handler: (item) =>
-        navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`),
+        openFromDashboard(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       disableHandler: (item) => {
@@ -414,7 +437,7 @@ function RequisitionDashboard() {
     {
       icon: <MdApproval color="white" size={16} />, // approved icon
       handler: (item) =>
-        navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
+        openFromDashboard(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-success',
       tooltip: 'Approve',
       disableHandler: (item) => {
@@ -441,7 +464,8 @@ function RequisitionDashboard() {
     },
     {
       icon: <BsEyeFill size={16} />,
-      handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
+      handler: (item) =>
+        openFromDashboard(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
       bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true,
@@ -644,9 +668,9 @@ function RequisitionDashboard() {
   ];
 
   function handleDashboardItemClick(status) {
-    setSearchStatus(status);
+    setStatusKey(status?.key ?? ALL_STATUS_KEY);
     // A different status is a different list - start it on its first page.
-    setSearchPage(1);
+    setListPage(1);
   }
   const getSearchValues = (data) => {
     const queryData = {
@@ -707,8 +731,8 @@ function RequisitionDashboard() {
                     data={allRequisitionData?.data}
                     isLoading={loadingRequisitionData}
                     actionIcons={actionIcons}
-                    page={usesSearchPage ? searchPage : pageNo}
-                    setPage={usesSearchPage ? setSearchPage : setPageNo}
+                    page={page}
+                    setPage={setPage}
                     size={pageSize}
                     setSize={setPageSize}
                     isActionSticky={true}
