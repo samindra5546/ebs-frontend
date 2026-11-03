@@ -15,142 +15,131 @@ const hasText = (value) =>
 const optionName = (options, value) =>
   options?.find((option) => String(option?.id) === String(value))?.name;
 
-function Field({ label, children, full = false }) {
+function Field({ label, value, className }) {
   return (
-    <div className={full ? `${styles.field} ${styles.full}` : styles.field}>
-      <span className={styles.label}>{label}</span>
-      {children}
+    <div className={className ? `${styles.field} ${className}` : styles.field}>
+      <dt className={styles.label}>{label}</dt>
+      <dd
+        className={
+          hasText(value) ? styles.value : `${styles.value} ${styles.empty}`
+        }>
+        {hasText(value) ? value : '-'}
+      </dd>
     </div>
   );
 }
 
-function Text({ value }) {
-  return hasText(value) ? (
-    <p className={styles.value}>{value}</p>
-  ) : (
-    <p className={`${styles.value} ${styles.empty}`}>-</p>
-  );
-}
-
-function People({ users }) {
-  if (!users?.length) return <Text />;
-
+function People({ label, users }) {
   return (
-    <div className={styles.chips}>
-      {users.map((user) => (
-        <span key={user?.id} className={styles.chip} title={user?.email}>
-          {user?.name ?? user?.email}
-        </span>
-      ))}
+    <div className={styles.field}>
+      <dt className={styles.label}>{label}</dt>
+      <dd className={styles.value}>
+        {users?.length ? (
+          <span className={styles.chips}>
+            {users.map((user) => (
+              <span key={user?.id} className={styles.chip} title={user?.email}>
+                {user?.name ?? user?.email}
+              </span>
+            ))}
+          </span>
+        ) : (
+          <span className={styles.empty}>-</span>
+        )}
+      </dd>
     </div>
   );
 }
 
 /**
- * The View screen's header block, as read-only text rather than a grid of
- * disabled inputs: a small muted label above a bold value.
+ * The read-only header of a saved requisition - shared by View and Approval
+ * (create and edit keep the form). Plain text, not disabled inputs, so nothing
+ * on these screens looks editable.
  *
- * Display only - it reads the already-loaded requisition and dropdown option
- * lists, and writes nothing. Option lists come in through `formFields` (the
- * same config the create/update screens use) so the id -> name lookups stay in
- * one place.
+ * Subject leads, then a dense grid of short facts that fills the row (as many
+ * columns as fit), then the people, then the long content.
  */
 export default function RequisitionViewDetails({
-  formFields,
   requisitionData,
+  requisitionTypes,
+  priorities,
   approvers,
   notifyTo
 }) {
-  const optionsFor = (name) =>
-    formFields?.find((field) => field?.name === name)?.options;
-
   const data = requisitionData ?? {};
   const attachments = data?.requisitionAttachments;
 
+  // Payment For / Partner (Advance + Payment), Purchase Reference (when
+  // linked) and Advance Purpose (Advance) are listed only when the
+  // requisition carries them.
+  const optionalFacts = [
+    { label: 'Payment For', value: data?.partnerTypeName },
+    { label: 'Partner', value: data?.partnerName },
+    { label: 'Purchase Reference', value: data?.requisitionRefName },
+    { label: 'Advance Purpose', value: data?.advancePurposeName }
+  ].filter(({ value }) => hasText(value));
+
   return (
-    <div className={styles.panel}>
-      <div className={styles.grid}>
-        <Field label="Requisition Code">
-          <Text value={data?.requisitionCode} />
-        </Field>
-        <Field label="Requisition Date">
-          <Text value={formatDatewithMonth(data?.requisitionDate)} />
-        </Field>
+    <section className={styles.panel} aria-label="Requisition summary">
+      <dl className={styles.list}>
+        <Field
+          label="Subject"
+          value={data?.subject}
+          className={styles.subject}
+        />
 
-        <Field label="Subject" full>
-          <Text value={data?.subject} />
-        </Field>
-
-        {/* Short values go in pairs; Approver / Notify To can hold many names
-            and, left in a half-width cell, stretch their whole grid row (and
-            leave a big gap beside them), so they get a full-width row each. */}
-        <Field label="Required Date">
-          <Text value={formatDatewithMonth(data?.requiredDate)} />
-        </Field>
-        <Field label="Department">
-          <Text value={data?.department} />
-        </Field>
-        <Field label="Requisition Type">
-          <Text
-            value={optionName(optionsFor('requisitionType'), data?.requisitionType)}
+        <div className={styles.facts}>
+          <Field label="Requisition Code" value={data?.requisitionCode} />
+          <Field
+            label="Requisition Date"
+            value={formatDatewithMonth(data?.requisitionDate)}
           />
-        </Field>
-        <Field label="Priority">
-          <Text value={optionName(optionsFor('priority'), data?.priority)} />
-        </Field>
-        {/* Only "Advance" requisitions carry a partner type. */}
-        {hasText(data?.partnerTypeName) && (
-          <Field label="Partner Type">
-            <Text value={data?.partnerTypeName} />
-          </Field>
-        )}
-        {/* Only when the requisition actually has a partner. */}
-        {hasText(data?.partnerId) && (
-          <Field label="Partner">
-            <Text value={data?.partnerName} />
-          </Field>
-        )}
+          <Field
+            label="Required Date"
+            value={formatDatewithMonth(data?.requiredDate)}
+          />
+          <Field
+            label="Requisition Type"
+            value={optionName(requisitionTypes, data?.requisitionType)}
+          />
+          <Field
+            label="Priority"
+            value={optionName(priorities, data?.priority)}
+          />
+          <Field label="Department" value={data?.department} />
+          {optionalFacts.map(({ label, value }) => (
+            <Field key={label} label={label} value={value} />
+          ))}
+        </div>
 
-        {/* Only when the requisition is linked to a Purchase requisition. */}
-        {hasText(data?.requisitionRefName) && (
-          <Field label="Purchase Reference">
-            <Text value={data?.requisitionRefName} />
-          </Field>
-        )}
-
-        {/* Only "Advance" requisitions carry a purpose. */}
-        {hasText(data?.advancePurposeName) && (
-          <Field label="Advance Purpose">
-            <Text value={data?.advancePurposeName} />
-          </Field>
-        )}
-
-        <hr className={styles.divider} />
-
-        <Field label="Approver" full>
-          <People users={approvers} />
-        </Field>
-        <Field label="Notify To" full>
-          <People users={notifyTo} />
-        </Field>
+        <div className={styles.people}>
+          <People label="Approver" users={approvers} />
+          <People label="Notify To" users={notifyTo} />
+        </div>
 
         {hasText(data?.remarks) && (
-          <Field label="Details" full>
-            <div
-              className={styles.richText}
+          <div className={styles.field}>
+            <dt className={styles.label}>Details</dt>
+            <dd
+              className={`${styles.value} ${styles.richText}`}
               dangerouslySetInnerHTML={{
                 __html: sanitizeRichText(data?.remarks)
               }}
             />
-          </Field>
+          </div>
         )}
 
         {attachments?.length > 0 && (
-          <Field label="Attachments" full>
-            <RequisitionPreviewFiles hideDeleteBtn={true} files={attachments} />
-          </Field>
+          <div className={styles.field}>
+            <dt className={styles.label}>Attachments</dt>
+            <dd className={styles.value}>
+              <RequisitionPreviewFiles
+                hideDeleteBtn={true}
+                files={attachments}
+              />
+            </dd>
+          </div>
         )}
-      </div>
-    </div>
+      </dl>
+    </section>
   );
 }
