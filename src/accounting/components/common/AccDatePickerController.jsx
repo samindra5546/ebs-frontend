@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 import { DatePicker } from 'rsuite';
 
@@ -12,6 +12,35 @@ import { DatePicker } from 'rsuite';
 // instead, as Voucher Date has.
 const DATE_HINT = 'DD MMM YYYY';
 const DATETIME_HINT = 'DD MMM YYYY - HH:MM AM';
+
+// Wheel over the open calendar steps the month: up = previous, down = next.
+// It clicks the calendar's own arrow buttons, so rsuite's disabled-month
+// handling and onNextMonth/onPrevMonth behave exactly as with a mouse click.
+// rsuite prepends `rs-` to classPrefix, so match on the stable suffix.
+const POPUP_SELECTOR = '[class*="custom-date-picker-popup-date"]';
+const WHEEL_THROTTLE_MS = 150; // a trackpad flick fires dozens of events
+
+const useMonthWheel = (isOpen) => {
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    let lastStep = 0;
+    const onWheel = (e) => {
+      const popup = e.target?.closest?.(POPUP_SELECTOR);
+      if (!popup || !e.deltaY) return;
+      e.preventDefault();
+      const now = Date.now();
+      if (now - lastStep < WHEEL_THROTTLE_MS) return;
+      lastStep = now;
+      popup
+        .querySelector(
+          `[aria-label="${e.deltaY < 0 ? 'Previous month' : 'Next month'}"]`
+        )
+        ?.click();
+    };
+    document.addEventListener('wheel', onWheel, { passive: false });
+    return () => document.removeEventListener('wheel', onWheel);
+  }, [isOpen]);
+};
 
 const AccDatePickerController = ({
   name = '',
@@ -30,6 +59,9 @@ const AccDatePickerController = ({
   // Optional override; defaults to the format hint above.
   placeholder
 }) => {
+  const [isOpen, setIsOpen] = useState(false);
+  useMonthWheel(isOpen);
+
   return (
     <Controller
       name={name}
@@ -69,6 +101,8 @@ const AccDatePickerController = ({
                 onDateSelect(value);
               }}
               oneTap={disabledOkBtn}
+              onEnter={() => setIsOpen(true)}
+              onExit={() => setIsOpen(false)}
             />
 
             {error && showError && (
