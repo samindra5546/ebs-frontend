@@ -1,19 +1,19 @@
 // --- third-party packages ---
 import { Fragment } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 // --- @requisition module ---
 import RequisitionApprovalComponent from '@requisition/components/requisition-approval/RequisitionApproval';
 import useRequisitionRecord from '@requisition/hooks/useRequisitionRecord';
+import useReturnToDashboard from '@requisition/hooks/useReturnToDashboard';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 
 function RequisitionApproval() {
   const { id: rId } = useParams();
-  const navigate = useNavigate();
+  const returnToDashboard = useReturnToDashboard();
 
   /**
    * Derived from the route, NOT `useState(rId)`.
@@ -56,11 +56,9 @@ function RequisitionApproval() {
         // Null without an id on purpose: AccPageTitle renders the arrow on
         // `!!isBack || !!isBackCallback`, so a non-null callback here would put
         // the arrow back on the id-less screen.
-        isBackCallback={
-          requisitionId
-            ? () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)
-            : null
-        }
+        //
+        // Back to the status tile and page the dashboard opened this from.
+        isBackCallback={requisitionId ? returnToDashboard : null}
       />
 
       <div className="row">

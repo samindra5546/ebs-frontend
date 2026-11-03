@@ -6,6 +6,15 @@ const isEmpty = (value) =>
 
 const isNewWip = (ctx) => !ctx.parent?.wipRegistrationId;
 
+const transDateSchema = yup
+  .mixed()
+  .nullable()
+  .test(
+    'required',
+    'Transaction Date is required',
+    (value) => Boolean(value) && !Number.isNaN(new Date(value).getTime())
+  );
+
 const wipSchema = yup.object({
   wipName: yup
     .string()
@@ -30,6 +39,7 @@ const wipSchema = yup.object({
 export const wipRegistrationSchema = yup
   .object({
     assetGroupId: yup.string().nullable().required('Asset Group is required'),
+    transDate: transDateSchema,
     wips: yup
       .array()
       .of(wipSchema)
@@ -70,6 +80,7 @@ export const costBreakdownSchema = yup
   .required();
 
 export const wipUpdateSchema = costBreakdownSchema.shape({
+  transDate: transDateSchema,
   remarks: yup
     .string()
     .nullable()

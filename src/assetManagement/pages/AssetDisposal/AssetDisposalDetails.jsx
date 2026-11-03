@@ -117,7 +117,11 @@ const InfoCard = ({ title, children }) => (
 
 const unitHeadings = [
   { label: 'Unit Code', key: 'unitCode' },
-  { label: 'Asset Code', key: 'assetCode' },
+  {
+    label: 'Asset',
+    key: 'assetName',
+    render: (value, unit) => nameWithCode(value, unit?.assetCode) || '-'
+  },
   {
     label: 'Total Cost',
     key: 'totalCost',
@@ -214,7 +218,7 @@ const AssetDisposalDetails = () => {
                 {methodName && <Pill tone={NEUTRAL_TONE}>{methodName}</Pill>}
               </div>
               <div className="text-muted">
-                {nameWithCode(info?.assetName, info?.assetRegistrationCode)}
+                {info?.assetGroupName || '-'}
               </div>
             </div>
           </div>
@@ -273,11 +277,8 @@ const AssetDisposalDetails = () => {
         <div className="row">
           <div className="col-lg-6 mb-3">
             <InfoCard title="Asset">
-              <PropRow label="Asset Name" value={info?.assetName} />
-              <PropRow
-                label="Registration Code"
-                value={info?.assetRegistrationCode}
-              />
+              <PropRow label="Asset Names" value={info?.assetNames} />
+              <PropRow label="Asset Codes" value={info?.assetCodes} />
               <PropRow label="Asset Group" value={info?.assetGroupName} />
               <PropRow
                 label="Number of Units"

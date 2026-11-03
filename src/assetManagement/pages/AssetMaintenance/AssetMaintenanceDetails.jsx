@@ -33,7 +33,6 @@ import {
   MAINTENANCE_DROPDOWN_TYPE,
   NEUTRAL_TONE,
   StatusPill,
-  assetRegistrationCodeOf,
   getEnumName,
   nameWithCode,
   recordTotalCost,
@@ -107,7 +106,7 @@ const unitTotal = (unit) =>
     ? toAmount(unit.totalMaintenanceCost)
     : sumMaintenanceCost(unit?.actualCost, unit?.sparePartsCost);
 
-const UnitsTable = ({ units = [], fallbackAssetName }) => {
+const UnitsTable = ({ units = [] }) => {
   const totals = units.reduce(
     (sum, unit) => ({
       estimated: sum.estimated + toAmount(unit?.estimatedCost),
@@ -154,7 +153,7 @@ const UnitsTable = ({ units = [], fallbackAssetName }) => {
                     </span>
                   )}
                 </td>
-                <td>{unit?.assetName || fallbackAssetName || '-'}</td>
+                <td>{nameWithCode(unit?.assetName, unit?.assetCode) || '-'}</td>
                 <td>{unit?.location || '-'}</td>
                 <td>
                   {unit?.employeeName ? (
@@ -315,12 +314,7 @@ const AssetMaintenanceDetails = () => {
             </span>
             <div>
               <div className="d-flex flex-wrap align-items-center gap-2">
-                <h4 className="mb-0">
-                  {nameWithCode(
-                    info?.assetName,
-                    assetRegistrationCodeOf(info)
-                  ) || '-'}
-                </h4>
+                <h4 className="mb-0">{info?.assetNames || '-'}</h4>
                 {maintenanceTypeName && (
                   <StatusPill tone={NEUTRAL_TONE}>
                     {maintenanceTypeName}
@@ -380,7 +374,7 @@ const AssetMaintenanceDetails = () => {
 
         <div className="mb-3">
           <h5 className="mb-2">Assets Under Maintenance</h5>
-          <UnitsTable units={units} fallbackAssetName={info?.assetName} />
+          <UnitsTable units={units} />
         </div>
 
         <div className="row">

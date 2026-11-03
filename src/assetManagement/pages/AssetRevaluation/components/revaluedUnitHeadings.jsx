@@ -1,6 +1,9 @@
 // --- third-party packages ---
 import React from 'react';
 
+// --- @assetManagement module ---
+import { nameWithCode } from '@assetManagement/Utils/assetCommon';
+
 // --- local ---
 import {
   enumLabel,
@@ -32,9 +35,14 @@ const getRevaluedUnitHeadings = ({
   basisOptions = []
 } = {}) => [
   {
-    label: 'Asset Code',
+    label: 'Unit Code',
     key: 'unitCode',
-    render: (value, unit) => value || unit?.assetCode || '-'
+    render: (value) => value || '-'
+  },
+  {
+    label: 'Asset',
+    key: 'assetName',
+    render: (value, unit) => nameWithCode(value, unit?.assetCode) || '-'
   },
   {
     label: 'Revaluation Type',

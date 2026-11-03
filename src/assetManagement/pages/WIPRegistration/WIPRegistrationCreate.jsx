@@ -55,6 +55,7 @@ import { wipRegistrationSchema } from './wipRegistrationSchema';
 
 const buildDefaultValues = () => ({
   assetGroupId: '',
+  transDate: new Date(),
   selectedWips: [],
   wips: [],
   remarks: ''
@@ -314,6 +315,12 @@ const WIPRegistrationCreate = () => {
       onChangeHandler: handleAssetGroupChange
     },
     {
+      label: 'Transaction Date',
+      name: 'transDate',
+      type: 'datePicker',
+      required: true
+    },
+    {
       label: 'WIP Registration',
       name: 'selectedWips',
       type: 'searchableMultiselectDropdown',
@@ -550,7 +557,7 @@ const WIPRegistrationCreate = () => {
                     done={hasWips}>
                     <div className="row">
                       {selectionFields.map((field) => (
-                        <div className="col-lg-6" key={field.name}>
+                        <div className="col-lg-4" key={field.name}>
                           {renderField(field)}
                         </div>
                       ))}

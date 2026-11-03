@@ -46,6 +46,7 @@ const TrialBalanceReportFilter = ({
       reportType: 'summary',
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
+      isWithUnposted: false,
       fromDate: '',
       toDate: '',
       currencyCode: isActiveBranchConsolidated
@@ -137,6 +138,9 @@ const TrialBalanceReportFilter = ({
         ([key]) => !key.startsWith('dimension')
       )
     );
+    // Summary-only option: a value ticked before switching to Details must
+    // not reach the details request.
+    if (data?.reportType !== 'summary') delete filteredData.isWithUnposted;
 
     const payload = {
       ...filteredData,
@@ -172,15 +176,22 @@ const TrialBalanceReportFilter = ({
                   ?.filter((field) =>
                     field?.isDynamic
                       ? false
-                      : field?.name === 'branchIds'
-                        ? isActiveBranchConsolidated
-                        : true
+                      : field?.summaryOnly
+                        ? watch('reportType') === 'summary'
+                        : field?.name === 'branchIds'
+                          ? isActiveBranchConsolidated
+                          : true
                   )
                   ?.map((field, index) => (
                     <Col
                       key={index}
-                      lg={6}
-                      xl={field?.type === 'searchableDropdown' ? 4 : 6}>
+                      lg={field?.type === 'checkbox' ? 4 : 6}
+                      xl={
+                        field?.type === 'searchableDropdown' ||
+                        field?.type === 'checkbox'
+                          ? 4
+                          : 6
+                      }>
                       <CommonInputFields
                         name={field?.name}
                         label={field?.label}

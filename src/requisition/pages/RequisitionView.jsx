@@ -1,19 +1,19 @@
 // --- third-party packages ---
 import { Fragment } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 // --- @requisition module ---
 import RequisitionViewComponent from '@requisition/components/requisition-view/RequisitionView';
 import useRequisitionRecord from '@requisition/hooks/useRequisitionRecord';
+import useReturnToDashboard from '@requisition/hooks/useReturnToDashboard';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 
 function RequisitionView() {
   const { id: rId } = useParams();
-  const navigate = useNavigate();
+  const returnToDashboard = useReturnToDashboard();
 
   /**
    * Derived from the route, NOT `useState(rId)`.
@@ -53,7 +53,10 @@ function RequisitionView() {
         // `!!isBack || !!isBackCallback`, and unlike the creation page there is
         // no id-less variant of this route to hide the arrow for - /view always
         // carries an :id, so the arrow always applies.
-        isBackCallback={() => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)}
+        //
+        // The dashboard hands over its own URL, so this returns to the same
+        // status tile and page the requisition was opened from.
+        isBackCallback={returnToDashboard}
       />
 
       <div className="row">

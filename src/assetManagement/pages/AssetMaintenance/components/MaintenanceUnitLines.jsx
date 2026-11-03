@@ -44,7 +44,6 @@ const MaintenanceUnitLines = ({
   costsRequired = false,
   disabled = false,
   isLoading = false,
-  fallbackAssetName = '',
   error
 }) => {
   const { fields, append, insert, update, remove } = fieldArray;
@@ -116,7 +115,7 @@ const MaintenanceUnitLines = ({
   const availableLabel = isUpdate
     ? 'Assets cannot be added after creation'
     : disabled
-      ? 'Select an asset registration first'
+      ? 'Select an asset name first'
       : isLoading
         ? 'Loading assets…'
         : `${available.length} available`;
@@ -144,7 +143,7 @@ const MaintenanceUnitLines = ({
 
   const renderUnitCells = (row, index) => (
     <>
-      <td>{row?.assetName || fallbackAssetName || '-'}</td>
+      <td>{row?.assetName || '-'}</td>
       <td>{row?.location || '-'}</td>
       <td>
         {row?.allocatedTo ? (

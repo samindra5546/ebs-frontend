@@ -93,6 +93,7 @@ const trimOrNull = (value) => {
 
 export const buildWipRegistrationPayload = (data) => ({
   assetGroupId: data?.assetGroupId,
+  transDate: toIsoOrNull(data?.transDate),
   remarks: trimOrNull(data?.remarks),
   wips: (data?.wips ?? []).map((wip) => ({
     ...(wip?.wipRegistrationId
@@ -113,6 +114,7 @@ export const buildWipRegistrationPayload = (data) => ({
 export const buildWipUpdatePayload = (info, data) =>
   buildWipRegistrationPayload({
     assetGroupId: info?.assetGroupId,
+    transDate: data?.transDate,
     remarks: data?.remarks,
     wips: [
       {
