@@ -306,6 +306,7 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/cheque-printing.md
 @.claude/memory/asset-barcode-labels.md
 @.claude/memory/landing-page.md
+@.claude/memory/user-pictures.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap

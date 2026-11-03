@@ -1,31 +1,45 @@
-import { lazy } from '@loadable/component';
+// --- third-party packages ---
 import { Fragment, Suspense } from 'react';
+import { lazy } from '@loadable/component';
 import { Tab, Tabs } from 'react-bootstrap';
 import { useSearchParams } from 'react-router-dom';
-import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import PageTitle from '../../../flight/components/SharedLayouts/PageTitle';
-import UserInfo from './UserInfo';
+
+// --- other modules ---
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import Loading from '@accounting/components/common/Loading';
+
+// --- local ---
+// Imported eagerly, not lazily: it is the tab every visit opens on.
+import ChangePassword from './ChangePassword';
+import ProfileHeader from './ProfileHeader';
+// 2026-11-03 (user decision): User Info tab hidden - the profile header shows
+// name, role and email now. Uncomment with its tabConfig entry to restore.
+// import UserInfo from './UserInfo';
 
 const TwoFactorAuthentication = lazy(() => import('./TwoFactorAuthentication'));
-const ChangePassword = lazy(() => import('./ChangePassword'));
 const UserNotification = lazy(() => import('./UserNotification'));
 
+// The tab shown when the URL has no (or an unknown) `?t=`.
+const DEFAULT_TAB = 'password';
+
 const tabConfig = [
-  {
-    key: '',
-    title: 'User Info',
-    component: UserInfo
-  },
-  {
-    key: '2fa',
-    title: 'Authenticator',
-    component: TwoFactorAuthentication
-  },
+  // 2026-11-03 (user decision): hidden, and Change Password moved first in
+  // its place - the profile header above the tabs already shows this.
+  // {
+  //   key: '',
+  //   title: 'User Info',
+  //   component: UserInfo
+  // },
   {
     key: 'password',
     title: 'Change Password',
     component: ChangePassword
   },
+  {
+    key: '2fa',
+    title: 'Authenticator',
+    component: TwoFactorAuthentication
+  }
   // {
   //   key: 'notifications',
   //   title: 'Notifications',
@@ -35,11 +49,14 @@ const tabConfig = [
 
 const UserProfile = () => {
   const [queryParams, setQueryParams] = useSearchParams();
-  const tab = queryParams.get('t') || '';
+  const requestedTab = queryParams.get('t');
+  const tab = tabConfig.some(({ key }) => key === requestedTab)
+    ? requestedTab
+    : DEFAULT_TAB;
 
   const setTab = (key) => {
     setQueryParams((params) => {
-      if (!key) {
+      if (!key || key === DEFAULT_TAB) {
         params.delete('t');
         return params;
       }
@@ -50,7 +67,8 @@ const UserProfile = () => {
 
   return (
     <Fragment>
-      <PageTitle activeMenu="User Profile" motherMenu="Profile" />
+      <AccPageTitle activeMenu="User Profile" motherMenu="Profile" />
+      <ProfileHeader />
       <Tabs
         activeKey={tab}
         onSelect={setTab}
@@ -76,7 +94,7 @@ const UserProfile = () => {
 const SuspenseFallback = () => (
   <div className="card">
     <div className="card-body">
-      <CustomLoading fullscreen={false} />
+      <Loading />
     </div>
   </div>
 );

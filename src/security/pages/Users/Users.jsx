@@ -31,17 +31,35 @@ import { validateEmail } from '@/utilities/validationUtils';
 // --- local ---
 import AdminFormActions from '../../components/common/AdminFormActions';
 import StatusBadge from '../../components/common/StatusBadge';
+import toUserFormData from '../../helpers/userFormData';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
+import UserPictureFields from './UserPictureFields';
 
-const EMPTY_FORM = { email: '', userName: '', roleId: '', isActive: true };
+// A new crop (File) per picture, or a flag to drop the saved one on update.
+// Neither set keeps what is saved.
+const NO_PICTURE_CHANGES = {
+  profilePicture: null,
+  removeProfilePicture: false,
+  coverPicture: null,
+  removeCoverPicture: false
+};
+
+const EMPTY_FORM = {
+  email: '',
+  userName: '',
+  roleId: '',
+  isActive: true,
+  ...NO_PICTURE_CHANGES
+};
 
 const toFormValues = (user) => ({
   email: user?.email ?? '',
   userName: user?.userName ?? '',
   roleId: user?.roleId ?? '',
-  isActive: user?.isActive ?? true
+  isActive: user?.isActive ?? true,
+  ...NO_PICTURE_CHANGES
 });
 
 const filterFields = [
@@ -78,7 +96,12 @@ const buildUserSchema = (isMultiBranch) =>
       : yup
           .string()
           .transform((p, o) => (o === '' ? null : p))
-          .required('Role is required')
+          .required('Role is required'),
+    // Set by the crop dialog, which already limits type and size.
+    profilePicture: yup.mixed().nullable(),
+    removeProfilePicture: yup.boolean(),
+    coverPicture: yup.mixed().nullable(),
+    removeCoverPicture: yup.boolean()
   });
 
 const Users = () => {
@@ -166,6 +189,7 @@ const Users = () => {
   const { mutate: userAddMutate, isLoading: userAddLoading } =
     useSecurityCreate({
       endpoint: '/api/User/Add',
+      isMultiPart: true,
       onSuccess: () => {
         closeForm();
         refetch();
@@ -175,11 +199,15 @@ const Users = () => {
   const { mutate: userUpdateMutate, isLoading: userUpdateLoading } =
     useSecurityUpdate({
       endpoint: '/api/User/Update',
-      onSuccess: ({ data }) => {
+      isMultiPart: true,
+      onSuccess: ({ data }, formData) => {
         closeForm();
         refetch();
-        // Editing yourself changes what the header and permissions show.
-        if (data?.data && userData?.id === data?.data?.id) {
+        // Editing yourself changes what the header, permissions, landing page
+        // and profile show. Falls back to the id that was sent, in case the
+        // response does not echo the user back.
+        const editedId = data?.data?.id ?? formData?.get?.('Id');
+        if (editedId && editedId === userData?.id) {
           userRefetch();
         }
       }
@@ -203,12 +231,10 @@ const Users = () => {
   });
 
   const onSubmit = (data) => {
-    // When Role is optional (multi-branch) and left unselected, send null.
-    const payload = { ...data, roleId: data.roleId ?? null };
     if (isUpdating) {
-      userUpdateMutate({ ...payload, id: userId });
+      userUpdateMutate(toUserFormData(data, userId));
     } else {
-      userAddMutate(payload);
+      userAddMutate(toUserFormData(data));
     }
   };
 
@@ -336,57 +362,72 @@ const Users = () => {
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <div className="row">
-                  <div className="col-12 col-md-6 col-xl-3">
-                    <CommonInputFields
-                      name="email"
-                      label="Email"
-                      type="text"
-                      inputMode="email"
-                      placeholder="name@company.com"
-                      required
-                      floatingLabel
+                  <div className="col-12 col-xl-5">
+                    <UserPictureFields
                       control={control}
-                      errors={errors}
+                      savedProfileImage={
+                        isUpdating ? singleUser?.profileImage : null
+                      }
+                      savedCoverImage={
+                        isUpdating ? singleUser?.coverImage : null
+                      }
                     />
                   </div>
-                  <div className="col-12 col-md-6 col-xl-3">
-                    <CommonInputFields
-                      name="userName"
-                      label="Name"
-                      type="text"
-                      placeholder="Enter full name"
-                      required
-                      floatingLabel
-                      control={control}
-                      errors={errors}
-                    />
-                  </div>
-                  <div className="col-12 col-md-6 col-xl-3">
-                    <CommonInputFields
-                      name="roleId"
-                      label="Role"
-                      type="searchableDropdown"
-                      placeholder="Select role"
-                      required={!isMultiBranch}
-                      isClearable={isMultiBranch}
-                      readOnly={isMultiBranch && isUpdating}
-                      options={filteredRoles}
-                      isLoading={rolesLoading}
-                      optionMaxWidth="400px"
-                      floatingLabel
-                      control={control}
-                      errors={errors}
-                    />
-                  </div>
-                  <div className="col-12 col-md-6 col-xl-3">
-                    <CommonInputFields
-                      name="isActive"
-                      label="Status"
-                      type="status"
-                      floatingLabel
-                      control={control}
-                      errors={errors}
-                    />
+                  <div className="col-12 col-xl-7">
+                    <div className="row">
+                      <div className="col-12 col-md-6">
+                        <CommonInputFields
+                          name="email"
+                          label="Email"
+                          type="text"
+                          inputMode="email"
+                          placeholder="name@company.com"
+                          required
+                          floatingLabel
+                          control={control}
+                          errors={errors}
+                        />
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <CommonInputFields
+                          name="userName"
+                          label="Name"
+                          type="text"
+                          placeholder="Enter full name"
+                          required
+                          floatingLabel
+                          control={control}
+                          errors={errors}
+                        />
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <CommonInputFields
+                          name="roleId"
+                          label="Role"
+                          type="searchableDropdown"
+                          placeholder="Select role"
+                          required={!isMultiBranch}
+                          isClearable={isMultiBranch}
+                          readOnly={isMultiBranch && isUpdating}
+                          options={filteredRoles}
+                          isLoading={rolesLoading}
+                          optionMaxWidth="400px"
+                          floatingLabel
+                          control={control}
+                          errors={errors}
+                        />
+                      </div>
+                      <div className="col-12 col-md-6">
+                        <CommonInputFields
+                          name="isActive"
+                          label="Status"
+                          type="status"
+                          floatingLabel
+                          control={control}
+                          errors={errors}
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
                 <AdminFormActions

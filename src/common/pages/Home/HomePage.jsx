@@ -1,9 +1,12 @@
 // --- third-party packages ---
 import { useCallback, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { FiUser } from 'react-icons/fi';
 
 // --- other modules ---
+import UserAvatar from '@/common/components/UserPictures/UserAvatar';
+import UserCover from '@/common/components/UserPictures/UserCover';
+import useUserImageSrc from '@/common/components/UserPictures/useUserImageSrc';
+import { userImageKey } from '@/common/components/UserPictures/userPictureConfig';
 import { useUserContext } from '@/context/UserProvider';
 
 // --- local ---
@@ -27,6 +30,11 @@ import styles from './HomePage.module.css';
 const HomePage = () => {
   const { userData } = useUserContext() ?? {};
   const userId = userData?.id;
+  const profileImageSrc = useUserImageSrc(userData?.profileImage);
+  const coverImageSrc = useUserImageSrc(userData?.coverImage);
+  // Laid out from whether a cover EXISTS, not whether it has downloaded, so
+  // the welcome does not jump when the image arrives.
+  const hasCover = Boolean(userImageKey(userData?.coverImage));
   const { pages, getPage, getPageByMenuId, isLoading } = usePageDirectory();
   const { pins, isSaving, addPin, removePin, reorderPins } = useQuickAccess();
   const [showPicker, setShowPicker] = useState(false);
@@ -96,17 +104,31 @@ const HomePage = () => {
         <title>Home - USB-Matrix</title>
       </Helmet>
 
-      <section className={`${styles.card} ${styles.welcome}`}>
-        <span
-          className={`odoo-app-tile-icon odoo-app-tile-icon--tile-tint-blue ${styles.roundIcon} ${styles.avatar}`}
-          aria-hidden="true">
-          <FiUser />
-        </span>
-        <h1 className={styles.welcomeTitle} data-testid="landing-welcome">
-          {userData?.userName
-            ? `Welcome to USB Matrix, ${userData.userName}!`
-            : 'Welcome to USB Matrix!'}
-        </h1>
+      {/* Pictures are set by an admin on the Users page. Without a cover
+          the welcome stays the compact row it always was. */}
+      <section
+        className={`${styles.card} ${styles.welcome} ${
+          hasCover ? styles.welcomeWithCover : ''
+        }`}>
+        {hasCover && (
+          <UserCover
+            src={coverImageSrc}
+            className={styles.welcomeCover}
+            testId="landing-cover"
+          />
+        )}
+        <div className={styles.welcomeBody}>
+          <UserAvatar
+            src={profileImageSrc}
+            className={styles.avatar}
+            testId="landing-avatar"
+          />
+          <h1 className={styles.welcomeTitle} data-testid="landing-welcome">
+            {userData?.userName
+              ? `Welcome to USB Matrix, ${userData.userName}!`
+              : 'Welcome to USB Matrix!'}
+          </h1>
+        </div>
       </section>
 
       <QuickAccess

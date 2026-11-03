@@ -1,0 +1,80 @@
+/* Users form: cover photo + profile picture editor. The cover is shown at its
+   exact 4:1 crop so the admin sees what every display will frame. The edit
+   buttons themselves are shared with /user-profile (UserPictures.module.css). */
+
+.editor {
+  --avatar-size: 6.5rem;
+  max-width: 40rem;
+  margin-bottom: 1rem;
+}
+
+.cover {
+  border-radius: 0.5rem;
+}
+
+.coverNote {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-main);
+}
+
+/* The round picture overlaps the cover's bottom edge by half its size. The
+   row is full width, so its empty part would sit over the cover's buttons:
+   clicks pass through the row and only its contents take them. */
+.identity {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-top: calc(var(--avatar-size) / -2);
+  padding-left: 1rem;
+  pointer-events: none;
+}
+
+.identity > * {
+  pointer-events: auto;
+}
+
+.avatarWrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar {
+  --avatar-ring: 0.25rem;
+}
+
+.identityText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+  padding-bottom: 0.25rem;
+}
+
+.label {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* A 4:1 band is short on a phone; keep the overlap under half of it. */
+@media (max-width: 575.98px) {
+  .editor {
+    --avatar-size: 5rem;
+  }
+}
