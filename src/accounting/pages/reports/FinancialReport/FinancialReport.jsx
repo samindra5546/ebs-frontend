@@ -164,6 +164,12 @@ function FinancialReport() {
           type: 'checkbox',
           name: 'isIgnoreClosingYear',
           text: 'Ignore Year Closing'
+        },
+        {
+          type: 'checkbox',
+          name: 'isWithUnposted',
+          text: 'With Unposted Entries',
+          summaryOnly: true
         }
       ]
     }
@@ -249,6 +255,12 @@ function FinancialReport() {
           type: 'checkbox',
           name: 'isIgnoreZero',
           text: 'Ignore Zero Balance'
+        },
+        {
+          type: 'checkbox',
+          name: 'isWithUnposted',
+          text: 'With Unposted Entries',
+          summaryOnly: true
         }
       ]
     }
