@@ -46,6 +46,7 @@ import { wipUpdateSchema } from './wipRegistrationSchema';
 
 const buildDefaultValues = () => ({
   lines: [buildBreakdownLine()],
+  transDate: new Date(),
   remarks: ''
 });
 
@@ -215,8 +216,18 @@ const WIPRegistrationUpdate = () => {
         </SectionCard>
 
         <SectionCard
-          title="Remarks"
-          subtitle="Scope of work, contract reference, etc.">
+          title="Transaction Date & Remarks"
+          subtitle="Voucher date, scope of work, contract reference, etc.">
+          <CommonInputFields
+            control={control}
+            errors={errors}
+            floatingLabel
+            label="Transaction Date"
+            name="transDate"
+            type="datePicker"
+            required
+          />
+
           <CommonInputFields
             control={control}
             errors={errors}

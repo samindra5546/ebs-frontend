@@ -132,7 +132,7 @@ export const toCustomerOptions = (items = []) =>
 export const buildDisposalPayload = (data, { isSale, isCreditSale }) => {
   const hasCustomer = isCreditSale && Boolean(data.customerId);
   return withoutEmptyValues({
-    assetRegistrationId: data.assetRegistrationId,
+    assetGroupId: data.assetGroupId,
     assetRegistrationDetailIds: (data.assetRegistrationDetailIds ?? [])
       .map((option) => option?.value)
       .filter(Boolean),
@@ -282,13 +282,20 @@ export const getColumns = ({
   },
   { header: 'Disposal Code', accessorKey: 'disposalCode' },
   {
-    header: 'Asset',
-    id: 'asset',
-    accessorFn: (row) =>
-      nameWithCode(
-        row?.assetName ?? row?.assetRegistrationName,
-        row?.assetRegistrationCode ?? row?.assetCode
-      )
+    header: 'Asset Names',
+    accessorKey: 'assetNames',
+    cell: ({ getValue }) => dash(getValue())
+  },
+  {
+    header: 'Asset Codes',
+    accessorKey: 'assetCodes',
+    cell: ({ getValue }) => dash(getValue())
+  },
+  {
+    header: 'Units',
+    accessorKey: 'numberOfUnits',
+    cell: ({ getValue }) => dash(getValue()),
+    meta: { align: 'center' }
   },
   { header: 'Asset Group', accessorKey: 'assetGroupName' },
   {

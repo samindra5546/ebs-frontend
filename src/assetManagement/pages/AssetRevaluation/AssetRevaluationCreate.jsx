@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import usePost from '@assetManagement/hooks/use-post.hook';
+import useAssetNameUnitOptions from '@assetManagement/hooks/useAssetNameUnitOptions';
 import useGroupPartyOptions, {
   GROUP_PARTY
 } from '@assetManagement/hooks/useGroupPartyOptions';
@@ -26,7 +27,6 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
-import { toRegistrationOptions } from '../AssetDisposal/AssetDisposal.config';
 import {
   buildRevaluationPayload,
   hasImprovementUnit,
@@ -42,7 +42,7 @@ import useRevaluationEnumOptions from './useRevaluationEnumOptions';
 
 const buildDefaultValues = () => ({
   assetGroupId: '',
-  assetRegistrationId: '',
+  assetName: '',
   units: [],
   revaluationDate: new Date(),
   supplierId: '',
@@ -119,7 +119,7 @@ const AssetRevaluationCreate = () => {
   });
 
   const assetGroupId = watch('assetGroupId');
-  const assetRegistrationId = watch('assetRegistrationId');
+  const assetName = watch('assetName');
   const supplierId = watch('supplierId');
   const units = watch('units') ?? [];
 
@@ -134,30 +134,18 @@ const AssetRevaluationCreate = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: registrationRes, isLoading: registrationLoading } = useGET(
-    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
-    { assetGroupId },
-    Boolean(assetGroupId) && hasAddPermission
-  );
-  const registrationOptions = useMemo(
-    () => toRegistrationOptions(registrationRes?.data),
-    [registrationRes]
-  );
-  const selectedRegistration = registrationOptions.find(
-    (option) => String(option?.id) === String(assetRegistrationId)
-  );
-  const assetName =
-    selectedRegistration?.assetName ?? selectedRegistration?.displayLabel ?? '';
-
-  const { data: unitRes, isLoading: unitLoading } = useGET(
-    API.DISPOSABLE_ASSET_UNIT_DROPDOWN,
-    { assetRegistrationId },
-    Boolean(assetRegistrationId) && hasAddPermission
-  );
-  const unitOptions = useMemo(
-    () => toRevaluationUnitOptions(unitRes?.data),
-    [unitRes]
-  );
+  const {
+    assetNameOptions,
+    assetNameLoading,
+    unitOptions,
+    unitLoading,
+    hasAssetName
+  } = useAssetNameUnitOptions({
+    assetGroupId,
+    assetName,
+    mapUnits: toRevaluationUnitOptions,
+    enabled: hasAddPermission
+  });
 
   const {
     reconGlId,
@@ -177,11 +165,7 @@ const AssetRevaluationCreate = () => {
 
   const handleAssetGroupChange = () => {
     setValue('supplierId', '');
-    setValue('assetRegistrationId', '');
-    unitFieldArray.replace([]);
-  };
-
-  const handleRegistrationChange = () => {
+    setValue('assetName', '');
     unitFieldArray.replace([]);
   };
 
@@ -232,7 +216,7 @@ const AssetRevaluationCreate = () => {
   useLoadingToast(submitInProgress, 'Submitting...');
 
   const onPreview = (data) => {
-    const payload = buildRevaluationPayload({ ...data, reconGlId }, enums);
+    const payload = buildRevaluationPayload(data, enums);
     setPendingPayload(payload);
     previewRevaluation(payload);
   };
@@ -256,25 +240,23 @@ const AssetRevaluationCreate = () => {
       onChangeHandler: handleAssetGroupChange
     },
     {
-      label: 'Asset Registration',
-      name: 'assetRegistrationId',
+      label: 'Asset Name',
+      name: 'assetName',
       type: 'searchableDropdown',
-      options: registrationOptions,
-      labelKey: 'displayLabel',
+      options: assetNameOptions,
+      labelKey: 'name',
       valueKey: 'id',
-      isLoading: Boolean(assetGroupId) && registrationLoading,
+      isLoading: assetNameLoading,
       readOnly: !assetGroupId,
       placeholder: !assetGroupId
         ? 'Select asset group first'
-        : registrationLoading
+        : assetNameLoading
           ? 'Loading...'
-          : registrationOptions.length
-            ? 'Search asset registration'
+          : assetNameOptions.length
+            ? 'Search asset name'
             : 'No asset in this group',
-      required: true,
       isClearable: true,
-      optionMaxWidth: '100%',
-      onChangeHandler: handleRegistrationChange
+      optionMaxWidth: '100%'
     }
   ];
 
@@ -354,7 +336,7 @@ const AssetRevaluationCreate = () => {
                   <StepSection
                     number={1}
                     title="Select Assets for Revaluation"
-                    subtitle="Narrow by group and registration, then pick the assets and set the valuation for each"
+                    subtitle="Narrow by group and asset name, then pick the assets and set the valuation for each"
                     done={isAssetStepDone}>
                     <div className="row">
                       {assetFields.map((field) => (
@@ -364,7 +346,7 @@ const AssetRevaluationCreate = () => {
                       ))}
                     </div>
                     <RevaluationUnitLines
-                      key={assetRegistrationId || 'no-registration'}
+                      key={assetGroupId || 'no-group'}
                       control={control}
                       errors={errors}
                       fieldArray={unitFieldArray}
@@ -374,9 +356,8 @@ const AssetRevaluationCreate = () => {
                       basisOptions={basisOptions}
                       enums={enums}
                       onTypeChange={handleTypeChange}
-                      disabled={!assetRegistrationId}
-                      isLoading={Boolean(assetRegistrationId) && unitLoading}
-                      fallbackAssetName={assetName}
+                      disabled={!hasAssetName}
+                      isLoading={unitLoading}
                       error={
                         errors.units?.message ?? errors.units?.root?.message
                       }

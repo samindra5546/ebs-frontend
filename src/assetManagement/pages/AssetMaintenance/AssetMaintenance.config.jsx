@@ -271,7 +271,7 @@ const fromSavedUnit = (unit = {}) => ({
 
 export const buildDefaultValues = () => ({
   assetGroupId: '',
-  assetRegistrationId: '',
+  assetName: '',
   units: [],
   maintenanceType: '',
   workOrderStatus: '',
@@ -291,7 +291,6 @@ export const buildDefaultValues = () => ({
 export const buildEditValues = (info = {}) => ({
   ...buildDefaultValues(),
   assetGroupId: info?.assetGroupId ?? '',
-  assetRegistrationId: info?.assetRegistrationId ?? info?.assetID ?? '',
   units: unitsOf(info).map(fromSavedUnit),
   maintenanceType: info?.maintenanceType ?? '',
   workOrderStatus: info?.workOrderStatus ?? '',
@@ -326,7 +325,7 @@ const buildHeaderPayload = (data) => ({
 // AssetMaintenanceAddDto: estimate only, per unit.
 export const buildAddPayload = (data) => ({
   ...buildHeaderPayload(data),
-  assetRegistrationId: data.assetRegistrationId,
+  assetGroupId: data.assetGroupId,
   units: (data.units ?? []).map((unit) => ({
     assetRegistrationDetailId: unit.assetRegistrationDetailId,
     estimatedCost: toNumberOrNull(unit.estimatedCost) ?? 0

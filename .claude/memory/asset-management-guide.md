@@ -152,10 +152,12 @@ GL/Chart-of-Account picker. `show`, `onClose`, `size`, `criteria` ('p' = parent 
 5. If the feature uploads files, first extend `use-post.hook.js` with `isMultipart` (see Hook drift).
 
 ## Asset Maintenance — business rules (rebuilt 2026-10-27)
-`pages/AssetMaintenance/`: one asset registration, many units
-(`components/MaintenanceUnitLines.jsx`). Endpoints: `GetAll`, `Get/{id}`, `Add`,
-`Update` (PUT), `PreviewVoucher`, `AssetUnitsForMaintenance?assetRegistrationId=`,
-`MaintenanceTypeDropdown`, `WorkOrderStatusDropdown`. No Delete endpoint.
+`pages/AssetMaintenance/`: one asset GROUP, many units across any number of
+asset names (`components/MaintenanceUnitLines.jsx`) - see "Asset picking by
+group + name" below. Endpoints: `GetAll`, `Get/{id}`, `Add`, `Update` (PUT),
+`PreviewVoucher`, `MaintenanceTypeDropdown`, `WorkOrderStatusDropdown`. No
+Delete endpoint. (`AssetUnitsForMaintenance` / `ASSET_MAINTENANCE_UNIT_DROPDOWN`
+is no longer called.)
 - **Create** sends `units: [{ assetRegistrationDetailId, estimatedCost }]` only;
   Actual / Spare Parts are read-only.
 - **Update**: Actual + Spare Parts are editable AND required only while the work
@@ -171,12 +173,61 @@ GL/Chart-of-Account picker. `show`, `onClose`, `size`, `criteria` ('p' = parent 
   list hides Edit by the same `isWorkOrderEditable`.
 - Units can be deleted on Update by omission from `units` — backend semantics
   for a missing unit are unconfirmed.
-- Response fields: `assetRegistrationCode` (not `assetCode`), `supplierCode`,
-  unit `isInWarranty`, `location`, `employeeName`/`employeeCode`.
+- Response fields: record-level `assetNames`/`assetCodes` (comma lists, see
+  below), `supplierCode`, unit `assetName`/`assetCode`, `isInWarranty`,
+  `location`, `employeeName`/`employeeCode`. The Update screen shows only the
+  read-only Asset Group (Asset Registration field removed by the user).
   `requestedByName`/`approvedByName` come back null, so Details falls back to
   the employee dropdown.
 - Details (`AssetMaintenanceDetails.jsx`) loads `Get/{id}`; the list row only
   supplies the id.
+
+## Asset picking by group + name — Revaluation / Disposal / Maintenance (2026-11-03)
+User-specified flow on the three create pages (Other Cost deliberately NOT
+changed yet). `EffectiveAssetRegistrationDropdown` is no longer called.
+1. Asset Group → `AssetRegistration/AssetNameDropdown?assetGroupId=&isEffective=true`
+   returns a bare string array (`["Apple Macbook","TechnoNext"]`), mapped to
+   `{ id: name, name }`. **`isEffective: true` is our assumption** — swagger
+   has the param but no description.
+2. Asset Name → `AssetRegistration/EffectiveAssetUnitDropdown?assetGroupId=&assetName=`
+   (same unit shape as before) feeds the line picker.
+- **Changing Asset Name never clears the table** — users mix units from
+  several names. Only changing Asset Group clears it (`key={assetGroupId}` on
+  the lines component + `replace([])` / clear). Rows survive because each row
+  keeps its own snapshot (revaluation/maintenance rebuild the picker label
+  from the row; disposal stores full unit objects), and the hook stamps every
+  option with the `assetName` it was fetched under.
+- One shared hook: `@assetManagement/hooks/useAssetNameUnitOptions.js`
+  (`{ assetGroupId, assetName, mapUnits, enabled }` → name options, unit
+  options, loading flags, `hasAssetName`).
+- **Payloads send `assetGroupId`, never `assetRegistrationId`** (swagger
+  `AssetRevaluationAddDto` / `AssetDisposalAddDto` / `AssetMaintenanceAddDto`
+  all require it and set `additionalProperties: false`). Revaluation must NOT
+  send `reconGlId` — the DTO rejects it.
+
+### Get/{id} and GetAll response shape changed to match
+Swagger documents no response bodies for these — get a sample from the user
+rather than guessing. Record level: `assetName` / `assetRegistrationCode` are
+GONE, replaced by comma-joined `assetNames` and `assetCodes`. Every unit
+carries its own `assetName`, `assetCode`, `assetRegistrationId`. All three
+details pages show `assetNames` as title, group as subtitle, and a per-unit
+"Asset" column = `nameWithCode(unit.assetName, unit.assetCode)`. Disposal list
+shows Asset Names / Asset Codes / Units columns. **Not yet updated:** the
+revaluation and maintenance LIST columns (still read old fields — waiting on
+a `GetAll` sample), and the list filters still offer registration filters.
+
+## Asset Renovation = `pages/WIPRegistration/` — `transDate` required (2026-11-03)
+Route `asset-renovation`, code under `WIPRegistration`. Create AND update both
+post `WIPRegistrationAddDto` to `PrepareTransaction` then `Confirm`; the DTO
+requires `transDate` (backend 400 "Transaction Date is required." when
+missing). Both forms now have a required Transaction Date picker (default
+today) and `buildWipRegistrationPayload` sends `transDate: toIsoOrNull(...)`.
+No weekend/holiday/financial-period limits on it yet.
+
+## Asset Registration details — long text in a modal (2026-11-03)
+Specification and Remarks use a local `LongTextValue`: > 150 chars → 3-line
+clamp + eye button opening `CommonModal` (body min 12rem, max 60vh, scrolls).
+User preferred the modal over an inline Show more toggle.
 
 ## Asset Group GL columns — Accumulated Depreciation = contra GLs only (2026-10-29)
 User rule: the **Accumulated Depreciation GL** dropdown on Asset Group

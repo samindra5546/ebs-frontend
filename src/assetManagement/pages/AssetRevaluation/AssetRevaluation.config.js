@@ -113,11 +113,10 @@ export const buildRevaluationPayload = (data, { improvementValue }) => {
   const needsSupplier = hasImprovementUnit(units, improvementValue);
 
   return withoutEmptyValues({
-    assetRegistrationId: data?.assetRegistrationId,
+    assetGroupId: data?.assetGroupId,
     revaluationDate: toIsoOrNull(data?.revaluationDate),
     revaluationReason: data?.revaluationReason?.trim(),
     supplierId: needsSupplier ? data?.supplierId : null,
-    reconGlId: needsSupplier ? data?.reconGlId : null,
     units
   });
 };

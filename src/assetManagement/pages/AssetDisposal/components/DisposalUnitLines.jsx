@@ -134,7 +134,7 @@ const DisposalUnitLines = ({
   };
 
   const availableLabel = disabled
-    ? 'Select an asset registration first'
+    ? 'Select an asset name first'
     : isLoading
       ? 'Loading assets…'
       : `${available.length} available`;

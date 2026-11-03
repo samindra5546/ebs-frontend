@@ -88,7 +88,12 @@ const unitSchema = yup.object({
 
 const assetMaintenanceSchema = yup
   .object({
-    assetRegistrationId: requiredId('Asset Registration'),
+    assetGroupId: yup
+      .string()
+      .nullable()
+      .test('required', 'Asset Group is required', function (value) {
+        return Boolean(this.options.context?.isUpdate) || Boolean(value);
+      }),
     units: yup.array().of(unitSchema).min(1, 'Add at least one asset'),
     maintenanceType: requiredEnum('Maintenance Type'),
     workOrderStatus: requiredEnum('Work Order Status'),
