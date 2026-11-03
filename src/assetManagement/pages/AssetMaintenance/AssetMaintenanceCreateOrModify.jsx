@@ -10,11 +10,12 @@ import Swal from 'sweetalert2';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import usePost from '@assetManagement/hooks/use-post.hook';
+import usePut from '@assetManagement/hooks/use-put.hook';
+import useAssetNameUnitOptions from '@assetManagement/hooks/useAssetNameUnitOptions';
 import useGroupPartyOptions, {
   GROUP_PARTY
 } from '@assetManagement/hooks/useGroupPartyOptions';
-import usePost from '@assetManagement/hooks/use-post.hook';
-import usePut from '@assetManagement/hooks/use-put.hook';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
@@ -30,20 +31,17 @@ import { notifySuccess } from '@accounting/utils/customToast';
 import useLoadingToast from '@accounting/utils/useLoadingToast';
 
 // --- local ---
-import { toRegistrationOptions } from '../AssetDisposal/AssetDisposal.config';
 import AssetDisposalVoucherPreviewModal from '../AssetDisposal/components/AssetDisposalVoucherPreviewModal';
 import ReadOnlyField from '../AssetRegistration/components/ReadOnlyField';
 import {
   MAINTENANCE_DROPDOWN_TYPE,
   MAINTENANCE_LIST_PATH,
-  assetRegistrationCodeOf,
   buildAddPayload,
   buildDefaultValues,
   buildEditValues,
   buildUpdatePayload,
   isCompletedWorkOrder,
   isWorkOrderEditable,
-  nameWithCode,
   normalizeMaintenanceVoucher,
   toEmployeeOptions,
   toMaintenanceUnitOptions
@@ -165,7 +163,7 @@ const AssetMaintenanceCreateOrModify = () => {
   }, [isClosedWorkOrder]);
 
   const assetGroupId = watch('assetGroupId');
-  const assetRegistrationId = watch('assetRegistrationId');
+  const selectedAssetName = watch('assetName');
   const workOrderStatus = watch('workOrderStatus');
   const units = watch('units') ?? [];
 
@@ -203,33 +201,18 @@ const AssetMaintenanceCreateOrModify = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { data: registrationRes, isLoading: registrationLoading } = useGET(
-    API.DISPOSABLE_ASSET_REGISTRATION_DROPDOWN,
-    { assetGroupId },
-    Boolean(assetGroupId) && canAccess && !isUpdate
-  );
-  const registrationOptions = useMemo(
-    () => toRegistrationOptions(registrationRes?.data),
-    [registrationRes]
-  );
-  const selectedRegistration = registrationOptions.find(
-    (option) => String(option?.id) === String(assetRegistrationId)
-  );
-  const assetName = isUpdate
-    ? (savedInfo?.assetName ?? '')
-    : (selectedRegistration?.assetName ??
-      selectedRegistration?.displayLabel ??
-      '');
-
-  const { data: unitRes, isLoading: unitLoading } = useGET(
-    API.ASSET_MAINTENANCE_UNIT_DROPDOWN,
-    { assetRegistrationId },
-    Boolean(assetRegistrationId) && canAccess && !isUpdate
-  );
-  const unitOptions = useMemo(
-    () => toMaintenanceUnitOptions(unitRes?.data ?? []),
-    [unitRes]
-  );
+  const {
+    assetNameOptions,
+    assetNameLoading,
+    unitOptions,
+    unitLoading,
+    hasAssetName
+  } = useAssetNameUnitOptions({
+    assetGroupId,
+    assetName: selectedAssetName,
+    mapUnits: toMaintenanceUnitOptions,
+    enabled: canAccess && !isUpdate
+  });
 
   const {
     reconGlId: supplierReconGlId,
@@ -252,11 +235,7 @@ const AssetMaintenanceCreateOrModify = () => {
 
   const handleAssetGroupChange = () => {
     setValue('supplierId', '');
-    setValue('assetRegistrationId', '');
-    unitFieldArray.replace([]);
-  };
-
-  const handleRegistrationChange = () => {
+    setValue('assetName', '');
     unitFieldArray.replace([]);
   };
 
@@ -339,25 +318,23 @@ const AssetMaintenanceCreateOrModify = () => {
       onChangeHandler: handleAssetGroupChange
     },
     {
-      label: 'Asset Registration',
-      name: 'assetRegistrationId',
+      label: 'Asset Name',
+      name: 'assetName',
       type: 'searchableDropdown',
-      options: registrationOptions,
-      labelKey: 'displayLabel',
+      options: assetNameOptions,
+      labelKey: 'name',
       valueKey: 'id',
-      isLoading: Boolean(assetGroupId) && registrationLoading,
+      isLoading: assetNameLoading,
       readOnly: !assetGroupId,
       placeholder: !assetGroupId
         ? 'Select asset group first'
-        : registrationLoading
+        : assetNameLoading
           ? 'Loading...'
-          : registrationOptions.length
-            ? 'Search asset registration'
+          : assetNameOptions.length
+            ? 'Search asset name'
             : 'No asset in this group',
-      required: true,
       isClearable: true,
-      optionMaxWidth: '100%',
-      onChangeHandler: handleRegistrationChange
+      optionMaxWidth: '100%'
     }
   ];
 
@@ -516,36 +493,24 @@ const AssetMaintenanceCreateOrModify = () => {
       subtitle={
         isUpdate
           ? 'Record the actual and spare parts cost for each asset'
-          : 'Narrow by group and registration, then pick the assets and set the estimated cost for each'
+          : 'Narrow by group and asset name, then pick the assets and set the estimated cost for each'
       }
       done={isAssetStepDone}>
       <div className="row">
         {isUpdate ? (
-          <>
-            <div className="col-md-6">
-              <ReadOnlyField
-                label="Asset Group"
-                value={savedInfo?.assetGroupName}
-                placeholder="-"
-              />
-            </div>
-            <div className="col-md-6">
-              <ReadOnlyField
-                label="Asset Registration"
-                value={nameWithCode(
-                  savedInfo?.assetName,
-                  assetRegistrationCodeOf(savedInfo)
-                )}
-                placeholder="-"
-              />
-            </div>
-          </>
+          <div className="col-md-6">
+            <ReadOnlyField
+              label="Asset Group"
+              value={savedInfo?.assetGroupName}
+              placeholder="-"
+            />
+          </div>
         ) : (
           renderGrid(assetFields, 'col-md-6')
         )}
       </div>
       <MaintenanceUnitLines
-        key={isUpdate ? 'update' : assetRegistrationId || 'no-registration'}
+        key={isUpdate ? 'update' : assetGroupId || 'no-group'}
         control={control}
         errors={errors}
         fieldArray={unitFieldArray}
@@ -553,9 +518,9 @@ const AssetMaintenanceCreateOrModify = () => {
         unitOptions={unitOptions}
         isUpdate={isUpdate}
         costsRequired={needsVoucherPreview}
-        disabled={!isUpdate && !assetRegistrationId}
-        isLoading={Boolean(assetRegistrationId) && unitLoading}
-        fallbackAssetName={assetName}
+        disabled={!isUpdate && !hasAssetName}
+        isLoading={unitLoading}
+        fallbackAssetName={isUpdate ? (savedInfo?.assetName ?? '') : ''}
         error={errors.units?.message ?? errors.units?.root?.message}
       />
     </StepSection>

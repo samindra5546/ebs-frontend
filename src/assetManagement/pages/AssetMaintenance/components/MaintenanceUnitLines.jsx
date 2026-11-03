@@ -116,7 +116,7 @@ const MaintenanceUnitLines = ({
   const availableLabel = isUpdate
     ? 'Assets cannot be added after creation'
     : disabled
-      ? 'Select an asset registration first'
+      ? 'Select an asset name first'
       : isLoading
         ? 'Loading assets…'
         : `${available.length} available`;

@@ -132,7 +132,7 @@ export const toCustomerOptions = (items = []) =>
 export const buildDisposalPayload = (data, { isSale, isCreditSale }) => {
   const hasCustomer = isCreditSale && Boolean(data.customerId);
   return withoutEmptyValues({
-    assetRegistrationId: data.assetRegistrationId,
+    assetGroupId: data.assetGroupId,
     assetRegistrationDetailIds: (data.assetRegistrationDetailIds ?? [])
       .map((option) => option?.value)
       .filter(Boolean),

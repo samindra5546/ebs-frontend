@@ -60,10 +60,6 @@ const unitSchema = yup.object({
 const assetRevaluationSchema = yup
   .object({
     assetGroupId: yup.string().nullable().required('Asset Group is required'),
-    assetRegistrationId: yup
-      .string()
-      .nullable()
-      .required('Asset Registration is required'),
     units: yup.array().of(unitSchema).min(1, 'Select at least one Asset'),
     revaluationDate: yup
       .mixed()
