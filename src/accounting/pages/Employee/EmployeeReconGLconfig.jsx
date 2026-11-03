@@ -1,10 +1,10 @@
+// --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import { MdClose } from 'react-icons/md';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { getActiveBranch } from '@/utilities/localStorage';
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -16,11 +16,15 @@ import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
-import styles from '@accounting/pages/chequeManagement/common.module.css';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { reconGlTypes } from '@accounting/utils/constants';
+import { postingKeyTypes, reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 // The two lookups below want the same party type in two different forms: the
 // recon-GL dropdown takes the numeric reconGlTypes id, while the Chart of
@@ -90,13 +94,15 @@ const EmployeeReconGLconfig = () => {
   );
 
   const initialValues = {
-    reconGlId: ''
+    reconGlId: '',
+    groupId: ''
   };
 
   const {
     handleSubmit,
     reset,
     control,
+    setValue,
     formState: { errors, isDirty }
   } = useForm({
     defaultValues: initialValues,
@@ -104,6 +110,11 @@ const EmployeeReconGLconfig = () => {
   });
 
   const selectedReconGlId = useWatch({ control, name: 'reconGlId' });
+  const selectedGroupId = useWatch({ control, name: 'groupId' });
+
+  // The employee list belongs to a Recon GL + Group pair, so a new Recon GL
+  // starts over at Group.
+  const handleReconGlChange = () => setValue('groupId', '');
 
   const resetFormHandler = () => {
     reset();
@@ -155,14 +166,22 @@ const EmployeeReconGLconfig = () => {
   // Every employee, each carrying its own current mapping (if any) for the
   // selected recon GL. Disabled entries are already mapped elsewhere and the
   // backend won't let this screen move them.
+  const { data: { data: groupOptions = [] } = {} } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: postingKeyTypes.Employee },
+    isAdd
+  );
+
+  // Nothing is fetched on picking the Recon GL - the employee list loads only
+  // once a Group is chosen as well.
   const {
     data: EmployeeReconData,
     isLoading: employeeGlLoading,
     isSuccess
   } = useGET(
-    `${API.EMPLOYEE_RECON_GL_MAP}?reconGlId=${selectedReconGlId}`,
-    null,
-    !!selectedReconGlId
+    API.EMPLOYEE_RECON_GL_MAP,
+    { reconGlId: selectedReconGlId, groupId: selectedGroupId },
+    Boolean(selectedReconGlId && selectedGroupId)
   );
 
   const employeeGLlist = EmployeeReconData?.data?.employees?.map((item) => ({
@@ -253,7 +272,21 @@ const EmployeeReconGLconfig = () => {
         label: 'Recon GL',
         name: 'reconGlId',
         type: 'searchableDropdown',
-        options: sanitizedReconList
+        options: sanitizedReconList,
+        onChangeHandler: handleReconGlChange
+      },
+      {
+        label: 'Group',
+        name: 'groupId',
+        type: 'searchableDropdown',
+        options: groupOptions,
+        labelKey: 'name',
+        valueKey: 'id',
+        // Locked until a Recon GL is picked, rather than left looking empty.
+        readOnly: !selectedReconGlId,
+        placeholder: selectedReconGlId
+          ? 'Select Group'
+          : 'Select a Recon GL first'
       },
       {
         label: 'Employee',
@@ -262,7 +295,7 @@ const EmployeeReconGLconfig = () => {
         options: employeeGLlist
       }
     ],
-    [sanitizedReconList, employeeGLlist]
+    [sanitizedReconList, groupOptions, selectedReconGlId, employeeGLlist]
   );
 
   // Picking a recon GL in the filter also fills the two read-only display
@@ -347,12 +380,32 @@ const EmployeeReconGLconfig = () => {
                     {/* --- form body --- */}
                     <Row>
                       {fields?.map((field) => (
-                        <Col key={field?.name} xs={12}>
+                        <Col
+                          key={field?.name}
+                          xs={12}
+                          // The shared multiselect has no `disabled` prop, so
+                          // it is locked from here until a Group is picked:
+                          // no clicks, greyed, not-allowed cursor.
+                          {...(field?.type ===
+                            'accCustomSearchableMultiselectDropdown' &&
+                            !(selectedReconGlId && selectedGroupId) && {
+                              'aria-disabled': true,
+                              style: {
+                                pointerEvents: 'none',
+                                opacity: 0.6,
+                                cursor: 'not-allowed'
+                              }
+                            })}>
                           <CommonInputFields
                             // Remounts the multiselect when the recon GL
                             // changes, so its internal selection can't carry
                             // over from the previously chosen GL.
-                            key={`employee-${selectedReconGlId}`}
+                            key={
+                              field?.type ===
+                              'accCustomSearchableMultiselectDropdown'
+                                ? `employee-${selectedReconGlId}-${selectedGroupId}`
+                                : `employee-${selectedReconGlId}`
+                            }
                             type={field?.type}
                             name={field?.name}
                             label={field?.label}
@@ -364,7 +417,11 @@ const EmployeeReconGLconfig = () => {
                             {...(field?.type === 'searchableDropdown' && {
                               dataLabel: field?.dataLabel,
                               dataValue: field?.dataValue,
+                              labelKey: field?.labelKey,
+                              valueKey: field?.valueKey,
                               options: field?.options,
+                              readOnly: field?.readOnly,
+                              onChangeHandler: field?.onChangeHandler,
                               isClearable: true,
                               optionMaxWidth: '400px'
                             })}
@@ -379,6 +436,9 @@ const EmployeeReconGLconfig = () => {
                               dataLabel: 'label',
                               isLoading:
                                 !!selectedReconGlId && employeeGlLoading,
+                              // Stays locked until a Group is picked - the list
+                              // only loads for a Recon GL + Group pair.
+                              disabled: !(selectedReconGlId && selectedGroupId),
                               onChangeCustom: handleSelection,
                               preselectedIds:
                                 employeeGLlist

@@ -8,6 +8,7 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
 import { getSCEIndicator } from '@accounting/utils/constants';
+import { currencySymbolFor } from '@accounting/utils/currencyCatalog';
 import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 import { orderTransactionDataWithSorting } from '@accounting/utils/orderTransactionData';
 import amountFormatter, {
@@ -20,14 +21,16 @@ import { useUserContext } from '@/context/UserProvider';
 
 // --- local ---
 import TableNoDataFound from '../common/TableNoDataFound';
+import {
+  formatBaseAmount,
+  formatBaseConversionRate,
+  isBaseAmountShown
+} from './baseCurrencyAmount';
 import './InvoiceCommonDetails.css';
 
-// This theme's --success/--info (#144bab / #1564b5) are both similarly deep
-// blue, so the usual Bootstrap .table-info/.table-success contextual row
-// classes render nearly identically here - explicit blue/green tints
-// instead, so the two conversion rows stay visually distinct.
-const CONVERSION_USD_BG = 'rgba(13, 110, 253, 0.15)';
-const CONVERSION_BDT_BG = 'rgba(25, 135, 84, 0.15)';
+// An explicit tint rather than Bootstrap's .table-info: this theme's --info is
+// a deep blue, so the contextual class would barely read as a highlight.
+const CONVERSION_BG = 'rgba(13, 110, 253, 0.15)';
 
 /**
  * One "Converted to X" total row.
@@ -81,7 +84,18 @@ const InvoiceCommonDetails = ({
    * `glText` is only meaningful on the ACC Integration map previews, where a
    * row may describe an account by text before one is mapped to it.
    */
-  showGlText = false
+  showGlText = false,
+  /**
+   * Allows the Base Amount column and the "Converted to <base>" row (still only
+   * when the branch currency differs from the base - see baseCurrencyAmount.js).
+   *
+   * Opt-in, default off: only SAVED vouchers carry the figures they show
+   * (`exchangeRateInfo` per row, `totalInBaseCurrency`, `baseToBranchCurrencyRate`).
+   * The previews this component also renders - OTA map previews, the asset
+   * voucher previews - have none of them and would print an empty column and a
+   * 0.00 row. Pass it wherever transactionPDFMaker gets it too.
+   */
+  showBaseCurrency = false
 
   // prePostingTransactionId,
   // transactionMasterId,
@@ -101,8 +115,8 @@ const InvoiceCommonDetails = ({
     currencyInformationCode = '',
     // `currencyInformationSymbol` is deliberately NOT read any more - see
     // currencyCode/currencyLabel below.
-    totalInBDT = '',
-    totalInUSD = ''
+    totalInBaseCurrency = '',
+    baseToBranchCurrencyRate
 
     // prePostingTransactionId: prePostingTrnsactionId,
     // transactionMasterId,
@@ -124,12 +138,6 @@ const InvoiceCommonDetails = ({
    */
   const currencyCode = resolveCurrencyCode(currencyInformationCode);
 
-  const usdConversionRate =
-    voucherInfo?.moduleWiseTransactionDetails?.[0]?.usdConversionRate;
-
-  const bdtConversionRate =
-    voucherInfo?.moduleWiseTransactionDetails?.[0]?.bdtConversionRate;
-
   function totalDrCrAmountInWords() {
     if (totalDrCrAmount) {
       const amountToNumber = parseAmountToNumber(totalDrCrAmount);
@@ -142,7 +150,22 @@ const InvoiceCommonDetails = ({
     return '';
   }
   const { companyInfo } = useUserContext();
-  const isMultiCurrency = Boolean(companyInfo?.isMultiCurrency);
+
+  // Company base currency - the Base Amount column and the "Converted to"
+  // row both report in it, so both (and the row's +/- toggle) appear on the
+  // same rule: only when the active branch's currency is not the base. On a
+  // base-currency branch the row would just restate the total at a rate of 1.
+  // See baseCurrencyAmount.js.
+  const baseCurrencyCode = companyInfo?.baseCurrencyCode?.toUpperCase() ?? '';
+  const showBaseAmount =
+    showBaseCurrency && isBaseAmountShown(baseCurrencyCode);
+
+  const baseConversionRate = formatBaseConversionRate(baseToBranchCurrencyRate);
+  const baseConversionRateText = baseConversionRate
+    ? [currencySymbolFor(baseCurrencyCode), baseConversionRate]
+        .filter(Boolean)
+        .join(' ')
+    : '';
 
   /**
    * SL + Account Number + Account Name, plus GL Text when it renders.
@@ -222,6 +245,13 @@ const InvoiceCommonDetails = ({
               className="common-table-header-text fw-normal py-1 text-end">
               Credit{currencyCode ? ` (${currencyCode})` : ''}
             </th>
+            {showBaseAmount && (
+              <th
+                scope="col"
+                className="common-table-header-text fw-normal py-1 text-end">
+                Base Amount ({baseCurrencyCode})
+              </th>
+            )}
             <th scope="col" className="fs-6 fw-normal py-1">
               Description
             </th>
@@ -240,7 +270,9 @@ const InvoiceCommonDetails = ({
 
         <tbody>
           {cModuleWiseTransactionDetails?.length === 0 ? (
-            <TableNoDataFound colSpan={showGlText ? 9 : 8} />
+            <TableNoDataFound
+              colSpan={(showGlText ? 9 : 8) + (showBaseAmount ? 1 : 0)}
+            />
           ) : (
             orderTransactionDataWithSorting(
               cModuleWiseTransactionDetails,
@@ -301,6 +333,15 @@ const InvoiceCommonDetails = ({
                         : 0}
                     </td>
 
+                    {showBaseAmount && (
+                      <td className="text-end">
+                        {formatBaseAmount(
+                          item?.exchangeRateInfo,
+                          baseCurrencyCode
+                        )}
+                      </td>
+                    )}
+
                     <td
                       className=""
                       style={{
@@ -351,27 +392,33 @@ const InvoiceCommonDetails = ({
 
           <tr>
             <td colSpan={leadingColSpan}>
-              {/* {isMultiCurrency &&  <button
-                type="button"
-                onClick={() => setShowConversions((v) => !v)}
-                className="d-flex align-items-center justify-content-center border-0"
-                style={{
-                  width: '1.5rem',
-                  height: '1.5rem',
-                  padding: 0,
-                  lineHeight: 1,
-                  borderRadius: '0.25rem',
-                  backgroundColor: 'var(--primary)',
-                  color: 'var(--on-primary)'
-                }}
-                aria-label={
-                  showConversions
-                    ? 'Hide converted amounts'
-                    : 'Show converted amounts'
-                }
-                title={showConversions ? 'Hide' : 'Show'}>
-                {showConversions ? <MdRemove size={14} /> : <MdAdd size={14} />}
-              </button>} */}
+              {showBaseAmount && (
+                <button
+                  type="button"
+                  onClick={() => setShowConversions((v) => !v)}
+                  className="d-flex align-items-center justify-content-center border-0"
+                  style={{
+                    width: '1.5rem',
+                    height: '1.5rem',
+                    padding: 0,
+                    lineHeight: 1,
+                    borderRadius: '0.25rem',
+                    backgroundColor: 'var(--primary)',
+                    color: 'var(--on-primary)'
+                  }}
+                  aria-label={
+                    showConversions
+                      ? 'Hide converted amounts'
+                      : 'Show converted amounts'
+                  }
+                  title={showConversions ? 'Hide' : 'Show'}>
+                  {showConversions ? (
+                    <MdRemove size={14} />
+                  ) : (
+                    <MdAdd size={14} />
+                  )}
+                </button>
+              )}
             </td>
             <td className="text-end">Total Amount :</td>
             <td className="text-end">
@@ -381,26 +428,19 @@ const InvoiceCommonDetails = ({
               {amountFormatter(totalDrCrAmount) || ''}
             </td>
           </tr>
-          <ConversionRow
-            isOpen={showConversions}
-            background={CONVERSION_USD_BG}
-            label={`Converted to USD (${'\u0024'} ${amountFormatter(
-              usdConversionRate
-            )}) :`}
-            value={amountFormatter(totalInUSD) || ''}
-            leadingColSpan={leadingColSpan}
-            trailingColSpan={shouldShowTaxColumn ? 3 : 2}
-          />
-          <ConversionRow
-            isOpen={showConversions}
-            background={CONVERSION_BDT_BG}
-            label={`Converted to BDT (${'\u09F3'} ${amountFormatter(
-              bdtConversionRate
-            )}) :`}
-            value={amountFormatter(totalInBDT) || ''}
-            leadingColSpan={leadingColSpan}
-            trailingColSpan={shouldShowTaxColumn ? 3 : 2}
-          />
+          {showBaseAmount && (
+            <ConversionRow
+              isOpen={showConversions}
+              background={CONVERSION_BG}
+              label={`Converted to ${baseCurrencyCode}${
+                baseConversionRateText ? ` (${baseConversionRateText})` : ''
+              } :`}
+              value={amountFormatter(totalInBaseCurrency) || ''}
+              leadingColSpan={leadingColSpan}
+              // Base Amount + Description + Reference (+ Tax Status).
+              trailingColSpan={shouldShowTaxColumn ? 4 : 3}
+            />
+          )}
         </tbody>
       </Table>
 

@@ -1,11 +1,10 @@
+// --- third-party packages ---
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
-
 import { MdClose } from 'react-icons/md';
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
-import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
@@ -18,8 +17,14 @@ import usePost from '@accounting/hooks/use-post.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { postingKeyTypes } from '@accounting/utils/constants';
+import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { getActiveBranch } from '@/utilities/localStorage';
 
 const CustomerReconGLconfig = () => {
   const { hasViewPermission, hasAddPermission, hasUpdatePermission } =
@@ -101,7 +106,8 @@ const CustomerReconGLconfig = () => {
   };
 
   const initialValues = {
-    reconGlId: ''
+    reconGlId: '',
+    groupId: ''
   };
 
   const {
@@ -117,6 +123,11 @@ const CustomerReconGLconfig = () => {
   });
 
   const selectedReconGlId = useWatch({ control, name: 'reconGlId' });
+  const selectedGroupId = useWatch({ control, name: 'groupId' });
+
+  // The customer list belongs to a Recon GL + Group pair, so a new Recon GL
+  // starts over at Group.
+  const handleReconGlChange = () => setValue('groupId', '');
 
   const onSuccess = (message) => {
     modalClose();
@@ -218,14 +229,22 @@ const CustomerReconGLconfig = () => {
     );
   };
 
+  const { data: { data: groupOptions = [] } = {} } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: postingKeyTypes.Customer },
+    isAdd
+  );
+
+  // Nothing is fetched on picking the Recon GL - the customer list loads only
+  // once a Group is chosen as well.
   const {
     data: CustomerReconData,
     isLoading: customerGlLoading,
     isSuccess
   } = useGET(
-    `${API.CUSTOMER_RECON_GL_MAP}?reconGlId=${selectedReconGlId}`,
-    null,
-    !!selectedReconGlId
+    API.CUSTOMER_RECON_GL_MAP,
+    { reconGlId: selectedReconGlId, groupId: selectedGroupId },
+    Boolean(selectedReconGlId && selectedGroupId)
   );
 
   //transformed data
@@ -245,7 +264,21 @@ const CustomerReconGLconfig = () => {
         label: 'Recon GL',
         name: 'reconGlId',
         type: 'searchableDropdown',
-        options: sanitizedReconList
+        options: sanitizedReconList,
+        onChangeHandler: handleReconGlChange
+      },
+      {
+        label: 'Group',
+        name: 'groupId',
+        type: 'searchableDropdown',
+        options: groupOptions,
+        labelKey: 'name',
+        valueKey: 'id',
+        // Locked until a Recon GL is picked, rather than left looking empty.
+        readOnly: !selectedReconGlId,
+        placeholder: selectedReconGlId
+          ? 'Select Group'
+          : 'Select a Recon GL first'
       },
       {
         label: 'Customer',
@@ -254,7 +287,7 @@ const CustomerReconGLconfig = () => {
         options: customerGLlist
       }
     ],
-    [sanitizedReconList, customerGLlist]
+    [sanitizedReconList, groupOptions, selectedReconGlId, customerGLlist]
   );
 
   const [selected, setSelected] = useState([]);
@@ -346,9 +379,29 @@ const CustomerReconGLconfig = () => {
                     {/* --- form body --- */}
                     <Row>
                       {fields?.map((field) => (
-                        <Col key={field?.name} xs={12}>
+                        <Col
+                          key={field?.name}
+                          xs={12}
+                          // The shared multiselect has no `disabled` prop, so
+                          // it is locked from here until a Group is picked:
+                          // no clicks, greyed, not-allowed cursor.
+                          {...(field?.type ===
+                            'accCustomSearchableMultiselectDropdown' &&
+                            !(selectedReconGlId && selectedGroupId) && {
+                              'aria-disabled': true,
+                              style: {
+                                pointerEvents: 'none',
+                                opacity: 0.6,
+                                cursor: 'not-allowed'
+                              }
+                            })}>
                           <CommonInputFields
-                            key={`customer-${selectedReconGlId}`}
+                            key={
+                              field?.type ===
+                              'accCustomSearchableMultiselectDropdown'
+                                ? `customer-${selectedReconGlId}-${selectedGroupId}`
+                                : `customer-${selectedReconGlId}`
+                            }
                             type={field?.type}
                             name={field?.name}
                             label={field?.label}
@@ -360,7 +413,11 @@ const CustomerReconGLconfig = () => {
                             {...(field?.type === 'searchableDropdown' && {
                               dataLabel: field?.dataLabel,
                               dataValue: field?.dataValue,
+                              labelKey: field?.labelKey,
+                              valueKey: field?.valueKey,
                               options: field?.options,
+                              readOnly: field?.readOnly,
+                              onChangeHandler: field?.onChangeHandler,
                               isClearable: true,
                               optionMaxWidth: '400px'
                             })}
@@ -375,6 +432,9 @@ const CustomerReconGLconfig = () => {
                               dataLabel: 'label',
                               isLoading:
                                 !!selectedReconGlId && customerGlLoading,
+                              // Stays locked until a Group is picked - the list
+                              // only loads for a Recon GL + Group pair.
+                              disabled: !(selectedReconGlId && selectedGroupId),
                               onChangeCustom: handleSelection,
                               preselectedIds:
                                 customerGLlist

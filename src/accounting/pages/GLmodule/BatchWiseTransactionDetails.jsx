@@ -84,7 +84,8 @@ const BatchWiseTransactionDetails = () => {
 
     const { printPDFprint, printPDF, docDef } = transactionPDFMaker({
       voucherDetails,
-      voucherInfo
+      voucherInfo,
+      showBaseCurrency: true
     });
 
     isPrint ? printPDFprint(docDef) : printPDF(docDef, 'Transaction Details');
@@ -208,6 +209,7 @@ const BatchWiseTransactionDetails = () => {
 
               <InvoiceCommonDetails
                 isReport={true}
+                showBaseCurrency
                 genParticularValue={item?.genParticular}
                 cModuleWiseTransactionDetails={item?.moduleWiseTransactionResponseDetailsDto?.map(
                   (row) => ({

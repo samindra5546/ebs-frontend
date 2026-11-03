@@ -1046,58 +1046,58 @@ label {
 // for --on-primary so the highlight is legible, and so it matches what
 // `.select__option--is-focused` (below) now uses. Scoped to this list rather
 // than patching `.list-group-item.active` globally, which other screens use.
-.autocomplete-option-list {
-  .list-group-item.active {
-    background-color: var(--primary);
-    border-color: var(--primary);
-    color: var(--on-primary);
-  }
-}
+// .autocomplete-option-list {
+//   .list-group-item.active {
+//     background-color: var(--primary);
+//     border-color: var(--primary);
+//     color: var(--on-primary);
+//   }
+// }
 
-.select__menu,
-.select__menu-portal {
-  .select__option {
-    white-space: nowrap;
-    overflow-x: hidden;
-
-    // The keyboard/hover highlight used to be `--rgba-primary-1`, the faintest
-    // tint of --primary. Since --primary became a light gray (#c2c5cc) in the
-    // 2026-07 rebrand, a ~10% tint of it is all but invisible against the white
-    // menu, so there was no way to tell which option Enter would pick. Use the
-    // solid --primary instead - the same treatment the AutoComplete option list
-    // gets from `.list-group-item.active` - so the two dropdown styles match.
-    //
-    // Text is --on-primary (auto-derived readable colour for a solid --primary
-    // background), never a hardcoded white: on a light-gray primary, white text
-    // fails contrast. See CLAUDE.md's --on-primary note.
-    //
-    // Dark mode is deliberately untouched: its own rules in
-    // _form-react-select.scss are scoped under [data-theme-version='dark'], so
-    // they carry higher specificity and keep winning over these.
-    &--is-focused {
-      background-color: var(--primary) !important;
-      color: var(--on-primary) !important;
-    }
-    // Both classes land on the same element when the current value is also the
-    // highlighted row, so the selected state needs something beyond background
-    // to stay distinguishable from "about to be picked".
-    &--is-selected {
-      background-color: var(--primary) !important;
-      color: var(--on-primary) !important;
-      font-weight: 600;
-    }
-  }
-
-  .select__menu {
-    margin: 6px auto auto;
-    left: 0;
-    right: 0;
-    width: 95%;
-    &__list::-webkit-scrollbar {
-      width: 0.25rem;
-    }
-  }
-}
+// .select__menu,
+// .select__menu-portal {
+//   .select__option {
+//     white-space: nowrap;
+//     overflow-x: hidden;
+//
+//     // The keyboard/hover highlight used to be `--rgba-primary-1`, the faintest
+//     // tint of --primary. Since --primary became a light gray (#c2c5cc) in the
+//     // 2026-07 rebrand, a ~10% tint of it is all but invisible against the white
+//     // menu, so there was no way to tell which option Enter would pick. Use the
+//     // solid --primary instead - the same treatment the AutoComplete option list
+//     // gets from `.list-group-item.active` - so the two dropdown styles match.
+//     //
+//     // Text is --on-primary (auto-derived readable colour for a solid --primary
+//     // background), never a hardcoded white: on a light-gray primary, white text
+//     // fails contrast. See CLAUDE.md's --on-primary note.
+//     //
+//     // Dark mode is deliberately untouched: its own rules in
+//     // _form-react-select.scss are scoped under [data-theme-version='dark'], so
+//     // they carry higher specificity and keep winning over these.
+//     &--is-focused {
+//       background-color: var(--primary) !important;
+//       color: var(--on-primary) !important;
+//     }
+//     // Both classes land on the same element when the current value is also the
+//     // highlighted row, so the selected state needs something beyond background
+//     // to stay distinguishable from "about to be picked".
+//     &--is-selected {
+//       background-color: var(--primary) !important;
+//       color: var(--on-primary) !important;
+//       font-weight: 600;
+//     }
+//   }
+//
+//   .select__menu {
+//     margin: 6px auto auto;
+//     left: 0;
+//     right: 0;
+//     width: 95%;
+//     &__list::-webkit-scrollbar {
+//       width: 0.25rem;
+//     }
+//   }
+// }
 
 // sweet alert
 .swal2-confirm {

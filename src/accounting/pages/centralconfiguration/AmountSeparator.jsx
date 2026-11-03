@@ -1,10 +1,10 @@
+// --- third-party packages ---
 import { Fragment, useEffect, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdModeEditOutline } from 'react-icons/md';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { setAmountSeparator } from '@/utilities/localStorage';
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
@@ -16,9 +16,14 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { checkForConfirmation } from '@accounting/utils/other-text';
 
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { setAmountSeparator } from '@/utilities/localStorage';
+
 const { CONFIG_TITLE_TXT, AMOUNT_SEPARATOR_TXT } = BREADCRUMB_TEXT.config;
 
 const EXAMPLE_AMOUNTS = [100000, 1000000, 1234567.89];
+const SAMPLE_AMOUNT = EXAMPLE_AMOUNTS[EXAMPLE_AMOUNTS.length - 1];
 
 const formatExample = (amount, localeCode) => {
   try {
@@ -71,7 +76,11 @@ export const AmountSeparator = () => {
   } = useGET(API.GetAmountSeparator, {}, hasViewPermission);
 
   const separatorOptions = useMemo(
-    () => dropdownRes?.data ?? [],
+    () =>
+      (dropdownRes?.data ?? []).map((option) => ({
+        ...option,
+        displayLabel: `${option?.name ?? option?.code} · ${formatExample(SAMPLE_AMOUNT, option?.code)}`
+      })),
     [dropdownRes]
   );
   const currentSeparator = currentRes?.data ?? null;
@@ -155,8 +164,9 @@ export const AmountSeparator = () => {
                 name={'code'}
                 control={control}
                 options={separatorOptions}
-                labelKey={'name'}
+                labelKey={'displayLabel'}
                 valueKey={'code'}
+                optionMaxWidth={'100%'}
                 placeholder={'Select amount separator'}
                 readOnly={viewMode}
                 required

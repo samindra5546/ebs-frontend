@@ -36,10 +36,16 @@ import styles from './CommonInputFields.module.css';
 import './__input_field_adjust.css';
 
 // Custom debounce hook
-const useDebounce = (value, delay) => {
+const useDebounce = (value, delay, skipDelayRef) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
   useEffect(() => {
+    if (skipDelayRef?.current) {
+      skipDelayRef.current = false;
+      setDebouncedValue(value);
+      return undefined;
+    }
+
     const handler = setTimeout(() => {
       setDebouncedValue(value);
     }, delay);
@@ -1111,6 +1117,7 @@ export const AutoComplete = ({
   const [onFocus, setOnFocus] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const inputRef = useRef('');
+  const skipDebounceRef = useRef(false);
   // -1 = nothing highlighted, so Enter falls through to its normal meaning
   // instead of silently selecting the first row.
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -1175,7 +1182,11 @@ export const AutoComplete = ({
         }, [value]);
 
         // Debounce the search term for API calls
-        const debouncedSearchTerm = useDebounce(searchTerm, 800);
+        const debouncedSearchTerm = useDebounce(
+          searchTerm,
+          800,
+          skipDebounceRef
+        );
 
         const isAsyncSearch = !options && Boolean(asyncOptionsUrl);
         const { data, isFetching } = useGET(
@@ -1195,15 +1206,11 @@ export const AutoComplete = ({
                 option[dataLabel]
                   ?.toString()
                   ?.toLowerCase()
-                  .includes(
-                    debouncedSearchTerm?.toString()?.toLowerCase() ?? ''
-                  ) ||
+                  .includes(searchTerm?.toString()?.toLowerCase() ?? '') ||
                 option['accName']
                   ?.toString()
                   ?.toLowerCase()
-                  .includes(
-                    debouncedSearchTerm?.toString()?.toLowerCase() ?? ''
-                  )
+                  .includes(searchTerm?.toString()?.toLowerCase() ?? '')
             )
           : data?.data?.filter(
               (option) =>
@@ -1236,6 +1243,9 @@ export const AutoComplete = ({
 
         const handleOnChange = async (selected) => {
           onChange(selected?.value); // Update the form field value with the selected option
+          if (isAsyncSearch && (selected?.value || '') !== searchTerm) {
+            skipDebounceRef.current = true;
+          }
           setSearchTerm(selected?.value || ''); // Update the input display value
 
           if (inputDisable) {
