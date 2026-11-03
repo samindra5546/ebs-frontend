@@ -1,44 +1,57 @@
+// --- third-party packages ---
 import { Fragment, useState } from 'react';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import useDelete from '../hooks/useDelete';
-import useGET from '../hooks/useGet';
-import { API } from '../api/endpoints';
-import { formatDateWithTime12H } from '../../utilities/dateFormatter';
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { BsEyeFill, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import {
+  MdApproval,
+  MdClose,
+  MdDelete,
+  MdModeEditOutline
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+
+// --- @requisition module ---
+import { API } from '@requisition/api/endpoints';
+import DashboardQuickInfo, {
+  ALL_STATUS_KEY
+} from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
+import getDefinition from '@requisition/helpers/pdfDocumentDefinition';
+import useDelete from '@requisition/hooks/useDelete';
+import useGET from '@requisition/hooks/useGet';
+import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
   REQUISITION_CREATION__ROUTE_PATH,
   REQUISITION_VIEW__ROUTE_PATH
-} from '../utils/routePathName';
-import { useUserContext } from '../../context/UserProvider';
-import useIsSearching from '../../accounting/hooks/useIsSearching';
-import { BsEyeFill, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { MdClose } from 'react-icons/md';
-import CommonModal from '../../accounting/components/common/CommonModal';
-import styles from '../../accounting/pages/chequeManagement/common.module.css';
-import st from './common.module.css';
-import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
-import getDefinition from '../helpers/pdfDocumentDefinition';
-// import CommonTooltip from '../../accounting/components/common/CommonTooltip';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '@accounting/utils/confirmations';
-import amountFormatter from '../../accounting/utils/other-text';
-import formatDate from '../../accounting/utils/formatDate';
+} from '@requisition/utils/routePathName';
+import {
+  STATUS_CODE_REF,
+  STATUS_NAME_REF
+} from '@requisition/utils/statusNameCode';
 
-import useAccessPermission from '../../accounting/hooks/useAccessPermission';
-import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
-import { RequisitionComponentCode } from '../../constants/PermissionComponentCode';
-
-//pdfMake
-import pdfMake from 'pdfmake/build/pdfmake.js';
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+// import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import { getFormattedFileName } from '../../accounting/utils/commonFunc';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
+
+// --- local ---
+import st from './common.module.css';
 
 pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
@@ -117,6 +130,19 @@ function RequisitionDashboard() {
   // -- requisition data --
   const isSearching = useIsSearching(searchValues);
 
+  // A status tile pages through `searchPage`, same as a Filters search. The
+  // query, the pager's display and its setter must agree on this - the pager
+  // used to drive `pageNo` while a tile was selected, so its clicks did nothing.
+  const usesSearchPage = isSearching || Boolean(searchStatus?.statusCode);
+
+  // The tile whose filter is applied right now. cParams ignores the tiles while
+  // the Filters panel holds values, so no tile is marked then; with nothing
+  // picked yet the list is the "All" query.
+  const activeStatusKey =
+    Object.keys(searchValues)?.length > 0
+      ? null
+      : (searchStatus?.key ?? ALL_STATUS_KEY);
+
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
@@ -145,7 +171,7 @@ function RequisitionDashboard() {
     refetch
   } = useGET({
     apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      isSearching || searchStatus?.statusCode ? searchPage : pageNo
+      usesSearchPage ? searchPage : pageNo
     }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues,
     isEnable: hasViewPermission,
@@ -623,6 +649,8 @@ function RequisitionDashboard() {
 
   function handleDashboardItemClick(status) {
     setSearchStatus(status);
+    // A different status is a different list - start it on its first page.
+    setSearchPage(1);
   }
   const getSearchValues = (data) => {
     const queryData = {
@@ -669,10 +697,13 @@ function RequisitionDashboard() {
             {hasViewPermission ? (
               <>
                 {!searchLayout && (
-                  <DashboardQuickInfo
-                    statusData={dashboardStatusCount?.data}
-                    onClick={handleDashboardItemClick}
-                  />
+                  <div className="card-body pb-0">
+                    <DashboardQuickInfo
+                      statusData={dashboardStatusCount?.data}
+                      activeKey={activeStatusKey}
+                      onClick={handleDashboardItemClick}
+                    />
+                  </div>
                 )}
                 <div className="card-body">
                   <CommonTable
@@ -680,8 +711,8 @@ function RequisitionDashboard() {
                     data={allRequisitionData?.data}
                     isLoading={loadingRequisitionData}
                     actionIcons={actionIcons}
-                    page={isSearching ? searchPage : pageNo}
-                    setPage={isSearching ? setSearchPage : setPageNo}
+                    page={usesSearchPage ? searchPage : pageNo}
+                    setPage={usesSearchPage ? setSearchPage : setPageNo}
                     size={pageSize}
                     setSize={setPageSize}
                     isActionSticky={true}

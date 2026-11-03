@@ -123,7 +123,7 @@ Polymorphic field via a `_components[type]` map, wrapped in `CustomFieldLayout` 
 - Extra flags: `disabled`, `required`, `floatingLabel`, `noBottomMargin`, `nestedData`, `onChangeCustom`, `onChangeHandler` (fires after value set — for cascades), `onKeyPress`, `helpingText`.
 
 ### CommonTable (`accounting/components/common/CommonTable.jsx`)
-Props: `headings`, `data` (`data.data` rows, `data.totalPages`), `isLoading`, `actionIcons`, `page/setPage/size/setSize`, `disablePagination`, `enableSearch` (in-table client search), `isActionSticky`, `highlightedRow`, `checkPermission`, `showTopRow`, `children`.
+Props: `headings`, `data` (`data.data` rows, `data.totalPages`), `isLoading`, `actionIcons`, `page/setPage/size/setSize` (pass `page={0} size={0}` and no setters for an unpaginated table - the pager shows only when all four are set; `disablePagination` was removed 2026-11-03), `enableSearch` (in-table client search), `isActionSticky`, `highlightedRow`, `checkPermission`, `showTopRow`, `children`.
 - `actionIcons[]`: `{ icon (node|fn(item)), handler(item), bgColor, tooltip, componentCode, isShow?(item), disableHandler?(item) }`. Each action button is wrapped in `PermissionWrapper componentCode` → hidden without that code.
 - Auto SL column; pagination = page-size `<Select>` (10/20/50/100/500/1000) + `ReactPagination totalPages={data.totalPages}`; `TableLoaderSkeleton` while loading; `TableNoDataFound` when empty.
 

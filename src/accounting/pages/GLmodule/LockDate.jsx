@@ -1,6 +1,6 @@
-import { useUserContext } from '@/context/UserProvider';
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, ProgressBar, Row } from 'react-bootstrap';
 import { useForm, useWatch } from 'react-hook-form';
 import {
@@ -13,28 +13,33 @@ import {
   MdRestore
 } from 'react-icons/md';
 import * as yup from 'yup';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import { API } from '../../api/endpoints';
-import AccPageTitle from '../../components/common/AccPageTitle';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonInputFields from '../../components/common/CommonInputFields';
-import CommonModal from '../../components/common/CommonModal';
-import CommonTable from '../../components/common/CommonTable';
-import useGET from '../../hooks/use-get.hook';
-import usePost from '../../hooks/use-post.hook';
-import usePut from '../../hooks/use-put.hook';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
 import {
   formatDateWithLocalTime12H,
   formatDateWithMonth
-} from '../../utilities/acc_dateFormatter';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import { notifySuccess } from '../../utils/customToast';
-import { FORM_TEXTS } from '../../utils/formText';
-import formatDate from '../../utils/formatDate';
-import { checkForConfirmation } from '../../utils/other-text';
+} from '@accounting/utilities/acc_dateFormatter';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import { notifySuccess } from '@accounting/utils/customToast';
+import { FORM_TEXTS } from '@accounting/utils/formText';
+import formatDate from '@accounting/utils/formatDate';
+import { checkForConfirmation } from '@accounting/utils/other-text';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
 
 // Backend status text is either a GLLockClosedDisplayStatus display name
 // ('Locked' / 'Upcoming Lock', shown when the raw GLLockStatus is Closed) or
@@ -743,11 +748,8 @@ const LockDate = () => {
               ]}
               data={historyData ?? []}
               isLoading={historyLoading}
-              page={1}
-              setPage={() => null}
-              size={1}
-              setSize={() => null}
-              disablePagination
+              page={0}
+              size={0}
             />
           </CommonModal>
         )}
