@@ -110,8 +110,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
         ...option,
         // This endpoint's rows carry the code as `code` (see
         // useRequisitionLink); `requisitionCode` is tried too in case it moves.
-        requisitionCode:
-          option?.code || option?.requisitionCode || option?.name
+        requisitionCode: option?.code || option?.requisitionCode || option?.name
       })),
     [purchaseRefRes]
   );
@@ -125,7 +124,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
 
   return (
     <>
-     <div className="col-xs-12 col-lg-6">
+      <div className="col-xs-12 col-lg-6">
         <CommonInputFields
           control={control}
           errors={errors}
@@ -137,9 +136,12 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
           labelKey="requisitionCode"
           valueKey="id"
           isClearable
+          // Options use the menu's full width (here and below); the
+          // controller's 200px default cut names off mid-menu.
+          optionMaxWidth="100%"
         />
       </div>
-        {isAdvance && (
+      {isAdvance && (
         <div className="col-xs-12 col-lg-6">
           <CommonInputFields
             control={control}
@@ -156,6 +158,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
             // advance-partner-required test.
             required
             isClearable
+            optionMaxWidth="100%"
           />
         </div>
       )}
@@ -172,6 +175,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
           valueKey="id"
           required
           isClearable
+          optionMaxWidth="100%"
           // User picks only: the partners listed belong to the OLD type, so the
           // chosen one is no longer valid.
           onChangeHandler={() => setValue('partnerId', '')}
@@ -191,13 +195,10 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
           valueKey="id"
           required
           isClearable
+          optionMaxWidth="100%"
           disabled={!partnerSource}
         />
       </div>
-
-     
-
-    
     </>
   );
 });

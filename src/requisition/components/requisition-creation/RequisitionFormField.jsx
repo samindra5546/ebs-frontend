@@ -166,7 +166,9 @@ const RequisitionFormField = memo(function RequisitionFormField({
               {...(formField?.type === 'searchableDropdown' && {
                 options: formField?.options,
                 isClearable: true,
-                optionMaxWidth: '400px',
+                // Full menu width - a fixed 400px cut names off early in this
+                // form's wide (half-row) menus.
+                optionMaxWidth: '100%',
                 onChangeHandler: (data) => {
                   if (formField?.name === 'departmentId')
                     setValue('department', data?.name ?? '');

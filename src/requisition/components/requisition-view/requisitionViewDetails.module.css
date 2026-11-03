@@ -1,101 +1,100 @@
-/* Read-only requisition summary for the View screen: plain text, not disabled
-   inputs. Colours come from the app's theme variables so light and dark both
-   read correctly. */
+/* Read-only requisition summary (View + Approval): plain text, not disabled
+   inputs. Theme tokens only, so light and dark both read correctly. */
 
 .panel {
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
   background-color: var(--card-bg);
-  padding: 1.25rem 1.5rem;
-  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.875rem 2rem;
-  align-items: start;
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin: 0;
 }
 
-.full {
-  grid-column: 1 / -1;
-}
-
-/* Label on the left, value on the right. The label column is a fixed width so
-   every value starts at the same x within its column, full-width rows included. */
+/* Label above value. */
 .field {
-  display: grid;
-  /* Wide enough for the longest label ("Purchase Reference") on one line. */
-  grid-template-columns: 10.5rem minmax(0, 1fr);
-  column-gap: 1rem;
-  align-items: baseline;
-}
-
-.divider {
-  grid-column: 1 / -1;
-  height: 1px;
-  background-color: rgba(128, 128, 128, 0.2);
-  margin: 0.125rem 0;
-  border: 0;
-  opacity: 1;
+  min-width: 0;
 }
 
 .label {
   display: block;
-  font-size: 0.9375rem;
+  margin-bottom: 0.125rem;
+  font-size: 0.8125rem;
   font-weight: 500;
-  color: var(--table-body-text);
-  opacity: 0.65;
-  white-space: nowrap;
+  color: var(--text-muted);
 }
 
 .value {
   margin: 0;
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.4;
-  color: var(--table-body-text);
+  color: var(--text-main);
   overflow-wrap: anywhere;
 }
 
 .empty {
   font-weight: 400;
-  opacity: 0.5;
+  color: var(--text-muted);
+}
+
+.subject .value {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+/* Short facts: as many columns as fit, so a wide screen shows them in one or
+   two rows instead of a tall two-column list. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.875rem 1.5rem;
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem 1.5rem;
 }
 
 .chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem;
+  margin-top: 0.125rem;
 }
 
 .chip {
   display: inline-block;
-  padding: 0.25rem 0.75rem;
+  padding: 0.125rem 0.625rem;
   border-radius: 999px;
-  background-color: var(--table-row-muted-bg);
-  color: var(--table-body-text);
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
   font-size: 0.875rem;
   font-weight: 500;
 }
 
 .richText {
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  margin-top: 0.25rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.375rem;
   background-color: var(--table-row-muted-bg);
-  color: var(--table-body-text);
+  font-weight: 400;
 }
 
-@media (max-width: 767.98px) {
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+.richText > :last-child {
+  margin-bottom: 0;
 }
 
-/* Very narrow: no room for a label column, so stack label over value. */
-@media (max-width: 479.98px) {
-  .field {
+@media (max-width: 575.98px) {
+  .people {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 0.125rem;
   }
 }

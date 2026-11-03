@@ -1,22 +1,26 @@
-import React, { useState } from 'react';
-import CommonModal from '../../common/CommonModal';
-import CommonTable from '../../common/CommonTable';
-import CommonFormLayout from '../../common/CommonFormLayout';
-import useGET from '../../../hooks/use-get.hook';
-import { API } from '../../../api/endpoints';
-import { SearchLoader } from '../../../assets';
+// --- third-party packages ---
+import React from 'react';
+
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { SearchLoader } from '@accounting/assets';
+import CommonFormLayout from '@accounting/components/common/CommonFormLayout';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useGET from '@accounting/hooks/use-get.hook';
+
+// The list is always scoped to ONE fiscal year, so it is fetched in a single
+// page and shown without a pager. Rows past this cap would not be shown.
+const RETAINED_GL_PAGE_SIZE = 100;
 
 const RetainedList = ({ tableData, show, setShow }) => {
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
-
   const onClose = () => {
     setShow(false);
   };
 
   const { data, isLoading } = useGET(
     API.GetAllRetainedGL +
-      `?FinancialYearId=${tableData?.id}&PageNumber=${page}&PageSize=${size}`,
+      `?FinancialYearId=${tableData?.id}&PageNumber=1&PageSize=${RETAINED_GL_PAGE_SIZE}`,
     null,
     tableData?.id ? true : false
   );
@@ -46,24 +50,18 @@ const RetainedList = ({ tableData, show, setShow }) => {
             headings={headings}
             data={{}}
             isLoading={true}
-            page={page}
-            size={size}
-            setPage={setPage}
-            setSize={setSize}
+            page={0}
+            size={0}
             action
-            disablePagination={true}
           />
         ) : data?.data?.totalRecords > 0 ? (
           <CommonTable
             headings={headings}
             data={data?.data}
             isLoading={false}
-            page={page}
-            size={size}
-            setPage={setPage}
-            setSize={setSize}
+            page={0}
+            size={0}
             action
-            disablePagination={true}
           />
         ) : (
           <div
@@ -97,4 +95,3 @@ const RetainedList = ({ tableData, show, setShow }) => {
 };
 
 export default RetainedList;
-
