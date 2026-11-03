@@ -1,42 +1,125 @@
-import React from 'react'
-import { Card } from 'react-bootstrap';
+// --- third-party packages ---
+import React from 'react';
+import {
+  MdCheckCircle,
+  MdNotificationsActive,
+  MdOutlineCancel,
+  MdOutlineEditNote,
+  MdOutlineListAlt,
+  MdOutlineSend,
+  MdPendingActions,
+  MdTaskAlt,
+  MdUndo
+} from 'react-icons/md';
 
-import styles from "./DashboardQuickInfo.module.css"
-import { STATUS_NAME_REF, STATUS_CODE_REF } from './../../utils/statusNameCode';
+// --- @requisition module ---
+import {
+  STATUS_CODE_REF,
+  STATUS_NAME_REF,
+  STATUS_TONE_REF
+} from '@requisition/utils/statusNameCode';
 
-function DashboardQuickInfo({ statusData, onClick }) {
-  const _statusData = {
-    pending: statusData?.['pending'],
-    notified: statusData?.['notified'],
-    sendForApproval: statusData?.['sendForApproval'],
-    drafted: statusData?.['drafted'],
-    approved: statusData?.['approved'],
-    sentBack: statusData?.['sentBack'],
-    rejected: statusData?.['rejected'],
-    all: statusData?.['all']
+// --- local ---
+import styles from './DashboardQuickInfo.module.css';
+
+export const ALL_STATUS_KEY = 'all';
+
+// Two groups, because the tiles answer two different questions (see the
+// dashboard's cParams): Pending lists requisitions where the viewer is an
+// APPROVER and Notified ones they are NOTIFIED on - other people's
+// requisitions. Every other tile, All included, lists requisitions the viewer
+// CREATED. `key` is the field in the status-count response and the key into
+// STATUS_NAME_REF / STATUS_CODE_REF; colours come from STATUS_TONE_REF, which
+// the list's Status chips share.
+const STATUS_GROUPS = [
+  {
+    key: 'review',
+    title: 'For your review',
+    tiles: [
+      { key: 'pending', icon: MdPendingActions },
+      { key: 'notified', icon: MdNotificationsActive }
+    ]
+  },
+  {
+    key: 'raised',
+    title: 'Raised by you',
+    tiles: [
+      { key: 'sendForApproval', icon: MdOutlineSend },
+      { key: 'drafted', icon: MdOutlineEditNote },
+      { key: 'approved', icon: MdTaskAlt },
+      { key: 'sentBack', icon: MdUndo },
+      { key: 'rejected', icon: MdOutlineCancel },
+      { key: ALL_STATUS_KEY, icon: MdOutlineListAlt }
+    ]
   }
+];
 
-  const statusDataList =  Object.keys(_statusData ?? {}) ?? [];
-
+/**
+ * Status tiles above the requisition list; a click filters the list by that
+ * status. `activeKey` is the tile whose filter is applied right now, or null
+ * when none is (the Filters panel overrides the tiles).
+ */
+function DashboardQuickInfo({ statusData, activeKey, onClick }) {
   return (
-    <div
-      className='mx-4 mb-0'>
-      <Card>
-        <Card.Body>
-          <div className="d-flex flex-wrap gap-3">
-            {statusDataList?.map((item, i) => (
-              <div
-                key={i}
-                className={`${styles.pointer} ${styles?.[item]} d-flex flex-column flex-grow-1 flex-1 px-1 py-3 text-center`}
-                onClick={() => onClick({statusCode: STATUS_CODE_REF?.[item], statusName: STATUS_NAME_REF?.[item]})}>
-                <span className={`fs-4`}>{statusData?.[item]}</span>
-                <span className='fs-5'>{STATUS_NAME_REF?.[item]}</span>
-              </div>))}
-          </div>
-        </Card.Body>
-      </Card>
+    <div className={styles.groups}>
+      {STATUS_GROUPS.map((group) => {
+        const titleId = `requisition-status-group-${group.key}`;
+
+        return (
+          <section key={group.key} className={styles.group}>
+            <h6 id={titleId} className={styles.groupTitle}>
+              {group.title}
+            </h6>
+            <div
+              className={`${styles.grid} ${styles[`grid_${group.key}`]}`}
+              role="group"
+              aria-labelledby={titleId}>
+              {group.tiles.map(({ key, icon: Icon }) => {
+                const isActive = key === activeKey;
+                const tone = STATUS_TONE_REF[key];
+
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`${styles.tile} ${isActive ? styles.tileActive : ''}`}
+                    aria-pressed={isActive}
+                    data-testid={`requisition-status-${key}`}
+                    onClick={() =>
+                      onClick({
+                        key,
+                        statusCode: STATUS_CODE_REF?.[key],
+                        statusName: STATUS_NAME_REF?.[key]
+                      })
+                    }>
+                    <span className={styles.tileHead}>
+                      <span
+                        className={`${styles.icon} ${styles[`icon_${tone}`]}`}
+                        aria-hidden="true">
+                        <Icon />
+                      </span>
+                      <span className={styles.count}>
+                        {statusData?.[key] ?? '–'}
+                      </span>
+                      {isActive && (
+                        <MdCheckCircle
+                          className={styles.check}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                    <span className={styles.label}>
+                      {STATUS_NAME_REF?.[key]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
     </div>
-  )
+  );
 }
 
-export default DashboardQuickInfo
+export default DashboardQuickInfo;

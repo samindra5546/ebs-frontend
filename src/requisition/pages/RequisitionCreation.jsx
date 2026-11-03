@@ -1,21 +1,19 @@
-// External
+// --- third-party packages ---
 import { Fragment, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
-// Shared / accounting
-import { useUserContext } from '@/context/UserProvider';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
-
-// Requisition-internal
+// --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
 import RequisitionCreateOrUpdate from '@requisition/components/requisition-creation/RequisitionCreateOrUpdate';
 import useGET from '@requisition/hooks/useGet';
+import useReturnToDashboard from '@requisition/hooks/useReturnToDashboard';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
-import {
-  REQUISITION_CREATION__ROUTE_PATH,
-  REQUISITION_DASHBOARD__ROUTE_PATH
-} from '@requisition/utils/routePathName';
+import { REQUISITION_CREATION__ROUTE_PATH } from '@requisition/utils/routePathName';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 
 const {
   REQUISITION_TITLE__TXT,
@@ -46,6 +44,7 @@ function RequisitionCreation() {
   const [setEditReqId] = useState(requisitionId);
 
   const navigate = useNavigate();
+  const returnToDashboard = useReturnToDashboard();
 
   const { data: requisitionDropdownData } = useGET({
     apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
@@ -231,11 +230,9 @@ function RequisitionCreation() {
         // Null in create mode on purpose: AccPageTitle renders the arrow on
         // `!!isBack || !!isBackCallback`, so a non-null callback here would put
         // the arrow back on the create screen.
-        isBackCallback={
-          requisitionId
-            ? () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH)
-            : null
-        }
+        //
+        // Back to the status tile and page the dashboard opened this from.
+        isBackCallback={requisitionId ? returnToDashboard : null}
       />
 
       <div className="row">
@@ -286,4 +283,3 @@ function RequisitionCreation() {
 }
 
 export default RequisitionCreation;
-

@@ -1,44 +1,60 @@
+// --- third-party packages ---
 import { Fragment, useState } from 'react';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
-import DashboardQuickInfo from '../components/requisition-dashboard/DashboardQuickInfo';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import { MdApproval, MdDelete, MdModeEditOutline } from 'react-icons/md';
-import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
-import useDelete from '../hooks/useDelete';
-import useGET from '../hooks/useGet';
-import { API } from '../api/endpoints';
-import { formatDateWithTime12H } from '../../utilities/dateFormatter';
+import pdfMake from 'pdfmake/build/pdfmake.js';
+import { BsEyeFill, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import {
+  MdApproval,
+  MdClose,
+  MdDelete,
+  MdModeEditOutline
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+
+// --- @requisition module ---
+import { API } from '@requisition/api/endpoints';
+import DashboardQuickInfo, {
+  ALL_STATUS_KEY
+} from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
+import RequisitionStatusChip from '@requisition/components/requisition-dashboard/RequisitionStatusChip';
+import getDefinition from '@requisition/helpers/pdfDocumentDefinition';
+import useDashboardListParams from '@requisition/hooks/useDashboardListParams';
+import useDelete from '@requisition/hooks/useDelete';
+import useGET from '@requisition/hooks/useGet';
+import { dashboardReturnState } from '@requisition/hooks/useReturnToDashboard';
+import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
   REQUISITION_CREATION__ROUTE_PATH,
   REQUISITION_VIEW__ROUTE_PATH
-} from '../utils/routePathName';
-import { useUserContext } from '../../context/UserProvider';
-import useIsSearching from '../../accounting/hooks/useIsSearching';
-import { BsEyeFill, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { MdClose } from 'react-icons/md';
-import CommonModal from '../../accounting/components/common/CommonModal';
-import styles from '../../accounting/pages/chequeManagement/common.module.css';
-import st from './common.module.css';
-import { STATUS_CODE_REF, STATUS_NAME_REF } from '../utils/statusNameCode';
-import getDefinition from '../helpers/pdfDocumentDefinition';
-// import CommonTooltip from '../../accounting/components/common/CommonTooltip';
-import { notifySuccess } from '@accounting/utils/customToast';
-import { deleteConfirmation } from '@accounting/utils/confirmations';
-import amountFormatter from '../../accounting/utils/other-text';
-import formatDate from '../../accounting/utils/formatDate';
+} from '@requisition/utils/routePathName';
+import {
+  STATUS_CODE_REF,
+  STATUS_NAME_REF
+} from '@requisition/utils/statusNameCode';
 
-import useAccessPermission from '../../accounting/hooks/useAccessPermission';
-import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
-import { RequisitionComponentCode } from '../../constants/PermissionComponentCode';
-
-//pdfMake
-import pdfMake from 'pdfmake/build/pdfmake.js';
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+// import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import { getFormattedFileName } from '../../accounting/utils/commonFunc';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
+
+// --- local ---
+import st from './common.module.css';
 
 pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
@@ -72,16 +88,39 @@ function RequisitionDashboard() {
   const [approversListModal, setApproversListModal] = useState(false);
   const [addBtn] = useState(false);
   const [searchValues, setSearchValues] = useState({});
-  const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
   const [searchPage, setSearchPage] = useState(1);
   const [approvers, setApprovers] = useState([]);
-  const [searchStatus, setSearchStatus] = useState({});
+
+  // Status tile, page and page size live in the URL, so opening a requisition
+  // and coming back (or a refresh) keeps the list as it was. The Filters panel
+  // values and their page (`searchPage`) are not kept.
+  const {
+    statusKey,
+    setStatusKey,
+    page: listPage,
+    setPage: setListPage,
+    pageSize,
+    setPageSize,
+    dashboardUrl
+  } = useDashboardListParams();
+
+  const searchStatus =
+    statusKey === ALL_STATUS_KEY
+      ? {}
+      : {
+          key: statusKey,
+          statusCode: STATUS_CODE_REF?.[statusKey],
+          statusName: STATUS_NAME_REF?.[statusKey]
+        };
 
   const navigate = useNavigate();
 
+  // Every page opened from here gets this list's URL to return to.
+  const openFromDashboard = (path) =>
+    navigate(path, { state: dashboardReturnState(dashboardUrl) });
+
   function handleAddBtn() {
-    navigate(REQUISITION_CREATION__ROUTE_PATH);
+    openFromDashboard(REQUISITION_CREATION__ROUTE_PATH);
   }
 
   function handleCloseSearchLayout() {
@@ -117,6 +156,19 @@ function RequisitionDashboard() {
   // -- requisition data --
   const isSearching = useIsSearching(searchValues);
 
+  // A Filters search pages through `searchPage`; the tiles (All included)
+  // through the URL-kept `listPage`. The query, the pager's display and its
+  // setter must agree on this - the pager once drove one page while the query
+  // read the other, so its clicks did nothing.
+  const page = isSearching ? searchPage : listPage;
+  const setPage = isSearching ? setSearchPage : setListPage;
+
+  // The tile whose filter is applied right now. cParams ignores the tiles while
+  // the Filters panel holds values, so no tile is marked then; with nothing
+  // picked yet the list is the "All" query.
+  const activeStatusKey =
+    Object.keys(searchValues)?.length > 0 ? null : statusKey;
+
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
       // notified checking
@@ -144,9 +196,7 @@ function RequisitionDashboard() {
     isLoading: loadingRequisitionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${
-      isSearching || searchStatus?.statusCode ? searchPage : pageNo
-    }&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${page}&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
     queryParams: searchValues,
     isEnable: hasViewPermission,
     noCache: true
@@ -346,7 +396,7 @@ function RequisitionDashboard() {
       // whatever preceded it. The View and Approval actions below always
       // pushed normally - this was the odd one out.
       handler: (item) =>
-        navigate(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`),
+        openFromDashboard(`${REQUISITION_CREATION__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       disableHandler: (item) => {
@@ -387,7 +437,7 @@ function RequisitionDashboard() {
     {
       icon: <MdApproval color="white" size={16} />, // approved icon
       handler: (item) =>
-        navigate(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
+        openFromDashboard(`${REQUISITION_APPROVAL__ROUTE_PATH}/${item?.id}`),
       bgColor: 'btn-success',
       tooltip: 'Approve',
       disableHandler: (item) => {
@@ -414,7 +464,8 @@ function RequisitionDashboard() {
     },
     {
       icon: <BsEyeFill size={16} />,
-      handler: (item) => navigate(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
+      handler: (item) =>
+        openFromDashboard(`${REQUISITION_VIEW__ROUTE_PATH}/${item.id}`),
       bgColor: 'btn-success',
       tooltip: 'View',
       isShow: () => true,
@@ -596,21 +647,16 @@ function RequisitionDashboard() {
       label: 'Status',
       className: '',
       key: 'status',
-      render: (_, item) => {
-        return (
-          <div
-            className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
-            style={{
-              cursor: 'pointer'
-            }}
-            onClick={() => {
-              setApproversListModal(true);
-              setApprovers(item?.requisitionApproverRemarks);
-            }}>
-            {item?.statusName ?? 'N/A'}
-          </div>
-        );
-      }
+      // Coloured like the matching status tile.
+      render: (_, item) => (
+        <RequisitionStatusChip
+          statusName={item?.statusName}
+          onClick={() => {
+            setApproversListModal(true);
+            setApprovers(item?.requisitionApproverRemarks);
+          }}
+        />
+      )
     }
   ];
 
@@ -622,7 +668,9 @@ function RequisitionDashboard() {
   ];
 
   function handleDashboardItemClick(status) {
-    setSearchStatus(status);
+    setStatusKey(status?.key ?? ALL_STATUS_KEY);
+    // A different status is a different list - start it on its first page.
+    setListPage(1);
   }
   const getSearchValues = (data) => {
     const queryData = {
@@ -669,10 +717,13 @@ function RequisitionDashboard() {
             {hasViewPermission ? (
               <>
                 {!searchLayout && (
-                  <DashboardQuickInfo
-                    statusData={dashboardStatusCount?.data}
-                    onClick={handleDashboardItemClick}
-                  />
+                  <div className="card-body pb-0">
+                    <DashboardQuickInfo
+                      statusData={dashboardStatusCount?.data}
+                      activeKey={activeStatusKey}
+                      onClick={handleDashboardItemClick}
+                    />
+                  </div>
                 )}
                 <div className="card-body">
                   <CommonTable
@@ -680,8 +731,8 @@ function RequisitionDashboard() {
                     data={allRequisitionData?.data}
                     isLoading={loadingRequisitionData}
                     actionIcons={actionIcons}
-                    page={isSearching ? searchPage : pageNo}
-                    setPage={isSearching ? setSearchPage : setPageNo}
+                    page={page}
+                    setPage={setPage}
                     size={pageSize}
                     setSize={setPageSize}
                     isActionSticky={true}
@@ -722,4 +773,3 @@ function RequisitionDashboard() {
 }
 
 export default RequisitionDashboard;
-

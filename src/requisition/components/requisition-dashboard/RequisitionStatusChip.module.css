@@ -1,0 +1,59 @@
+/* Status chip in the dashboard list: the status tile's pastel tint with a
+   darker shade of the same hue as text. The tints stay pastel in dark mode too,
+   so the dark text works in both. The tiles' icon colours are too light for
+   text (2.2-2.5:1); these are 6-7:1 on their tint. */
+
+.chip {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chip:hover {
+  filter: brightness(0.95);
+}
+
+/* Inset, so the cell's overflow: hidden cannot clip it. */
+.chip:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: -2px;
+}
+
+.chip_orange {
+  background-color: var(--tile-tint-orange);
+  color: #9a3412;
+}
+
+.chip_blue {
+  background-color: var(--tile-tint-blue);
+  color: #155e75;
+}
+
+.chip_purple {
+  background-color: var(--tile-tint-purple);
+  color: #6b21a8;
+}
+
+.chip_green {
+  background-color: var(--tile-tint-green);
+  color: #166534;
+}
+
+.chip_red {
+  background-color: var(--tile-tint-red);
+  color: #991b1b;
+}
+
+.chip_neutral,
+.chip_primary {
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}

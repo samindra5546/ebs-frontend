@@ -190,7 +190,6 @@ const CommonTable = ({
   setSize,
   page,
   setPage,
-  disablePagination = false,
   children,
   isActionSticky = false,
   checkPermission = false,
@@ -231,6 +230,18 @@ const CommonTable = ({
     right: '0',
     zIndex: '1'
   };
+
+  // No pager unless the caller drives one. `page={0} size={0}` is the way to
+  // say "unpaginated" (SL still counts 1..n). The setter check is the safety
+  // net: without setPage / setSize a page-size pick throws "setSize is not a
+  // function", and several unpaginated tables pass `page={1} size={rows.length}`.
+  // Replaces the old `disablePagination` prop - callers that still pass it are
+  // harmless, it is simply ignored now.
+  const isPaginated =
+    page > 0 &&
+    size > 0 &&
+    typeof setPage === 'function' &&
+    typeof setSize === 'function';
 
   const [inputValue, setInputValue] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -428,7 +439,7 @@ const CommonTable = ({
         </Table>
       </div>
 
-      {!searchTerm && filteredData.length > 0 && !disablePagination && (
+      {!searchTerm && filteredData.length > 0 && isPaginated && (
         <div
           className="d-flex gap-2 justify-content-between align-items-center pt-4"
           data-testid="table-pagination">

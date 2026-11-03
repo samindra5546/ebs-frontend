@@ -1,43 +1,200 @@
-.pointer {
+/*
+ * Requisition status tiles. Theme tokens only (themeMap.js), so light and dark
+ * both come for free - same tile language as the Released Versions KPI tiles.
+ * Status colour lives on the icon; the selected tile is marked in --primary.
+ */
+
+/* Two groups - "For your review" (2 tiles) and "Raised by you" (6) - side by
+   side on wide screens, stacked below that. The 2fr / 6fr split matches the
+   tile counts so the tiles come out (near enough) the same width; a rule
+   between the groups marks the split. */
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 1200px) {
+  .groups {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 6fr);
+    gap: 1.25rem;
+  }
+
+  .group + .group {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border-color);
+  }
+}
+
+.group {
+  min-width: 0;
+}
+
+.groupTitle {
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Fixed column counts, so tiles never leave an orphan stretched across a row.
+   Both groups use the same count below 1200px, so their tiles line up. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (min-width: 576px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .grid_review {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid_raised {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background-color: var(--card-bg);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
+  transition:
+    border-color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out,
+    transform 0.15s ease-in-out;
 }
 
-.card-body {
-  padding: 1rem !important;
+.tile:hover {
+  border-color: var(--primary);
+  box-shadow: var(--dropdown-shadow);
+  transform: translateY(-1px);
 }
 
-.pending, .approved, .rejected, .sentBack, .sendForApproval, .all, .drafted, .notified {
-  border-radius: 12px !important;
-  flex: 1;
-  flex-basis: 150px;
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile:hover {
+    transition: none;
+    transform: none;
+  }
 }
 
-.pending, .drafted {
-  border: 1px solid rgba(255, 255, 0, 0.5);
-  background-color: rgba(255, 255, 0, 0.1);
+.tile:focus-visible {
+  outline: 2px solid var(--focus-highlight) !important;
+  outline-offset: 2px;
 }
 
-.approved {
-  border: 1px solid rgba(0, 255, 0, 0.1);
-  background-color: rgba(0, 255, 10, 0.11);
+/* The applied filter. The 1px inset ring doubles the border without changing
+   the tile's size, so selecting one never nudges its neighbours. */
+.tileActive,
+.tileActive:hover {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+  background-color: var(--rgba-primary-1);
+  transform: none;
 }
 
-.sendForApproval, .notified {
-  border: 1px solid rgba(0, 255, 0, 0.1);
-  background-color: rgba(0, 255, 0, 0.08);
+/* Icon and count share one row (label underneath), which keeps the tiles short
+   and leaves the height to the table below. */
+.tileHead {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  width: 100%;
+  min-width: 0;
 }
 
-.rejected {
-  border: 1px solid rgba(255, 0, 0, 0.1);
-  background-color: rgba(255, 0, 0, 0.1);
+.icon {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.1rem;
 }
 
-.sentBack {
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  background-color: rgba(0, 0, 0, 0.05);
+/* Fixed amber, not a token: --tile-tint-orange stays pastel in BOTH modes, while
+   --warning-tint-text lightens in dark mode (it is meant for text on a dark
+   page) and all but vanished on the pastel circle. --tile-icon-orange is
+   ~1.5:1 there. #B45309 is 4.4:1 on #FFEDD5. */
+.icon_orange {
+  background-color: var(--tile-tint-orange);
+  color: #b45309;
 }
 
-.all {
-  background-color: #8BC6EC;
-  background-image: linear-gradient(135deg, #8BC6EC 0%, #9599E2 100%);
+.icon_blue {
+  background-color: var(--tile-tint-blue);
+  color: var(--tile-icon-blue);
+}
+
+.icon_purple {
+  background-color: var(--tile-tint-purple);
+  color: var(--tile-icon-purple);
+}
+
+.icon_green {
+  background-color: var(--tile-tint-green);
+  color: var(--tile-icon-green);
+}
+
+.icon_red {
+  background-color: var(--tile-tint-red);
+  color: var(--tile-icon-red);
+}
+
+.icon_neutral {
+  background-color: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}
+
+.icon_primary {
+  background-color: var(--rgba-primary-2);
+  color: var(--primary);
+}
+
+.check {
+  margin-left: auto;
+  color: var(--primary);
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.count {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.tileActive .label {
+  color: var(--text-main);
+  font-weight: 600;
 }

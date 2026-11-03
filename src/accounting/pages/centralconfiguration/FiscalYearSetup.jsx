@@ -1,27 +1,28 @@
+// --- third-party packages ---
 import React, { Fragment, useState } from 'react';
-
 import { BiSolidFoodMenu } from 'react-icons/bi';
 import { MdModeEditOutline } from 'react-icons/md';
 
-import { API } from '../../api/endpoints';
-import { CreateOrUpdateFiscal } from '../../components/centralconfiguration/fiscal/create-or-update-fiscal.component';
-import CommonCardHeader from '../../components/common/CommonCardHeader';
-import CommonTable from '../../components/common/CommonTable';
-import useGET from '../../hooks/use-get.hook';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import { CreateOrUpdateFiscal } from '@accounting/components/centralconfiguration/fiscal/create-or-update-fiscal.component';
+import RetainedList from '@accounting/components/centralconfiguration/fiscal/RetainedList';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+// import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { formatDateWithMonth } from '@accounting/utilities/acc_dateFormatter';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+import formatDate from '@accounting/utils/formatDate';
 
-import RetainedList from '../../components/centralconfiguration/fiscal/RetainedList';
-import CommonFilterFields from '../../components/common/CommonFilterFields';
-import CommonTooltip from '../../components/common/CommonTooltip';
-// import useDelete from '../../hooks/use-delete';
-import UnauthorizedError from '../../../common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '../../../constants/PermissionComponentCode';
-import useExcelDownload from '../../hooks/use-download-excel';
-import useAccessPermission from '../../hooks/useAccessPermission';
-import useIsSearching from '../../hooks/useIsSearching';
-import { BREADCRUMB_TEXT } from '../../utils/breadcrumbText';
-import formatDate from '../../utils/formatDate';
-import { formatDateWithMonth } from '../../utilities/acc_dateFormatter';
-import AccPageTitle from '../../components/common/AccPageTitle';
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 const { CONFIG_TITLE_TXT, FISCAL_TXT, FISCAL_LIST_TXT, FISCAL_CREATE_TXT } =
   BREADCRUMB_TEXT.config;
@@ -72,21 +73,13 @@ const FiscalYearSetup = () => {
       label: 'Status',
       className: 'w-20 text-center',
       key: 'isEffective',
-      render: (value) => {
-        if (value === false) {
-          return (
-            <CommonTooltip text="Inactive" placement="top">
-              ❌
-            </CommonTooltip>
-          );
-        } else {
-          return (
-            <CommonTooltip text="Active" placement="top">
-              ✔️
-            </CommonTooltip>
-          );
-        }
-      }
+      // Only an explicit `false` is Inactive, as before - a missing value reads Active.
+      render: (value) => (
+        <span
+          className={`odoo-badge ${value === false ? 'odoo-badge--muted' : 'odoo-badge--success'}`}>
+          {value === false ? 'Inactive' : 'Active'}
+        </span>
+      )
     }
   ];
 
@@ -165,14 +158,14 @@ const FiscalYearSetup = () => {
 
   const actionIcons = [
     {
-      icon: <MdModeEditOutline color="white" size={16} />, // Edit icon
+      icon: <MdModeEditOutline color="white" size={16} />,
       tooltip: 'Edit',
       handler: handleEdit,
       bgColor: 'btn-warning',
       componentCode: AccountingComponentCode.Update
     },
     {
-      icon: <BiSolidFoodMenu color="white" size={16} />, // Delete icon
+      icon: <BiSolidFoodMenu color="white" size={16} />,
       tooltip: 'List',
       handler: handleRetainedList,
       bgColor: 'btn-success',
@@ -290,10 +283,10 @@ const FiscalYearSetup = () => {
           </div>
         </div>
       </div>
+
       <RetainedList tableData={fiscalData} show={show} setShow={setShow} />
     </Fragment>
   );
 };
 
 export default FiscalYearSetup;
-

@@ -9,18 +9,17 @@ import {
 } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 
 // --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
+import useReturnToDashboard from '@requisition/hooks/useReturnToDashboard';
 import {
   isAdvanceRequisitionType,
   isPartnerRequisitionType
 } from '@requisition/utils/requisitionPartner';
-import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
 import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
 
 // --- other modules ---
@@ -147,12 +146,11 @@ export default function RequisitionCreateOrUpdate({
 
   const _deletedIds = deletedIds?.filter((id) => id !== '');
 
-  const navigate = useNavigate();
-
   const [isCreateLoading, setIsCreateLoading] = useState(false);
   const [isSendForApproval, setIsSendForApproval] = useState(false);
 
-  const gotoDashBoard = () => navigate(REQUISITION_DASHBOARD__ROUTE_PATH);
+  // Back to the dashboard list this was opened from (tile filter and page).
+  const gotoDashBoard = useReturnToDashboard();
 
   const _selectedNotifyList = notifyByList?.filter((user) => {
     // if (selectedNotifyList?.includes(user?.email)) {
