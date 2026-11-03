@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import React, { useMemo, useState } from 'react';
-import { Accordion, Spinner } from 'react-bootstrap';
+import { Accordion, Button, Spinner } from 'react-bootstrap';
 import {
   BsArrowLeft,
   BsBoxSeam,
@@ -11,6 +11,7 @@ import {
   BsCart3,
   BsCashCoin,
   BsClockHistory,
+  BsEye,
   BsFileEarmarkText,
   BsJournalText,
   BsLayers,
@@ -29,6 +30,7 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 import formatDate from '@accounting/utils/formatDate';
 
@@ -59,6 +61,60 @@ const PropRow = ({ label, value, isAmount = false }) => (
     </div>
   </div>
 );
+
+const CLAMP_LINES = 3;
+const CLAMP_MIN_LENGTH = 150;
+
+const LongTextValue = ({ text, title }) => {
+  const [showModal, setShowModal] = useState(false);
+  if (!hasValue(text)) return '-';
+  const isLong = String(text).length > CLAMP_MIN_LENGTH;
+  if (!isLong) return <div style={{ whiteSpace: 'pre-line' }}>{text}</div>;
+  return (
+    <div className="d-flex align-items-start gap-2">
+      <div
+        className="flex-grow-1"
+        style={{
+          minWidth: 0,
+          whiteSpace: 'pre-line',
+          display: '-webkit-box',
+          WebkitLineClamp: CLAMP_LINES,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden'
+        }}>
+        {text}
+      </div>
+      <Button
+        variant="primary"
+        size="sm"
+        className="flex-shrink-0"
+        title={`View ${title}`}
+        aria-label={`View full ${title}`}
+        onClick={() => setShowModal(true)}>
+        <BsEye size={14} />
+      </Button>
+      <CommonModal
+        show={showModal}
+        onClose={() => setShowModal(false)}
+        title={title}
+        size="lg"
+        showCloseButton
+        closeOnEscape>
+        <div
+          className="text-break pe-2"
+          style={{
+            whiteSpace: 'pre-line',
+            minHeight: '12rem',
+            maxHeight: '60vh',
+            overflowY: 'auto',
+            overflowX: 'hidden'
+          }}>
+          {text}
+        </div>
+      </CommonModal>
+    </div>
+  );
+};
 
 const HeaderMeta = ({ icon, label, value }) => (
   <div className="d-flex align-items-center gap-2">
@@ -282,8 +338,21 @@ const AssetRegistrationDetails = () => {
                     />
                     <PropRow label="Model" value={INFO.model} />
                     <PropRow label="Brand" value={INFO.brand} />
-                    <PropRow label="Specification" value={INFO.specification} />
-                    <PropRow label="Remarks" value={INFO.remarks} />
+                    <PropRow
+                      label="Specification"
+                      value={
+                        <LongTextValue
+                          text={INFO.specification}
+                          title="Specification"
+                        />
+                      }
+                    />
+                    <PropRow
+                      label="Remarks"
+                      value={
+                        <LongTextValue text={INFO.remarks} title="Remarks" />
+                      }
+                    />
                     <PropRow
                       label="Asset GL Name & Code"
                       value={INFO.glNameAndCode}
