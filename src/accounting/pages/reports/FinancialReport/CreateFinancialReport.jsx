@@ -63,6 +63,7 @@ const CreateFinancialReport = ({
 
       isIgnoreClosingYear: false,
       isIgnoreZero: true,
+      isWithUnposted: false,
       // Balance Sheet only: which of the two BS reports to run, and (details
       // only) the ViewType the month-wise endpoint expects.
       reportView: 'summary',
@@ -109,6 +110,7 @@ const CreateFinancialReport = ({
     setValueBS('reportView', 'summary');
     setValueBS('viewType', DEFAULT_VIEW_TYPE);
     setValueBS('isIgnoreClosingYear', false);
+    setValueBS('isWithUnposted', false);
     setValueBS(
       'currencyCode',
       isActiveBranchConsolidated
@@ -148,6 +150,7 @@ const CreateFinancialReport = ({
 
       isIgnoreClosingYear: false,
       isIgnoreZero: true,
+      isWithUnposted: false,
       reportType: 'IS',
       reportView: 'summary',
       viewType: DEFAULT_VIEW_TYPE,
@@ -211,6 +214,7 @@ const CreateFinancialReport = ({
 
     setValueIS('isIgnoreZero', true);
     setValueIS('isIgnoreClosingYear', false);
+    setValueIS('isWithUnposted', false);
 
     setValueIS('reportType', 'IS');
 
@@ -258,6 +262,8 @@ const CreateFinancialReport = ({
 
         isIgnoreClosingYear: data?.isIgnoreClosingYear,
         isIgnoreZero: data?.isIgnoreZero,
+        // Summary-only; omitted on the details report.
+        ...(!isDetails && { isWithUnposted: !!data?.isWithUnposted }),
 
         dimensionItem: Object.keys(dimensionData ?? {}).length
           ? JSON.stringify({ ...dimensionData })
@@ -286,6 +292,8 @@ const CreateFinancialReport = ({
         // have sent the untouched default. Omitted rather than sent as a
         // hardcoded false.
         isIgnoreZero: data?.isIgnoreZero,
+        // Summary-only; omitted on the details report.
+        ...(!isDetails && { isWithUnposted: !!data?.isWithUnposted }),
 
         // The Balance Sheet now has two reports; the preview picks its endpoint
         // from this. Summary keeps the existing shape exactly.
@@ -346,6 +354,9 @@ const CreateFinancialReport = ({
         setValueIS('isIgnoreZero', !!filtering?.isIgnoreZero, {
           shouldDirty: true
         });
+        setValueIS('isWithUnposted', !!filtering?.isWithUnposted, {
+          shouldDirty: true
+        });
 
         break;
       case 'BS':
@@ -355,6 +366,9 @@ const CreateFinancialReport = ({
         setValueBS('reportType', 'BS', { shouldDirty: true });
         setValueBS('isIgnoreClosingYear', false, { shouldDirty: true });
         setValueBS('isIgnoreZero', !!filtering?.isIgnoreZero, {
+          shouldDirty: true
+        });
+        setValueBS('isWithUnposted', !!filtering?.isWithUnposted, {
           shouldDirty: true
         });
         setValueBS('previousToDate', filtering?.previousToDate || '', {
@@ -423,6 +437,7 @@ const CreateFinancialReport = ({
                         if (field?.name === 'branchIds')
                           return isActiveBranchConsolidated;
                         if (field?.name === 'viewType') return isBSDetails;
+                        if (field?.summaryOnly) return !isBSDetails;
                         if (field?.name === 'previousToDate')
                           return !isBSDetails;
                         return true;
@@ -574,6 +589,7 @@ const CreateFinancialReport = ({
                             return isActiveBranchConsolidated;
                           // ViewType belongs to the details report only.
                           if (field?.name === 'viewType') return isISDetails;
+                          if (field?.summaryOnly) return !isISDetails;
                           return true;
                         })
                         ?.map((field, index) => (

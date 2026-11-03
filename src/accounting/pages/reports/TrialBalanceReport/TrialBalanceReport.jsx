@@ -93,6 +93,12 @@ const TrialBalanceReport = () => {
           name: 'isIgnoreClosingYear',
           text: 'Ignore Year Closing'
         },
+        {
+          type: 'checkbox',
+          name: 'isWithUnposted',
+          text: 'With Unposted Entries',
+          summaryOnly: true
+        },
 
         ...dimensionFields
       ]
