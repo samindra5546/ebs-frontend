@@ -15,6 +15,7 @@ import { API } from '@requisition/api/endpoints';
 import DashboardQuickInfo, {
   ALL_STATUS_KEY
 } from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
+import RequisitionStatusChip from '@requisition/components/requisition-dashboard/RequisitionStatusChip';
 import getDefinition from '@requisition/helpers/pdfDocumentDefinition';
 import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
@@ -622,21 +623,16 @@ function RequisitionDashboard() {
       label: 'Status',
       className: '',
       key: 'status',
-      render: (_, item) => {
-        return (
-          <div
-            className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1"
-            style={{
-              cursor: 'pointer'
-            }}
-            onClick={() => {
-              setApproversListModal(true);
-              setApprovers(item?.requisitionApproverRemarks);
-            }}>
-            {item?.statusName ?? 'N/A'}
-          </div>
-        );
-      }
+      // Coloured like the matching status tile.
+      render: (_, item) => (
+        <RequisitionStatusChip
+          statusName={item?.statusName}
+          onClick={() => {
+            setApproversListModal(true);
+            setApprovers(item?.requisitionApproverRemarks);
+          }}
+        />
+      )
     }
   ];
 
@@ -753,4 +749,3 @@ function RequisitionDashboard() {
 }
 
 export default RequisitionDashboard;
-

@@ -4,8 +4,41 @@
  * Status colour lives on the icon; the selected tile is marked in --primary.
  */
 
-/* Fixed column counts, so 8 tiles always break into even rows (8 / 4+4 / 2x4)
-   rather than leaving one orphan tile stretched across a row. */
+/* Two groups - "For your review" (2 tiles) and "Raised by you" (6) - side by
+   side on wide screens, stacked below that. The 2fr / 6fr split matches the
+   tile counts so the tiles come out (near enough) the same width; a rule
+   between the groups marks the split. */
+.groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+@media (min-width: 1200px) {
+  .groups {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 6fr);
+    gap: 1.25rem;
+  }
+
+  .group + .group {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--border-color);
+  }
+}
+
+.group {
+  min-width: 0;
+}
+
+.groupTitle {
+  margin: 0 0 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* Fixed column counts, so tiles never leave an orphan stretched across a row.
+   Both groups use the same count below 1200px, so their tiles line up. */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -14,13 +47,17 @@
 
 @media (min-width: 576px) {
   .grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1200px) {
-  .grid {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+  .grid_review {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid_raised {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 }
 
