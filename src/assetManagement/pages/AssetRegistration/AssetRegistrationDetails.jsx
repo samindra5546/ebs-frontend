@@ -68,7 +68,10 @@ const CLAMP_MIN_LENGTH = 150;
 const LongTextValue = ({ text, title }) => {
   const [showModal, setShowModal] = useState(false);
   if (!hasValue(text)) return '-';
-  const isLong = String(text).length > CLAMP_MIN_LENGTH;
+  const content = String(text);
+  const isLong =
+    content.length > CLAMP_MIN_LENGTH ||
+    content.split('\n').length > CLAMP_LINES;
   if (!isLong) return <div style={{ whiteSpace: 'pre-line' }}>{text}</div>;
   return (
     <div className="d-flex align-items-start gap-2">

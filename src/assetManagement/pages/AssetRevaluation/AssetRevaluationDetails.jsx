@@ -15,6 +15,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
 import useGET from '@assetManagement/hooks/use-get.hook';
+import { nameWithCode } from '@assetManagement/Utils/assetCommon';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
@@ -28,7 +29,6 @@ import {
 } from '@accounting/utilities/acc_dateFormatter';
 
 // --- local ---
-import { nameWithCode } from '../AssetDisposal/AssetDisposal.config';
 import { formatAmountOrDash, toAmountOrNull } from './AssetRevaluation.config';
 import getRevaluedUnitHeadings from './components/revaluedUnitHeadings';
 import useRevaluationEnumOptions from './useRevaluationEnumOptions';

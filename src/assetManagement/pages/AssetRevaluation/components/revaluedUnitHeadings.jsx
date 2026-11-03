@@ -37,7 +37,7 @@ const getRevaluedUnitHeadings = ({
   {
     label: 'Unit Code',
     key: 'unitCode',
-    render: (value, unit) => value || unit?.assetCode || '-'
+    render: (value) => value || '-'
   },
   {
     label: 'Asset',
