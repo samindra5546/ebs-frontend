@@ -44,7 +44,6 @@ const MaintenanceUnitLines = ({
   costsRequired = false,
   disabled = false,
   isLoading = false,
-  fallbackAssetName = '',
   error
 }) => {
   const { fields, append, insert, update, remove } = fieldArray;
@@ -144,7 +143,7 @@ const MaintenanceUnitLines = ({
 
   const renderUnitCells = (row, index) => (
     <>
-      <td>{row?.assetName || fallbackAssetName || '-'}</td>
+      <td>{row?.assetName || '-'}</td>
       <td>{row?.location || '-'}</td>
       <td>
         {row?.allocatedTo ? (

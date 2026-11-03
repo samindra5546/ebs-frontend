@@ -520,7 +520,6 @@ const AssetMaintenanceCreateOrModify = () => {
         costsRequired={needsVoucherPreview}
         disabled={!isUpdate && !hasAssetName}
         isLoading={unitLoading}
-        fallbackAssetName={isUpdate ? (savedInfo?.assetName ?? '') : ''}
         error={errors.units?.message ?? errors.units?.root?.message}
       />
     </StepSection>
