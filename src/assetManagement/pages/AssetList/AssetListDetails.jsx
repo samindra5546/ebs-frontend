@@ -34,9 +34,19 @@ import {
   sumField,
   toExcelDecoration
 } from './AssetList.config';
+import SpecificationCell from './components/SpecificationCell';
 import useAssetTreeDetails from './useAssetTreeDetails';
 
 const TOTAL_LABEL = 'Total';
+
+const columns = detailColumns.map((column) =>
+  column.id === 'specification'
+    ? {
+        ...column,
+        cell: ({ getValue }) => <SpecificationCell text={getValue()} />
+      }
+    : column
+);
 
 const AssetListDetails = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetList;
@@ -210,7 +220,7 @@ const AssetListDetails = () => {
 
     return (
       <DataTable
-        columns={detailColumns}
+        columns={columns}
         actionIcons={actionIcons}
         highlightValue={highlightUnitCode}
         highlightKey="unitCode"
