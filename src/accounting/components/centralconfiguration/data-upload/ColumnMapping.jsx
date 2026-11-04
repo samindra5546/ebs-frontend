@@ -303,7 +303,7 @@ export default function ColumnMapping({
             variant="success"
             disabled={isSaving || hasUnselectedRow}
             onClick={handleSave}>
-            {isSaving ? 'Saving...' : 'Save'}
+            {isSaving ? 'Saving...' : 'Save and Upload'}
           </Button>
         </div>
       </div>
