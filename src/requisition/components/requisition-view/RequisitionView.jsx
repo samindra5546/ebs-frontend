@@ -36,7 +36,9 @@ function RequisitionView({
   requisitionTypes,
   priorities,
   approvers,
-  notifyTo
+  notifyTo,
+  // Set when shown in RequisitionViewModal: puts a close X in the card header.
+  onClose
 }) {
   /**
    * Currency follows the ACTIVE BRANCH, not a hardcoded BDT / id 1 - same
@@ -91,6 +93,8 @@ function RequisitionView({
         disabledFilter={true}
         showCardBadge={Boolean(requisitionId)}
         badgeContent={requisitionData?.statusName ?? 'N/A'}
+        addbtn={Boolean(onClose)}
+        handleClose={onClose}
       />
 
       <div className="card-body">

@@ -15,7 +15,10 @@ import { postingKeyTypesMap } from '@accounting/utils/constants';
 import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
 
 // --- other modules ---
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import {
+  AccountingComponentCode,
+  RequisitionComponentCode
+} from '@/constants/PermissionComponentCode';
 import { REQUISITION_BASE_URL } from '@/constants/ServerEndpoints';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
@@ -26,6 +29,7 @@ import BankChequeSection from './components/BankChequeSection';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
+import RequisitionViewAction from './components/RequisitionViewAction';
 import TemplateSelect from './components/TemplateSelect';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 import { buildVoucherSections } from './config/voucherSections';
@@ -65,6 +69,12 @@ const Journals = ({
 
   const { hasPermission: hasSingleVoucherExcludePermission } =
     useAccessPermission(AccountingComponentCode.TaxPermission);
+
+  // Checked against THIS page's menu codes: the single voucher menu needs
+  // ViewRequisition (1200) assigned for the Requisition field's View button.
+  const { hasPermission: hasViewRequisitionPermission } = useAccessPermission(
+    RequisitionComponentCode.ViewRequisition
+  );
 
   useEffect(() => {
     const handleResize = () => {
@@ -315,7 +325,11 @@ const Journals = ({
     fetchAccountDetails
   });
 
-  const { requisitionOptions, requisitionAttachments } = useRequisitionLink({
+  const {
+    requisitionOptions,
+    selectedRequisitionId,
+    requisitionAttachments
+  } = useRequisitionLink({
     control,
     savedRequisitionNo: hasInvoiceId ? invoiceEditData?.requisitionNo : null,
     savedVoucherAttachments: hasInvoiceId
@@ -577,6 +591,17 @@ const Journals = ({
                     setRefOptions={setRefOptions}
                     setValue={setValue}
                     isEditMode={hasInvoiceId}
+                    fieldActions={
+                      hasViewRequisitionPermission
+                        ? {
+                            requisitionId: (
+                              <RequisitionViewAction
+                                requisitionId={selectedRequisitionId}
+                              />
+                            )
+                          }
+                        : undefined
+                    }
                   />
 
                   <CurrencyRateSection

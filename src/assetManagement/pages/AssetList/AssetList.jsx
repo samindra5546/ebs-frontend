@@ -28,6 +28,7 @@ import {
   enrichAssetTree,
   filterAssetTree,
   flattenAssetTree,
+  isViewableNode,
   NODE_LEVEL,
   toExcelDecoration,
   toPdfTable,
@@ -73,10 +74,12 @@ const AssetList = () => {
       state: {
         data: {
           assetTypeName: node?.assetTypeName,
-          assetGroupId: node?.assetGroupId,
-          assetGroupName: node?.assetGroupName,
-          assetGroupCode: node?.assetGroupCode,
-          assetName: node?.name,
+          assetGroupId: node?.assetGroupId ?? node?.id,
+          assetGroupName: node?.assetGroupName ?? node?.name,
+          assetGroupCode: node?.assetGroupCode ?? node?.code,
+          // Only an asset-name row carries a name; a group row has none.
+          assetName:
+            node?.nodeLevel === NODE_LEVEL.NAME ? node?.name : undefined,
           numberOfAssetUnits: node?.numberOfAssetUnits
         }
       }
@@ -91,7 +94,7 @@ const AssetList = () => {
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
       isShow: ({ original: node = {} }) =>
-        node?.nodeLevel === NODE_LEVEL.NAME && Boolean(node?.assetGroupId)
+        isViewableNode(node) && Boolean(node?.assetGroupId ?? node?.id)
     }
   ];
 
