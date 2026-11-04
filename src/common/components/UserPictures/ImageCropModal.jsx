@@ -344,7 +344,8 @@ const ImageCropModal = ({ request, onApply, onCancel }) => {
       title={shown ? `Crop ${shown.picture.label}` : ''}
       showCloseButton
       closeOnEscape
-      size={shown?.picture?.aspect > 1 ? 'lg' : 'md'}
+      // A wide banner needs the widest dialog, or its frame is a thin strip.
+      size={shown?.picture?.aspect > 1 ? 'xl' : 'md'}
       testId="image-crop-modal">
       {shown && (
         <CropEditor

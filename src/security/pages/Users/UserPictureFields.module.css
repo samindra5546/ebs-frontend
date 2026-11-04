@@ -1,10 +1,12 @@
-/* Users form: cover photo + profile picture editor. The cover is shown at its
-   exact 4:1 crop so the admin sees what every display will frame. The edit
-   buttons themselves are shared with /user-profile (UserPictures.module.css). */
+/* Users form: cover photo + profile picture editor, full form width like the
+   profile header it feeds. The cover is shown at the crop's exact aspect so
+   the admin sees what every display will frame (a phone trims its sides,
+   see --cover-min-height). The edit buttons themselves are shared with
+   /user-profile (UserPictures.module.css). */
 
 .editor {
   --avatar-size: 6.5rem;
-  max-width: 40rem;
+  --cover-min-height: calc(var(--avatar-size) * 0.9);
   margin-bottom: 1rem;
 }
 
@@ -72,7 +74,7 @@
   gap: 0.75rem;
 }
 
-/* A 4:1 band is short on a phone; keep the overlap under half of it. */
+/* A smaller picture on a phone, where the band is short. */
 @media (max-width: 575.98px) {
   .editor {
     --avatar-size: 5rem;
