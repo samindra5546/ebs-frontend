@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import React, { useCallback, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { BsEye, BsFiletypePdf } from 'react-icons/bs';
+import { MdPictureAsPdf, MdVisibility } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -88,7 +88,7 @@ const AssetList = () => {
 
   const actionIcons = [
     {
-      icon: <BsEye color="white" size={16} />,
+      icon: <MdVisibility color="white" size={18} />,
       handler: handleView,
       bgColor: 'btn-success',
       tooltip: 'View',
@@ -163,7 +163,7 @@ const AssetList = () => {
                 onClick={handlePdf}
                 className="btn btn-success shadow sharp me-1"
                 disabled={isLoading}>
-                <BsFiletypePdf className="fs-3" />
+                <MdPictureAsPdf className="fs-3" />
               </button>
             </CommonTooltip>
 

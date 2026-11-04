@@ -263,6 +263,7 @@ export const DETAIL_FIELDS = [
   { key: 'installationCost', label: 'Installation Cost', kind: 'amount' },
   { key: 'carryingCost', label: 'Carrying Cost', kind: 'amount' },
   { key: 'otherCost', label: 'Other Cost', kind: 'amount' },
+  { key: 'maintenanceCost', label: 'Maintenance Cost', kind: 'amount' },
   { key: 'revaluationAmount', label: 'Revaluation', kind: 'amount' },
   { key: 'totalCost', label: 'Total Cost', kind: 'amount' },
   {
