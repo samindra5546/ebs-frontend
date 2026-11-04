@@ -103,12 +103,27 @@ export default function DataUpload() {
     `${API.GetColumnHeader}?fileId=${selectedExcelTypeId}`,
     async (_message, data) => {
       if (data?.isMapped) {
+        // A file with more columns than the system uses still matches; the
+        // extras are ignored, so the question says so instead of a bare "all
+        // matched".
+        const extraColumnCount = Math.max(
+          (data?.uploadedHeaders?.length ?? 0) -
+            (data?.systemHeaders?.length ?? 0),
+          0
+        );
+        const question =
+          extraColumnCount > 0
+            ? `Your file has ${extraColumnCount} extra column${extraColumnCount > 1 ? 's' : ''} that the system does not use. The other columns are matched. Do you still want to upload?`
+            : 'All columns are matched. Do you want to upload?';
+
         const { isConfirmed } = await Swal.fire({
-          text: 'All columns are matched. Do you want to upload?',
+          text: question,
           icon: 'question',
           showCancelButton: true,
           confirmButtonText: 'Yes',
           cancelButtonText: 'No',
+          // No on the left, Yes on the right (SweetAlert puts confirm first).
+          reverseButtons: true,
           allowOutsideClick: false,
           allowEscapeKey: false
         });
