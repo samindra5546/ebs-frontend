@@ -31,6 +31,7 @@ export const API = {
   ASSET_OTHER_COST_SUBMIT: `${ApiPrefix}/AssetOtherCost/Submit`,
   ASSET_OTHER_COST_LIST: `${ApiPrefix}/AssetOtherCost/GetAll`,
   ASSET_OTHER_COST_GET: `${ApiPrefix}/AssetOtherCost/Get`,
+  ASSET_OTHER_COST_GET_BY_UNIT: `${ApiPrefix}/AssetOtherCost/GetByUnit`,
   ASSET_REGISTRATION_WIP_TO_ASSET: `${ApiPrefix}/AssetRegistration/WIPToAssetRegister`,
 
   //Asset Registration dropdown sources / cascades
@@ -67,6 +68,7 @@ export const API = {
   //Asset Revaluation
   ASSET_REVALUATION_LIST: `${ApiPrefix}/AssetRevaluation/GetAll`,
   ASSET_REVALUATION_GET: `${ApiPrefix}/AssetRevaluation/Get`,
+  ASSET_REVALUATION_GET_BY_UNIT: `${ApiPrefix}/AssetRevaluation/GetByUnit`,
   ASSET_REVALUATION_PREVIEW: `${ApiPrefix}/AssetRevaluation/Preview`,
   ASSET_REVALUATION_SUBMIT: `${ApiPrefix}/AssetRevaluation/Submit`,
   ASSET_REVALUATION_TYPE_DROPDOWN: `${ApiPrefix}/AssetRevaluation/RevaluationTypeDropdown`,
@@ -75,6 +77,7 @@ export const API = {
   //Asset Maintenance
   ASSET_MAINTENANCE_LIST: `${ApiPrefix}/AssetMaintenance/GetAll`,
   ASSET_MAINTENANCE_GET: `${ApiPrefix}/AssetMaintenance/Get`,
+  ASSET_MAINTENANCE_GET_BY_UNIT: `${ApiPrefix}/AssetMaintenance/GetByUnit`,
   ASSET_MAINTENANCE_ADD: `${ApiPrefix}/AssetMaintenance/Add`,
   ASSET_MAINTENANCE_UPDATE: `${ApiPrefix}/AssetMaintenance/Update`,
   ASSET_MAINTENANCE_PREVIEW_VOUCHER: `${ApiPrefix}/AssetMaintenance/PreviewVoucher`,
@@ -110,6 +113,7 @@ export const API = {
   // NOTE: best-guess endpoint names, backend contract not yet confirmed —
   // update these once the real paths/payload shapes are provided.
   // DEPRECIATION_SCHEDULER_SUMMARY: `${ApiPrefix}/DepreciationScheduler/Summary`,
+  DEPRECIATION_SCHEDULER_GET_BY_UNIT: `${ApiPrefix}/DepreciationScheduler/GetByUnit`,
   DEPRECIATION_SCHEDULER_RUN: `${ApiPrefix}/DepreciationScheduler/Run`,
   DEPRECIATION_SCHEDULER_SUBMIT: `${ApiPrefix}/DepreciationScheduler/Submit`,
   DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`,
