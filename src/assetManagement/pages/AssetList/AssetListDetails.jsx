@@ -1,11 +1,11 @@
 // --- third-party packages ---
 import React, { Fragment, useCallback, useMemo, useState } from 'react';
 import {
-  BsCashCoin,
-  BsGraphDownArrow,
-  BsGraphUpArrow,
-  BsTools
-} from 'react-icons/bs';
+  MdBuild,
+  MdPayments,
+  MdTrendingDown,
+  MdTrendingUp
+} from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -174,7 +174,7 @@ const AssetListDetails = () => {
   // Per-unit actions.
   const actionIcons = [
     {
-      icon: <BsGraphUpArrow color="white" size={16} />,
+      icon: <MdTrendingUp color="white" size={18} />,
       handler: (unit) => openUnitPage('revaluation', unit),
       bgColor: 'btn-primary',
       tooltip: 'Asset Revaluation',
@@ -182,7 +182,7 @@ const AssetListDetails = () => {
       isShow: () => true
     },
     {
-      icon: <BsTools color="white" size={16} />,
+      icon: <MdBuild color="white" size={18} />,
       handler: (unit) => openUnitPage('maintenance', unit),
       bgColor: 'btn-warning',
       tooltip: 'Asset Maintenance',
@@ -190,7 +190,7 @@ const AssetListDetails = () => {
       isShow: () => true
     },
     {
-      icon: <BsCashCoin color="white" size={16} />,
+      icon: <MdPayments color="white" size={18} />,
       handler: (unit) => openUnitPage('other-cost', unit),
       bgColor: 'btn-info',
       tooltip: 'Other Cost',
@@ -198,7 +198,7 @@ const AssetListDetails = () => {
       isShow: () => true
     },
     {
-      icon: <BsGraphDownArrow color="white" size={16} />,
+      icon: <MdTrendingDown color="white" size={18} />,
       handler: (unit) => openUnitPage('depreciation', unit),
       bgColor: 'btn-danger',
       tooltip: 'Asset Depreciation',
