@@ -321,7 +321,10 @@ function RevenueTransactionLog() {
         enableColumnFilter: false,
         // Disabled by the button itself while `errorFileS3Path` is null/empty.
         cell: ({ row }) => (
-          <MultiFileDownloadButton s3Path={row.original?.errorFileS3Path} />
+          <MultiFileDownloadButton
+            s3Path={row.original?.errorFileS3Path}
+            fileName={row.original?.errorFileName}
+          />
         )
       }
     ],
