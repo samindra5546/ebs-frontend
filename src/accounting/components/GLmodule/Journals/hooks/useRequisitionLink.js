@@ -59,5 +59,12 @@ export default function useRequisitionLink({
       ? (attachmentResponse?.data ?? [])
       : [];
 
-  return { requisitionOptions, requisitionAttachments, attachmentsLoading };
+  return {
+    requisitionOptions,
+    // GUID of the picked requisition (the field stores its code); null until
+    // one is picked or when it is not in the approved list.
+    selectedRequisitionId: selectedRequisitionId ?? null,
+    requisitionAttachments,
+    attachmentsLoading
+  };
 }

@@ -1,7 +1,10 @@
+// --- third-party packages ---
 import { Button } from 'react-bootstrap';
 import { BsBan, BsCheckAll } from 'react-icons/bs';
 import { MdDelete, MdLocalPostOffice } from 'react-icons/md';
-import { ActionTypeNames } from '../../utils/constants';
+
+// --- @accounting module ---
+import { ActionTypeNames } from '@accounting/utils/constants';
 
 const { Pending, Approved } = ActionTypeNames;
 
@@ -13,6 +16,7 @@ export default function BulkActionBar({
   isUserAllowedToDelete,
   hasBulkDeletePermission,
   hasBulkPostingPermission,
+  hasApproveRejectPermission,
   invoicePostLoading,
   onDelete,
   onPost,
@@ -24,6 +28,10 @@ export default function BulkActionBar({
   const noneSelected = !postData?.length;
 
   if (isChecker) {
+    // Checker Mode without approve/reject (another user's batch opened from
+    // the batch list) is view-only.
+    if (!hasApproveRejectPermission) return null;
+
     return (
       <>
         {status === Pending && (

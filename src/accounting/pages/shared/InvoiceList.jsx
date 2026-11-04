@@ -219,6 +219,7 @@ export default function InvoiceList() {
   const {
     TransactionsBulkDelete,
     TransactionsBulkPost,
+    ApproveRejectVoucher,
     ExportAllTransactions,
     ExportPostedTransactions,
     TaxPermission,
@@ -373,7 +374,12 @@ export default function InvoiceList() {
       ?.trim();
   };
 
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
 
   const { hasPermission: hasBulkDeletePermission } = useAccessPermission(
     TransactionsBulkDelete
@@ -381,6 +387,12 @@ export default function InvoiceList() {
 
   const { hasPermission: hasBulkPostingPermission } =
     useAccessPermission(TransactionsBulkPost);
+
+  // Not "may enter Checker Mode": opening someone else's batch puts the user
+  // in Checker Mode too (the only mode that lists another user's vouchers), so
+  // each approve / reject control checks this itself.
+  const { hasPermission: hasApproveRejectPermission } =
+    useAccessPermission(ApproveRejectVoucher);
 
   const { hasPermission: hasAllExportPermission } = useAccessPermission(
     ExportAllTransactions
@@ -967,7 +979,8 @@ export default function InvoiceList() {
         handler: (item) => handleRowApprove(item),
         bgColor: 'btn-warning',
         tooltip: 'Approve',
-        isShow: () => status === ActionTypeNames.Pending
+        isShow: () =>
+          hasApproveRejectPermission && status === ActionTypeNames.Pending
       };
       const rejectIcon = {
         icon: <BsBan color="white" size={16} />,
@@ -975,24 +988,37 @@ export default function InvoiceList() {
         bgColor: 'btn-danger',
         tooltip: 'Reject',
         isShow: () =>
-          status === ActionTypeNames.Pending ||
-          status === ActionTypeNames.Approved
+          hasApproveRejectPermission &&
+          (status === ActionTypeNames.Pending ||
+            status === ActionTypeNames.Approved)
       };
       return [viewIcon, rejectCommentIcon, approveIcon, rejectIcon];
     }
 
     // An already-reversed voucher is settled history - it can't be reversed a
     // second time, edited, or deleted. Only View stays available.
+    //
+    // DataTable does NOT hide an action by its componentCode (only CommonTable
+    // does); it uses it for the data-testid alone. So every permission is
+    // checked in isShow, and componentCode stays for the test ids.
     return [
       viewIcon,
       rejectCommentIcon,
       {
-        icon: <BsArrowCounterclockwise color="var(--btn-secondary-text)" size={16} />,
+        icon: (
+          <BsArrowCounterclockwise
+            color="var(--btn-secondary-text)"
+            size={16}
+          />
+        ),
         handler: (item) => handleReverseEntry(item),
         bgColor: 'btn-secondary',
         tooltip: 'Reverse Entry',
         isShow: ({ original: item }) =>
-          isPosted && !isChecker && !item?.isReversed
+          hasBulkPostingPermission &&
+          isPosted &&
+          !isChecker &&
+          !item?.isReversed
       },
       {
         icon: <MdModeEditOutline color="white" size={16} />,
@@ -1000,7 +1026,9 @@ export default function InvoiceList() {
         bgColor: 'btn-warning',
         tooltip: 'Edit',
         isShow: ({ original: item }) =>
-          userData?.id === item?.createdBy && !item?.isReversed,
+          hasUpdatePermission &&
+          userData?.id === item?.createdBy &&
+          !item?.isReversed,
         componentCode: Update
       },
       {
@@ -1009,6 +1037,7 @@ export default function InvoiceList() {
         bgColor: 'btn-danger',
         tooltip: 'Delete',
         isShow: ({ original: item }) =>
+          hasDeletePermission &&
           key === unPostedTab &&
           userData?.id === item?.createdBy &&
           !item?.isReversed,
@@ -1028,7 +1057,11 @@ export default function InvoiceList() {
     searchValues,
     page,
     size,
-    state
+    state,
+    hasApproveRejectPermission,
+    hasBulkPostingPermission,
+    hasUpdatePermission,
+    hasDeletePermission
   ]);
 
   const { mutate: invoicePostMutate, isLoading: invoicePostLoading } = usePost(
@@ -1194,13 +1227,21 @@ export default function InvoiceList() {
       const landOnPosted = !!preset?.isPosted;
       setKey(landOnPosted ? postedTab : unPostedTab);
       setIsPosted(landOnPosted);
-      setIsChecker(!!preset?.isChecker);
+      // The preset asks for Checker Mode to approve, so it is honoured only
+      // for a role that may.
+      setIsChecker(!!preset?.isChecker && hasApproveRejectPermission);
       if (preset?.status) setStatus(preset.status);
       return;
     }
 
     if (!key) setKey(unPostedTab);
-  }, [state?.batchFilters, state?.voucherListPreset, userData?.id, key]);
+  }, [
+    state?.batchFilters,
+    state?.voucherListPreset,
+    userData?.id,
+    key,
+    hasApproveRejectPermission
+  ]);
 
   const handleStatusChange = (newStatus) => {
     setStatus(newStatus);
@@ -1241,6 +1282,7 @@ export default function InvoiceList() {
               isUserAllowedToDelete={isUserAllowedToDelete()}
               hasBulkDeletePermission={hasBulkDeletePermission}
               hasBulkPostingPermission={hasBulkPostingPermission}
+              hasApproveRejectPermission={hasApproveRejectPermission}
               invoicePostLoading={invoicePostLoading}
               onDelete={handleBulkDeleteTransaction}
               onPost={handleBulkPosting}
@@ -1331,35 +1373,39 @@ export default function InvoiceList() {
             }>
             {hasViewPermission ? (
               <>
-                <div className="d-flex justify-content-center mt-3">
-                  <ButtonGroup>
-                    <Button
-                      variant={!isChecker ? 'primary' : 'outline-secondary'}
-                      onClick={() => {
-                        setIsChecker(false);
-                        setStatus(ActionTypeNames.Pending);
-                        uncheckCheckbox();
-                      }}>
-                      Maker Mode
-                    </Button>
-                    <Button
-                      variant={isChecker ? 'warning' : 'outline-secondary'}
-                      onClick={async () => {
-                        if (isChecker) return;
-                        const confirmed = await checkForConfirmation({
-                          title: 'Switch to Checker Mode?',
-                          msg: 'You are about to enter Checker Mode. In this mode you can approve or reject vouchers submitted by makers.',
-                          confirmButtonText: 'Yes, switch'
-                        });
-                        if (!confirmed) return;
-                        setIsChecker(true);
-                        setStatus(ActionTypeNames.Pending);
-                        uncheckCheckbox();
-                      }}>
-                      Checker Mode
-                    </Button>
-                  </ButtonGroup>
-                </div>
+                {/* Without approve/reject there is no mode to choose, so the
+                    switch is hidden rather than left half-usable. */}
+                {hasApproveRejectPermission && (
+                  <div className="d-flex justify-content-center mt-3">
+                    <ButtonGroup>
+                      <Button
+                        variant={!isChecker ? 'primary' : 'outline-secondary'}
+                        onClick={() => {
+                          setIsChecker(false);
+                          setStatus(ActionTypeNames.Pending);
+                          uncheckCheckbox();
+                        }}>
+                        Maker Mode
+                      </Button>
+                      <Button
+                        variant={isChecker ? 'warning' : 'outline-secondary'}
+                        onClick={async () => {
+                          if (isChecker) return;
+                          const confirmed = await checkForConfirmation({
+                            title: 'Switch to Checker Mode?',
+                            msg: 'You are about to enter Checker Mode. In this mode you can approve or reject vouchers submitted by makers.',
+                            confirmButtonText: 'Yes, switch'
+                          });
+                          if (!confirmed) return;
+                          setIsChecker(true);
+                          setStatus(ActionTypeNames.Pending);
+                          uncheckCheckbox();
+                        }}>
+                        Checker Mode
+                      </Button>
+                    </ButtonGroup>
+                  </div>
+                )}
 
                 <Tabs
                   // defaultActiveKey={key}
@@ -1421,11 +1467,15 @@ export default function InvoiceList() {
           userData={userData}
           attachmentFiles={attachmentFiles}
           showPostBtn={
+            hasBulkPostingPermission &&
             key === unPostedTab &&
             !isChecker &&
             voucherInfo?.status === ActionTypeNames.Approved
           }
-          isChecker={isChecker && key === unPostedTab}
+          // Only drives the popup's Approve / Reject buttons.
+          isChecker={
+            hasApproveRejectPermission && isChecker && key === unPostedTab
+          }
           onApprove={() => {
             handleClose();
             approveMutate({ transactionNos: [voucherInfo.documentNumber] });

@@ -1,13 +1,20 @@
 // --- third-party packages ---
 import React, { Fragment, useCallback, useMemo, useState } from 'react';
+import {
+  MdBuild,
+  MdPayments,
+  MdTrendingDown,
+  MdTrendingUp
+} from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
@@ -27,22 +34,42 @@ import {
   sumField,
   toExcelDecoration
 } from './AssetList.config';
+import SpecificationCell from './components/SpecificationCell';
 import useAssetTreeDetails from './useAssetTreeDetails';
 
 const TOTAL_LABEL = 'Total';
+
+const columns = detailColumns.map((column) =>
+  column.id === 'specification'
+    ? {
+        ...column,
+        cell: ({ getValue }) => <SpecificationCell text={getValue()} />
+      }
+    : column
+);
 
 const AssetListDetails = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetList;
 
   const location = useLocation();
+  const navigate = useNavigate();
   const selection = location.state?.data ?? {};
   const { assetTypeName, assetGroupName, assetGroupCode, assetName } =
     selection;
-  const hasSelection = Boolean(selection?.assetGroupId && assetName);
+  const hasSelection = Boolean(selection?.assetGroupId);
 
   const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
 
-  const { rows, isLoading } = useAssetTreeDetails(selection, hasViewPermission);
+  // Back from a unit page restores the page and the row to highlight.
+  const [highlightUnitCode] = useState(() => location.state?.highlightUnitCode);
+  const [page, setPage] = useState(() => location.state?.page ?? 1);
+  const [size, setSize] = useState(20);
+
+  const { rows, totalPages, totalRecords, isLoading } = useAssetTreeDetails(
+    selection,
+    { page, size },
+    hasViewPermission
+  );
 
   const [filteredRows, setFilteredRows] = useState(null);
   const [visibleColumnIds, setVisibleColumnIds] = useState(null);
@@ -59,13 +86,17 @@ const AssetListDetails = () => {
     [rows]
   );
 
-  const title = `${LIST} — ${assetName ?? ''}`;
-  const pathParts = [
-    assetTypeName,
-    nameWithCode(assetGroupName, assetGroupCode)
-  ].filter(Boolean);
+  // Opened from an asset group that has no asset names: the group is the
+  // last crumb instead of a name.
+  const groupLabel = nameWithCode(assetGroupName, assetGroupCode);
+  const heading = assetName ?? groupLabel;
+  const title = `${LIST} — ${heading ?? ''}`;
+  const pathParts = [assetTypeName, assetName ? groupLabel : null].filter(
+    Boolean
+  );
   const path = pathParts.join(' › ');
-  const unitCount = `${rows.length} ${rows.length === 1 ? 'asset' : 'assets'}`;
+  const assetTotal = totalRecords ?? rows.length;
+  const unitCount = `${assetTotal} ${assetTotal === 1 ? 'asset' : 'assets'}`;
 
   const footerRows = useMemo(
     () => [
@@ -132,6 +163,50 @@ const AssetListDetails = () => {
     });
   };
 
+  const openUnitPage = (type, unit) => {
+    navigate(location.pathname, {
+      replace: true,
+      state: { ...location.state, highlightUnitCode: unit?.unitCode, page }
+    });
+    navigate(`/asset-list/unit/${type}`, { state: { unit, selection } });
+  };
+
+  // Per-unit actions.
+  const actionIcons = [
+    {
+      icon: <MdTrendingUp color="white" size={18} />,
+      handler: (unit) => openUnitPage('revaluation', unit),
+      bgColor: 'btn-primary',
+      tooltip: 'Asset Revaluation',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
+      icon: <MdBuild color="white" size={18} />,
+      handler: (unit) => openUnitPage('maintenance', unit),
+      bgColor: 'btn-warning',
+      tooltip: 'Asset Maintenance',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
+      icon: <MdPayments color="white" size={18} />,
+      handler: (unit) => openUnitPage('other-cost', unit),
+      bgColor: 'btn-info',
+      tooltip: 'Other Cost',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
+      icon: <MdTrendingDown color="white" size={18} />,
+      handler: (unit) => openUnitPage('depreciation', unit),
+      bgColor: 'btn-danger',
+      tooltip: 'Asset Depreciation',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    }
+  ];
+
   const renderBody = () => {
     if (!hasViewPermission) return <UnauthorizedError />;
 
@@ -145,10 +220,18 @@ const AssetListDetails = () => {
 
     return (
       <DataTable
-        columns={detailColumns}
+        columns={columns}
+        actionIcons={actionIcons}
+        highlightValue={highlightUnitCode}
+        highlightKey="unitCode"
         data={rows}
         isLoading={isLoading}
-        canPaginate={false}
+        page={page}
+        setPage={setPage}
+        size={size}
+        setSize={setSize}
+        totalPages={totalPages}
+        totalRecords={totalRecords}
         showColFilter={false}
         isHeaderSticky
         footerRows={footerRows}
@@ -164,7 +247,7 @@ const AssetListDetails = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
-        subMenus={[assetName ?? BREADCRUMB_TEXT.assetList.VIEW]}
+        subMenus={[heading || BREADCRUMB_TEXT.assetList.VIEW]}
         isBack
       />
 
@@ -181,7 +264,7 @@ const AssetListDetails = () => {
                       <span className="text-muted mx-2">›</span>
                     </Fragment>
                   ))}
-                  <span className="fw-semibold">{assetName}</span>
+                  <span className="fw-semibold">{heading}</span>
                   <span className="text-muted ms-2">· {unitCount}</span>
                 </span>
               )}

@@ -177,6 +177,9 @@ export function buildVoucherSections({
           options: requisitionOptions,
           dataLabel: 'name',
           dataValue: 'id',
+          // "CODE (name)" labels run long; use the menu's full width instead
+          // of the controller's 200px truncation default.
+          optionMaxWidth: '100%',
           required: false,
           isClearable: true,
           floatingLabel: true

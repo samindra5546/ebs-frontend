@@ -15,6 +15,46 @@
   order: 1;
 }
 
+/* A field with a button beside its control (Requisition's View). The button
+   lines up with the control's bottom edge, below the label. */
+.header-field-with-action {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.375rem;
+}
+
+.header-field-with-action > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Plain <button>, not .btn: the vendored .btn forces height 2.5rem and
+   line-height 0 !important. 33px is the shell's $odoo-field-h, the height of
+   the select beside it. Focus ring comes from the global button:focus-visible. */
+.field-action-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 33px;
+  height: 33px;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: var(--odoo-radius, 4px);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.field-action-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.field-action-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .rate-modified-icon {
   position: absolute;
   top: 0;

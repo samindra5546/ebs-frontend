@@ -192,6 +192,7 @@ const CommonTable = ({
   setPage,
   children,
   isActionSticky = false,
+  actionHeading = 'Action',
   checkPermission = false,
   hasScrollAnimation = true,
   showTopRow = null,
@@ -357,7 +358,7 @@ const CommonTable = ({
                     width: `${actionIcons.length * 50}px`,
                     ...(isActionSticky ? { ...stickyCSS } : {})
                   }}>
-                  Action
+                  {actionHeading}
                 </th>
               )}
             </tr>
