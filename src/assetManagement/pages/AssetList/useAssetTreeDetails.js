@@ -10,16 +10,25 @@ import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 
 const NO_ROWS = [];
 
-const useAssetTreeDetails = ({ assetGroupId, assetName }, enabled = true) => {
+// The response is the usual paged envelope: `data` holds `{ totalRecords,
+// totalPages, ..., data: [rows] }`. Paging goes in the query string, the
+// group / name selection in the body.
+const useAssetTreeDetails = (
+  { assetGroupId, assetName },
+  { page = 1, size = 20 } = {},
+  enabled = true
+) => {
   const { data, isFetching, refetch } = useQuery({
-    queryKey: [API.ASSET_LIST_TREE_DETAILS, assetGroupId, assetName],
+    queryKey: [API.ASSET_LIST_TREE_DETAILS, assetGroupId, assetName, page, size],
+    keepPreviousData: true,
     queryFn: async () => {
       try {
         const response = await assetManagementAxiosInstance.post(
           API.ASSET_LIST_TREE_DETAILS,
-          { assetGroupId, assetName }
+          { assetGroupId, assetName },
+          { params: { PageNumber: page, PageSize: size } }
         );
-        return response?.data?.data ?? NO_ROWS;
+        return response?.data?.data ?? null;
       } catch (error) {
         errorMessageHandler(error);
         throw error;
@@ -30,7 +39,13 @@ const useAssetTreeDetails = ({ assetGroupId, assetName }, enabled = true) => {
     refetchOnWindowFocus: false
   });
 
-  return { rows: data ?? NO_ROWS, isLoading: isFetching, refetch };
+  return {
+    rows: data?.data ?? NO_ROWS,
+    totalPages: data?.totalPages,
+    totalRecords: data?.totalRecords,
+    isLoading: isFetching,
+    refetch
+  };
 };
 
 export default useAssetTreeDetails;

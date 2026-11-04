@@ -42,7 +42,14 @@ const AssetListDetails = () => {
 
   const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
 
-  const { rows, isLoading } = useAssetTreeDetails(selection, hasViewPermission);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  const { rows, totalPages, totalRecords, isLoading } = useAssetTreeDetails(
+    selection,
+    { page, size },
+    hasViewPermission
+  );
 
   const [filteredRows, setFilteredRows] = useState(null);
   const [visibleColumnIds, setVisibleColumnIds] = useState(null);
@@ -65,7 +72,8 @@ const AssetListDetails = () => {
     nameWithCode(assetGroupName, assetGroupCode)
   ].filter(Boolean);
   const path = pathParts.join(' › ');
-  const unitCount = `${rows.length} ${rows.length === 1 ? 'asset' : 'assets'}`;
+  const assetTotal = totalRecords ?? rows.length;
+  const unitCount = `${assetTotal} ${assetTotal === 1 ? 'asset' : 'assets'}`;
 
   const footerRows = useMemo(
     () => [
@@ -148,7 +156,12 @@ const AssetListDetails = () => {
         columns={detailColumns}
         data={rows}
         isLoading={isLoading}
-        canPaginate={false}
+        page={page}
+        setPage={setPage}
+        size={size}
+        setSize={setSize}
+        totalPages={totalPages}
+        totalRecords={totalRecords}
         showColFilter={false}
         isHeaderSticky
         footerRows={footerRows}
