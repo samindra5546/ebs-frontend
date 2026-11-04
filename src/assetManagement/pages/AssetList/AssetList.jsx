@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import React, { useCallback, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { BsEye, BsFiletypePdf } from 'react-icons/bs';
+// import { BsEye, BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation, useNavigate } from 'react-router-dom';
 
