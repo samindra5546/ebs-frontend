@@ -10,6 +10,7 @@ export const USER_PICTURE = {
   profile: {
     kind: 'profile',
     label: 'profile picture',
+    title: 'Profile picture',
     aspect: 1,
     round: true,
     outputWidth: 400,
@@ -19,12 +20,15 @@ export const USER_PICTURE = {
   cover: {
     kind: 'cover',
     label: 'cover photo',
-    // LinkedIn-style banner: wide enough that the profile header and the
-    // landing welcome stay short on a desktop screen.
-    aspect: 4,
+    title: 'Cover photo',
+    // A short banner (user, 2026-11-04: 4:1 shown in full was too tall for the
+    // screen). Every display frames to this exact aspect, so it is also what
+    // the profile header and landing welcome look like on a desktop.
+    aspect: 8,
     round: false,
-    outputWidth: 1600,
-    outputHeight: 400,
+    // Wide enough for a full-width band on a 1920px screen.
+    outputWidth: 2400,
+    outputHeight: 300,
     fileName: 'cover-picture.jpg'
   }
 };

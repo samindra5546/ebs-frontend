@@ -8,6 +8,9 @@ import UserAvatar from '@/common/components/UserPictures/UserAvatar';
 import UserCover from '@/common/components/UserPictures/UserCover';
 import useObjectUrl from '@/common/components/UserPictures/useObjectUrl';
 import usePicturePicker from '@/common/components/UserPictures/usePicturePicker';
+// 2026-11-04 (user decision): click-to-view is on /user-profile only - not
+// on this form. Uncomment the lines marked VIEW to restore it.
+// import usePictureViewer from '@/common/components/UserPictures/usePictureViewer'; // VIEW
 import useUserImageSrc from '@/common/components/UserPictures/useUserImageSrc';
 import {
   USER_PICTURE,
@@ -72,6 +75,9 @@ const UserPictureFields = ({ control, savedProfileImage, savedCoverImage }) => {
   });
   const slots = { profile, cover };
 
+  // VIEW (hidden 2026-11-04, see the import note):
+  // const { viewFor, viewer } = usePictureViewer();
+
   // The crop stays in the form until Submit / Update.
   const picker = usePicturePicker({
     testIdPrefix: 'user-form',
@@ -84,7 +90,9 @@ const UserPictureFields = ({ control, savedProfileImage, savedCoverImage }) => {
         src={cover.previewUrl}
         className={styles.cover}
         style={{ aspectRatio: USER_PICTURE.cover.aspect }}
-        testId="user-form-cover-preview">
+        testId="user-form-cover-preview"
+        // onView={viewFor('cover', 'Cover photo')} // VIEW
+      >
         <div className={pictureStyles.photoActions}>
           <button
             type="button"
@@ -125,6 +133,7 @@ const UserPictureFields = ({ control, savedProfileImage, savedCoverImage }) => {
             src={profile.previewUrl}
             className={styles.avatar}
             testId="user-form-profile-preview"
+            // onView={viewFor('profile', 'Profile picture')} // VIEW
           />
           <button
             type="button"
@@ -179,6 +188,7 @@ const UserPictureFields = ({ control, savedProfileImage, savedCoverImage }) => {
       </div>
 
       {picker.elements}
+      {/* {viewer} VIEW */}
     </div>
   );
 };

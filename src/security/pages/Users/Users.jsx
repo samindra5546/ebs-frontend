@@ -361,73 +361,67 @@ const Users = () => {
               <Loading />
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                {/* Full form width, like the profile header it feeds: an 8:1
+                    cover is too thin in a side column. */}
+                <UserPictureFields
+                  control={control}
+                  savedProfileImage={
+                    isUpdating ? singleUser?.profileImage : null
+                  }
+                  savedCoverImage={isUpdating ? singleUser?.coverImage : null}
+                />
                 <div className="row">
-                  <div className="col-12 col-xl-5">
-                    <UserPictureFields
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="email"
+                      label="Email"
+                      type="text"
+                      inputMode="email"
+                      placeholder="name@company.com"
+                      required
+                      floatingLabel
                       control={control}
-                      savedProfileImage={
-                        isUpdating ? singleUser?.profileImage : null
-                      }
-                      savedCoverImage={
-                        isUpdating ? singleUser?.coverImage : null
-                      }
+                      errors={errors}
                     />
                   </div>
-                  <div className="col-12 col-xl-7">
-                    <div className="row">
-                      <div className="col-12 col-md-6">
-                        <CommonInputFields
-                          name="email"
-                          label="Email"
-                          type="text"
-                          inputMode="email"
-                          placeholder="name@company.com"
-                          required
-                          floatingLabel
-                          control={control}
-                          errors={errors}
-                        />
-                      </div>
-                      <div className="col-12 col-md-6">
-                        <CommonInputFields
-                          name="userName"
-                          label="Name"
-                          type="text"
-                          placeholder="Enter full name"
-                          required
-                          floatingLabel
-                          control={control}
-                          errors={errors}
-                        />
-                      </div>
-                      <div className="col-12 col-md-6">
-                        <CommonInputFields
-                          name="roleId"
-                          label="Role"
-                          type="searchableDropdown"
-                          placeholder="Select role"
-                          required={!isMultiBranch}
-                          isClearable={isMultiBranch}
-                          readOnly={isMultiBranch && isUpdating}
-                          options={filteredRoles}
-                          isLoading={rolesLoading}
-                          optionMaxWidth="400px"
-                          floatingLabel
-                          control={control}
-                          errors={errors}
-                        />
-                      </div>
-                      <div className="col-12 col-md-6">
-                        <CommonInputFields
-                          name="isActive"
-                          label="Status"
-                          type="status"
-                          floatingLabel
-                          control={control}
-                          errors={errors}
-                        />
-                      </div>
-                    </div>
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="userName"
+                      label="Name"
+                      type="text"
+                      placeholder="Enter full name"
+                      required
+                      floatingLabel
+                      control={control}
+                      errors={errors}
+                    />
+                  </div>
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="roleId"
+                      label="Role"
+                      type="searchableDropdown"
+                      placeholder="Select role"
+                      required={!isMultiBranch}
+                      isClearable={isMultiBranch}
+                      readOnly={isMultiBranch && isUpdating}
+                      options={filteredRoles}
+                      isLoading={rolesLoading}
+                      optionMaxWidth="400px"
+                      floatingLabel
+                      control={control}
+                      errors={errors}
+                    />
+                  </div>
+                  <div className="col-12 col-md-6 col-xl-3">
+                    <CommonInputFields
+                      name="isActive"
+                      label="Status"
+                      type="status"
+                      floatingLabel
+                      control={control}
+                      errors={errors}
+                    />
                   </div>
                 </div>
                 <AdminFormActions

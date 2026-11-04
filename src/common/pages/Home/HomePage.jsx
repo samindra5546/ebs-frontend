@@ -5,8 +5,15 @@ import { Helmet } from 'react-helmet-async';
 // --- other modules ---
 import UserAvatar from '@/common/components/UserPictures/UserAvatar';
 import UserCover from '@/common/components/UserPictures/UserCover';
+// 2026-11-04 (user decision): click-to-view is on /user-profile only - a
+// clickable picture here confused users. Uncomment the lines marked VIEW to
+// restore it.
+// import usePictureViewer from '@/common/components/UserPictures/usePictureViewer'; // VIEW
 import useUserImageSrc from '@/common/components/UserPictures/useUserImageSrc';
-import { userImageKey } from '@/common/components/UserPictures/userPictureConfig';
+import {
+  USER_PICTURE,
+  userImageKey
+} from '@/common/components/UserPictures/userPictureConfig';
 import { useUserContext } from '@/context/UserProvider';
 
 // --- local ---
@@ -35,6 +42,9 @@ const HomePage = () => {
   // Laid out from whether a cover EXISTS, not whether it has downloaded, so
   // the welcome does not jump when the image arrives.
   const hasCover = Boolean(userImageKey(userData?.coverImage));
+  // VIEW (hidden 2026-11-04, see the import note):
+  // const { viewFor, viewer } = usePictureViewer();
+  // const ownerName = userData?.userName ?? 'you';
   const { pages, getPage, getPageByMenuId, isLoading } = usePageDirectory();
   const { pins, isSaving, addPin, removePin, reorderPins } = useQuickAccess();
   const [showPicker, setShowPicker] = useState(false);
@@ -111,10 +121,13 @@ const HomePage = () => {
           hasCover ? styles.welcomeWithCover : ''
         }`}>
         {hasCover && (
+          // Exactly the crop's aspect, so the band shows the whole photo the
+          // user positioned - not a trimmed strip of it.
           <UserCover
             src={coverImageSrc}
-            className={styles.welcomeCover}
+            style={{ aspectRatio: USER_PICTURE.cover.aspect }}
             testId="landing-cover"
+            // onView={viewFor('cover', `Cover photo of ${ownerName}`)} // VIEW
           />
         )}
         <div className={styles.welcomeBody}>
@@ -122,6 +135,7 @@ const HomePage = () => {
             src={profileImageSrc}
             className={styles.avatar}
             testId="landing-avatar"
+            // onView={viewFor('profile', `Profile picture of ${ownerName}`)} // VIEW
           />
           <h1 className={styles.welcomeTitle} data-testid="landing-welcome">
             {userData?.userName
@@ -152,6 +166,8 @@ const HomePage = () => {
         onPick={pinPage}
         onClose={() => setShowPicker(false)}
       />
+
+      {/* {viewer} VIEW */}
     </div>
   );
 };
