@@ -67,6 +67,7 @@ export const API = {
   //Asset Revaluation
   ASSET_REVALUATION_LIST: `${ApiPrefix}/AssetRevaluation/GetAll`,
   ASSET_REVALUATION_GET: `${ApiPrefix}/AssetRevaluation/Get`,
+  ASSET_REVALUATION_GET_BY_UNIT: `${ApiPrefix}/AssetRevaluation/GetByUnit`,
   ASSET_REVALUATION_PREVIEW: `${ApiPrefix}/AssetRevaluation/Preview`,
   ASSET_REVALUATION_SUBMIT: `${ApiPrefix}/AssetRevaluation/Submit`,
   ASSET_REVALUATION_TYPE_DROPDOWN: `${ApiPrefix}/AssetRevaluation/RevaluationTypeDropdown`,

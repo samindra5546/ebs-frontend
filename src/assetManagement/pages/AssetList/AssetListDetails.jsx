@@ -1,5 +1,6 @@
 // --- third-party packages ---
 import React, { Fragment, useCallback, useMemo, useState } from 'react';
+import { BsGraphUpArrow } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 
@@ -8,6 +9,7 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
@@ -27,6 +29,7 @@ import {
   sumField,
   toExcelDecoration
 } from './AssetList.config';
+import UnitRevaluationModal from './components/UnitRevaluationModal';
 import useAssetTreeDetails from './useAssetTreeDetails';
 
 const TOTAL_LABEL = 'Total';
@@ -54,6 +57,7 @@ const AssetListDetails = () => {
   const [filteredRows, setFilteredRows] = useState(null);
   const [visibleColumnIds, setVisibleColumnIds] = useState(null);
   const [excelLoading, setExcelLoading] = useState(false);
+  const [revaluationUnit, setRevaluationUnit] = useState(null);
 
   const handleFilteredDataChange = useCallback((data) => {
     setFilteredRows(data ?? []);
@@ -143,6 +147,19 @@ const AssetListDetails = () => {
     });
   };
 
+  // Per-unit actions. Asset Revaluation is the only one wired so far; Other
+  // Cost and Asset Maintenance follow.
+  const actionIcons = [
+    {
+      icon: <BsGraphUpArrow color="white" size={16} />,
+      handler: (unit) => setRevaluationUnit(unit),
+      bgColor: 'btn-primary',
+      tooltip: 'Asset Revaluation',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    }
+  ];
+
   const renderBody = () => {
     if (!hasViewPermission) return <UnauthorizedError />;
 
@@ -157,6 +174,7 @@ const AssetListDetails = () => {
     return (
       <DataTable
         columns={detailColumns}
+        actionIcons={actionIcons}
         data={rows}
         isLoading={isLoading}
         page={page}
@@ -182,6 +200,11 @@ const AssetListDetails = () => {
         activeMenu={ACTIVE_MENU}
         subMenus={[heading || BREADCRUMB_TEXT.assetList.VIEW]}
         isBack
+      />
+
+      <UnitRevaluationModal
+        unit={revaluationUnit}
+        onClose={() => setRevaluationUnit(null)}
       />
 
       <div className="card">
