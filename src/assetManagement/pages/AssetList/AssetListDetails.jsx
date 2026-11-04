@@ -38,7 +38,7 @@ const AssetListDetails = () => {
   const selection = location.state?.data ?? {};
   const { assetTypeName, assetGroupName, assetGroupCode, assetName } =
     selection;
-  const hasSelection = Boolean(selection?.assetGroupId && assetName);
+  const hasSelection = Boolean(selection?.assetGroupId);
 
   const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
 
@@ -66,11 +66,14 @@ const AssetListDetails = () => {
     [rows]
   );
 
-  const title = `${LIST} — ${assetName ?? ''}`;
-  const pathParts = [
-    assetTypeName,
-    nameWithCode(assetGroupName, assetGroupCode)
-  ].filter(Boolean);
+  // Opened from an asset group that has no asset names: the group is the
+  // last crumb instead of a name.
+  const groupLabel = nameWithCode(assetGroupName, assetGroupCode);
+  const heading = assetName ?? groupLabel;
+  const title = `${LIST} — ${heading ?? ''}`;
+  const pathParts = [assetTypeName, assetName ? groupLabel : null].filter(
+    Boolean
+  );
   const path = pathParts.join(' › ');
   const assetTotal = totalRecords ?? rows.length;
   const unitCount = `${assetTotal} ${assetTotal === 1 ? 'asset' : 'assets'}`;
@@ -177,7 +180,7 @@ const AssetListDetails = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
-        subMenus={[assetName ?? BREADCRUMB_TEXT.assetList.VIEW]}
+        subMenus={[heading || BREADCRUMB_TEXT.assetList.VIEW]}
         isBack
       />
 
@@ -194,7 +197,7 @@ const AssetListDetails = () => {
                       <span className="text-muted mx-2">›</span>
                     </Fragment>
                   ))}
-                  <span className="fw-semibold">{assetName}</span>
+                  <span className="fw-semibold">{heading}</span>
                   <span className="text-muted ms-2">· {unitCount}</span>
                 </span>
               )}

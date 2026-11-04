@@ -185,14 +185,19 @@ const nodeContext = (node, parentContext) => {
   return parentContext;
 };
 
+// A row opens the details page when it carries an asset group: group + name
+// for an asset-name row, the group alone for a group row.
+export const isViewableNode = (node) =>
+  node?.nodeLevel === NODE_LEVEL.NAME || node?.nodeLevel === NODE_LEVEL.GROUP;
+
 export const enrichAssetTree = (nodes = [], parentContext = {}) =>
   nodes.map((node) => {
     const context = nodeContext(node, parentContext);
     return {
       ...node,
       ...context,
-      ...(node?.nodeLevel === NODE_LEVEL.NAME && {
-        rowKey: `${context?.assetGroupId}:${node?.name}`
+      ...(isViewableNode(node) && {
+        rowKey: `${context?.assetGroupId}:${node?.nodeLevel === NODE_LEVEL.NAME ? node?.name : ''}`
       }),
       children: enrichAssetTree(node?.children ?? [], context)
     };

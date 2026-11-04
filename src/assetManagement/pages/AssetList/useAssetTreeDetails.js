@@ -19,13 +19,20 @@ const useAssetTreeDetails = (
   enabled = true
 ) => {
   const { data, isFetching, refetch } = useQuery({
-    queryKey: [API.ASSET_LIST_TREE_DETAILS, assetGroupId, assetName, page, size],
+    queryKey: [
+      API.ASSET_LIST_TREE_DETAILS,
+      assetGroupId,
+      assetName,
+      page,
+      size
+    ],
     keepPreviousData: true,
     queryFn: async () => {
       try {
         const response = await assetManagementAxiosInstance.post(
           API.ASSET_LIST_TREE_DETAILS,
-          { assetGroupId, assetName },
+          // A group with no asset names is looked up by group alone.
+          { assetGroupId, ...(assetName && { assetName }) },
           { params: { PageNumber: page, PageSize: size } }
         );
         return response?.data?.data ?? null;
@@ -34,7 +41,7 @@ const useAssetTreeDetails = (
         throw error;
       }
     },
-    enabled: enabled && Boolean(assetGroupId) && Boolean(assetName),
+    enabled: enabled && Boolean(assetGroupId),
     retry: false,
     refetchOnWindowFocus: false
   });
