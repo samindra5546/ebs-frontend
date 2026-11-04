@@ -1,4 +1,6 @@
-import React, { Fragment, useEffect, useMemo, useState } from 'react';
+// --- third-party packages ---
+import React, { Fragment, useEffect, useId, useMemo, useState } from 'react';
+import { Form } from 'react-bootstrap';
 import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
 
 /**
@@ -33,7 +35,18 @@ import { BsChevronRight, BsChevronDown } from 'react-icons/bs';
  *                             alignment defaults to 'right'; controls the label cell only
  * defaultAllExpanded bool     Start with all rows expanded (default: false)
  * emptyMessage      string    Shown when data is empty
+ * fillEmptyCells    bool      Repeat every ancestor's label (root columns and
+ *                             parent dimensions) on each descendant row, so no
+ *                             row has blank cells to its left. Display only -
+ *                             the data is not touched. Default false.
+ * onFillEmptyCellsChange fn   (checked) => void. When passed, a "Fill in empty
+ *                             cells" checkbox is shown beside Expand All. The
+ *                             caller owns the state so its export can follow it.
  */
+
+const INDENT_PER_LEVEL_PX = 16;
+const EXPANDER_SLOT_STYLE = { display: 'inline-block', width: '1.125rem' };
+const NO_LINEAGE = { root: null, dims: {} };
 
 const DimensionBreakdownTable = ({
   data = [],
@@ -47,9 +60,12 @@ const DimensionBreakdownTable = ({
   columns = [],
   footerRows = [],
   defaultAllExpanded = false,
-  emptyMessage = 'No data available'
+  emptyMessage = 'No data available',
+  fillEmptyCells = false,
+  onFillEmptyCellsChange
 }) => {
   const leadingColumns = includeRootInDimensions ? [] : rootLeadingColumns;
+  const fillCheckboxId = useId();
 
   // ── 1. Derive ordered dimension column names from the tree ────────────────
   const dimensionColumns = useMemo(() => {
@@ -106,7 +122,21 @@ const DimensionBreakdownTable = ({
   const collapseAll = () => setExpanded(new Set());
 
   // ── 4. Recursive row renderer ─────────────────────────────────────────────
-  const renderRows = (nodes, depth, idPrefix = '') => {
+  // An ancestor's label repeated by fillEmptyCells: same indent as on the
+  // ancestor's own row with the expander slot left empty, so it lines up in its
+  // column - but never bold, the row's own cell is what shows its level.
+  const renderInheritedLabel = (text, atDepth) => (
+    <span
+      className="d-flex align-items-center"
+      style={{ paddingLeft: `${atDepth * INDENT_PER_LEVEL_PX}px` }}>
+      <span className="flex-shrink-0" style={EXPANDER_SLOT_STYLE} />
+      <span style={{ color: 'var(--table-body-text)' }}>{text}</span>
+    </span>
+  );
+
+  // `lineage` is what this row's ancestors showed: the root node (for the
+  // leading and root columns) and, per dimension, the label + depth it had.
+  const renderRows = (nodes, depth, idPrefix = '', lineage = NO_LINEAGE) => {
     if (!Array.isArray(nodes)) return null;
 
     return nodes.map((node, idx) => {
@@ -129,13 +159,31 @@ const DimensionBreakdownTable = ({
           <ExpandIcon size={10} />
         </button>
       ) : (
-        <span
-          className="flex-shrink-0"
-          style={{ display: 'inline-block', width: '1.125rem' }}
-        />
+        <span className="flex-shrink-0" style={EXPANDER_SLOT_STYLE} />
       );
 
-      const indentPx = depth * 16;
+      const ownLabel = (
+        <span
+          className="d-flex align-items-center"
+          style={{ paddingLeft: `${depth * INDENT_PER_LEVEL_PX}px` }}>
+          {expander}
+          <span
+            style={{
+              fontWeight: hasChildren ? 600 : 400,
+              color: 'var(--table-body-text)'
+            }}>
+            {label}
+          </span>
+        </span>
+      );
+
+      // Leading columns belong to the root row; a filled descendant row
+      // repeats its root's values.
+      const leadingSource = isRoot
+        ? node
+        : fillEmptyCells
+          ? lineage.root
+          : null;
 
       return (
         <Fragment key={rowId}>
@@ -144,57 +192,42 @@ const DimensionBreakdownTable = ({
               <td
                 key={col.key}
                 style={{
-                  fontWeight: hasChildren ? 600 : 400,
+                  fontWeight: isRoot && hasChildren ? 600 : 400,
                   color: 'var(--table-body-text)',
                   whiteSpace: 'nowrap'
                 }}>
-                {isRoot &&
+                {leadingSource &&
                   (col.render
-                    ? col.render(node?.[col.key], node)
-                    : (node?.[col.key] ?? ''))}
+                    ? col.render(leadingSource?.[col.key], leadingSource)
+                    : (leadingSource?.[col.key] ?? ''))}
               </td>
             ))}
 
-            {/* Root column — only root-level rows fill this. Skipped
-                entirely when the roots are dimension rows themselves. */}
+            {/* Root column — only root-level rows fill this (and, with
+                fillEmptyCells, their descendants). Skipped entirely when the
+                roots are dimension rows themselves. */}
             {!includeRootInDimensions && (
               <td style={{ minWidth: '12rem' }}>
-                {isRoot && (
-                  <span
-                    className="d-flex align-items-center"
-                    style={{ paddingLeft: `${indentPx}px` }}>
-                    {expander}
-                    <span
-                      style={{
-                        fontWeight: hasChildren ? 600 : 400,
-                        color: 'var(--table-body-text)'
-                      }}>
-                      {label}
-                    </span>
-                  </span>
-                )}
+                {isRoot
+                  ? ownLabel
+                  : fillEmptyCells &&
+                    lineage.root &&
+                    renderInheritedLabel(getLabel(lineage.root), 0)}
               </td>
             )}
 
             {/* One column per discovered dimension */}
-            {dimensionColumns.map((dim) => (
-              <td key={dim} style={{ minWidth: '10rem' }}>
-                {dimName === dim && (
-                  <span
-                    className="d-flex align-items-center"
-                    style={{ paddingLeft: `${indentPx}px` }}>
-                    {expander}
-                    <span
-                      style={{
-                        fontWeight: hasChildren ? 600 : 400,
-                        color: 'var(--table-body-text)'
-                      }}>
-                      {label}
-                    </span>
-                  </span>
-                )}
-              </td>
-            ))}
+            {dimensionColumns.map((dim) => {
+              const inherited = fillEmptyCells ? lineage.dims[dim] : null;
+              return (
+                <td key={dim} style={{ minWidth: '10rem' }}>
+                  {dimName === dim
+                    ? ownLabel
+                    : inherited &&
+                      renderInheritedLabel(inherited.label, inherited.depth)}
+                </td>
+              );
+            })}
 
             {/* Fixed right columns (Dr, Cr, Balance, etc.) */}
             {columns.map((col) => (
@@ -211,7 +244,12 @@ const DimensionBreakdownTable = ({
 
           {hasChildren &&
             isOpen &&
-            renderRows(children, depth + 1, `${rowId}-`)}
+            renderRows(children, depth + 1, `${rowId}-`, {
+              root: isRoot ? node : lineage.root,
+              dims: dimName
+                ? { ...lineage.dims, [dimName]: { label, depth } }
+                : lineage.dims
+            })}
         </Fragment>
       );
     });
@@ -243,7 +281,19 @@ const DimensionBreakdownTable = ({
   return (
     <div>
       {/* Toolbar */}
-      <div className="d-flex justify-content-end gap-2 mb-2">
+      <div className="d-flex justify-content-end align-items-center gap-2 mb-2">
+        {onFillEmptyCellsChange && (
+          <Form.Check
+            type="checkbox"
+            id={fillCheckboxId}
+            label="Fill in empty cells"
+            title="Repeat the account and parent dimensions on every row"
+            checked={fillEmptyCells}
+            onChange={(event) => onFillEmptyCellsChange(event.target.checked)}
+            className="mb-0 me-2"
+            data-testid="breakdown-fill-empty-cells"
+          />
+        )}
         <button className="btn btn-sm btn-outline-primary" onClick={expandAll}>
           Expand All
         </button>
