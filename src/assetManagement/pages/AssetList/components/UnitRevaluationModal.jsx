@@ -111,6 +111,7 @@ const UnitRevaluationModal = ({ unit, onClose }) => {
       show={Boolean(unit)}
       onClose={onClose}
       size="xl"
+      dialogClassName="modal-widest"
       showCloseButton
       closeOnEscape
       title={`Asset Revaluation — ${

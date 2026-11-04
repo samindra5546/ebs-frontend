@@ -3,9 +3,8 @@ import React from 'react';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
-import StatusPill from '@assetManagement/components/StatusPill';
 import useGET from '@assetManagement/hooks/use-get.hook';
-import { nameWithCode, toneByName } from '@assetManagement/Utils/assetCommon';
+import { nameWithCode } from '@assetManagement/Utils/assetCommon';
 
 // --- other modules ---
 import CommonModal from '@accounting/components/common/CommonModal';
@@ -35,10 +34,6 @@ const UnitMaintenanceModal = ({ unit, onClose }) => {
     MAINTENANCE_DROPDOWN_TYPE.MAINTENANCE_TYPE,
     Boolean(unitId)
   );
-  const statusOptions = useMaintenanceEnumOptions(
-    MAINTENANCE_DROPDOWN_TYPE.WORK_ORDER_STATUS,
-    Boolean(unitId)
-  );
 
   const { data, isLoading } = useGET(
     `${API.ASSET_MAINTENANCE_GET_BY_UNIT}/${unitId}`,
@@ -65,19 +60,6 @@ const UnitMaintenanceModal = ({ unit, onClose }) => {
         row?.maintenanceTypeName || getEnumName(typeOptions, value) || '-'
     },
     {
-      label: 'Work Order Status',
-      key: 'workOrderStatus',
-      render: (value, row) => {
-        const name =
-          row?.workOrderStatusName || getEnumName(statusOptions, value);
-        return name ? (
-          <StatusPill tone={toneByName(name)}>{name}</StatusPill>
-        ) : (
-          '-'
-        );
-      }
-    },
-    {
       label: 'Supplier',
       key: 'supplierName',
       render: (value, row) => nameWithCode(value, row?.supplierCode) || '-'
@@ -86,12 +68,6 @@ const UnitMaintenanceModal = ({ unit, onClose }) => {
       label: 'Technician',
       key: 'technicianName',
       render: textOrDash
-    },
-    {
-      label: 'Estimated Cost',
-      key: 'estimatedCost',
-      className: 'text-end',
-      render: (value) => formatAmountOrDash(value)
     },
     {
       label: 'Actual Cost',
@@ -117,6 +93,12 @@ const UnitMaintenanceModal = ({ unit, onClose }) => {
       render: (value) => dateFormatter(value) || '-'
     },
     {
+      label: 'Maintenance Reason',
+      key: 'maintenanceReason',
+      style: { whiteSpace: 'normal', minWidth: '10rem' },
+      render: textOrDash
+    },
+    {
       label: 'Issue Reported',
       key: 'issueReported',
       style: { whiteSpace: 'normal', minWidth: '10rem' },
@@ -129,6 +111,7 @@ const UnitMaintenanceModal = ({ unit, onClose }) => {
       show={Boolean(unit)}
       onClose={onClose}
       size="xl"
+      dialogClassName="modal-widest"
       showCloseButton
       closeOnEscape
       title={`Asset Maintenance — ${

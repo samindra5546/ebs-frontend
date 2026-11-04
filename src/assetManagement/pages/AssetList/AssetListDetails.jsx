@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import React, { Fragment, useCallback, useMemo, useState } from 'react';
-import { BsGraphUpArrow, BsTools } from 'react-icons/bs';
+import { BsCashCoin, BsGraphUpArrow, BsTools } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 
@@ -30,6 +30,7 @@ import {
   toExcelDecoration
 } from './AssetList.config';
 import UnitMaintenanceModal from './components/UnitMaintenanceModal';
+import UnitOtherCostModal from './components/UnitOtherCostModal';
 import UnitRevaluationModal from './components/UnitRevaluationModal';
 import useAssetTreeDetails from './useAssetTreeDetails';
 
@@ -60,6 +61,7 @@ const AssetListDetails = () => {
   const [excelLoading, setExcelLoading] = useState(false);
   const [revaluationUnit, setRevaluationUnit] = useState(null);
   const [maintenanceUnit, setMaintenanceUnit] = useState(null);
+  const [otherCostUnit, setOtherCostUnit] = useState(null);
 
   const handleFilteredDataChange = useCallback((data) => {
     setFilteredRows(data ?? []);
@@ -149,7 +151,7 @@ const AssetListDetails = () => {
     });
   };
 
-  // Per-unit actions. Other Cost follows.
+  // Per-unit actions.
   const actionIcons = [
     {
       icon: <BsGraphUpArrow color="white" size={16} />,
@@ -164,6 +166,14 @@ const AssetListDetails = () => {
       handler: (unit) => setMaintenanceUnit(unit),
       bgColor: 'btn-warning',
       tooltip: 'Asset Maintenance',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
+      icon: <BsCashCoin color="white" size={16} />,
+      handler: (unit) => setOtherCostUnit(unit),
+      bgColor: 'btn-info',
+      tooltip: 'Other Cost',
       componentCode: AccountingComponentCode.View,
       isShow: () => true
     }
@@ -219,6 +229,11 @@ const AssetListDetails = () => {
       <UnitMaintenanceModal
         unit={maintenanceUnit}
         onClose={() => setMaintenanceUnit(null)}
+      />
+
+      <UnitOtherCostModal
+        unit={otherCostUnit}
+        onClose={() => setOtherCostUnit(null)}
       />
 
       <div className="card">
