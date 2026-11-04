@@ -186,7 +186,10 @@ export class AccountingComponentCode extends CommonComponentCode {
 
   //GL Module -> journal invoice list
   static TransactionsBulkDelete = '4100';
+  // Posting, single (details popup) and bulk, and Reverse Entry.
   static TransactionsBulkPost = '2200';
+  // Checker Mode: approve / reject, row, bulk and details popup.
+  static ApproveRejectVoucher = '2300';
 
   static ExportAllTransactions = '5100';
   static ExportPostedTransactions = '5200';

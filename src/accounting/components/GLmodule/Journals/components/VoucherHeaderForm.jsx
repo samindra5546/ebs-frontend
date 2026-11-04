@@ -27,7 +27,9 @@ export default function VoucherHeaderForm({
   refOptions,
   setRefOptions,
   setValue,
-  isEditMode = false
+  isEditMode = false,
+  // { [fieldName]: node } - a button rendered beside that field's control.
+  fieldActions = {}
 }) {
   const transDate = useWatch({ control, name: 'transDate' });
 
@@ -79,13 +81,14 @@ export default function VoucherHeaderForm({
         // })
         ?.map((field) => {
           const isParticular = field?.name === 'genParticular';
+          const action = fieldActions?.[field?.name];
 
           return (
             <div
               key={field?.name}
               className={`${styles['header-field']} ${
                 isParticular ? styles['header-field-full'] : ''
-              }`}>
+              } ${action ? styles['header-field-with-action'] : ''}`}>
               <CommonInputFields
                 errors={errors}
                 control={control}
@@ -125,6 +128,7 @@ export default function VoucherHeaderForm({
                   valueKey: field?.dataValue,
                   options: field?.options,
                   isClearable: field.isClearable,
+                  optionMaxWidth: field?.optionMaxWidth,
                   readOnly: field?.disabled,
                   onChangeHandler: (data) =>
                     handleVoucherCategoryChange(data, field)
@@ -141,6 +145,7 @@ export default function VoucherHeaderForm({
                   }
                 })}
               />
+              {action}
             </div>
           );
         })}
