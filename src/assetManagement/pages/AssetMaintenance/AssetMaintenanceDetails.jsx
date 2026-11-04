@@ -449,6 +449,7 @@ const AssetMaintenanceDetails = () => {
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
         subMenus={[VIEW]}
+        isBack
       />
 
       <div className="row">

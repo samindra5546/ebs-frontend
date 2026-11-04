@@ -174,6 +174,7 @@ const UnitRevaluationTable = ({ unit }) => {
       <CommonTable
         headings={headings}
         actionIcons={actionIcons}
+        actionHeading="Operation Details"
         data={{ data: rows }}
         isLoading={isLoading}
         page={0}
