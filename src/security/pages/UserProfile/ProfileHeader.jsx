@@ -7,6 +7,7 @@ import UserAvatar from '@/common/components/UserPictures/UserAvatar';
 import UserCover from '@/common/components/UserPictures/UserCover';
 import useObjectUrl from '@/common/components/UserPictures/useObjectUrl';
 import usePicturePicker from '@/common/components/UserPictures/usePicturePicker';
+import usePictureViewer from '@/common/components/UserPictures/usePictureViewer';
 import useUserImageSrc from '@/common/components/UserPictures/useUserImageSrc';
 import {
   USER_PICTURE,
@@ -34,6 +35,9 @@ const REMOVE_FIELD = {
 const ProfileHeader = () => {
   const { userData } = useUserContext() ?? {};
   const { savePictures, isSaving } = useOwnPicturesUpdate();
+  // Click either picture to see the saved image whole.
+  const { viewFor, viewer } = usePictureViewer();
+  const ownerName = userData?.userName ?? 'you';
   // The change being saved, shown at once and dropped if the save fails.
   const [pending, setPending] = useState(null);
   const pendingUrl = useObjectUrl(pending?.file ?? null);
@@ -83,9 +87,9 @@ const ProfileHeader = () => {
       data-testid="profile-header">
       <UserCover
         src={shownUrl('cover', savedCoverSrc)}
-        className={styles.cover}
         style={{ aspectRatio: USER_PICTURE.cover.aspect }}
-        testId="profile-cover">
+        testId="profile-cover"
+        onView={viewFor('cover', `Cover photo of ${ownerName}`)}>
         <div className={pictureStyles.photoActions}>
           <button
             type="button"
@@ -119,6 +123,7 @@ const ProfileHeader = () => {
             src={shownUrl('profile', savedProfileSrc)}
             className={styles.avatar}
             testId="profile-avatar"
+            onView={viewFor('profile', `Profile picture of ${ownerName}`)}
           />
           <button
             type="button"
@@ -167,6 +172,7 @@ const ProfileHeader = () => {
       </div>
 
       {picker.elements}
+      {viewer}
     </section>
   );
 };

@@ -2,15 +2,14 @@
    half its size, and the name starts just below that edge so a wrapped name
    grows downward instead of over the photo. */
 
+/* The cover's height comes from the crop's exact aspect, set inline by
+   ProfileHeader, so the whole photo the user positioned shows. Only where
+   that would leave a strip thinner than the avatar (a phone) does
+   --cover-min-height win and trim the photo's sides. */
 .header {
   --avatar-size: 11rem;
+  --cover-min-height: calc(var(--avatar-size) * 0.9);
   overflow: hidden;
-}
-
-/* The full 4:1 crop up to laptop widths; past that the band stops growing
-   and the photo is trimmed evenly top and bottom. */
-.cover {
-  max-height: 20rem;
 }
 
 /* Full width and pulled up over the cover: clicks pass through its empty part
