@@ -22,7 +22,7 @@ const DepreciationRuleDetails = lazy(
 const AssetRegistration = lazy(
   () => import('./pages/AssetRegistration/AssetRegistration')
 );
- const AssetRegistrationCreate = lazy(
+const AssetRegistrationCreate = lazy(
   () => import('./pages/AssetRegistration/AssetRegistrationCreate')
 );
 const AssetRegistrationDetails = lazy(
@@ -39,9 +39,7 @@ const AssetOtherCostHistory = lazy(
 );
 const DepreciationAmortizationScheduler = lazy(
   () =>
-    import(
-      './pages/DepreciationAmortization/DepreciationAmortizationScheduler'
-    )
+    import('./pages/DepreciationAmortization/DepreciationAmortizationScheduler')
 );
 const AssetDetailsReport = lazy(
   () => import('./pages/AssetDetailsReport/AssetDetailsReport')
@@ -64,9 +62,7 @@ const AssetAllocation = lazy(
 const AssetAllocationCreateOrModify = lazy(
   () => import('./pages/AssetAllocation/AssetAllocationCreateOrModify')
 );
-const AssetDisposal = lazy(
-  () => import('./pages/AssetDisposal/AssetDisposal')
-);
+const AssetDisposal = lazy(() => import('./pages/AssetDisposal/AssetDisposal'));
 const AssetDisposalCreate = lazy(
   () => import('./pages/AssetDisposal/AssetDisposalCreate')
 );
@@ -106,6 +102,9 @@ const WIPRegistrationDetails = lazy(
 const AssetList = lazy(() => import('./pages/AssetList/AssetList'));
 const AssetListDetails = lazy(
   () => import('./pages/AssetList/AssetListDetails')
+);
+const AssetUnitRecords = lazy(
+  () => import('./pages/AssetList/AssetUnitRecords')
 );
 const AssetManagementRoutes = [
   {
@@ -237,6 +236,10 @@ const AssetManagementRoutes = [
     element: <AssetListDetails />
   },
   {
+    path: 'asset-list/unit/:type',
+    element: <AssetUnitRecords />
+  },
+  {
     path: 'asset-details-report',
     element: <AssetDetailsReport />
   },
@@ -259,4 +262,3 @@ const AssetManagementRoutes = [
 ];
 
 export default AssetManagementRoutes;
-
