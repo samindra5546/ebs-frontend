@@ -201,6 +201,22 @@ export const API = {
   GetPrePostingTransactionById: `${ApiPrefix}/Transaction/GetPrePostingTransaction`, //update
   AddAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Add`,
   UpdateAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Update`,
+  GetAllAccountingTemplate: `${ApiPrefix}/AccountingTemplate/GetAll`,
+  GetAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Get`,
+  DeleteAccountingTemplate: `${ApiPrefix}/AccountingTemplate/Delete`,
+  GetTemplateNotification: `${ApiPrefix}/AccountingTemplate/GetNotification`,
+  SaveTemplateNotification: `${ApiPrefix}/AccountingTemplate/SaveNotification`,
+  ToggleTemplateNotification: `${ApiPrefix}/AccountingTemplate/ToggleNotification`,
+  SendTemplateNotificationNow: `${ApiPrefix}/AccountingTemplate/SendNotificationNow`,
+
+  //notification group
+  NotificationGroupGetAll: `${ApiPrefix}/NotificationGroup/GetAll`,
+  NotificationGroupGet: `${ApiPrefix}/NotificationGroup/Get`,
+  NotificationGroupAdd: `${ApiPrefix}/NotificationGroup/Add`,
+  NotificationGroupUpdate: `${ApiPrefix}/NotificationGroup/Update`,
+  NotificationGroupDelete: `${ApiPrefix}/NotificationGroup/Delete`,
+  NotificationGroupDropdown: `${ApiPrefix}/NotificationGroup/Dropdown`,
+  NotificationGroupRoleDropdown: `${ApiPrefix}/NotificationGroup/RoleDropdown`,
   AddVoucherReview: `${ApiPrefix}/Transaction/ReviewVoucher`,
   GetPostedTransactionById: `${ApiPrefix}/Transaction/GetPostedTransaction`,
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
