@@ -76,6 +76,7 @@ export const API = {
   //Asset Maintenance
   ASSET_MAINTENANCE_LIST: `${ApiPrefix}/AssetMaintenance/GetAll`,
   ASSET_MAINTENANCE_GET: `${ApiPrefix}/AssetMaintenance/Get`,
+  ASSET_MAINTENANCE_GET_BY_UNIT: `${ApiPrefix}/AssetMaintenance/GetByUnit`,
   ASSET_MAINTENANCE_ADD: `${ApiPrefix}/AssetMaintenance/Add`,
   ASSET_MAINTENANCE_UPDATE: `${ApiPrefix}/AssetMaintenance/Update`,
   ASSET_MAINTENANCE_PREVIEW_VOUCHER: `${ApiPrefix}/AssetMaintenance/PreviewVoucher`,

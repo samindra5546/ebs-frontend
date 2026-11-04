@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import React, { Fragment, useCallback, useMemo, useState } from 'react';
-import { BsGraphUpArrow } from 'react-icons/bs';
+import { BsGraphUpArrow, BsTools } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 
@@ -29,6 +29,7 @@ import {
   sumField,
   toExcelDecoration
 } from './AssetList.config';
+import UnitMaintenanceModal from './components/UnitMaintenanceModal';
 import UnitRevaluationModal from './components/UnitRevaluationModal';
 import useAssetTreeDetails from './useAssetTreeDetails';
 
@@ -58,6 +59,7 @@ const AssetListDetails = () => {
   const [visibleColumnIds, setVisibleColumnIds] = useState(null);
   const [excelLoading, setExcelLoading] = useState(false);
   const [revaluationUnit, setRevaluationUnit] = useState(null);
+  const [maintenanceUnit, setMaintenanceUnit] = useState(null);
 
   const handleFilteredDataChange = useCallback((data) => {
     setFilteredRows(data ?? []);
@@ -147,14 +149,21 @@ const AssetListDetails = () => {
     });
   };
 
-  // Per-unit actions. Asset Revaluation is the only one wired so far; Other
-  // Cost and Asset Maintenance follow.
+  // Per-unit actions. Other Cost follows.
   const actionIcons = [
     {
       icon: <BsGraphUpArrow color="white" size={16} />,
       handler: (unit) => setRevaluationUnit(unit),
       bgColor: 'btn-primary',
       tooltip: 'Asset Revaluation',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => true
+    },
+    {
+      icon: <BsTools color="white" size={16} />,
+      handler: (unit) => setMaintenanceUnit(unit),
+      bgColor: 'btn-warning',
+      tooltip: 'Asset Maintenance',
       componentCode: AccountingComponentCode.View,
       isShow: () => true
     }
@@ -205,6 +214,11 @@ const AssetListDetails = () => {
       <UnitRevaluationModal
         unit={revaluationUnit}
         onClose={() => setRevaluationUnit(null)}
+      />
+
+      <UnitMaintenanceModal
+        unit={maintenanceUnit}
+        onClose={() => setMaintenanceUnit(null)}
       />
 
       <div className="card">
