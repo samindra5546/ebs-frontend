@@ -77,20 +77,16 @@ export default function ColumnMapping({
   const isMapped = !!columnHeaderData?.isMapped;
 
   // The file columns offered in every dropdown, keyed by letter ("A", "B", ...).
-  // Already saved: the saved mapping is the whole source of truth, so
-  // `uploadedHeaders` is not consulted (and only mapped columns are listed).
-  const uploadedOptions = useMemo(() => {
-    if (isMapped) {
-      return (columnHeaderData?.columnMappings ?? []).map((m) => ({
-        header: m.userUploadColumnHeader,
-        name: m.userUploadColumnName
-      }));
-    }
-    return (columnHeaderData?.uploadedHeaders ?? []).map((h) => ({
-      header: h.header,
-      name: h.name
-    }));
-  }, [columnHeaderData, isMapped]);
+  // Always every column of the uploaded file, saved mapping or not; a saved
+  // mapping only decides which of them start selected (see `selected`).
+  const uploadedOptions = useMemo(
+    () =>
+      (columnHeaderData?.uploadedHeaders ?? []).map((h) => ({
+        header: h.header,
+        name: h.name
+      })),
+    [columnHeaderData]
+  );
 
   const matchBySystemOrder = useMemo(
     () =>
@@ -133,25 +129,21 @@ export default function ColumnMapping({
   const hasUnselectedRow =
     !isMapped && rows.some((row) => selected[row.order] == null);
 
-  // More file columns than the system uses (a saved mapping lists only what was
-  // mapped, so it is exempt). The extras are simply left unselected.
-  const extraColumnCount = isMapped
-    ? 0
-    : Math.max(
-        (columnHeaderData?.uploadedHeaders?.length ?? 0) - systemHeaders.length,
-        0
-      );
+  // Column count mismatches are reported whether or not a mapping is already
+  // saved: the dropdowns list every file column either way.
+  // More file columns than the system uses: the extras are simply left unselected.
+  const uploadedCount = columnHeaderData?.uploadedHeaders?.length ?? 0;
+  const extraColumnCount = Math.max(uploadedCount - systemHeaders.length, 0);
 
   // Fewer file columns than the system expects: some system columns have
-  // nothing to map to, so the file has to change and Save stays disabled.
-  // Only read by the commented-out warning alert below; kept so it can return.
-  // eslint-disable-next-line no-unused-vars
-  const missingColumnCount = isMapped
-    ? 0
-    : Math.max(
-        systemHeaders.length - (columnHeaderData?.uploadedHeaders?.length ?? 0),
-        0
-      );
+  // nothing to map to. (Save stays disabled until every row has a column.)
+  const missingColumnCount = Math.max(systemHeaders.length - uploadedCount, 0);
+
+  // System columns the server could not match to a file column by name (the
+  // server's own verdict; a saved mapping carries no verdicts, so it is 0 then).
+  const mismatchedColumnCount = (columnHeaderData?.headerMatches ?? []).filter(
+    (m) => m?.status !== 'Match'
+  ).length;
 
   const { mutate: saveMapping, isLoading: isSaving } = usePost(
     API.SaveColumnMapping,
@@ -255,15 +247,14 @@ export default function ColumnMapping({
         <h4 className="card-title">Match Columns</h4>
       </div>
       <div className="card-body">
-        {/* Hidden for now.
         {missingColumnCount > 0 && (
           <Alert
             variant="warning"
             className="fw-bold"
             style={WARNING_STYLE}
             data-testid="column-mapping-missing-warning">
-            Your file has {columnHeaderData.uploadedHeaders.length} columns, but
-            the system expects {systemHeaders.length}, so{' '}
+            Your file has {uploadedCount} columns, but the system expects{' '}
+            {systemHeaders.length}, so{' '}
             <strong>
               {missingColumnCount} column
               {missingColumnCount > 1 ? 's are' : ' is'} missing
@@ -271,21 +262,35 @@ export default function ColumnMapping({
             . Add the expected column(s) to your file and upload it again.
           </Alert>
         )}
-        */}
-        {extraColumnCount > 0 && (
+        {/* A saved mapping reports its extra columns on the upload dialog instead. */}
+        {extraColumnCount > 0 && !isMapped && (
           <Alert
             variant="warning"
             className="fw-bold"
             style={WARNING_STYLE}
             data-testid="column-mapping-extra-warning">
-            Your file has {columnHeaderData.uploadedHeaders.length} columns, but
-            the system only uses {systemHeaders.length}, so{' '}
+            Your file has {uploadedCount} columns, but the system only uses{' '}
+            {systemHeaders.length}, so{' '}
             <strong>
               {extraColumnCount} column{extraColumnCount > 1 ? 's are' : ' is'}{' '}
               extra
             </strong>
             . Pick the file column for each system column; the extra columns are
             ignored.
+          </Alert>
+        )}
+        {mismatchedColumnCount > 0 && (
+          <Alert
+            variant="warning"
+            className="fw-bold"
+            style={WARNING_STYLE}
+            data-testid="column-mapping-mismatch-warning">
+            <strong>
+              {mismatchedColumnCount} column
+              {mismatchedColumnCount > 1 ? 's do' : ' does'} not match
+            </strong>{' '}
+            the system&apos;s column names. Check the selected file column for
+            each one below before saving.
           </Alert>
         )}
         <CommonTable
@@ -303,7 +308,7 @@ export default function ColumnMapping({
             variant="success"
             disabled={isSaving || hasUnselectedRow}
             onClick={handleSave}>
-            {isSaving ? 'Saving...' : 'Save'}
+            {isSaving ? 'Saving...' : 'Save and Upload'}
           </Button>
         </div>
       </div>

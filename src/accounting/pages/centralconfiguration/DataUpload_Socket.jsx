@@ -76,29 +76,64 @@ export default function DataUpload() {
   const [columnHeaderData, setColumnHeaderData] = useState(null);
   const [columnHeaderKey, setColumnHeaderKey] = useState(0);
 
-  // Set once the mapping is saved: the table goes away and Match Column stays
-  // off until the user picks a different file or Excel type.
-  const [isMappingSaved, setIsMappingSaved] = useState(false);
-
   // A different file or Excel type invalidates the matched table on screen (it
-  // describes the previous file), so it is dropped until Match Column is run again.
+  // describes the previous file), so it is dropped until Process is run again.
   useEffect(() => {
-    setIsMappingSaved(false);
     setColumnHeaderData(null);
     // The previous run's error log belongs to the old file.
     setShowErrTable(false);
     // So does its failure message (e.g. "Data upload failed due to validation errors.").
     setFileError(null);
+    // And the socket's latched result (failed / error log id), or the error
+    // table comes straight back the next time it is shown.
+    resetProgress();
   }, [selectedFiles, selectedExcelTypeId]);
 
+  // Saving the mapping is the last step the user takes: the upload follows on
+  // its own, with the file that is still selected.
   const handleMappingSaved = () => {
     setColumnHeaderData(null);
-    setIsMappingSaved(true);
+    startUpload(getValues('files')?.[0]);
   };
 
+  // Process flow: ask the server whether this file's columns are already
+  // matched. Matched -> offer to upload straight away; declined, or not
+  // matched -> show the column table, whose Save then uploads.
   const { mutate: fetchColumnHeader, isLoading: isMatchingColumns } = usePost(
     `${API.GetColumnHeader}?fileId=${selectedExcelTypeId}`,
-    (_message, data) => {
+    async (_message, data) => {
+      if (data?.isMapped) {
+        // A file with more columns than the system uses still matches; the
+        // extras are ignored, so the question says so instead of a bare "all
+        // matched".
+        const extraColumnCount = Math.max(
+          (data?.uploadedHeaders?.length ?? 0) -
+            (data?.systemHeaders?.length ?? 0),
+          0
+        );
+        const question =
+          extraColumnCount > 0
+            ? `Your file has ${extraColumnCount} extra column${extraColumnCount > 1 ? 's' : ''} that the system does not use. The other columns are matched. Do you still want to upload?`
+            : 'All columns are matched. Do you want to upload?';
+
+        const { isConfirmed } = await Swal.fire({
+          text: question,
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonText: 'Yes',
+          cancelButtonText: 'No',
+          // No on the left, Yes on the right (SweetAlert puts confirm first).
+          reverseButtons: true,
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        });
+
+        if (isConfirmed) {
+          startUpload(getValues('files')?.[0]);
+          return;
+        }
+      }
+
       setColumnHeaderData(data);
       setColumnHeaderKey((k) => k + 1);
     },
@@ -106,9 +141,15 @@ export default function DataUpload() {
     true
   );
 
-  const handleMatchColumns = () => {
-    const file = getValues('files')?.[0];
+  const handleProcess = (data) => {
+    const file = data?.files?.[0];
     if (!file) return;
+
+    // Processing the same file again: the last run's errors are old news the
+    // moment the user asks for another go.
+    setFileError(null);
+    setShowErrTable(false);
+    resetProgress();
 
     const formData = new FormData();
     formData.append('formFile', file);
@@ -276,12 +317,12 @@ export default function DataUpload() {
     !!errorLogId
   );
 
-  const onSubmit = (data) => {
+  // Runs after the column check: straight from the "All columns are matched"
+  // dialog, or right after the mapping is saved.
+  const startUpload = (file) => {
     // Guarded on the ref rather than `isUploading`: a second click can be
     // dispatched before React has re-rendered the disabled button.
     if (isUploadingRef.current) return;
-
-    const file = data?.files?.[0];
 
     if (!file) return;
 
@@ -430,7 +471,7 @@ export default function DataUpload() {
                 <h4 className="card-title">Data Upload</h4>
               </div>
               <div className="card-body">
-                <form onSubmit={handleSubmit(onSubmit)}>
+                <form onSubmit={handleSubmit(handleProcess)}>
                   <div className="row">
                     <div className="col-lg-6">
                       <div className="row flex-column align-items-end justify-content-between">
@@ -602,26 +643,23 @@ export default function DataUpload() {
                         </Button>
 
                         <div className="d-flex gap-3">
-                          <Button
-                            type="button"
-                            variant="primary"
-                            onClick={handleMatchColumns}
-                            disabled={
-                              isDisabled ||
-                              isMatchingColumns ||
-                              isMappingSaved ||
-                              !selectedExcelTypeId ||
-                              !selectedFiles?.[0]
-                            }>
-                            {isMatchingColumns ? 'Matching...' : 'Match Column'}
-                          </Button>
-
-                          <Button
-                            type="submit"
-                            variant="success"
-                            disabled={isDisabled || !isMappingSaved}>
-                            {isDisabled ? 'Processing...' : 'Process'}
-                          </Button>
+                          {/* Gone while the column table is up: its Save is
+                              the next step, and uploads when it succeeds. */}
+                          {!columnHeaderData && (
+                            <Button
+                              type="submit"
+                              variant="success"
+                              disabled={
+                                isDisabled ||
+                                isMatchingColumns ||
+                                !selectedExcelTypeId ||
+                                !selectedFiles?.[0]
+                              }>
+                              {isDisabled || isMatchingColumns
+                                ? 'Processing...'
+                                : 'Process'}
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </div>
