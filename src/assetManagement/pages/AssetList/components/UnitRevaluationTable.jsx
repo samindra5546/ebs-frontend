@@ -7,7 +7,6 @@ import useGET from '@assetManagement/hooks/use-get.hook';
 import { nameWithCode } from '@assetManagement/Utils/assetCommon';
 
 // --- other modules ---
-import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 
@@ -27,7 +26,7 @@ const toRows = (payload) => {
   return payload && typeof payload === 'object' ? [payload] : [];
 };
 
-const UnitRevaluationModal = ({ unit, onClose }) => {
+const UnitRevaluationTable = ({ unit }) => {
   const unitId = unit?.assetRegistrationDetailId ?? unit?.id;
 
   const typeOptions = useRevaluationEnumOptions(
@@ -107,25 +106,14 @@ const UnitRevaluationModal = ({ unit, onClose }) => {
   ];
 
   return (
-    <CommonModal
-      show={Boolean(unit)}
-      onClose={onClose}
-      size="xl"
-      dialogClassName="modal-widest"
-      showCloseButton
-      closeOnEscape
-      title={`Asset Revaluation — ${
-        nameWithCode(unit?.assetName, unit?.unitCode) || unit?.unitCode || ''
-      }`}>
-      <CommonTable
-        headings={headings}
-        data={{ data: rows }}
-        isLoading={isLoading}
-        page={0}
-        size={0}
-      />
-    </CommonModal>
+    <CommonTable
+      headings={headings}
+      data={{ data: rows }}
+      isLoading={isLoading}
+      page={0}
+      size={0}
+    />
   );
 };
 
-export default UnitRevaluationModal;
+export default UnitRevaluationTable;

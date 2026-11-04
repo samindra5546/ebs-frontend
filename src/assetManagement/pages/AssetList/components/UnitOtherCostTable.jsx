@@ -7,7 +7,6 @@ import useGET from '@assetManagement/hooks/use-get.hook';
 import { nameWithCode } from '@assetManagement/Utils/assetCommon';
 
 // --- other modules ---
-import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 import formatDate from '@accounting/utils/formatDate';
 
@@ -58,7 +57,7 @@ const headings = [
   }
 ];
 
-const UnitOtherCostModal = ({ unit, onClose }) => {
+const UnitOtherCostTable = ({ unit }) => {
   const unitId = unit?.assetRegistrationDetailId ?? unit?.id;
 
   const { data, isLoading } = useGET(
@@ -68,25 +67,14 @@ const UnitOtherCostModal = ({ unit, onClose }) => {
   );
 
   return (
-    <CommonModal
-      show={Boolean(unit)}
-      onClose={onClose}
-      size="xl"
-      dialogClassName="modal-widest"
-      showCloseButton
-      closeOnEscape
-      title={`Other Cost — ${
-        nameWithCode(unit?.assetName, unit?.unitCode) || unit?.unitCode || ''
-      }`}>
-      <CommonTable
-        headings={headings}
-        data={{ data: toRows(data?.data) }}
-        isLoading={isLoading}
-        page={0}
-        size={0}
-      />
-    </CommonModal>
+    <CommonTable
+      headings={headings}
+      data={{ data: toRows(data?.data) }}
+      isLoading={isLoading}
+      page={0}
+      size={0}
+    />
   );
 };
 
-export default UnitOtherCostModal;
+export default UnitOtherCostTable;

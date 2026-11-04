@@ -7,7 +7,7 @@ import {
   BsTools
 } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -34,10 +34,6 @@ import {
   sumField,
   toExcelDecoration
 } from './AssetList.config';
-import UnitDepreciationModal from './components/UnitDepreciationModal';
-import UnitMaintenanceModal from './components/UnitMaintenanceModal';
-import UnitOtherCostModal from './components/UnitOtherCostModal';
-import UnitRevaluationModal from './components/UnitRevaluationModal';
 import useAssetTreeDetails from './useAssetTreeDetails';
 
 const TOTAL_LABEL = 'Total';
@@ -46,6 +42,7 @@ const AssetListDetails = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetList;
 
   const location = useLocation();
+  const navigate = useNavigate();
   const selection = location.state?.data ?? {};
   const { assetTypeName, assetGroupName, assetGroupCode, assetName } =
     selection;
@@ -65,10 +62,6 @@ const AssetListDetails = () => {
   const [filteredRows, setFilteredRows] = useState(null);
   const [visibleColumnIds, setVisibleColumnIds] = useState(null);
   const [excelLoading, setExcelLoading] = useState(false);
-  const [revaluationUnit, setRevaluationUnit] = useState(null);
-  const [maintenanceUnit, setMaintenanceUnit] = useState(null);
-  const [otherCostUnit, setOtherCostUnit] = useState(null);
-  const [depreciationUnit, setDepreciationUnit] = useState(null);
 
   const handleFilteredDataChange = useCallback((data) => {
     setFilteredRows(data ?? []);
@@ -158,11 +151,14 @@ const AssetListDetails = () => {
     });
   };
 
+  const openUnitPage = (type, unit) =>
+    navigate(`/asset-list/unit/${type}`, { state: { unit, selection } });
+
   // Per-unit actions.
   const actionIcons = [
     {
       icon: <BsGraphUpArrow color="white" size={16} />,
-      handler: (unit) => setRevaluationUnit(unit),
+      handler: (unit) => openUnitPage('revaluation', unit),
       bgColor: 'btn-primary',
       tooltip: 'Asset Revaluation',
       componentCode: AccountingComponentCode.View,
@@ -170,7 +166,7 @@ const AssetListDetails = () => {
     },
     {
       icon: <BsTools color="white" size={16} />,
-      handler: (unit) => setMaintenanceUnit(unit),
+      handler: (unit) => openUnitPage('maintenance', unit),
       bgColor: 'btn-warning',
       tooltip: 'Asset Maintenance',
       componentCode: AccountingComponentCode.View,
@@ -178,7 +174,7 @@ const AssetListDetails = () => {
     },
     {
       icon: <BsCashCoin color="white" size={16} />,
-      handler: (unit) => setOtherCostUnit(unit),
+      handler: (unit) => openUnitPage('other-cost', unit),
       bgColor: 'btn-info',
       tooltip: 'Other Cost',
       componentCode: AccountingComponentCode.View,
@@ -186,7 +182,7 @@ const AssetListDetails = () => {
     },
     {
       icon: <BsGraphDownArrow color="white" size={16} />,
-      handler: (unit) => setDepreciationUnit(unit),
+      handler: (unit) => openUnitPage('depreciation', unit),
       bgColor: 'btn-danger',
       tooltip: 'Asset Depreciation',
       componentCode: AccountingComponentCode.View,
@@ -234,26 +230,6 @@ const AssetListDetails = () => {
         activeMenu={ACTIVE_MENU}
         subMenus={[heading || BREADCRUMB_TEXT.assetList.VIEW]}
         isBack
-      />
-
-      <UnitRevaluationModal
-        unit={revaluationUnit}
-        onClose={() => setRevaluationUnit(null)}
-      />
-
-      <UnitMaintenanceModal
-        unit={maintenanceUnit}
-        onClose={() => setMaintenanceUnit(null)}
-      />
-
-      <UnitOtherCostModal
-        unit={otherCostUnit}
-        onClose={() => setOtherCostUnit(null)}
-      />
-
-      <UnitDepreciationModal
-        unit={depreciationUnit}
-        onClose={() => setDepreciationUnit(null)}
       />
 
       <div className="card">

@@ -7,7 +7,6 @@ import useGET from '@assetManagement/hooks/use-get.hook';
 import { nameWithCode } from '@assetManagement/Utils/assetCommon';
 
 // --- other modules ---
-import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 
 // --- local ---
@@ -56,7 +55,7 @@ const headings = [
   amountColumn('Closing Book Value', 'closingBookValue')
 ];
 
-const UnitDepreciationModal = ({ unit, onClose }) => {
+const UnitDepreciationTable = ({ unit }) => {
   const unitId = unit?.assetRegistrationDetailId ?? unit?.id;
 
   const { data, isLoading } = useGET(
@@ -66,25 +65,14 @@ const UnitDepreciationModal = ({ unit, onClose }) => {
   );
 
   return (
-    <CommonModal
-      show={Boolean(unit)}
-      onClose={onClose}
-      size="xl"
-      dialogClassName="modal-widest"
-      showCloseButton
-      closeOnEscape
-      title={`Asset Depreciation — ${
-        nameWithCode(unit?.assetName, unit?.unitCode) || unit?.unitCode || ''
-      }`}>
-      <CommonTable
-        headings={headings}
-        data={{ data: toRows(data?.data) }}
-        isLoading={isLoading}
-        page={0}
-        size={0}
-      />
-    </CommonModal>
+    <CommonTable
+      headings={headings}
+      data={{ data: toRows(data?.data) }}
+      isLoading={isLoading}
+      page={0}
+      size={0}
+    />
   );
 };
 
-export default UnitDepreciationModal;
+export default UnitDepreciationTable;
