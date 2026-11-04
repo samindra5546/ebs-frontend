@@ -84,6 +84,9 @@ export default function DataUpload() {
     setShowErrTable(false);
     // So does its failure message (e.g. "Data upload failed due to validation errors.").
     setFileError(null);
+    // And the socket's latched result (failed / error log id), or the error
+    // table comes straight back the next time it is shown.
+    resetProgress();
   }, [selectedFiles, selectedExcelTypeId]);
 
   // Saving the mapping is the last step the user takes: the upload follows on
@@ -126,6 +129,12 @@ export default function DataUpload() {
   const handleProcess = (data) => {
     const file = data?.files?.[0];
     if (!file) return;
+
+    // Processing the same file again: the last run's errors are old news the
+    // moment the user asks for another go.
+    setFileError(null);
+    setShowErrTable(false);
+    resetProgress();
 
     const formData = new FormData();
     formData.append('formFile', file);

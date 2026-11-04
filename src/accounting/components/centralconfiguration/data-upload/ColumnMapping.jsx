@@ -77,20 +77,16 @@ export default function ColumnMapping({
   const isMapped = !!columnHeaderData?.isMapped;
 
   // The file columns offered in every dropdown, keyed by letter ("A", "B", ...).
-  // Already saved: the saved mapping is the whole source of truth, so
-  // `uploadedHeaders` is not consulted (and only mapped columns are listed).
-  const uploadedOptions = useMemo(() => {
-    if (isMapped) {
-      return (columnHeaderData?.columnMappings ?? []).map((m) => ({
-        header: m.userUploadColumnHeader,
-        name: m.userUploadColumnName
-      }));
-    }
-    return (columnHeaderData?.uploadedHeaders ?? []).map((h) => ({
-      header: h.header,
-      name: h.name
-    }));
-  }, [columnHeaderData, isMapped]);
+  // Always every column of the uploaded file, saved mapping or not; a saved
+  // mapping only decides which of them start selected (see `selected`).
+  const uploadedOptions = useMemo(
+    () =>
+      (columnHeaderData?.uploadedHeaders ?? []).map((h) => ({
+        header: h.header,
+        name: h.name
+      })),
+    [columnHeaderData]
+  );
 
   const matchBySystemOrder = useMemo(
     () =>
