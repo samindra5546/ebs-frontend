@@ -50,7 +50,9 @@ const AssetListDetails = () => {
 
   const { hasViewPermission, hasDownloadPermission } = useAccessPermission();
 
-  const [page, setPage] = useState(1);
+  // Back from a unit page restores the page and the row to highlight.
+  const [highlightUnitCode] = useState(() => location.state?.highlightUnitCode);
+  const [page, setPage] = useState(() => location.state?.page ?? 1);
   const [size, setSize] = useState(20);
 
   const { rows, totalPages, totalRecords, isLoading } = useAssetTreeDetails(
@@ -151,8 +153,13 @@ const AssetListDetails = () => {
     });
   };
 
-  const openUnitPage = (type, unit) =>
+  const openUnitPage = (type, unit) => {
+    navigate(location.pathname, {
+      replace: true,
+      state: { ...location.state, highlightUnitCode: unit?.unitCode, page }
+    });
     navigate(`/asset-list/unit/${type}`, { state: { unit, selection } });
+  };
 
   // Per-unit actions.
   const actionIcons = [
@@ -205,6 +212,8 @@ const AssetListDetails = () => {
       <DataTable
         columns={detailColumns}
         actionIcons={actionIcons}
+        highlightValue={highlightUnitCode}
+        highlightKey="unitCode"
         data={rows}
         isLoading={isLoading}
         page={page}
