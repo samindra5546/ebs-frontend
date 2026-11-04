@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import React from 'react';
-import { BsEye } from 'react-icons/bs';
+// import { BsEye } from 'react-icons/bs';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -8,7 +8,7 @@ import useGET from '@assetManagement/hooks/use-get.hook';
 import { nameWithCode } from '@assetManagement/Utils/assetCommon';
 
 // --- other modules ---
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+// import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import CommonTable from '@accounting/components/common/CommonTable';
 
 // --- local ---
@@ -57,17 +57,17 @@ const headings = [
   amountColumn('Closing Book Value', 'closingBookValue')
 ];
 
-// Placeholder: the button is shown, the details page is not wired yet.
-const actionIcons = [
-  {
-    icon: <BsEye color="white" size={16} />,
-    handler: () => {},
-    bgColor: 'btn-primary',
-    tooltip: 'View Details',
-    componentCode: AccountingComponentCode.View,
-    isShow: () => true
-  }
-];
+// // Placeholder: the button is shown, the details page is not wired yet.
+// const actionIcons = [
+//   {
+//     icon: <BsEye color="white" size={16} />,
+//     handler: () => {},
+//     bgColor: 'btn-primary',
+//     tooltip: 'View Details',
+//     componentCode: AccountingComponentCode.View,
+//     isShow: () => true
+//   }
+// ];
 
 const UnitDepreciationTable = ({ unit }) => {
   const unitId = unit?.assetRegistrationDetailId ?? unit?.id;
@@ -81,8 +81,8 @@ const UnitDepreciationTable = ({ unit }) => {
   return (
     <CommonTable
       headings={headings}
-      actionIcons={actionIcons}
-      actionHeading="Operation Details"
+      // actionIcons={actionIcons}
+      // actionHeading="Operation Details"
       data={{ data: toRows(data?.data) }}
       isLoading={isLoading}
       page={0}
