@@ -10,10 +10,11 @@ export const NOTIFICATION_CHANNEL_EMAIL = 1;
 export const NOTIFICATION_FREQUENCY = {
   ONCE: 1,
   MONTHLY: 2,
-  YEARLY: 3
+  YEARLY: 3,
+  DAILY: 4
 };
 
-export const DEFAULT_TIME_OF_DAY = '09:00';
+export const DEFAULT_TIME_OF_DAY = '12:00';
 
 export const MONTH_OPTIONS = [
   'January',
@@ -113,6 +114,7 @@ export const formatSchedule = ({
     const date = formatOnceDate(onceDate);
     return date ? `${date} · ${time}` : '';
   }
+  if (resolved === NOTIFICATION_FREQUENCY.DAILY) return `Every day · ${time}`;
   if (!dayOfMonth) return '';
   if (resolved === NOTIFICATION_FREQUENCY.YEARLY) {
     return `Every ${Number(dayOfMonth)} ${monthName(month)} · ${time}`;

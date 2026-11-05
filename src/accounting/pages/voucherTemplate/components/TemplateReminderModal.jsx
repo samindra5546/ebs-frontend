@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Badge, Button, Col, Form, Row, Spinner } from 'react-bootstrap';
 import { Controller, useForm, useWatch } from 'react-hook-form';
@@ -33,11 +33,25 @@ import {
 } from '../notificationConstants';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+const REPEAT_DAILY = 'daily';
+const MAX_DAY = 31;
+const BLOCKED_NUMBER_KEYS = ['e', 'E', '+', '-', '.', ','];
+
+const toDayValue = (raw, limit) => {
+  const digits = String(raw ?? '')
+    .replace(/\D/g, '')
+    .slice(0, 2);
+  if (!digits) return '';
+  const day = Number(digits);
+  if (day < 1) return '';
+  return Math.min(day, limit);
+};
 const REPEAT_MONTHLY = 'monthly';
 const REPEAT_YEARLY = 'yearly';
 
 const toFrequency = (values) => {
   if (!values?.repeat) return NOTIFICATION_FREQUENCY.ONCE;
+  if (values?.repeatEvery === REPEAT_DAILY) return NOTIFICATION_FREQUENCY.DAILY;
   return values?.repeatEvery === REPEAT_YEARLY
     ? NOTIFICATION_FREQUENCY.YEARLY
     : NOTIFICATION_FREQUENCY.MONTHLY;
@@ -96,9 +110,9 @@ const reminderSchema = yup
       .required('Time is required')
       .matches(TIME_PATTERN, 'Time must be HH:mm (24-hour)'),
     branchChecked: yup.boolean(),
-    branchId: yup.string().nullable(),
+    branchIds: yup.array(),
     roleChecked: yup.boolean(),
-    roleId: yup.string().nullable(),
+    roleIds: yup.array(),
     usersChecked: yup.boolean(),
     users: yup.array(),
     groupsChecked: yup.boolean(),
@@ -128,7 +142,11 @@ const reminderSchema = yup
   })
   .test('repeat-day', null, function (values) {
     const frequency = toFrequency(values);
-    if (frequency === NOTIFICATION_FREQUENCY.ONCE) return true;
+    if (
+      frequency === NOTIFICATION_FREQUENCY.ONCE ||
+      frequency === NOTIFICATION_FREQUENCY.DAILY
+    )
+      return true;
     if (!values?.dayOfMonth) {
       return this.createError({
         path: 'dayOfMonth',
@@ -148,12 +166,18 @@ const reminderSchema = yup
     return true;
   })
   .test('branch-value', null, function (values) {
-    if (!values?.branchChecked || values?.branchId) return true;
-    return this.createError({ path: 'branchId', message: 'Select a branch' });
+    if (!values?.branchChecked || values?.branchIds?.length > 0) return true;
+    return this.createError({
+      path: 'branchIds',
+      message: 'Select at least one branch'
+    });
   })
   .test('role-value', null, function (values) {
-    if (!values?.roleChecked || values?.roleId) return true;
-    return this.createError({ path: 'roleId', message: 'Select a role' });
+    if (!values?.roleChecked || values?.roleIds?.length > 0) return true;
+    return this.createError({
+      path: 'roleIds',
+      message: 'Select at least one role'
+    });
   })
   .test('users-value', null, function (values) {
     if (!values?.usersChecked || values?.users?.length > 0) return true;
@@ -170,7 +194,13 @@ const reminderSchema = yup
     });
   })
   .test('has-target', null, function (values) {
-    if (values?.branchChecked || values?.groupsChecked) return true;
+    if (
+      values?.branchChecked ||
+      values?.roleChecked ||
+      values?.usersChecked ||
+      values?.groupsChecked
+    )
+      return true;
     return this.createError({
       path: 'recipients',
       message: 'Select at least one recipient.'
@@ -200,21 +230,22 @@ const targetsOfType = (targets, type) =>
 
 const targetId = (target, idKey) => target?.id ?? target?.[idKey];
 
+const joinIds = (options) =>
+  (options ?? [])
+    .map((option) => option?.id)
+    .filter(Boolean)
+    .join(',');
+
 const buildFormValues = (notification, activeBranch) => {
   const targets = notification?.notifyTo ?? notification?.targets ?? [];
-  const branchTarget = targetsOfType(
-    targets,
-    NOTIFICATION_TARGET_TYPE.BRANCH
-  )[0];
-  const roleTarget = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ROLE)[0];
+  const branchTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.BRANCH);
+  const roleTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ROLE);
   const userTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.USER);
   const groupTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.GROUP);
 
-  const scopeTarget = roleTarget ?? branchTarget ?? userTargets[0];
-  const branchId = scopeTarget?.branchId ?? activeBranch?.branchId ?? null;
-  const roleId =
-    (roleTarget ? targetId(roleTarget, 'roleId') : userTargets[0]?.roleId) ??
-    null;
+  const activeBranchOption = activeBranch?.branchId
+    ? [toOption(activeBranch.branchId, activeBranch.branchName)]
+    : [];
 
   const frequency = resolveFrequency(notification ?? {});
 
@@ -222,17 +253,29 @@ const buildFormValues = (notification, activeBranch) => {
     isEnabled: !!notification?.isEnabled,
     repeat: frequency !== NOTIFICATION_FREQUENCY.ONCE,
     repeatEvery:
-      frequency === NOTIFICATION_FREQUENCY.YEARLY
-        ? REPEAT_YEARLY
-        : REPEAT_MONTHLY,
+      {
+        [NOTIFICATION_FREQUENCY.DAILY]: REPEAT_DAILY,
+        [NOTIFICATION_FREQUENCY.YEARLY]: REPEAT_YEARLY
+      }[frequency] ?? REPEAT_MONTHLY,
     onceDate: fromDateOnlyString(notification?.onceDate),
     month: notification?.month ?? null,
     dayOfMonth: notification?.dayOfMonth ?? null,
     timeOfDay: notification?.timeOfDay?.slice(0, 5) || DEFAULT_TIME_OF_DAY,
-    branchChecked: !!scopeTarget,
-    branchId: scopeTarget ? branchId : (activeBranch?.branchId ?? null),
-    roleChecked: !!roleId,
-    roleId,
+    branchChecked: branchTargets.length > 0,
+    branchIds:
+      branchTargets.length > 0
+        ? branchTargets.map((target) =>
+            toOption(
+              targetId(target, 'branchId'),
+              target?.name ?? target?.branchName,
+              target?.isActive
+            )
+          )
+        : activeBranchOption,
+    roleChecked: roleTargets.length > 0,
+    roleIds: roleTargets.map((target) =>
+      toOption(targetId(target, 'roleId'), target?.name, target?.isActive)
+    ),
     usersChecked: userTargets.length > 0,
     users: userTargets.map((target) =>
       toOption(targetId(target, 'userId'), target?.name, target?.isActive)
@@ -256,45 +299,32 @@ const savedScopeOptions = (notification, type, idKey) =>
     toOption(targetId(target, idKey), target?.name, target?.isActive)
   );
 
-const buildTargets = (values) => {
-  const groupTargets = values?.groupsChecked
+const buildTargets = (values) => [
+  ...(values?.branchChecked
+    ? (values?.branchIds ?? []).map((branch) => ({
+        targetType: NOTIFICATION_TARGET_TYPE.BRANCH,
+        branchId: branch?.id
+      }))
+    : []),
+  ...(values?.roleChecked
+    ? (values?.roleIds ?? []).map((role) => ({
+        targetType: NOTIFICATION_TARGET_TYPE.ROLE,
+        roleId: role?.id
+      }))
+    : []),
+  ...(values?.usersChecked
+    ? (values?.users ?? []).map((user) => ({
+        targetType: NOTIFICATION_TARGET_TYPE.USER,
+        userId: user?.id
+      }))
+    : []),
+  ...(values?.groupsChecked
     ? (values?.groups ?? []).map((group) => ({
         targetType: NOTIFICATION_TARGET_TYPE.GROUP,
         notificationGroupId: group?.id
       }))
-    : [];
-
-  if (!values?.branchChecked) return groupTargets;
-
-  if (values?.usersChecked && values?.users?.length > 0) {
-    return [
-      ...values.users.map((user) => ({
-        targetType: NOTIFICATION_TARGET_TYPE.USER,
-        userId: user?.id
-      })),
-      ...groupTargets
-    ];
-  }
-
-  if (values?.roleChecked && values?.roleId) {
-    return [
-      {
-        targetType: NOTIFICATION_TARGET_TYPE.ROLE,
-        roleId: values.roleId,
-        branchId: values?.branchId ?? null
-      },
-      ...groupTargets
-    ];
-  }
-
-  return [
-    {
-      targetType: NOTIFICATION_TARGET_TYPE.BRANCH,
-      branchId: values?.branchId ?? null
-    },
-    ...groupTargets
-  ];
-};
+    : [])
+];
 
 const buildPayload = (templateId, values) => {
   const frequency = toFrequency(values);
@@ -309,7 +339,10 @@ const buildPayload = (templateId, values) => {
       frequency === NOTIFICATION_FREQUENCY.YEARLY
         ? Number(values?.month)
         : null,
-    dayOfMonth: isOnce ? null : Number(values?.dayOfMonth),
+    dayOfMonth:
+      isOnce || frequency === NOTIFICATION_FREQUENCY.DAILY
+        ? null
+        : Number(values?.dayOfMonth),
     timeOfDay: values?.timeOfDay || null,
     targets: buildTargets(values)
   };
@@ -340,14 +373,13 @@ const CheckboxField = ({ control, name, label, disabled, onToggle }) => (
   />
 );
 
-const RecipientRow = ({ checkbox, children, error, hint }) => (
+const RecipientRow = ({ checkbox, children, error }) => (
   <Row className="align-items-start g-2 mb-2">
     <Col md={3} className="pt-2">
       {checkbox}
     </Col>
     <Col md={9}>
       {children}
-      {hint && <Form.Text className="text-muted d-block">{hint}</Form.Text>}
       <FieldError error={error} />
     </Col>
   </Row>
@@ -379,31 +411,31 @@ const ReminderForm = ({
     values: formValues
   });
 
-  const [
-    repeat,
-    repeatEvery,
-    branchChecked,
-    branchId,
-    roleChecked,
-    roleId,
-    usersChecked,
-    groupsChecked
-  ] = useWatch({
-    control,
-    name: [
-      'repeat',
-      'repeatEvery',
-      'branchChecked',
-      'branchId',
-      'roleChecked',
-      'roleId',
-      'usersChecked',
-      'groupsChecked'
-    ]
-  });
+  const [repeat, repeatEvery, branchIds, roleIds, month, dayOfMonth] = useWatch(
+    {
+      control,
+      name: [
+        'repeat',
+        'repeatEvery',
+        'branchIds',
+        'roleIds',
+        'month',
+        'dayOfMonth'
+      ]
+    }
+  );
+  const branchFilter = joinIds(branchIds);
+  const roleFilter = joinIds(roleIds);
 
-  const hasBranch = !!branchChecked && !!branchId;
   const isYearly = !!repeat && repeatEvery === REPEAT_YEARLY;
+  const isDaily = !!repeat && repeatEvery === REPEAT_DAILY;
+  const isMonthly = !!repeat && !isYearly && !isDaily;
+  const needsDay = isMonthly || isYearly;
+  const dayLimit = isYearly && month ? maxDayOfMonth(month) : MAX_DAY;
+
+  useEffect(() => {
+    if (Number(dayOfMonth) > dayLimit) setValue('dayOfMonth', dayLimit);
+  }, [dayLimit, dayOfMonth, setValue]);
 
   const { data: branchesResponse, isFetching: branchesLoading } = useGET(
     API.DropdownForBranch,
@@ -412,18 +444,21 @@ const ReminderForm = ({
   );
   const { data: rolesResponse, isFetching: rolesLoading } = useGET(
     API.NotificationGroupRoleDropdown,
-    { branchId },
-    hasBranch && !!roleChecked
+    null,
+    true
   );
   const { data: usersResponse, isFetching: usersLoading } = useGET(
     API.GetDropdownForUsers,
-    { branchId, ...(roleChecked && roleId ? { roleId } : {}) },
-    hasBranch && !!usersChecked
+    {
+      ...(branchFilter ? { branchIds: branchFilter } : {}),
+      ...(roleFilter ? { roleIds: roleFilter } : {})
+    },
+    true
   );
   const { data: groupsResponse, isFetching: groupsLoading } = useGET(
     API.NotificationGroupDropdown,
     null,
-    !!groupsChecked
+    true
   );
 
   const branchOptions = useMemo(
@@ -455,35 +490,6 @@ const ReminderForm = ({
     [groupsResponse?.data, formValues.groups]
   );
 
-  const clearRole = () => {
-    setValue('roleChecked', false);
-    setValue('roleId', null);
-  };
-  const clearUsers = () => {
-    setValue('usersChecked', false);
-    setValue('users', []);
-  };
-
-  const handleBranchToggle = (checked) => {
-    if (checked) return;
-    clearRole();
-    clearUsers();
-  };
-  const handleBranchChange = () => {
-    setValue('roleId', null);
-    setValue('users', []);
-  };
-  const handleRoleToggle = (checked) => {
-    if (!checked) setValue('roleId', null);
-    setValue('users', []);
-  };
-  const handleRoleChange = () => setValue('users', []);
-  const handleUsersToggle = (checked) => {
-    if (!checked) setValue('users', []);
-  };
-  const handleGroupsToggle = (checked) => {
-    if (!checked) setValue('groups', []);
-  };
   const handleRepeatToggle = (checked) => {
     if (checked) setValue('onceDate', null);
     else {
@@ -494,6 +500,7 @@ const ReminderForm = ({
   const handleRepeatEveryChange = (value) => {
     setValue('repeatEvery', value);
     if (value !== REPEAT_YEARLY) setValue('month', null);
+    if (value === REPEAT_DAILY) setValue('dayOfMonth', null);
   };
 
   const { mutate: saveNotification, isLoading: isSaving } = usePut(
@@ -511,13 +518,6 @@ const ReminderForm = ({
   const lastStatus = NOTIFICATION_STATUS[notification?.lastNotificationStatus];
   const readOnly = !canEdit;
 
-  const scopeHint = (() => {
-    if (!branchChecked) return null;
-    if (usersChecked) return 'Only the selected users will be notified.';
-    if (roleChecked) return 'All users of this role in the branch.';
-    return 'All users of this branch.';
-  })();
-
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Row className="g-3">
@@ -531,21 +531,20 @@ const ReminderForm = ({
                 name="branchChecked"
                 label="Branch"
                 disabled={readOnly}
-                onToggle={handleBranchToggle}
               />
             }
-            hint={scopeHint}
-            error={errors?.branchId}>
+            error={errors?.branchIds}>
             {isMultiBranch ? (
               <AccReactSelectInputController
                 control={control}
-                name="branchId"
-                readOnly={readOnly || !branchChecked}
+                name="branchIds"
+                isMulti
+                isClearable
+                readOnly={readOnly}
                 isLoading={branchesLoading}
                 options={branchOptions}
                 optionMaxWidth="100%"
-                placeholder="Select branch"
-                onChangeHandler={handleBranchChange}
+                placeholder="Select branches"
                 hideErrorMessage
               />
             ) : (
@@ -563,20 +562,20 @@ const ReminderForm = ({
                 control={control}
                 name="roleChecked"
                 label="Role"
-                disabled={readOnly || !hasBranch}
-                onToggle={handleRoleToggle}
+                disabled={readOnly}
               />
             }
-            error={errors?.roleId}>
+            error={errors?.roleIds}>
             <AccReactSelectInputController
               control={control}
-              name="roleId"
-              readOnly={readOnly || !hasBranch || !roleChecked}
+              name="roleIds"
+              isMulti
+              readOnly={readOnly}
+              isClearable
               isLoading={rolesLoading}
               options={roleOptions}
               optionMaxWidth="100%"
-              placeholder="Select role"
-              onChangeHandler={handleRoleChange}
+              placeholder="Select roles"
               hideErrorMessage
             />
           </RecipientRow>
@@ -587,8 +586,7 @@ const ReminderForm = ({
                 control={control}
                 name="usersChecked"
                 label="Users"
-                disabled={readOnly || !hasBranch}
-                onToggle={handleUsersToggle}
+                disabled={readOnly}
               />
             }
             error={errors?.users}>
@@ -597,7 +595,7 @@ const ReminderForm = ({
               name="users"
               isMulti
               isClearable
-              readOnly={readOnly || !hasBranch || !usersChecked}
+              readOnly={readOnly}
               isLoading={usersLoading}
               options={userOptions}
               optionMaxWidth="100%"
@@ -613,7 +611,6 @@ const ReminderForm = ({
                 name="groupsChecked"
                 label="Notification group"
                 disabled={readOnly}
-                onToggle={handleGroupsToggle}
               />
             }
             error={errors?.groups}>
@@ -622,7 +619,7 @@ const ReminderForm = ({
               name="groups"
               isMulti
               isClearable
-              readOnly={readOnly || !groupsChecked}
+              readOnly={readOnly}
               isLoading={groupsLoading}
               options={groupOptions}
               optionMaxWidth="100%"
@@ -646,10 +643,19 @@ const ReminderForm = ({
             />
             <Form.Check
               type="radio"
+              id="reminder-repeat-daily"
+              name="reminder-repeat-every"
+              label="Every day"
+              checked={isDaily}
+              disabled={readOnly || !repeat}
+              onChange={() => handleRepeatEveryChange(REPEAT_DAILY)}
+            />
+            <Form.Check
+              type="radio"
               id="reminder-repeat-monthly"
               name="reminder-repeat-every"
               label="Every month"
-              checked={!!repeat && repeatEvery !== REPEAT_YEARLY}
+              checked={isMonthly}
               disabled={readOnly || !repeat}
               onChange={() => handleRepeatEveryChange(REPEAT_MONTHLY)}
             />
@@ -697,7 +703,7 @@ const ReminderForm = ({
 
         <Col md={2}>
           <label className="form-label common-field-label" htmlFor="dayOfMonth">
-            Day {!!repeat && <span className="text-danger">*</span>}
+            Day {needsDay && <span className="text-danger">*</span>}
           </label>
           <Controller
             control={control}
@@ -707,10 +713,13 @@ const ReminderForm = ({
                 id="dayOfMonth"
                 type="number"
                 min={1}
-                max={31}
+                max={dayLimit}
                 value={value ?? ''}
-                disabled={readOnly || !repeat}
-                onChange={(e) => onChange(e.target.value)}
+                disabled={readOnly || !needsDay}
+                onKeyDown={(e) => {
+                  if (BLOCKED_NUMBER_KEYS.includes(e.key)) e.preventDefault();
+                }}
+                onChange={(e) => onChange(toDayValue(e.target.value, dayLimit))}
               />
             )}
           />
@@ -737,7 +746,7 @@ const ReminderForm = ({
           <FieldError error={errors?.timeOfDay} />
         </Col>
 
-        {!!repeat && repeatEvery !== REPEAT_YEARLY && (
+        {isMonthly && (
           <Col xs={12}>
             <Form.Text className="text-muted">
               Days 29–31 run on the last day of shorter months.
