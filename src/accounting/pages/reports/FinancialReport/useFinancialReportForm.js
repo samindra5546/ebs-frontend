@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 
 // --- @accounting module ---
-import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import useDimensionCascade from '@accounting/components/DynamicDimensions/useDimensionCascade';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 
 // --- local ---
@@ -52,34 +52,14 @@ const useFinancialReportForm = ({
 
   const { currencyOptions } = useDynamicCurrencyOptions({ watch, setValue });
 
-  const { getOptions, ensureOptions } = useDimensionOptions({
-    dimensions: dimensionFields
+  // The hook loads restored values' children's options; the values themselves
+  // are set by the effect below.
+  const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+    dimensionFields,
+    watch,
+    setValue,
+    restoredDimensions
   });
-
-  const clearDimensionChildren = (parentId) => {
-    dimensionFields
-      ?.filter((dimension) => dimension?.parentId === parentId)
-      ?.forEach((child) => {
-        setValue(`dimension_${child?.id}`, null);
-        clearDimensionChildren(child?.id);
-      });
-  };
-
-  // A new parent item clears everything under it and loads its children's
-  // options for the new parent.
-  const handleDimensionChange = async (dimension, value) => {
-    clearDimensionChildren(dimension?.id);
-    if (!value?.id) return;
-    const children = dimensionFields?.filter(
-      (child) => child?.parentId === dimension?.id
-    );
-    await Promise.all(
-      children?.map((child) => ensureOptions(child?.id, value?.id))
-    );
-  };
-
-  const getDimensionOptions = (dimension) =>
-    getOptions(dimension?.id, watch(`dimension_${dimension?.parentId}`));
 
   // Back from GL Summary: put the saved dimension items back (2026-11-05 -
   // they used to be lost, so the report ran with them but the form showed
@@ -90,21 +70,6 @@ const useFinancialReportForm = ({
       setValue(name, itemId)
     );
   }, [restoredDimensions]);
-
-  // setValue skips handleDimensionChange, so a restored parent never loads its
-  // children's options - load them here. Re-runs when `dimensionFields`
-  // arrive: after a page reload they are still loading at mount (the same fix
-  // the Trial Balance filter needed). ensureOptions is cached, so re-runs are
-  // free.
-  useEffect(() => {
-    if (!restoredDimensions) return;
-    dimensionFields.forEach((dimension) => {
-      if (!dimension?.parentId) return; // roots are preloaded
-      const parentItemId =
-        restoredDimensions[`dimension_${dimension.parentId}`];
-      if (parentItemId) ensureOptions(dimension.id, parentItemId);
-    });
-  }, [restoredDimensions, dimensionFields, ensureOptions]);
 
   const resetToDefaults = () => reset(buildDefaults());
 

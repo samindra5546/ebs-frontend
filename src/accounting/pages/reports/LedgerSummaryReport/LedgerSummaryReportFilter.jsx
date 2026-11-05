@@ -10,7 +10,7 @@ import { API } from '@accounting/api/endpoints.js';
 import LedgerReportSchema from '@accounting/components/centralconfiguration/validation/ledger-report-validation-schema.js';
 import CommonInputFields from '@accounting/components/common/CommonInputFields.jsx';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton.jsx';
-import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions.js';
+import useDimensionCascade from '@accounting/components/DynamicDimensions/useDimensionCascade.js';
 import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration.js';
 import useGET from '@accounting/hooks/use-get.hook.js';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions.js';
@@ -117,24 +117,6 @@ const LedgerSummaryReportFilter = ({
     );
   }, [filtering, resolvedDimensions]);
 
-  // Load child dimension options in this component's useDimensionOptions cache when
-  // dimensions are restored from dimensionItem — setValue bypasses the onChangeHandler
-  // that normally triggers cascade loading, so options must be loaded explicitly.
-  // Re-runs when `dimensionFields` arrive: after a page reload they are still
-  // loading at mount. ensureOptions is cached, so re-runs are free.
-  // ensureOptions stays OUT of the deps: it is declared further down
-  // (useDimensionOptions), and naming it here would read it during render,
-  // before its `const` is initialised - a TDZ crash. It is stable anyway.
-  useEffect(() => {
-    if (!Object.keys(resolvedDimensions).length) return;
-    dimensionFields.forEach((dim) => {
-      if (!dim.parentId) return;
-      const parentItemId = resolvedDimensions[`dimension_${dim.parentId}`];
-      if (parentItemId) ensureOptions(dim.id, parentItemId);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedDimensions, dimensionFields]);
-
   const {
     handleSubmit,
     setValue,
@@ -233,32 +215,14 @@ const LedgerSummaryReportFilter = ({
     [branchWiseGLs, isActiveBranchConsolidated]
   );
 
-  const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
-    dimensions: dimensionFields
+  // Restored values are set by the `filtering` effect above; the hook loads
+  // their children's options.
+  const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+    dimensionFields,
+    watch,
+    setValue,
+    restoredDimensions: resolvedDimensions
   });
-
-  const clearChildren = (parentId) => {
-    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
-
-    children?.forEach((child) => {
-      setValue(`dimension_${child?.id}`, null);
-      clearChildren(child?.id);
-    });
-  };
-
-  const searchableDropdownHandler = async (dimension, value) => {
-    clearChildren(dimension?.id);
-
-    if (!value?.id) return;
-
-    const children = dimensionFields?.filter(
-      (d) => d?.parentId === dimension?.id
-    );
-
-    await Promise.all(
-      children?.map((child) => ensureOptions(child?.id, value?.id))
-    );
-  };
 
   const _handleSubmit = (data) => {
     const filterFields = {
@@ -454,8 +418,8 @@ const LedgerSummaryReportFilter = ({
         noBottomMargin={true}
         isClearable
         optionMaxWidth="400px"
-        options={getOptions(field?.id, watch(`dimension_${field?.parentId}`))}
-        onChangeHandler={(data) => searchableDropdownHandler(field, data)}
+        options={getDimensionOptions(field)}
+        onChangeHandler={(data) => handleDimensionChange(field, data)}
       />
     </Col>
   );

@@ -10,7 +10,7 @@ import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import useDimensionCascade from '@accounting/components/DynamicDimensions/useDimensionCascade';
 import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import useGET from '@accounting/hooks/use-get.hook';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
@@ -241,28 +241,11 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   });
 
   //dynamic dimensions (replaces the static Department/Airport/POS fields)
-  const { getOptions, ensureOptions } = useDimensionOptions({
-    dimensions: dimensionFields
+  const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+    dimensionFields,
+    watch,
+    setValue
   });
-
-  const clearChildren = (parentId) => {
-    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
-    children?.forEach((child) => {
-      setValue(`dimension_${child?.id}`, null);
-      clearChildren(child?.id);
-    });
-  };
-
-  const searchableDropdownHandler = async (dimension, value) => {
-    clearChildren(dimension?.id);
-    if (!value?.id) return;
-    const children = dimensionFields?.filter(
-      (d) => d?.parentId === dimension?.id
-    );
-    await Promise.all(
-      children?.map((child) => ensureOptions(child?.id, value?.id))
-    );
-  };
 
   const onSubmit = (data) => {
     const dimensionData = dimensionResolver(data)?.[0];
@@ -326,12 +309,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
           isClearable: true,
           ...(field?.isDynamic
             ? {
-                options: getOptions(
-                  field?.id,
-                  watch(`dimension_${field?.parentId}`)
-                ),
-                onChangeHandler: (data) =>
-                  searchableDropdownHandler(field, data)
+                options: getDimensionOptions(field),
+                onChangeHandler: (data) => handleDimensionChange(field, data)
               }
             : { options: field?.options })
         })}

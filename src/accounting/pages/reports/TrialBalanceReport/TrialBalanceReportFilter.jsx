@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 // --- @accounting module ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
-import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import useDimensionCascade from '@accounting/components/DynamicDimensions/useDimensionCascade';
 import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
@@ -64,28 +64,14 @@ const TrialBalanceReportFilter = ({
     setValue
   });
 
-  const { getOptions, ensureOptions } = useDimensionOptions({
-    dimensions: dimensionFields
+  // Restored values are set by the effect below; the hook loads their
+  // children's options.
+  const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+    dimensionFields,
+    watch,
+    setValue,
+    restoredDimensions: resolvedDimensions
   });
-
-  const clearChildren = (parentId) => {
-    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
-    children?.forEach((child) => {
-      setValue(`dimension_${child?.id}`, null);
-      clearChildren(child?.id);
-    });
-  };
-
-  const searchableDropdownHandler = async (dimension, value) => {
-    clearChildren(dimension?.id);
-    if (!value?.id) return;
-    const children = dimensionFields?.filter(
-      (d) => d?.parentId === dimension?.id
-    );
-    await Promise.all(
-      children?.map((child) => ensureOptions(child?.id, value?.id))
-    );
-  };
 
   useEffect(() => {
     if (!isEmptyObject(filtering)) {
@@ -103,23 +89,6 @@ const TrialBalanceReportFilter = ({
       setValue(key, value)
     );
   }, [filtering, resolvedDimensions]);
-
-  // When dimensions are restored from navigation dimensionItem, the filter's own
-  // useDimensionOptions instance needs child options loaded — setValue bypasses
-  // the onChangeHandler that normally triggers cascade loading.
-  // `dimensionFields` is a dependency on purpose: after a page reload they are
-  // still loading at mount, so a mount-only run found nothing to load and the
-  // restored children showed blank. ensureOptions is cached, so re-runs are free.
-  useEffect(() => {
-    if (!Object.keys(resolvedDimensions).length) return;
-    // orderedDimensions is parent-before-child, so iterating dimensionFields in order
-    // ensures each parent's itemId is available before its children are loaded.
-    dimensionFields.forEach((dim) => {
-      if (!dim.parentId) return; // roots are preloaded automatically
-      const parentItemId = resolvedDimensions[`dimension_${dim.parentId}`];
-      if (parentItemId) ensureOptions(dim.id, parentItemId);
-    });
-  }, [resolvedDimensions, dimensionFields, ensureOptions]);
 
   const handleReset = () => reset();
 
@@ -215,8 +184,8 @@ const TrialBalanceReportFilter = ({
         noBottomMargin
         isClearable
         optionMaxWidth="300px"
-        options={getOptions(field?.id, watch(`dimension_${field?.parentId}`))}
-        onChangeHandler={(data) => searchableDropdownHandler(field, data)}
+        options={getDimensionOptions(field)}
+        onChangeHandler={(data) => handleDimensionChange(field, data)}
       />
     </Col>
   );
