@@ -57,10 +57,13 @@ const DimensionItemMappingForm = ({
     hierarchy: 'always'
   });
 
-  // Options are fetched per dimension only (no `parentId`): the point of this
-  // screen is to CREATE the parent-child links, so filtering a child dimension
-  // by an already-mapped parent would hide exactly the items being mapped.
-  const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({});
+  // Options are fetched per dimension only (no `parentId`) and with
+  // `isMappingConsidered: false`: the point of this screen is to CREATE the
+  // parent-child links, so letting the saved mapping narrow a dimension's list
+  // would hide exactly the items being mapped.
+  const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
+    isMappingConsidered: false
+  });
 
   useEffect(() => {
     dimensionFields.forEach((dimension) => ensureOptions(dimension?.id));

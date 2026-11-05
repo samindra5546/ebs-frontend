@@ -5,7 +5,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { API } from '@accounting/api/endpoints';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 
-const useDimensionOptions = ({ dimensions }) => {
+// `isMappingConsidered` is sent only when a caller passes a boolean - left out,
+// the request is exactly what every other screen has always sent. The mapping
+// screen passes false: it needs every item of each dimension, not only those
+// the saved mapping links.
+const useDimensionOptions = ({ dimensions, isMappingConsidered }) => {
   const [optionsMap, setOptionsMap] = useState({});
   // "Already fetched" and "in flight" are both refs, not `optionsMap`: a closure
   // over state only sees new options after React re-renders, while the
@@ -39,9 +43,13 @@ const useDimensionOptions = ({ dimensions }) => {
       loadingRef.current[cacheKey] = true;
 
       try {
-        const url = parentId
+        const baseUrl = parentId
           ? `${API.CompanyDimensionsItems_DD}?dimensionId=${dimensionId}&parentId=${parentId}`
           : `${API.CompanyDimensionsItems_DD}?dimensionId=${dimensionId}`;
+        const url =
+          typeof isMappingConsidered === 'boolean'
+            ? `${baseUrl}&isMappingConsidered=${isMappingConsidered}`
+            : baseUrl;
 
         const response = await accountingAxiosInstance.get(url);
 
@@ -60,7 +68,7 @@ const useDimensionOptions = ({ dimensions }) => {
         delete loadingRef.current[cacheKey];
       }
     },
-    [getCacheKey]
+    [getCacheKey, isMappingConsidered]
   );
 
   const getOptions = useCallback(
