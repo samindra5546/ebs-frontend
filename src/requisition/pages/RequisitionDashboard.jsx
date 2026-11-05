@@ -381,6 +381,10 @@ function RequisitionDashboard() {
     return concatenatedLabels;
   };
 
+  // Edit and Delete: only the user who created the requisition.
+  const isCreator = (item) =>
+    !!userData?.id && item?.requestedBy === userData?.id;
+
   // actions
   const actionIcons = [
     {
@@ -396,7 +400,7 @@ function RequisitionDashboard() {
       tooltip: 'Edit',
       disableHandler: (item) => {
         if (
-          item?.requestedBy === userData?.id &&
+          isCreator(item) &&
           (item?.status === STATUS_CODE['Drafted'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
@@ -407,7 +411,7 @@ function RequisitionDashboard() {
       },
       isShow: (item) => {
         if (
-          item?.requestedBy === userData?.id &&
+          isCreator(item) &&
           (item?.status === STATUS_CODE['Drafted'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
@@ -424,7 +428,7 @@ function RequisitionDashboard() {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       isShow: (item) => {
-        const show = item?.statusName == 'Drafted' ? true : false;
+        const show = isCreator(item) && item?.statusName == 'Drafted';
         return show;
       },
       componentCode: RequisitionComponentCode.Delete
