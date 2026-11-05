@@ -259,7 +259,9 @@ export default function RevenueColumnMappingTable({
             . Add the expected column(s) to your file and upload it again.
           </Alert>
         )}
-        {extraColumnCount > 0 && !isMapped && (
+        {/* Shown for a saved mapping too: unlike the accounting data upload,
+            this page has no upload dialog to report the extra columns on. */}
+        {extraColumnCount > 0 && (
           <Alert
             variant="warning"
             className="fw-bold"

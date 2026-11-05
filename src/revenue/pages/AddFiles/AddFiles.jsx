@@ -8,7 +8,8 @@ import {
   MdCheckCircle,
   MdDownload,
   MdError,
-  MdRemoveCircle
+  MdRemoveCircle,
+  MdWarning
 } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,6 +31,7 @@ import CommonInputFields, {
   Label
 } from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import { notifyError } from '@accounting/utils/customToast';
 
 // --- local ---
 import addFilesSchema, { hasType } from './addFilesSchema';
@@ -212,20 +214,60 @@ const AddFiles = () => {
     true
   );
 
+  // The mapping check that runs before the upload, and the names of the types
+  // whose columns are not mapped yet (drives the "map your columns" modal).
+  const [checkingMapping, setCheckingMapping] = useState(false);
+  const [unmappedTypes, setUnmappedTypes] = useState([]);
+
   /**
    * One form field per type, named `<type>Files` in camelCase - CAPPING ->
    * `cappingFiles`, built off the name the API itself returned so a new type
    * needs no change here. The File is `attachment.file`: MultiVoucherAttachment
    * stores a wrapper, not the File.
    */
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
+    const picked = data.rows
+      .map((row) => ({
+        typeId: row.excelType,
+        typeName: excelTypes.find((type) => type.id === row.excelType)?.name,
+        file: row.file?.[0]?.file
+      }))
+      .filter((item) => item.typeName && item.file);
+
+    // Every file's columns must already be mapped BEFORE anything is uploaded.
+    // All are asked at once; one unmapped (or unanswered) file stops the whole
+    // upload, so a half-imported set can never happen.
+    setCheckingMapping(true);
+    try {
+      const answers = await Promise.all(
+        picked.map(async ({ typeId, file }) => {
+          const body = new FormData();
+          body.append('formFile', file);
+          const response = await revenueAxiosInstance.post(
+            `${API.MAPPING_STATUS}?fileId=${typeId}`,
+            body,
+            { headers: { 'Content-Type': 'multipart/form-data' } }
+          );
+          return !!response?.data?.data?.isMapped;
+        })
+      );
+
+      const unmapped = picked.filter((_, index) => !answers[index]);
+      if (unmapped.length > 0) {
+        setUnmappedTypes(unmapped.map((item) => item.typeName));
+        return;
+      }
+    } catch (error) {
+      notifyError(
+        error?.response?.data?.message || 'Could not check the column mapping'
+      );
+      return;
+    } finally {
+      setCheckingMapping(false);
+    }
+
     const formData = new FormData();
-
-    data.rows.forEach((row) => {
-      const typeName = excelTypes.find((type) => type.id === row.excelType)?.name;
-      const file = row.file?.[0]?.file;
-      if (!typeName || !file) return;
-
+    picked.forEach(({ typeName, file }) => {
       formData.append(`${typeName.toLowerCase()}Files`, file);
     });
 
@@ -240,6 +282,38 @@ const AddFiles = () => {
 
   return (
     <>
+      <CommonModal
+        show={unmappedTypes.length > 0}
+        onClose={() => setUnmappedTypes([])}
+        closeOnEscape
+        showCloseButton
+        size="md">
+        <div className="text-center">
+          <MdWarning
+            size={56}
+            className="mb-2"
+            style={{ color: 'var(--warning)' }}
+          />
+          <h5 className="mb-2">Columns are not mapped</h5>
+          <p className="text-muted mb-2">
+            The column headers in your {unmappedTypes.join(', ')}{' '}
+            {unmappedTypes.length > 1 ? 'files do' : 'file does'} not match the
+            saved column mapping, so nothing has been uploaded.
+          </p>
+          <p className="mb-4">
+            Go to Column Mapping, map the columns for{' '}
+            {unmappedTypes.length > 1 ? 'these file types' : 'this file type'},
+            then upload again.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => navigate('/column-mapping')}>
+            Go to Column Mapping
+          </button>
+        </div>
+      </CommonModal>
+
       <CommonModal
         show={!!uploadResults}
         onClose={closeResults}
@@ -432,16 +506,16 @@ const AddFiles = () => {
                 <button
                   type="button"
                   className="btn btn-danger"
-                  disabled={uploading}
+                  disabled={uploading || checkingMapping}
                   onClick={handleCancel}>
                   Cancel
                 </button>
                 <button
                   type="button"
                   className="btn btn-success"
-                  disabled={uploading}
+                  disabled={uploading || checkingMapping}
                   onClick={handleSubmit(onSubmit)}>
-                  {uploading ? 'Submitting...' : 'Submit'}
+                  {uploading || checkingMapping ? 'Submitting...' : 'Submit'}
                 </button>
               </div>
             </div>
