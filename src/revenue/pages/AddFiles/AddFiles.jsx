@@ -61,6 +61,8 @@ const toFileResult = (result) => {
   const info = result?.data ?? {};
   const errors = (info?.importResult?.errors ?? []).flatMap(errorTexts);
   const requestFailed = Number(result?.statusCode) >= 400;
+  const warning = (key) =>
+    info?.importResult?.[key] ?? info?.[key] ?? result?.[key];
 
   return {
     fileName: result?.fileName ?? info?.fileName,
@@ -71,6 +73,13 @@ const toFileResult = (result) => {
     // The backend's own error log for the rejected rows, when it made one.
     errorFileKey: info?.importResult?.errorFileKey,
     errorFileName: info?.importResult?.errorFileName,
+    // Warnings (e.g. "Capping Import Warnings"): all three are null when there
+    // are none, in which case nothing warning-related is shown.
+    // Read from importResult, falling back to the file's own `data` and the
+    // top level, since where the backend nests them is not confirmed.
+    warningCount: Number(warning('warningCount')) || 0,
+    warningFileKey: warning('warningFileKey'),
+    warningFileName: warning('warningFileName'),
     ok: !requestFailed && errors.length === 0
   };
 };
@@ -172,19 +181,18 @@ const AddFiles = () => {
   // its busy state.
   const [downloadingKey, setDownloadingKey] = useState(null);
 
-  const downloadErrorFile = async (file) => {
-    setDownloadingKey(file.errorFileKey);
+  const downloadLogFile = async (fileKey, fileName, fallbackName) => {
+    setDownloadingKey(fileKey);
     try {
       const response = await revenueAxiosInstance.get(API.DOWNLOAD_FILE, {
-        params: { key: file.errorFileKey },
+        params: { key: fileKey },
         responseType: 'blob'
       });
       const blobUrl = window.URL.createObjectURL(response.data);
       const link = document.createElement('a');
       link.style.display = 'none';
       link.href = blobUrl;
-      link.download =
-        file.errorFileName || file.errorFileKey.split('/').pop() || 'error-log';
+      link.download = fileName || fileKey.split('/').pop() || fallbackName;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -264,18 +272,59 @@ const AddFiles = () => {
 
             {/* Failed uploads only: the backend's error log for this file. */}
             {!file.ok && file.errorFileKey && (
-              <button
-                type="button"
-                className="btn btn-link p-0 mt-1 d-inline-flex align-items-center gap-1"
-                disabled={downloadingKey === file.errorFileKey}
-                onClick={() => downloadErrorFile(file)}>
-                <MdDownload size={18} />
-                {downloadingKey === file.errorFileKey
-                  ? 'Downloading...'
-                  : 'Download Error Log'}
-              </button>
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-link p-0 mt-1 d-inline-flex align-items-center gap-1"
+                  style={{ color: 'var(--danger)' }}
+                  disabled={downloadingKey === file.errorFileKey}
+                  onClick={() =>
+                    downloadLogFile(
+                      file.errorFileKey,
+                      file.errorFileName,
+                      'error-log'
+                    )
+                  }>
+                  <MdDownload size={18} />
+                  {downloadingKey === file.errorFileKey
+                    ? 'Downloading...'
+                    : 'Download Error Log'}
+                </button>
+              </div>
             )}
 
+            {/* Warnings, only when the backend reported any. With errors too,
+                the static notice goes between the two downloads. */}
+            {file.warningFileKey && (
+              <>
+                {file.errorFileKey && !file.ok && (
+                  <div className="mt-1 fw-bold">
+                    {file.warningCount} warning(s) found; download the warning
+                    file for details and resolve the warning issues, otherwise
+                    the transactions will not be generated.
+                  </div>
+                )}
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-link p-0 mt-1 d-inline-flex align-items-center gap-1"
+                    style={{ color: 'var(--warning)' }}
+                    disabled={downloadingKey === file.warningFileKey}
+                    onClick={() =>
+                      downloadLogFile(
+                        file.warningFileKey,
+                        file.warningFileName,
+                        'warning-log'
+                      )
+                    }>
+                    <MdDownload size={18} />
+                    {downloadingKey === file.warningFileKey
+                      ? 'Downloading...'
+                      : 'Download Warning Log'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         ))}
       </CommonModal>
