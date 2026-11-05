@@ -6,7 +6,7 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 
 const { TITLE_TEXT, COLUMN_MAPPING_TITLE_TEXT } = BREADCRUMB_TEXT.columnMapping;
 
-const ColumnMapping = () => (
+const RevenueColumnMapping = () => (
   <>
     <AccPageTitle
       motherMenu={TITLE_TEXT}
@@ -26,4 +26,4 @@ const ColumnMapping = () => (
   </>
 );
 
-export default ColumnMapping;
+export default RevenueColumnMapping;
