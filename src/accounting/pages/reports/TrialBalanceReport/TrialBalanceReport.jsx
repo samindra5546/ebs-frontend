@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, { useState, useEffect } from 'react';
 import {
   Accordion,
@@ -5,16 +6,27 @@ import {
   AccordionHeader,
   AccordionItem
 } from 'react-bootstrap';
-import useGET from '@accounting/hooks/use-get.hook';
-import useReportNavigation from '@accounting/hooks/useReportNavigation';
+
+// --- @accounting module ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import TrialBalanceReportPreview from './TrialBalanceReportPreview';
-import TrialBalanceReportFilter from './TrialBalanceReportFilter';
-import useBranches from '../useBranches';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
+
+// --- local ---
+import {
+  FULL_SECTION,
+  HALF_SECTION
+} from '../FilterComponents/reportFilterLayout';
+import useBranches from '../useBranches';
+import TrialBalanceReportFilter from './TrialBalanceReportFilter';
+import TrialBalanceReportPreview from './TrialBalanceReportPreview';
 
 const { REPORT_TITLE_TXT, TRIAL_BALANCE_TXT } = BREADCRUMB_TEXT.report;
+
+// Checkboxes size to their text and sit in one row; the extra right padding
+// on top of the row gutter keeps one label from running into the next box.
+const CHECKBOX_COL = { xs: 'auto', className: 'pe-3' };
 
 const TrialBalanceReport = () => {
   const [params, setParams] = useState({});
@@ -24,19 +36,45 @@ const TrialBalanceReport = () => {
   const { myFilters: trialBalanceReportPageFilter, resolvedDimensions } =
     useReportNavigation('trialBalanceReportPageFilter');
 
-  const { operationalBranchesOnly } = useBranches();
+  const { operationalBranchesOnly, isActiveBranchConsolidated } = useBranches();
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
-  const fields = [
+  // Grouped by what each control DOES, the same way the Activity Report
+  // filters are (see reportFilterLayout.js):
+  //
+  //   [ Report Options      | Period & Currency ]   behaviour | the required inputs
+  //   [ Branch & Dimensions                     ]   narrowing, four across
+  //
+  // Only the grouping changed (2026-11-05) - every field keeps its name and
+  // default, so the payload is the same. A field's own `col` overrides its
+  // section's `fieldCol`.
+  const sections = [
     {
-      id: 1,
-      name: 'accType',
-      title: 'Account Type Details',
-      colExpand: 6,
+      name: 'reportOptions',
+      title: 'Report Options',
+      ...HALF_SECTION,
       options: [
         {
           type: 'radioGroup',
+          name: 'reportType',
+          label: 'Report Type',
+          col: { xs: 12 },
+          options: [
+            {
+              label: 'Summary Report',
+              value: 'summary'
+            },
+            {
+              label: 'Details Report',
+              value: 'details'
+            }
+          ]
+        },
+        {
+          type: 'radioGroup',
           name: 'accType',
+          label: 'Account Type',
+          col: { xs: 12 },
           options: [
             {
               label: 'Parent GL',
@@ -51,63 +89,34 @@ const TrialBalanceReport = () => {
               value: ''
             }
           ]
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: 'reportType',
-      title: 'Report Type',
-      colExpand: 6,
-      options: [
-        {
-          type: 'radioGroup',
-          name: 'reportType',
-          options: [
-            {
-              label: 'Summary Report',
-              value: 'summary'
-            },
-            {
-              label: 'Details Report',
-              value: 'details'
-            }
-          ]
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'others',
-      title: 'Other Information',
-      colExpand: 12,
-      containsDimensions: true,
-      options: [
+        },
+        // One inline row. With Unposted Entries is last on purpose: it hides
+        // for the Details report, and at the end nothing shifts when it does.
         {
           type: 'checkbox',
           name: 'isIgnoreZero',
-          text: 'Ignore Zero Balance'
+          text: 'Ignore Zero Balance',
+          col: CHECKBOX_COL
         },
         {
           type: 'checkbox',
           name: 'isIgnoreClosingYear',
-          text: 'Ignore Year Closing'
+          text: 'Ignore Year Closing',
+          col: CHECKBOX_COL
         },
         {
           type: 'checkbox',
           name: 'isWithUnposted',
           text: 'With Unposted Entries',
-          summaryOnly: true
-        },
-
-        ...dimensionFields
+          summaryOnly: true,
+          col: CHECKBOX_COL
+        }
       ]
     },
     {
-      id: 4,
-      name: 'general',
-      title: 'General Selection',
-      colExpand: 12,
+      name: 'period',
+      title: 'Period & Currency',
+      ...HALF_SECTION,
       options: [
         {
           label: 'From Date',
@@ -122,18 +131,29 @@ const TrialBalanceReport = () => {
           required: true
         },
         {
+          type: 'radioGroup',
+          name: 'currencyCode',
+          label: 'Currency',
+          required: true,
+          col: { xs: 12 }
+        }
+      ]
+    },
+    {
+      name: 'dimensions',
+      // Branches only render for a consolidated branch (see the filter).
+      title: isActiveBranchConsolidated ? 'Branch & Dimensions' : 'Dimensions',
+      ...FULL_SECTION,
+      containsDimensions: true,
+      options: [
+        {
           type: 'searchableMultiselectDropdown',
           name: 'branchIds',
           label: 'Branches',
           options: operationalBranchesOnly ?? [],
           required: true
         },
-        {
-          type: 'radioGroup',
-          name: 'currencyCode',
-          label: 'Currency',
-          required: true
-        }
+        ...dimensionFields
       ]
     }
   ];
@@ -175,7 +195,7 @@ const TrialBalanceReport = () => {
             </AccordionHeader>
             <AccordionBody>
               <TrialBalanceReportFilter
-                fields={fields}
+                sections={sections}
                 setFields={setParams}
                 filtering={trialBalanceReportPageFilter}
                 dimensionFields={dimensionFields}

@@ -15,6 +15,11 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 import formatDate from '@accounting/utils/formatDate';
 
 // --- local ---
+import {
+  FIELD_ROW_GUTTER,
+  FIELDSET_STYLE,
+  FULL_SECTION
+} from '../FilterComponents/reportFilterLayout';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
 import useBranches from '../useBranches';
 import TrialBalanceReportSchema from './trialBalanceValidationSchema';
@@ -22,7 +27,7 @@ import TrialBalanceReportSchema from './trialBalanceValidationSchema';
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
 const TrialBalanceReportFilter = ({
-  fields,
+  sections = [],
   setFields,
   filtering = {},
   dimensionFields = [],
@@ -153,126 +158,134 @@ const TrialBalanceReportFilter = ({
     setFields(payload);
   };
 
+  const reportType = watch('reportType');
+
+  // Static (non-dimension) fields that apply right now.
+  const isStaticFieldShown = (field) => {
+    if (field?.isDynamic) return false;
+    if (field?.summaryOnly) return reportType === 'summary';
+    if (field?.name === 'branchIds') return isActiveBranchConsolidated;
+    return true;
+  };
+
+  const renderStaticField = (field, section) => (
+    <Col key={field?.name} {...(field?.col ?? section?.fieldCol)}>
+      <CommonInputFields
+        name={field?.name}
+        label={field?.label}
+        type={field?.type}
+        errors={errors}
+        control={control}
+        placeholder={field?.placeholder}
+        required={field?.required}
+        floatingLabel
+        noBottomMargin
+        {...(field?.type === 'checkbox' && {
+          text: field?.text
+        })}
+        {...(field?.type === 'datePicker' && {
+          canEdit: true
+        })}
+        {...(field?.type === 'radioGroup' && {
+          options:
+            field?.name === 'currencyCode' ? currencyOptions : field?.options,
+          dataLabel: 'label',
+          dataValue: 'value'
+        })}
+        {...(field?.type === 'searchableMultiselectDropdown' && {
+          options: field?.options,
+          disabled: !isActiveBranchConsolidated
+        })}
+        {...(field?.type === 'searchableDropdown' && {
+          isClearable: true,
+          optionMaxWidth: '300px',
+          options: field?.options
+        })}
+      />
+    </Col>
+  );
+
+  const renderDimensionField = (field, section) => (
+    <Col key={field?.name} {...(field?.col ?? section?.fieldCol)}>
+      <CommonInputFields
+        name={field?.name}
+        label={field?.label}
+        type={field?.type}
+        errors={errors}
+        control={control}
+        placeholder={field?.placeholder}
+        required={field?.required}
+        floatingLabel
+        noBottomMargin
+        isClearable
+        optionMaxWidth="300px"
+        options={getOptions(field?.id, watch(`dimension_${field?.parentId}`))}
+        onChangeHandler={(data) => searchableDropdownHandler(field, data)}
+      />
+    </Col>
+  );
+
   return (
     <form onSubmit={handleSubmit(_handleSubmit)}>
       <Row>
-        {fields.map((item, index) => (
-          <Col key={index} md={12} xl={item?.colExpand}>
-            <fieldset
-              key={item?.index}
-              className="border border-2 rounded"
-              style={{
-                marginBottom: '1rem',
-                paddingLeft: '1rem',
-                paddingRight: '1rem'
-              }}>
-              <legend className="float-none w-auto fs-4 fw-bold">
-                {item?.title}
-              </legend>
+        {sections.map((section) => {
+          const staticFields = section?.options?.filter(isStaticFieldShown);
+          const dimensionInputs = section?.containsDimensions
+            ? section?.options?.filter((field) => field?.isDynamic)
+            : [];
+          const showSkeleton = section?.containsDimensions && dimensionLoading;
+          const fieldCount =
+            (staticFields?.length ?? 0) +
+            (showSkeleton ? 0 : (dimensionInputs?.length ?? 0));
 
-              <Row>
-                {/* Static fields — always render immediately */}
-                {item?.options
-                  ?.filter((field) =>
-                    field?.isDynamic
-                      ? false
-                      : field?.summaryOnly
-                        ? watch('reportType') === 'summary'
-                        : field?.name === 'branchIds'
-                          ? isActiveBranchConsolidated
-                          : true
-                  )
-                  ?.map((field, index) => (
-                    <Col
-                      key={index}
-                      lg={field?.type === 'checkbox' ? 4 : 6}
-                      xl={
-                        field?.type === 'searchableDropdown' ||
-                        field?.type === 'checkbox'
-                          ? 4
-                          : 6
-                      }>
-                      <CommonInputFields
-                        name={field?.name}
-                        label={field?.label}
-                        type={field?.type}
-                        errors={errors}
-                        control={control}
-                        placeholder={field?.placeholder}
-                        required={field?.required}
-                        {...(field?.type === 'checkbox' && {
-                          text: field?.text
-                        })}
-                        {...(field?.type === 'datePicker' && {
-                          canEdit: true
-                        })}
-                        {...(field?.type === 'radioGroup' && {
-                          options:
-                            field?.name === 'currencyCode'
-                              ? currencyOptions
-                              : field?.options,
-                          dataLabel: 'label',
-                          dataValue: 'value'
-                        })}
-                        {...(field?.type ===
-                          'searchableMultiselectDropdown' && {
-                          options: field?.options,
-                          disabled: !isActiveBranchConsolidated
-                        })}
-                        {...(field?.type === 'searchableDropdown' && {
-                          isClearable: true,
-                          optionMaxWidth: '300px',
-                          options: field?.options
-                        })}
-                      />
-                    </Col>
-                  ))}
+          // e.g. no dimensions configured on a non-consolidated branch.
+          if (!fieldCount && !showSkeleton) return null;
 
-                {/* Dynamic dimension fields — skeleton while loading */}
-                {item?.containsDimensions &&
-                  (dimensionLoading ? (
-                    <InputLoaderSkeleton
-                      count={dimensionFields?.length || 4}
-                      lg={6}
-                      xl={4}
-                    />
-                  ) : (
-                    item?.options
-                      ?.filter((f) => f?.isDynamic)
-                      ?.map((field, index) => (
-                        <Col key={index} lg={6} xl={4}>
-                          <CommonInputFields
-                            name={field?.name}
-                            label={field?.label}
-                            type={field?.type}
-                            errors={errors}
-                            control={control}
-                            placeholder={field?.placeholder}
-                            required={field?.required}
-                            isClearable
-                            optionMaxWidth="300px"
-                            options={getOptions(
-                              field?.id,
-                              watch(`dimension_${field?.parentId}`)
-                            )}
-                            onChangeHandler={(data) =>
-                              searchableDropdownHandler(field, data)
-                            }
-                          />
-                        </Col>
-                      ))
-                  ))}
-              </Row>
-            </fieldset>
-          </Col>
-        ))}
+          // The column is a flex column and the fieldset grows, so two half
+          // sections sharing a row end at the same height.
+          return (
+            <Col
+              key={section?.name}
+              className="d-flex flex-column"
+              {...(section?.col ?? FULL_SECTION.col)}>
+              <fieldset
+                className="border rounded flex-grow-1"
+                style={FIELDSET_STYLE}>
+                <legend className="float-none w-auto fs-4 fw-bold mb-1">
+                  {section?.title}
+                </legend>
+
+                {fieldCount > 0 && (
+                  <Row className={FIELD_ROW_GUTTER}>
+                    {staticFields?.map((field) =>
+                      renderStaticField(field, section)
+                    )}
+                    {!showSkeleton &&
+                      dimensionInputs?.map((field) =>
+                        renderDimensionField(field, section)
+                      )}
+                  </Row>
+                )}
+
+                {/* Dimension fields - skeleton while they load */}
+                {showSkeleton && (
+                  <InputLoaderSkeleton
+                    count={dimensionFields?.length || 4}
+                    lg={4}
+                    xl={3}
+                  />
+                )}
+              </fieldset>
+            </Col>
+          );
+        })}
       </Row>
 
       {errors?.['']?.message && (
         <p className="text-danger text-center">{errors?.['']?.message}</p>
       )}
 
-      <div className="d-flex justify-content-center gap-3">
+      <div className="d-flex align-items-center justify-content-center gap-3">
         <Button type="button" variant="danger" onClick={handleReset}>
           {CLEAR}
         </Button>
