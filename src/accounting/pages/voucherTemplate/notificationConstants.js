@@ -115,7 +115,7 @@ export const formatSchedule = ({
     const date = formatOnceDate(onceDate);
     return date ? `${date} · ${time}` : '';
   }
-  if (resolved === NOTIFICATION_FREQUENCY.DAILY) return `Every day · ${time}`;
+  if (resolved === NOTIFICATION_FREQUENCY.DAILY) return `Daily · ${time}`;
   if (!dayOfMonth) return '';
   if (resolved === NOTIFICATION_FREQUENCY.YEARLY) {
     return `Every ${Number(dayOfMonth)} ${monthName(month)} · ${time}`;

@@ -694,7 +694,7 @@ const ReminderForm = ({
               type="radio"
               id="reminder-repeat-daily"
               name="reminder-repeat-every"
-              label="Every day"
+              label="Daily"
               checked={isDaily}
               disabled={readOnly || !repeat}
               onChange={() => handleRepeatEveryChange(REPEAT_DAILY)}
@@ -703,7 +703,7 @@ const ReminderForm = ({
               type="radio"
               id="reminder-repeat-monthly"
               name="reminder-repeat-every"
-              label="Every month"
+              label="Monthly"
               checked={isMonthly}
               disabled={readOnly || !repeat}
               onChange={() => handleRepeatEveryChange(REPEAT_MONTHLY)}
@@ -712,7 +712,7 @@ const ReminderForm = ({
               type="radio"
               id="reminder-repeat-yearly"
               name="reminder-repeat-every"
-              label="Every year"
+              label="Yearly"
               checked={isYearly}
               disabled={readOnly || !repeat}
               onChange={() => handleRepeatEveryChange(REPEAT_YEARLY)}
