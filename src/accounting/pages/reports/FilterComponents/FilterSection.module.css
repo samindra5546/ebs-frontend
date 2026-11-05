@@ -1,0 +1,31 @@
+/* Light mode only (2026-11-05): Bootstrap's `.border` paints the vendored
+   `$border-color: #eeee` with !important, which all but disappears on the white
+   card, so the sections ran together. The theme's own border token plus a
+   faint page-tone fill makes each group read as a box.
+
+   Dark mode already reads well and is deliberately untouched - hence the
+   :not() rather than a light/dark pair. `data-theme-version` lives on <body>.
+   The selector out-ranks `.border`, so its !important is beaten on
+   specificity, not on source order. */
+:global(body:not([data-theme-version='dark'])) fieldset.section {
+  border-color: var(--border-color) !important;
+  background-color: var(--body-bg);
+}
+
+/* Text inputs, the date picker and react-select are transparent by default, so
+   on the tinted box they would take its colour and blend in. Give them the
+   card's white back (the multi-select already has it). Disabled controls keep
+   their own greyed-out look. !important because the app forces
+   `.select__control` and `.rs-custom-date-picker .rs-input-group` transparent
+   with !important; this selector is the more specific one, so it wins. */
+:global(body:not([data-theme-version='dark']))
+  fieldset.section
+  :global(.form-control:not(:disabled)),
+:global(body:not([data-theme-version='dark']))
+  fieldset.section
+  :global(.rs-input-group:not(.rs-input-group-disabled)),
+:global(body:not([data-theme-version='dark']))
+  fieldset.section
+  :global(.select__control:not(.select__control--is-disabled)) {
+  background-color: var(--card-bg) !important;
+}

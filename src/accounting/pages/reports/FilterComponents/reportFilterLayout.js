@@ -52,6 +52,24 @@ export const FULL_SECTION = {
 };
 
 /**
+ * Field grid for a full-width Dimensions section (2026-11-05). Dimension items
+ * are short names (SBU, City, Hub...), so they pack tighter than other fields:
+ * six across from xxl (>= 1400px), four from lg, then three / two / one.
+ *
+ * `xl` repeats `lg` on purpose - Bootstrap would inherit it, but the loading
+ * skeleton (InputLoaderSkeleton) is sized from these same keys and falls back
+ * to its own default for any it is not given.
+ */
+export const DIMENSION_FIELD_COL = {
+  xs: 12,
+  sm: 6,
+  md: 4,
+  lg: 3,
+  xl: 3,
+  xxl: 2
+};
+
+/**
  * Fieldset chrome, tightened from the uniform 0.825rem box every one of these
  * filters used.
  *

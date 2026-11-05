@@ -15,6 +15,7 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 
 // --- local ---
 import {
+  DIMENSION_FIELD_COL,
   FULL_SECTION,
   HALF_SECTION
 } from '../FilterComponents/reportFilterLayout';
@@ -144,6 +145,7 @@ const TrialBalanceReport = () => {
       // Branches only render for a consolidated branch (see the filter).
       title: isActiveBranchConsolidated ? 'Branch & Dimensions' : 'Dimensions',
       ...FULL_SECTION,
+      fieldCol: DIMENSION_FIELD_COL,
       containsDimensions: true,
       options: [
         {

@@ -1,5 +1,11 @@
-import { useUserContext } from '@/context/UserProvider';
-import { getActiveBranch } from '@/utilities/localStorage';
+// --- third-party packages ---
+import { useEffect, useRef } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Button, Col, Row } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
@@ -9,21 +15,20 @@ import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/in
 import useGET from '@accounting/hooks/use-get.hook';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 import { buildQueryString } from '@accounting/utils/commonFunc';
-import formatDate from '@accounting/utils/formatDate';
 import { FORM_TEXTS } from '@accounting/utils/formText';
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useEffect, useRef } from 'react';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
+import FilterSection from '../FilterComponents/FilterSection';
 import {
-  Accordion,
-  AccordionBody,
-  AccordionHeader,
-  AccordionItem,
-  Button,
-  Col,
-  Row
-} from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
+  DIMENSION_FIELD_COL,
+  FULL_SECTION,
+  HALF_SECTION
+} from '../FilterComponents/reportFilterLayout';
 import useBranches from '../useBranches';
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
@@ -65,98 +70,135 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
   //#endregion Dropdown
 
-  const fields = [
+  // Grouped by what each control DOES, like the Trial Balance and Activity
+  // Report filters (see reportFilterLayout.js) - 2026-11-05:
+  //
+  //   [ Period & Currency | Voucher      ]   required scope | voucher attributes
+  //   [ Search                           ]   the free-text lookups
+  //   [ Dimensions                       ]   was the collapsible "Other Info" panel
+  //
+  // Only the grouping changed - every field keeps its name and default, so the
+  // query is the same. Dimensions are always visible now: once that panel was
+  // collapsed, a picked dimension kept filtering the report out of sight.
+  const sections = [
     {
-      label: 'From Date',
-      name: 'fromDate',
-      type: 'datePicker',
-      isRequired: true
+      name: 'period',
+      title: 'Period & Currency',
+      ...HALF_SECTION,
+      fields: [
+        {
+          label: 'From Date',
+          name: 'fromDate',
+          type: 'datePicker',
+          isRequired: true
+        },
+        {
+          label: 'To Date',
+          name: 'toDate',
+          type: 'datePicker',
+          isRequired: true
+        },
+        // Rendered for a consolidated branch only (see isFieldShown).
+        {
+          label: 'Branches',
+          name: 'branchIds',
+          type: 'searchableMultiselectDropdown',
+          options: availableBranches ?? [],
+          isRequired: true
+        },
+        {
+          label: 'Currency',
+          name: 'currencyCode',
+          type: 'radioGroup',
+          dataLabel: 'label',
+          dataValue: 'value',
+          isRequired: true
+        }
+      ]
     },
     {
-      label: 'To Date',
-      name: 'toDate',
-      type: 'datePicker',
-      isRequired: true
+      name: 'voucher',
+      title: 'Voucher',
+      ...HALF_SECTION,
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'voucherCategoryIds',
+          label: 'Voucher Type',
+          options: voucherTypeDropDown,
+          isRequired: true
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'isPosted',
+          label: 'Posting Status',
+          options: isPostedOptions
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'dataSource',
+          label: 'Data Source',
+          options: dataSourceDropdown
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'userId',
+          label: 'User',
+          options: userDropDown
+        }
+      ]
     },
     {
-      label: 'Branches',
-      name: 'branchIds',
-      type: 'searchableMultiselectDropdown',
-      options: availableBranches ?? [],
-      isRequired: true
+      name: 'search',
+      title: 'Search',
+      ...FULL_SECTION,
+      fields: [
+        {
+          type: 'text',
+          name: 'transactionNo',
+          label: 'Voucher No.',
+          placeholder: 'Enter Voucher No.'
+        },
+        {
+          type: 'text',
+          name: 'batchCode',
+          label: 'Batch Number',
+          placeholder: 'Enter Code'
+        },
+        {
+          type: 'text',
+          name: 'referenceCode',
+          label: 'Reference Code',
+          placeholder: 'Enter Reference Code'
+        },
+        {
+          type: 'text',
+          name: 'narration',
+          label: 'Particular',
+          placeholder: 'Enter Particular'
+        }
+        // {
+        //   type: 'text',
+        //   name: 'bookingCode',
+        //   label: 'Booking Code',
+        //   placeholder: 'Enter Booking Code'
+        // },
+        // {
+        //   type: 'text',
+        //   name: 'paymentGatewayTrackingId',
+        //   label: 'Gateway Tracking ID',
+        //   placeholder: 'Enter ID'
+        // },
+      ]
     },
     {
-      label: 'Currency',
-      name: 'currencyCode',
-      type: 'radioGroup',
-      dataLabel: 'label',
-      dataValue: 'value',
-      isRequired: true
-    },
-    {
-      type: 'text',
-      name: 'transactionNo',
-      label: 'Voucher No.',
-      placeholder: 'Enter Voucher No.'
-    },
-    {
-      type: 'searchableMultiselectDropdown',
-      name: 'voucherCategoryIds',
-      label: 'Voucher Type',
-      options: voucherTypeDropDown,
-      isRequired: true
-    },
-    {
-      type: 'text',
-      name: 'batchCode',
-      label: 'Batch Number',
-      placeholder: 'Enter Code'
-    },
-    {
-      type: 'searchableDropdown',
-      name: 'isPosted',
-      label: 'Posting Status',
-      options: isPostedOptions
-    },
-    {
-      type: 'searchableDropdown',
-      name: 'userId',
-      label: 'User',
-      options: userDropDown
-    },
-    {
-      type: 'text',
-      name: 'referenceCode',
-      label: 'Reference Code',
-      placeholder: 'Enter Reference Code'
-    },
-    {
-      type: 'text',
-      name: 'narration',
-      label: 'Particular',
-      placeholder: 'Enter Particular'
+      name: 'dimensions',
+      title: 'Dimensions',
+      ...FULL_SECTION,
+      fieldCol: DIMENSION_FIELD_COL,
+      containsDimensions: true,
+      fields: dimensionFields ?? []
     }
-  ];
-
-  const staticAccordionFields = [
-    {
-      type: 'searchableDropdown',
-      name: 'dataSource',
-      label: 'Data Source',
-      options: dataSourceDropdown
-    }
-    // {
-    //   type: 'text',
-    //   name: 'bookingCode',
-    //   label: 'Booking Code',
-    //   placeholder: 'Enter Booking Code'
-    // },
-    // {
-    //   type: 'text',
-    //   name: 'paymentGatewayTrackingId',
-    //   label: 'Gateway Tracking ID',
-    //   placeholder: 'Enter ID'
-    // },
   ];
 
   const initialValues = {
@@ -265,101 +307,79 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     }
   }, [voucherTypeDropDown]);
 
+  const isFieldShown = (field) =>
+    field?.name === 'branchIds' ? isActiveBranchConsolidated : true;
+
+  const renderField = (field, section) => (
+    <Col key={field?.name} {...(field?.col ?? section?.fieldCol)}>
+      <CommonInputFields
+        control={control}
+        type={field?.type}
+        name={field?.name}
+        label={field?.label}
+        placeholder={field?.placeholder}
+        required={field?.isRequired}
+        errors={errors}
+        floatingLabel
+        noBottomMargin
+        {...(field?.type === 'searchableDropdown' && {
+          isClearable: true,
+          ...(field?.isDynamic
+            ? {
+                options: getOptions(
+                  field?.id,
+                  watch(`dimension_${field?.parentId}`)
+                ),
+                onChangeHandler: (data) =>
+                  searchableDropdownHandler(field, data)
+              }
+            : { options: field?.options })
+        })}
+        {...(field?.type === 'searchableMultiselectDropdown' && {
+          options: field?.options
+        })}
+        {...(field?.type === 'datePicker' && {
+          canEdit: true
+        })}
+        {...(field?.type === 'radioGroup' && {
+          options: currencyOptions,
+          dataLabel: field?.dataLabel,
+          dataValue: field?.dataValue
+        })}
+      />
+    </Col>
+  );
+
   return (
     <form className="form-valid" onSubmit={handleSubmit(onSubmit)}>
       <Row>
-        {fields
-          ?.filter((field) =>
-            field?.name === 'branchIds' ? isActiveBranchConsolidated : true
-          )
-          ?.map((field) => (
-            <Col key={field?.name} lg={6} xl={4} xxl={3}>
-              <CommonInputFields
-                control={control}
-                type={field?.type}
-                name={field?.name}
-                label={field?.label}
-                placeholder={field?.placeholder}
-                required={field?.isRequired}
-                errors={errors}
-                {...(field?.type === 'searchableDropdown' && {
-                  options: field?.options,
-                  isClearable: true
-                })}
-                {...(field?.type === 'searchableMultiselectDropdown' && {
-                  options: field?.options
-                })}
-                {...(field?.type === 'datePicker' && {
-                  canEdit: true
-                })}
-                {...(field?.type === 'radioGroup' && {
-                  options: currencyOptions,
-                  dataLabel: field?.dataLabel,
-                  dataValue: field?.dataValue
-                })}
-              />
-            </Col>
-          ))}
+        {sections.map((section) => {
+          const fields = section?.fields?.filter(isFieldShown) ?? [];
+          const showSkeleton = section?.containsDimensions && dimensionLoading;
 
-        <Accordion>
-          <AccordionItem>
-            <AccordionHeader>
-              <span className="fs-5 fw-bold">Other Info</span>
-            </AccordionHeader>
-            <AccordionBody>
-              <Row>
-                {staticAccordionFields?.map((field) => (
-                  <Col key={field?.name} lg={6} xl={4} xxl={3}>
-                    <CommonInputFields
-                      control={control}
-                      type={field?.type}
-                      name={field?.name}
-                      label={field?.label}
-                      placeholder={field?.placeholder}
-                      errors={errors}
-                      {...(field?.type === 'searchableDropdown' && {
-                        options: field?.options,
-                        isClearable: true
-                      })}
-                    />
-                  </Col>
-                ))}
-              </Row>
+          // e.g. a company with no dimensions configured.
+          if (!fields.length && !showSkeleton) return null;
 
-              {dimensionLoading ? (
-                <InputLoaderSkeleton count={4} lg={6} xl={4} xxl={3} />
-              ) : (
-                <Row>
-                  {dimensionFields?.map((field) => (
-                    <Col key={field?.name} lg={6} xl={4} xxl={3}>
-                      <CommonInputFields
-                        control={control}
-                        type={field?.type}
-                        name={field?.name}
-                        label={field?.label}
-                        placeholder={field?.placeholder}
-                        errors={errors}
-                        {...(field?.type === 'searchableDropdown' && {
-                          isClearable: true,
-                          ...(field?.isDynamic
-                            ? {
-                                options: getOptions(
-                                  field?.id,
-                                  watch(`dimension_${field?.parentId}`)
-                                ),
-                                onChangeHandler: (data) =>
-                                  searchableDropdownHandler(field, data)
-                              }
-                            : { options: field?.options })
-                        })}
-                      />
-                    </Col>
-                  ))}
-                </Row>
-              )}
-            </AccordionBody>
-          </AccordionItem>
-        </Accordion>
+          return (
+            <FilterSection
+              key={section?.name}
+              title={section?.title}
+              col={section?.col}
+              afterFields={
+                showSkeleton && (
+                  <InputLoaderSkeleton
+                    count={4}
+                    lg={section?.fieldCol?.lg}
+                    xl={section?.fieldCol?.xl}
+                    xxl={section?.fieldCol?.xxl}
+                  />
+                )
+              }>
+              {!showSkeleton &&
+                fields.map((field) => renderField(field, section))}
+            </FilterSection>
+          );
+        })}
       </Row>
 
       {errors?.['']?.message && (

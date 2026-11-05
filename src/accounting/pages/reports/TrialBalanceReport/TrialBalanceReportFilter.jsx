@@ -15,11 +15,7 @@ import { FORM_TEXTS } from '@accounting/utils/formText';
 import formatDate from '@accounting/utils/formatDate';
 
 // --- local ---
-import {
-  FIELD_ROW_GUTTER,
-  FIELDSET_STYLE,
-  FULL_SECTION
-} from '../FilterComponents/reportFilterLayout';
+import FilterSection from '../FilterComponents/FilterSection';
 import { getPreselectedBranchArrOptions } from '../transactionHelper';
 import useBranches from '../useBranches';
 import TrialBalanceReportSchema from './trialBalanceValidationSchema';
@@ -241,42 +237,28 @@ const TrialBalanceReportFilter = ({
           // e.g. no dimensions configured on a non-consolidated branch.
           if (!fieldCount && !showSkeleton) return null;
 
-          // The column is a flex column and the fieldset grows, so two half
-          // sections sharing a row end at the same height.
           return (
-            <Col
+            <FilterSection
               key={section?.name}
-              className="d-flex flex-column"
-              {...(section?.col ?? FULL_SECTION.col)}>
-              <fieldset
-                className="border rounded flex-grow-1"
-                style={FIELDSET_STYLE}>
-                <legend className="float-none w-auto fs-4 fw-bold mb-1">
-                  {section?.title}
-                </legend>
-
-                {fieldCount > 0 && (
-                  <Row className={FIELD_ROW_GUTTER}>
-                    {staticFields?.map((field) =>
-                      renderStaticField(field, section)
-                    )}
-                    {!showSkeleton &&
-                      dimensionInputs?.map((field) =>
-                        renderDimensionField(field, section)
-                      )}
-                  </Row>
-                )}
-
-                {/* Dimension fields - skeleton while they load */}
-                {showSkeleton && (
+              title={section?.title}
+              col={section?.col}
+              // Dimension fields - skeleton while they load
+              afterFields={
+                showSkeleton && (
                   <InputLoaderSkeleton
                     count={dimensionFields?.length || 4}
-                    lg={4}
-                    xl={3}
+                    lg={section?.fieldCol?.lg}
+                    xl={section?.fieldCol?.xl}
+                    xxl={section?.fieldCol?.xxl}
                   />
+                )
+              }>
+              {staticFields?.map((field) => renderStaticField(field, section))}
+              {!showSkeleton &&
+                dimensionInputs?.map((field) =>
+                  renderDimensionField(field, section)
                 )}
-              </fieldset>
-            </Col>
+            </FilterSection>
           );
         })}
       </Row>
