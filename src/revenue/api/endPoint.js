@@ -27,6 +27,14 @@ export const API = {
   // statusCode, message, data }] }` - ONE ENTRY PER FILE, each with its own
   // statusCode, so a 2xx overall does not mean every file was accepted.
   UPLOAD_FILES: `${ApiPrefix}/RevenueImportFile/Upload`,
+  // Multipart POST with `?fileId=<excel type id>` and the workbook in the
+  // `formFile` field (matched only, not imported). Answers the column-matching
+  // payload the accounting data upload uses: `{ isMapped, systemHeaders,
+  // uploadedHeaders, headerMatches, columnMappings }`.
+  COLUMN_HEADER: `${ApiPrefix}/RevenueImportFile/GetColumnHeader`,
+  // POST `{ fileTypeId, columnMappings: [{ userUploadColumnHeader,
+  // userUploadColumnName, systemColumnHeader }] }`.
+  COLUMN_MAPPING_SAVE: `${ApiPrefix}/RevenueImportFile/columnMappingOrderSave`,
 
   //-------------------------------- Process Revenue Data --------------------------------
   // Scheduler-style: processes the imported capping and sales-statement data in
