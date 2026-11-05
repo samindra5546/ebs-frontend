@@ -5,7 +5,6 @@ import {
   MdNotificationsActive,
   MdOutlineCancel,
   MdOutlineEditNote,
-  MdOutlineListAlt,
   MdOutlineSend,
   MdPendingActions,
   MdTaskAlt,
@@ -25,19 +24,22 @@ import styles from './DashboardQuickInfo.module.css';
 export const ALL_STATUS_KEY = 'all';
 
 // Two groups, because the tiles answer two different questions (see the
-// dashboard's cParams): Pending lists requisitions where the viewer is an
-// APPROVER and Notified ones they are NOTIFIED on - other people's
-// requisitions. Every other tile, All included, lists requisitions the viewer
-// CREATED. `key` is the field in the status-count response and the key into
-// STATUS_NAME_REF / STATUS_CODE_REF; colours come from STATUS_TONE_REF, which
-// the list's Status chips share.
+// dashboard's cParams): "For me" lists requisitions the viewer acts on as an
+// APPROVER or is NOTIFIED on - other people's requisitions - while "By others"
+// lists the ones the viewer CREATED, by where they stand. There is no All tile:
+// with no tile picked the list shows everything. `key` is the field in the
+// status-count response and the key into STATUS_NAME_REF / STATUS_CODE_REF;
+// colours come from STATUS_TONE_REF, which the list's Status chips share.
 const STATUS_GROUPS = [
   {
     key: 'review',
     title: 'For your review',
     tiles: [
-      { key: 'pending', icon: MdPendingActions },
-      { key: 'notified', icon: MdNotificationsActive }
+      { key: 'pendingForMe', icon: MdPendingActions },
+      { key: 'notifiedToMe', icon: MdNotificationsActive },
+      { key: 'approvedByMe', icon: MdTaskAlt },
+      { key: 'rejectedByMe', icon: MdOutlineCancel },
+      { key: 'sentBackByMe', icon: MdUndo }
     ]
   },
   {
@@ -46,10 +48,9 @@ const STATUS_GROUPS = [
     tiles: [
       { key: 'sendForApproval', icon: MdOutlineSend },
       { key: 'drafted', icon: MdOutlineEditNote },
-      { key: 'approved', icon: MdTaskAlt },
-      { key: 'sentBack', icon: MdUndo },
-      { key: 'rejected', icon: MdOutlineCancel },
-      { key: ALL_STATUS_KEY, icon: MdOutlineListAlt }
+      { key: 'approvedByOthers', icon: MdTaskAlt },
+      { key: 'rejectedByOthers', icon: MdOutlineCancel },
+      { key: 'sentBackByOthers', icon: MdUndo }
     ]
   }
 ];
