@@ -1,13 +1,39 @@
 export const NOTIFICATION_TARGET_TYPE = {
   USER: 1,
-  ALL_USERS: 2,
+  BRANCH: 2,
   GROUP: 3,
   ROLE: 4
 };
 
 export const NOTIFICATION_CHANNEL_EMAIL = 1;
-export const NOTIFICATION_FREQUENCY_MONTHLY = 1;
+
+export const NOTIFICATION_FREQUENCY = {
+  ONCE: 1,
+  MONTHLY: 2,
+  YEARLY: 3
+};
+
 export const DEFAULT_TIME_OF_DAY = '09:00';
+
+export const MONTH_OPTIONS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+].map((name, index) => ({ id: index + 1, name }));
+
+const DAYS_IN_MONTH_ANY_YEAR = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+export const maxDayOfMonth = (month) =>
+  DAYS_IN_MONTH_ANY_YEAR[Number(month) - 1] ?? 31;
 
 export const NOTIFICATION_STATUS = {
   1: { label: 'Pending', tone: 'secondary' },
@@ -16,6 +42,11 @@ export const NOTIFICATION_STATUS = {
   4: { label: 'Partially sent', tone: 'warning' },
   5: { label: 'Failed', tone: 'danger' },
   6: { label: 'Skipped', tone: 'secondary' }
+};
+
+export const NOTIFICATION_STATUS_CODE = {
+  PARTIALLY_SENT: 4,
+  FAILED: 5
 };
 
 export const REMINDER_FILTER_OPTIONS = [
@@ -40,9 +71,52 @@ export const formatTimeOfDay = (time) => {
   return `${hour}:${String(m).padStart(2, '0')} ${period}`;
 };
 
-export const formatSchedule = (dayOfMonth, timeOfDay) => {
-  if (!dayOfMonth) return '';
+const monthName = (month) =>
+  MONTH_OPTIONS.find((option) => option.id === Number(month))?.name ?? '';
+
+const formatOnceDate = (value) => {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+};
+
+export const resolveFrequency = ({ frequency, onceDate, month }) => {
+  const value = Number(frequency);
+  if (Object.values(NOTIFICATION_FREQUENCY).includes(value)) {
+    if (value === NOTIFICATION_FREQUENCY.ONCE && !onceDate) {
+      return month
+        ? NOTIFICATION_FREQUENCY.YEARLY
+        : NOTIFICATION_FREQUENCY.MONTHLY;
+    }
+    return value;
+  }
+  if (onceDate) return NOTIFICATION_FREQUENCY.ONCE;
+  if (month) return NOTIFICATION_FREQUENCY.YEARLY;
+  return NOTIFICATION_FREQUENCY.MONTHLY;
+};
+
+export const formatSchedule = ({
+  frequency,
+  onceDate,
+  month,
+  dayOfMonth,
+  timeOfDay
+} = {}) => {
   const time = formatTimeOfDay(timeOfDay || DEFAULT_TIME_OF_DAY);
+  const resolved = resolveFrequency({ frequency, onceDate, month });
+
+  if (resolved === NOTIFICATION_FREQUENCY.ONCE) {
+    const date = formatOnceDate(onceDate);
+    return date ? `${date} · ${time}` : '';
+  }
+  if (!dayOfMonth) return '';
+  if (resolved === NOTIFICATION_FREQUENCY.YEARLY) {
+    return `Every ${Number(dayOfMonth)} ${monthName(month)} · ${time}`;
+  }
   return `${ordinal(Number(dayOfMonth))} of every month · ${time}`;
 };
 

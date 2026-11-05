@@ -39,12 +39,11 @@ import TemplateLinesModal from './components/TemplateLinesModal';
 import TemplateReminderModal from './components/TemplateReminderModal';
 import {
   NOTIFICATION_STATUS,
+  NOTIFICATION_STATUS_CODE,
   REMINDER_FILTER_OPTIONS,
   formatDateTime,
   formatSchedule
 } from './notificationConstants';
-
-const PARTIALLY_SENT = 4;
 
 const { VOUCHER_TITLE_TXT, VOUCHER_TEMPLATE, VOUCHER_TEMPLATE_LIST } =
   BREADCRUMB_TEXT.voucher;
@@ -117,7 +116,8 @@ const VoucherTemplateList = () => {
     {
       onSuccess: (response) => {
         const { message, data: result } = response?.data ?? {};
-        if (result?.status === PARTIALLY_SENT) notifyWarning(message);
+        if (result?.status === NOTIFICATION_STATUS_CODE.PARTIALLY_SENT)
+          notifyWarning(message);
         else notifySuccess(message || 'Notification sent.');
         refetch();
       },
@@ -185,7 +185,13 @@ const VoucherTemplateList = () => {
       key: 'notificationDayOfMonth',
       style: { whiteSpace: 'normal', minWidth: '14rem' },
       render: (value, item) => {
-        const schedule = formatSchedule(value, item?.notificationTimeOfDay);
+        const schedule = formatSchedule({
+          frequency: item?.notificationFrequency,
+          onceDate: item?.notificationOnceDate,
+          month: item?.notificationMonth,
+          dayOfMonth: value,
+          timeOfDay: item?.notificationTimeOfDay
+        });
         if (!schedule) return <span className="text-muted">Not set up</span>;
         return (
           <div>
@@ -220,7 +226,9 @@ const VoucherTemplateList = () => {
           <Badge
             bg={status.tone}
             title={item?.lastRunAt ? formatDateTime(item.lastRunAt) : ''}>
-            {value === 5 ? 'Last reminder failed' : status.label}
+            {value === NOTIFICATION_STATUS_CODE.FAILED
+              ? 'Last reminder failed'
+              : status.label}
           </Badge>
         );
       }
