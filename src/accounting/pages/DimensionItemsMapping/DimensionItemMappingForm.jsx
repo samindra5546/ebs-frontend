@@ -137,12 +137,24 @@ const DimensionItemMappingForm = ({
     setEditorTree(toEditorTree(existingTree));
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
 
+    // 2026-11-05 (user decision): an empty tree is a valid save now - users
+    // map AND unmap here, so removing every row and submitting sends `[]`,
+    // after a warning since it clears the whole company's mapping.
+    // if (!editorTree.length) {
+    //   notifyError('Add at least one mapping before submitting');
+    //   return;
+    // }
     if (!editorTree.length) {
-      notifyError('Add at least one mapping before submitting');
-      return;
+      const confirmed = await checkForConfirmation({
+        title: 'Remove all mappings?',
+        msg: 'There are no rows, so saving will remove every dimension item mapping for the company.',
+        isWarning: true,
+        confirmButtonText: 'Yes, remove all'
+      });
+      if (!confirmed) return;
     }
 
     if (unselected.size) {
