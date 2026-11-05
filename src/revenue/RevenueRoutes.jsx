@@ -18,6 +18,9 @@ const RevenueTransactionLog = lazy(
 const GlTextwiseCoaMap = lazy(
   () => import('./pages/GlTextwiseCoaMap/GlTextwiseCoaMap')
 );
+const ColumnMapping = lazy(
+  () => import('./pages/ColumnMapping/ColumnMapping')
+);
 
 const RevenueRoutes = [
   {
@@ -36,6 +39,10 @@ const RevenueRoutes = [
   {
     path: 'gl-textwise-coa-map',
     element: <GlTextwiseCoaMap />
+  },
+  {
+    path: 'column-mapping',
+    element: <ColumnMapping />
   }
 ];
 
