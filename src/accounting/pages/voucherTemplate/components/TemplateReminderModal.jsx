@@ -109,6 +109,7 @@ const reminderSchema = yup
       .nullable()
       .required('Time is required')
       .matches(TIME_PATTERN, 'Time must be HH:mm (24-hour)'),
+    allChecked: yup.boolean(),
     branchChecked: yup.boolean(),
     branchIds: yup.array(),
     roleChecked: yup.boolean(),
@@ -166,28 +167,48 @@ const reminderSchema = yup
     return true;
   })
   .test('branch-value', null, function (values) {
-    if (!values?.branchChecked || values?.branchIds?.length > 0) return true;
+    if (
+      values?.allChecked ||
+      !values?.branchChecked ||
+      values?.branchIds?.length > 0
+    )
+      return true;
     return this.createError({
       path: 'branchIds',
       message: 'Select at least one branch'
     });
   })
   .test('role-value', null, function (values) {
-    if (!values?.roleChecked || values?.roleIds?.length > 0) return true;
+    if (
+      values?.allChecked ||
+      !values?.roleChecked ||
+      values?.roleIds?.length > 0
+    )
+      return true;
     return this.createError({
       path: 'roleIds',
       message: 'Select at least one role'
     });
   })
   .test('users-value', null, function (values) {
-    if (!values?.usersChecked || values?.users?.length > 0) return true;
+    if (
+      values?.allChecked ||
+      !values?.usersChecked ||
+      values?.users?.length > 0
+    )
+      return true;
     return this.createError({
       path: 'users',
       message: 'Select at least one user'
     });
   })
   .test('groups-value', null, function (values) {
-    if (!values?.groupsChecked || values?.groups?.length > 0) return true;
+    if (
+      values?.allChecked ||
+      !values?.groupsChecked ||
+      values?.groups?.length > 0
+    )
+      return true;
     return this.createError({
       path: 'groups',
       message: 'Select at least one notification group'
@@ -195,6 +216,7 @@ const reminderSchema = yup
   })
   .test('has-target', null, function (values) {
     if (
+      values?.allChecked ||
       values?.branchChecked ||
       values?.roleChecked ||
       values?.usersChecked ||
@@ -242,6 +264,7 @@ const buildFormValues = (notification, activeBranch) => {
   const roleTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ROLE);
   const userTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.USER);
   const groupTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.GROUP);
+  const allTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ALL);
 
   const activeBranchOption = activeBranch?.branchId
     ? [toOption(activeBranch.branchId, activeBranch.branchName)]
@@ -261,6 +284,7 @@ const buildFormValues = (notification, activeBranch) => {
     month: notification?.month ?? null,
     dayOfMonth: notification?.dayOfMonth ?? null,
     timeOfDay: notification?.timeOfDay?.slice(0, 5) || DEFAULT_TIME_OF_DAY,
+    allChecked: allTargets.length > 0,
     branchChecked: branchTargets.length > 0,
     branchIds:
       branchTargets.length > 0
@@ -299,32 +323,35 @@ const savedScopeOptions = (notification, type, idKey) =>
     toOption(targetId(target, idKey), target?.name, target?.isActive)
   );
 
-const buildTargets = (values) => [
-  ...(values?.branchChecked
-    ? (values?.branchIds ?? []).map((branch) => ({
-        targetType: NOTIFICATION_TARGET_TYPE.BRANCH,
-        branchId: branch?.id
-      }))
-    : []),
-  ...(values?.roleChecked
-    ? (values?.roleIds ?? []).map((role) => ({
-        targetType: NOTIFICATION_TARGET_TYPE.ROLE,
-        roleId: role?.id
-      }))
-    : []),
-  ...(values?.usersChecked
-    ? (values?.users ?? []).map((user) => ({
-        targetType: NOTIFICATION_TARGET_TYPE.USER,
-        userId: user?.id
-      }))
-    : []),
-  ...(values?.groupsChecked
-    ? (values?.groups ?? []).map((group) => ({
-        targetType: NOTIFICATION_TARGET_TYPE.GROUP,
-        notificationGroupId: group?.id
-      }))
-    : [])
-];
+const buildTargets = (values) =>
+  values?.allChecked
+    ? [{ targetType: NOTIFICATION_TARGET_TYPE.ALL }]
+    : [
+        ...(values?.branchChecked
+          ? (values?.branchIds ?? []).map((branch) => ({
+              targetType: NOTIFICATION_TARGET_TYPE.BRANCH,
+              branchId: branch?.id
+            }))
+          : []),
+        ...(values?.roleChecked
+          ? (values?.roleIds ?? []).map((role) => ({
+              targetType: NOTIFICATION_TARGET_TYPE.ROLE,
+              roleId: role?.id
+            }))
+          : []),
+        ...(values?.usersChecked
+          ? (values?.users ?? []).map((user) => ({
+              targetType: NOTIFICATION_TARGET_TYPE.USER,
+              userId: user?.id
+            }))
+          : []),
+        ...(values?.groupsChecked
+          ? (values?.groups ?? []).map((group) => ({
+              targetType: NOTIFICATION_TARGET_TYPE.GROUP,
+              notificationGroupId: group?.id
+            }))
+          : [])
+      ];
 
 const buildPayload = (templateId, values) => {
   const frequency = toFrequency(values);
@@ -411,19 +438,26 @@ const ReminderForm = ({
     values: formValues
   });
 
-  const [repeat, repeatEvery, branchIds, roleIds, month, dayOfMonth] = useWatch(
-    {
-      control,
-      name: [
-        'repeat',
-        'repeatEvery',
-        'branchIds',
-        'roleIds',
-        'month',
-        'dayOfMonth'
-      ]
-    }
-  );
+  const [
+    allChecked,
+    repeat,
+    repeatEvery,
+    branchIds,
+    roleIds,
+    month,
+    dayOfMonth
+  ] = useWatch({
+    control,
+    name: [
+      'allChecked',
+      'repeat',
+      'repeatEvery',
+      'branchIds',
+      'roleIds',
+      'month',
+      'dayOfMonth'
+    ]
+  });
   const branchFilter = joinIds(branchIds);
   const roleFilter = joinIds(roleIds);
 
@@ -517,6 +551,7 @@ const ReminderForm = ({
 
   const lastStatus = NOTIFICATION_STATUS[notification?.lastNotificationStatus];
   const readOnly = !canEdit;
+  const recipientsLocked = readOnly || !!allChecked;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -528,9 +563,23 @@ const ReminderForm = ({
             checkbox={
               <CheckboxField
                 control={control}
+                name="allChecked"
+                label="All"
+                disabled={readOnly}
+              />
+            }>
+            <Form.Text className="text-muted d-block pt-2">
+              Every active user.
+            </Form.Text>
+          </RecipientRow>
+
+          <RecipientRow
+            checkbox={
+              <CheckboxField
+                control={control}
                 name="branchChecked"
                 label="Branch"
-                disabled={readOnly}
+                disabled={recipientsLocked}
               />
             }
             error={errors?.branchIds}>
@@ -540,7 +589,7 @@ const ReminderForm = ({
                 name="branchIds"
                 isMulti
                 isClearable
-                readOnly={readOnly}
+                readOnly={recipientsLocked}
                 isLoading={branchesLoading}
                 options={branchOptions}
                 optionMaxWidth="100%"
@@ -562,7 +611,7 @@ const ReminderForm = ({
                 control={control}
                 name="roleChecked"
                 label="Role"
-                disabled={readOnly}
+                disabled={recipientsLocked}
               />
             }
             error={errors?.roleIds}>
@@ -570,7 +619,7 @@ const ReminderForm = ({
               control={control}
               name="roleIds"
               isMulti
-              readOnly={readOnly}
+              readOnly={recipientsLocked}
               isClearable
               isLoading={rolesLoading}
               options={roleOptions}
@@ -586,7 +635,7 @@ const ReminderForm = ({
                 control={control}
                 name="usersChecked"
                 label="Users"
-                disabled={readOnly}
+                disabled={recipientsLocked}
               />
             }
             error={errors?.users}>
@@ -595,7 +644,7 @@ const ReminderForm = ({
               name="users"
               isMulti
               isClearable
-              readOnly={readOnly}
+              readOnly={recipientsLocked}
               isLoading={usersLoading}
               options={userOptions}
               optionMaxWidth="100%"
@@ -610,7 +659,7 @@ const ReminderForm = ({
                 control={control}
                 name="groupsChecked"
                 label="Notification group"
-                disabled={readOnly}
+                disabled={recipientsLocked}
               />
             }
             error={errors?.groups}>
@@ -619,7 +668,7 @@ const ReminderForm = ({
               name="groups"
               isMulti
               isClearable
-              readOnly={readOnly}
+              readOnly={recipientsLocked}
               isLoading={groupsLoading}
               options={groupOptions}
               optionMaxWidth="100%"

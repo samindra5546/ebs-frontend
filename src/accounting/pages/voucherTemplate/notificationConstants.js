@@ -2,7 +2,8 @@ export const NOTIFICATION_TARGET_TYPE = {
   USER: 1,
   BRANCH: 2,
   GROUP: 3,
-  ROLE: 4
+  ROLE: 4,
+  ALL: 5
 };
 
 export const NOTIFICATION_CHANNEL_EMAIL = 1;
