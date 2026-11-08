@@ -5,11 +5,15 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 // --- @requisition module ---
 import { ALL_STATUS_KEY } from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
 import {
-  DEFAULT_DASHBOARD_MODE,
-  isDashboardMode,
-  modeOfTile
-} from '@requisition/utils/dashboardMode';
+  isRequisitionMode,
+  modeOfTile,
+  REQUISITION_MODE
+} from '@requisition/utils/requisitionMode';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
+
+// Maker: the dashboard listed "created by me" before modes existed.
+// (Requisition Reports defaults to Approver - each page picks its own.)
+const DEFAULT_DASHBOARD_MODE = REQUISITION_MODE.MAKER;
 
 // CommonTable's page-size choices; anything else in the URL falls back.
 const PAGE_SIZES = [10, 20, 50, 100, 500, 1000];
@@ -68,7 +72,7 @@ const parse = (searchParams) => {
 
   // No `mode` in the URL (an older link, or Maker, which is left out): take it
   // from the tile, so `?status=pendingForMe` still opens the review tiles.
-  const mode = isDashboardMode(modeParam)
+  const mode = isRequisitionMode(modeParam)
     ? modeParam
     : (tileMode ?? DEFAULT_DASHBOARD_MODE);
 

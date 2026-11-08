@@ -1,68 +1,77 @@
-# Requisition Dashboard: page-wide Maker / Approver mode (2026-11-08)
+# Requisition lists: Maker / Approver mode (dashboard + Reports, 2026-11-08)
 
-Files: `src/requisition/utils/dashboardMode.js` (new),
-`hooks/useDashboardListParams.js`, `pages/RequisitionDashboard.jsx`,
-`components/requisition-dashboard/DashboardQuickInfo.jsx` (+ `.module.css`),
-`pages/common.module.css` (`.mode-bar`). Uncommitted when written. Went
-through three designs the same day; this is the final one.
+Shared: `src/requisition/utils/requisitionMode.js` (renamed from
+`dashboardMode.js`, which was committed in `ed938719d` and then removed),
+`components/common/RequisitionModeToggle.jsx` (+ `.module.css`).
+Dashboard: `hooks/useDashboardListParams.js`, `pages/RequisitionDashboard.jsx`,
+`components/requisition-dashboard/DashboardQuickInfo.jsx`.
+Reports: `pages/RequisitionReports.jsx`, `RequisitionFilter/RequisitionFilter.jsx`.
+The dashboard version was confirmed working by the user (commit `ed938719d`,
+"Dashboard filter working now"); the move onto the shared module after that is
+behaviour-identical. Reports work is uncommitted when written.
 
 ## Backend contract (GetAll, updated by backend 2026-11-08)
-`GET /api/Requisition/GetAll` now declares `CreatedBy` (uuid) and
-`IsApprover` (bool) beside `ApprovedBy`, `NotifyTo`, `Status`, `Priority`, ...
+`GET /api/Requisition/GetAll` declares `CreatedBy` (uuid) and `IsApprover`
+(bool) beside `ApprovedBy`, `NotifyTo`, `Status`, `DepartmentId`, ...
 **`LoggedInId` / `LoggedInEmail` are never sent** (user: they complicate it).
-An earlier same-day version mapped "created by" to `LoggedInId`; that is gone.
 
-## Rules (user decisions)
-- ONE mode, page-wide, toggle under the card header (not inside the Filters
-  panel). Default Maker. Test ids `dashboard-mode-maker` / `-approver`.
-- **Maker**: `CreatedBy=<me>` + `IsApprover=false`. Tiles: only "Raised by
-  you". Filters offer **Approver** (`ApprovedBy`, everyone but me).
-- **Approver**: `ApprovedBy=<me>` + `IsApprover=true`. Tiles: only "For your
-  review". Filters offer **Requested By** (`CreatedBy`, everyone but me).
-- The user's own side is never shown and never stored; `buildListParams()`
-  adds it to every request. The stored filters hold only the visible fields.
-- "Notified to me" tile sends `NotifyTo=<email>` (+ `IsApprover=true`), not
-  `ApprovedBy` - it is about the user as a notifier.
-- Tile and Filters search never combine: a tile click clears the filters; a
-  filter search with any value clears the tile. (Before, a tile clicked while
-  filters were kept did nothing visible.)
-- Mode switch: tile -> All, page 1, the other-person filter dropped (it flips
-  meaning), every other filter kept.
+## The rule (one implementation: requisitionMode.js)
+- **Maker**: `CreatedBy=<me>` + `IsApprover=false`; the filter offers
+  **Approver** (`ApprovedBy`, everyone but me).
+- **Approver**: `ApprovedBy=<me>` + `IsApprover=true`; the filter offers
+  **Requested By** (`CreatedBy`, everyone but me).
+- The user's own side is never a field and never stored. `modeIdentity(mode,
+  userId)` / `withModeIdentity(values, mode, userId)` add it per request and
+  keep the other side only when it is NOT the user (case-insensitive GUIDs).
+- Switching mode drops the user filter (it flips meaning), keeps the rest,
+  goes to page 1. No request until `userId` is known.
+- Toggle: `RequisitionModeToggle` (navbar's `.odoo-submodule-toggle`), test ids
+  `dashboard-mode-*` / `report-mode-*`. Each page picks its default mode.
+
+## Dashboard specifics
+- Default **Maker** (`DEFAULT_DASHBOARD_MODE` in the hook). Toggle under the card
+  header, outside the Filters panel.
+- Tiles show only the mode's group (Maker "Raised by you", Approver "For your
+  review"). "Notified to me" sends `NotifyTo=<email>` (+ `IsApprover=true`), not
+  `ApprovedBy`. Tile and Filters search never combine (a tile click clears the
+  filters; a filter search with any value clears the tile).
 - Requisition Code is a typed, trimmed text input (the old dropdown listed only
   codes the user created; commented out with a dated note).
-- No request until `userId` is known (it used to send `CreatedBy=undefined`).
+- **Everything is in the URL** so it survives View / Approval / Edit and back,
+  refresh, browser Back: `mode` (omitted for Maker), tile `status`, Filters
+  values as `f.<key>` (only `DASHBOARD_FILTER_KEYS`), `page`, `size`. The panel
+  re-opens when the URL carries filters. `status` / `priority` come back as
+  numbers (the searchable dropdown matches with `===`). No `mode` -> taken from
+  the tile, so old `?status=pendingForMe` links open Approver.
 
-## Everything survives navigation - it is all in the URL
-`useDashboardListParams` keeps `mode` (omitted for Maker), tile `status`,
-Filters values as `f.<key>`, `page`, `size`. View / Approval / Create-Edit get
-that URL via `dashboardReturnState` and return to it (useReturnToDashboard);
-browser Back works too (URL is `replace`d). The Filters panel re-opens by
-itself when the URL carries filter values.
-- Only `DASHBOARD_FILTER_KEYS` are read back, `f.` prefix keeps the panel's
-  `status` apart from the tile's `status`.
-- `status` / `priority` are turned back into numbers: the searchable dropdown
-  matches with `===`, so "2" would show Priority empty while applied.
-- No `mode` in the URL -> taken from the tile, so old `?status=pendingForMe`
-  links open Approver. A tile from the other mode's group is dropped.
-- One page counter for both tile and filter lists (the old separate
-  `searchPage` was not kept in the URL).
+## Requisition Reports specifics (user decision 2026-11-08)
+- **Lands on: Approver mode + Status Approved + Created From/To = today**
+  (`getReportFilterDefaults()` in RequisitionFilter.jsx, shared by the form's
+  defaultValues, the page's first request and Clear). Toggle at the top of the
+  filter card.
+- No URL persistence: the page never navigates away (the table opens a modal).
+- Fixed on the way: every request used to carry an empty `&CreatedBy=`, so the
+  reports listed everyone's requisitions; the Department filter was sent as
+  `Department` (GetAll wants `DepartmentId`) so it did nothing; blank dates went
+  out as `RequiredDateFrom=`; a search returning nothing left the previous rows
+  as the bulk-PDF source; a new search did not go back to page 1.
+- Status options are normalised to numeric ids (default `STATUS_CODE_REF.approved`
+  = 2 must match by `===`). **Unverified**: that the status dropdown's ids are
+  those enum numbers - if Status shows empty on landing, check that response.
 
 ## Traps
-- CommonFilterFields calls hooks in a loop over `fields`: the field COUNT must
-  not change between renders. One user field is swapped per mode (count
-  constant) and the panel is remounted with `key={mode}`.
-- CommonFilterFields "submits" its defaults once on mount
-  (`getSearchFieldsValue(getValues())`). `getSearchValues` therefore clears the
-  tile only when the search has a value, and never resets the page (the real
-  submit does that via `setSearchPage`), or opening the panel / coming back
-  would lose the tile or the page.
+- CommonFilterFields (dashboard) calls hooks in a loop over `fields`: field
+  COUNT must stay constant. One user field is swapped per mode, plus
+  `key={mode}`. RequisitionFilter (reports) has its own form - no such loop.
+- CommonFilterFields "submits" its defaults once on mount; `getSearchValues`
+  only clears the tile when the search has a value and never resets the page.
 
 ## Still to confirm with the backend
 - `LoggedInId` must not be filled from the token when absent.
-- `ApprovedBy=<me>` should match any requisition the user is an approver on, at
-  any stage ("whatever I am involved in").
+- `ApprovedBy=<me>` should match any requisition the user approves at any stage.
 
 ## Verified
-eslint clean (one older `hasAddPermission` warning); esbuild bundle of the page
-resolves every import; tile->mode mapping run in node (10 tiles, non-tiles and
-`toString` / `__proto__` rejected). **Not run in a browser.**
+eslint clean on every touched file (one older `hasAddPermission` warning);
+esbuild bundles of both pages resolve every import; tile->mode mapping and
+`withModeIdentity` (6 cases incl. stale / self / case-different ids) run in
+node. Reports **not run in a browser**.

@@ -24,11 +24,16 @@ import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
 import { dashboardReturnState } from '@requisition/hooks/useReturnToDashboard';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
+import RequisitionModeToggle from '@requisition/components/common/RequisitionModeToggle';
 import {
-  DASHBOARD_MODE,
-  DASHBOARD_MODE_OPTIONS,
-  dashboardModeOption
-} from '@requisition/utils/dashboardMode';
+  isSameUser,
+  modeIdentity,
+  ownUserKey,
+  REQUISITION_MODE,
+  requisitionModeOption,
+  withModeIdentity,
+  withoutUserFilters
+} from '@requisition/utils/requisitionMode';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
   REQUISITION_CREATION__ROUTE_PATH,
@@ -86,22 +91,8 @@ const STATUS_CODE = {
   PartiallyRejected: 7
 };
 
-// The page-wide Maker / Approver mode lives in utils/dashboardMode.js.
-
-// The two user filters. Exactly one is the user (the mode's own side, never
-// stored); the other may name someone else.
-const USER_FILTER_KEYS = ['CreatedBy', 'ApprovedBy'];
-
-const withoutUserFilters = (values) =>
-  Object.fromEntries(
-    Object.entries(values ?? {}).filter(
-      ([key]) => !USER_FILTER_KEYS.includes(key)
-    )
-  );
-
-// User ids are GUIDs from more than one service; don't trust their casing.
-const isSameUser = (a, b) =>
-  !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase();
+// The page-wide Maker / Approver mode and who "me" is in each: see
+// utils/requisitionMode.js (shared with Requisition Reports).
 
 function RequisitionDashboard() {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
@@ -131,8 +122,8 @@ function RequisitionDashboard() {
     dashboardUrl
   } = useDashboardListParams();
 
-  const isApproverMode = mode === DASHBOARD_MODE.APPROVER;
-  const modeOption = dashboardModeOption(mode);
+  const isApproverMode = mode === REQUISITION_MODE.APPROVER;
+  const modeOption = requisitionModeOption(mode);
 
   // Stored cleaned (no empty values), so any key means a Filters search is on.
   const isFiltering = Object.keys(filters).length > 0;
@@ -188,42 +179,29 @@ function RequisitionDashboard() {
   // search clears the tile); with neither, the list is the mode's "All".
   const activeStatusKey = isFiltering ? null : statusKey;
 
-  const isOtherUser = (id) => !!id && !isSameUser(id, userId);
-
   /**
    * GetAll's query (2026-11-08). "Me" comes from the mode alone - Maker
    * `CreatedBy=<me>`, Approver `ApprovedBy=<me>` - with `IsApprover` on every
-   * request. LoggedInId / LoggedInEmail are never sent (user decision).
+   * request (modeIdentity). LoggedInId / LoggedInEmail are never sent.
    *
    * - Filters search: its values, plus the one user filter the mode offers
-   *   (Approver in Maker, Requested By in Approver) when it names someone else.
+   *   (Approver in Maker, Requested By in Approver) when it names someone else
+   *   (withModeIdentity - the same rule Requisition Reports uses).
    * - Tile: its status. "Notified to me" is about the user as a NOTIFIER, so it
    *   sends NotifyTo instead of ApprovedBy.
    * - Neither: the mode's whole list.
    */
   const buildListParams = () => {
-    const me = isApproverMode ? { ApprovedBy: userId } : { CreatedBy: userId };
-    const flag = { IsApprover: isApproverMode };
-
-    if (isFiltering) {
-      const otherKey = isApproverMode ? 'CreatedBy' : 'ApprovedBy';
-      const other = filters[otherKey];
-      return {
-        ...withoutUserFilters(filters),
-        ...(isOtherUser(other) && { [otherKey]: other }),
-        ...me,
-        ...flag
-      };
-    }
+    if (isFiltering) return withModeIdentity(filters, mode, userId);
 
     if (activeStatusKey !== ALL_STATUS_KEY) {
       const status = STATUS_CODE_REF[activeStatusKey];
       return STATUS_SCOPE_REF[activeStatusKey] === 'notified'
-        ? { status, NotifyTo: userEmail, ...flag }
-        : { status, ...me, ...flag };
+        ? { status, NotifyTo: userEmail, IsApprover: isApproverMode }
+        : { status, ...modeIdentity(mode, userId) };
     }
 
-    return { ...me, ...flag };
+    return modeIdentity(mode, userId);
   };
 
   const {
@@ -759,10 +737,10 @@ function RequisitionDashboard() {
       createdDateTo: formatDate(data?.createdDateTo),
       createdDateFrom: formatDate(data?.createdDateFrom)
     });
-    const ownUserKey = isApproverMode ? 'ApprovedBy' : 'CreatedBy';
+    const ownKey = ownUserKey(mode);
     const next = Object.fromEntries(
       DASHBOARD_FILTER_KEYS.filter(
-        (key) => key !== ownUserKey && key in formatted
+        (key) => key !== ownKey && key in formatted
       ).map((key) => [key, formatted[key]])
     );
 
@@ -806,26 +784,15 @@ function RequisitionDashboard() {
 
             {/* Page-wide mode, outside the Filters panel (2026-11-08): it
                 drives the tiles AND the panel, so it is always on screen. */}
+            {/* Inset from .card-body, so it lines up with the tiles and the
+                table below. */}
             {hasViewPermission && (
-              <div className={`card-body pt-3 pb-0 ${st['mode-bar']}`}>
-                <div
-                  className="odoo-submodule-toggle"
-                  role="group"
-                  aria-label="Dashboard mode">
-                  {DASHBOARD_MODE_OPTIONS.map((option) => (
-                    <button
-                      key={option.mode}
-                      type="button"
-                      className={`odoo-submodule-toggle-btn${mode === option.mode ? ' is-selected' : ''}`}
-                      aria-pressed={mode === option.mode}
-                      data-testid={`dashboard-mode-${option.mode}`}
-                      onClick={() => handleModeChange(option.mode)}>
-                      {option.label}
-                    </button>
-                  ))}
-                </div>
-                <span className={st['mode-hint']}>{modeOption.hint}</span>
-              </div>
+              <RequisitionModeToggle
+                mode={mode}
+                onChange={handleModeChange}
+                testIdPrefix="dashboard-mode"
+                className="card-body pt-3 pb-0"
+              />
             )}
 
             {searchLayout && hasViewPermission && (

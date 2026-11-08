@@ -1,21 +1,39 @@
-// External
-import { useEffect, useMemo } from 'react';
+// --- third-party packages ---
+import { useEffect, useMemo, useRef } from 'react';
 import { Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-// Shared / accounting
+// --- @requisition module ---
+import { API } from '@requisition/api/endpoints';
+import useGET from '@requisition/hooks/useGet';
+import {
+  isSameUser,
+  REQUISITION_MODE,
+  USER_FILTER_KEYS
+} from '@requisition/utils/requisitionMode';
+import { STATUS_CODE_REF } from '@requisition/utils/statusNameCode';
+
+// --- other modules ---
 import { getCurrentDate } from '@/utilities/dateFormatter';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 
-// Requisition-internal
-import { API } from '@requisition/api/endpoints';
-import useGET from '@requisition/hooks/useGet';
+/**
+ * What Requisition Reports opens with, and what Clear goes back to
+ * (2026-11-08, user decision): every APPROVED requisition created TODAY. The
+ * Approver mode it opens in is the page's (RequisitionReports.jsx).
+ * A function, so "today" is read when it is used, not when the module loaded.
+ */
+export const getReportFilterDefaults = () => ({
+  Status: STATUS_CODE_REF.approved,
+  CreatedDateFrom: getCurrentDate(),
+  CreatedDateTo: getCurrentDate()
+});
 
 /** Drop keys the user left blank so they never reach the query string. */
 const trimEmptyValues = (obj) => {
   const cleaned = { ...obj };
   Object.keys(cleaned).forEach((key) => {
-    if (cleaned[key] === '') delete cleaned[key];
+    if (cleaned[key] === '' || cleaned[key] == null) delete cleaned[key];
   });
   return cleaned;
 };
@@ -25,14 +43,37 @@ const trimEmptyValues = (obj) => {
 const toOptions = (rows) =>
   rows?.map((item) => ({ id: item?.id, name: item?.name })) ?? [];
 
+// Status ids as numbers: the default above is STATUS_CODE_REF's number, and
+// the searchable dropdown matches its value with `===`.
+const toStatusOptions = (rows) =>
+  rows?.map((item) => ({
+    id: /^\d+$/.test(String(item?.id)) ? Number(item.id) : item?.id,
+    name: item?.name === 'SentBack' ? 'Sent Back' : item?.name
+  })) ?? [];
+
 const toUserOptions = (rows) =>
   rows?.map((item) => ({
     id: item?.id,
     name: `${item?.name}<${item?.email}>`
   })) ?? [];
 
-const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
-  const { handleSubmit, setValue, reset, control, watch } = useForm();
+/**
+ * The Requisition Reports filter. `mode` decides which user field it offers -
+ * the user's own side is never a field (see utils/requisitionMode.js):
+ *   Maker    -> Approver     (`ApprovedBy`, everyone but the user)
+ *   Approver -> Requested By (`CreatedBy`,  everyone but the user)
+ */
+const RequisitionFilter = ({
+  setSearchValues,
+  userApprovers = [],
+  mode = REQUISITION_MODE.APPROVER,
+  userId
+}) => {
+  const isApproverMode = mode === REQUISITION_MODE.APPROVER;
+
+  const { handleSubmit, setValue, reset, control, watch } = useForm({
+    defaultValues: getReportFilterDefaults()
+  });
 
   /**
    * A stable empty object rather than `formState: { errors }`.
@@ -46,10 +87,14 @@ const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
    */
   const errors = useMemo(() => ({}), []);
 
+  // A mode switch flips what the user field means (Approver <-> Requested By),
+  // so neither carries over. Not on mount - nothing to clear yet.
+  const lastMode = useRef(mode);
   useEffect(() => {
-    setValue('CreatedDateFrom', getCurrentDate());
-    setValue('CreatedDateTo', getCurrentDate());
-  }, []);
+    if (lastMode.current === mode) return;
+    lastMode.current = mode;
+    USER_FILTER_KEYS.forEach((key) => setValue(key, null));
+  }, [mode, setValue]);
 
   // Dropdown sources
   const { data: userDropdownData } = useGET({
@@ -87,22 +132,27 @@ const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
    * so the markup below is a single Row/Col loop - the same shape the
    * accounting report filters use (TransactionReportFilter_Latest.jsx).
    */
-  const fields = useMemo(
-    () => [
-      {
-        type: 'searchableDropdown',
-        name: 'CreatedBy',
-        label: 'Request By',
-        isClearable: true,
-        options: toUserOptions(userDropdownData?.data)
-      },
-      {
-        type: 'searchableDropdown',
-        name: 'ApprovedBy',
-        label: 'Approver',
-        isClearable: true,
-        options: toUserOptions(userApprovers?.data)
-      },
+  const fields = useMemo(() => {
+    const otherUsers = (rows) =>
+      toUserOptions(rows).filter((user) => !isSameUser(user?.id, userId));
+
+    return [
+      // The ONE user field the mode offers.
+      isApproverMode
+        ? {
+            type: 'searchableDropdown',
+            name: 'CreatedBy',
+            label: 'Requested By',
+            isClearable: true,
+            options: otherUsers(userDropdownData?.data)
+          }
+        : {
+            type: 'searchableDropdown',
+            name: 'ApprovedBy',
+            label: 'Approver',
+            isClearable: true,
+            options: otherUsers(userApprovers?.data)
+          },
       {
         type: 'text',
         name: 'Subject',
@@ -111,7 +161,9 @@ const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
       },
       {
         type: 'searchableDropdown',
-        name: 'Department',
+        // GetAll's parameter is DepartmentId; the old name `Department` was
+        // not one GetAll declares, so this filter used to do nothing.
+        name: 'DepartmentId',
         label: 'Department',
         isClearable: true,
         options: toOptions(requisitionDeptData?.data)
@@ -127,7 +179,7 @@ const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
         name: 'Status',
         label: 'Status',
         isClearable: true,
-        options: toOptions(statusDropdownData?.data)
+        options: toStatusOptions(statusDropdownData?.data)
       },
       {
         type: 'datePicker',
@@ -166,25 +218,24 @@ const RequisitionFilter = ({ setSearchValues, userApprovers = [] }) => {
         isClearable: true,
         options: toOptions(requisitionTypeDropdownData?.data)
       }
-    ],
-    [
-      userDropdownData,
-      userApprovers,
-      requisitionDeptData,
-      statusDropdownData,
-      requisitionTypeDropdownData,
-      requiredDateFrom,
-      createdDateFrom
-    ]
-  );
+    ];
+  }, [
+    isApproverMode,
+    userId,
+    userDropdownData,
+    userApprovers,
+    requisitionDeptData,
+    statusDropdownData,
+    requisitionTypeDropdownData,
+    requiredDateFrom,
+    createdDateFrom
+  ]);
 
   const onSubmit = (data) => setSearchValues(trimEmptyValues(data));
 
-  const handleClear = () => {
-    reset();
-    setValue('CreatedDateFrom', getCurrentDate());
-    setValue('CreatedDateTo', getCurrentDate());
-  };
+  // Back to the landing defaults (approved, created today), like the page
+  // opens - Clear always restored "today" here; Approved is the 2026-11-08 add.
+  const handleClear = () => reset(getReportFilterDefaults());
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
