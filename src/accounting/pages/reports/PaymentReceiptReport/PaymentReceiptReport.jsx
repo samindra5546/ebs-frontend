@@ -77,6 +77,7 @@ const PaymentReceiptReport = () => {
       toDate: '',
       fromDate: '',
       accountSubType: null,
+      isWithUnposted: false,
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
@@ -136,7 +137,8 @@ const PaymentReceiptReport = () => {
       currencyCode: toPayloadCurrency(data?.currencyCode),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(','),
       // null is dropped from the query string, i.e. Cash and Bank both.
-      accountSubType: data?.accountSubType || null
+      accountSubType: data?.accountSubType || null,
+      isWithUnposted: Boolean(data?.isWithUnposted)
     };
     // console.log(formData);
 
@@ -188,6 +190,11 @@ const PaymentReceiptReport = () => {
           name: 'accountSubType',
           label: 'Account Sub Type',
           options: ACCOUNT_SUB_TYPE_OPTIONS
+        },
+        {
+          type: 'checkbox',
+          name: 'isWithUnposted',
+          text: 'With Unposted Entries'
         }
       ]
     }
@@ -232,7 +239,18 @@ const PaymentReceiptReport = () => {
                                   : true
                               )
                               ?.map((field, index) => (
-                                <Col key={index} xl={6}>
+                                <Col
+                                  key={index}
+                                  xl={
+                                    // General Selection: Branches take a full
+                                    // row; Currency + Account Sub Type share
+                                    // the next, and With Unposted Entries
+                                    // wraps to sit under Currency.
+                                    item?.name === 'Others' &&
+                                    field?.name === 'branchIds'
+                                      ? 12
+                                      : 6
+                                  }>
                                   <CommonInputFields
                                     name={field?.name}
                                     label={field?.label}
@@ -241,6 +259,9 @@ const PaymentReceiptReport = () => {
                                     control={control}
                                     placeholder={field?.placeholder}
                                     required={field?.required}
+                                    {...(field?.type === 'checkbox' && {
+                                      text: field?.text
+                                    })}
                                     {...(field?.type === 'datePicker' && {
                                       canEdit: true
                                     })}
