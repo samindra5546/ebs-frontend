@@ -47,15 +47,34 @@
   font-weight: 600;
 }
 
-/* Short facts: as many columns as fit, so a wide screen shows them in one or
-   two rows instead of a tall two-column list. */
+/* Short facts in FIXED column counts (2026-11-08, user): five across on wide
+   screens, so the full set of ten reads as two rows of five instead of one
+   long line; 4 / 3 / 2 below that, like the dashboard tiles. */
 .facts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.875rem 1.5rem;
   padding: 0.875rem 0;
   border-top: 1px solid var(--border-color);
   border-bottom: 1px solid var(--border-color);
+}
+
+@media (min-width: 576px) {
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 992px) {
+  .facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .facts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 /* Requested By | Approver | Notify To: three across on desktop, two below lg,

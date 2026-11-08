@@ -1,12 +1,19 @@
-import React, { useState, useMemo } from 'react';
-import RequisitionReportModal from './RequisitionReportModal';
+// --- third-party packages ---
+import React, { useMemo, useState } from 'react';
 import { FaEye } from 'react-icons/fa';
-import { formatDateWithTime12H } from '../../utilities/dateFormatter';
-// import CommonTable from '../../accounting/components/common/CommonTable';
+
+// --- @requisition module ---
+import { convertToString } from '@requisition/helpers/pdfDocumentDefinition';
+
+// --- other modules ---
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
+// import CommonTable from '@accounting/components/common/CommonTable';
+import SortingCommonTable from '@accounting/components/common/SortingCommonTable';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- local ---
+import RequisitionReportModal from './RequisitionReportModal';
 import st from './common.module.css';
-import amountFormatter from '../../accounting/utils/other-text';
-import SortingCommonTable from '../../accounting/components/common/SortingCommonTable';
-import { convertToString } from '../helpers/pdfDocumentDefinition';
 
 const RequisitionReportsTable = ({
   data,
@@ -82,6 +89,12 @@ const RequisitionReportsTable = ({
           );
         },
         enableSorting: false
+      },
+      // 2026-11-08: GetAll's `paymentStatusName`.
+      {
+        header: 'Payment Status',
+        accessorKey: 'paymentStatusName',
+        cell: ({ getValue }) => getValue() || '-'
       }
     ],
     []

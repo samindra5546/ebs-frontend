@@ -59,6 +59,24 @@ behaviour-identical. Reports work is uncommitted when written.
   = 2 must match by `===`). **Unverified**: that the status dropdown's ids are
   those enum numbers - if Status shows empty on landing, check that response.
 
+## Payment Status (2026-11-08)
+`paymentStatusName` (from GetAll rows and Get/{id}; field name given by the
+user, not checked against a response) shows as "Payment Status" in: the
+dashboard table (after Status), the Reports table (after Status), the
+View / Approval details facts (after Department, shared RequisitionViewDetails),
+the Reports details modal (own row under Code / Priority / Status), and BOTH
+PDF layouts. Empty shows "-" on screen, blank in the PDF.
+- PDF (user, same day): **beside Purchase Reference** on one row
+  (`Purchase Reference | value | Payment Status | value`, 4+4 spans); when the
+  requisition has no reference, Payment Status takes that row alone at full
+  width. Built once in `buildPartnerAndReferenceRows` / `paymentStatusCells`,
+  shared by single and bulk. Checked in node: every header row 12 cells, both
+  layouts, with and without a reference.
+- View / Approval facts grid has FIXED columns now: 5 from 1200px (ten facts =
+  two rows of five), 4 from 992, 3 from 576, 2 below - was auto-fill.
+- In the PDF header table every value is left-aligned EXCEPT Status, which the
+  user re-centred in `ed938719d` after a left-align pass - deliberate, keep it.
+
 ## Traps
 - CommonFilterFields (dashboard) calls hooks in a loop over `fields`: field
   COUNT must stay constant. One user field is swapped per mode, plus

@@ -113,6 +113,7 @@ export default function RequisitionViewDetails({
             value={optionName(priorities, data?.priority)}
           />
           <Field label="Department" value={data?.department} />
+          <Field label="Payment Status" value={data?.paymentStatusName} />
           {optionalFacts.map(({ label, value }) => (
             <Field key={label} label={label} value={value} />
           ))}

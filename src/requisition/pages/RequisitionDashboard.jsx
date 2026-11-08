@@ -695,6 +695,13 @@ function RequisitionDashboard() {
           }}
         />
       )
+    },
+    // 2026-11-08: GetAll's `paymentStatusName`.
+    {
+      label: 'Payment Status',
+      className: '',
+      key: 'paymentStatusName',
+      render: (value) => value || '-'
     }
   ];
 
