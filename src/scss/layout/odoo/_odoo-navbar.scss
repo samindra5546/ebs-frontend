@@ -612,6 +612,33 @@
     outline: none !important;
     box-shadow: inset var(--focus-ring) !important;
   }
+
+  // The page the user is on (OdooMenuDropdown.jsx's MenuLeaf, 2026-11-08).
+  // The text stays --text-main on purpose: --primary text on its own tint is
+  // ~4.2:1 in light and ~3:1 in dark, under AA for body text. The tint and the
+  // left bar carry the colour instead (the bar is a UI mark: 3:1 is enough).
+  // The `:hover` line keeps the tint under the cursor - the plain hover rule
+  // above is (0,3,0) and would otherwise turn the row grey.
+  &.odoo-dropdown-item--active,
+  &.odoo-dropdown-item--active:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+    box-shadow: inset 3px 0 0 var(--primary);
+    font-weight: 600;
+  }
+
+  &.odoo-dropdown-item--active .odoo-dropdown-icon {
+    color: var(--primary);
+  }
+
+  // A `>` row whose flyout holds the current page: its flyout is closed until
+  // hovered, so the row carries the trail.
+  &.odoo-dropdown-item--trail {
+    font-weight: 600;
+
+    .odoo-dropdown-caret {
+      color: var(--primary);
+    }
+  }
 }
 
 .odoo-dropdown-icon {

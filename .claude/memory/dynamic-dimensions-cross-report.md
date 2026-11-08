@@ -42,12 +42,31 @@ a company that never maps items must not be forced into a cascade.
 - Mode follows the provider's refresh: leaving `/dimension-item-mapping`
   refreshes it, so a new mapping applies on the next navigation.
 
+### Mapping screen changes (2026-11-05)
+- **`isMappingConsidered`** (`useDimensionOptions({ dimensions, isMappingConsidered })`):
+  appended to `CompanyDimensionsItems_DD` ONLY when a boolean is passed, so
+  every other caller's request is unchanged. `DimensionItemMappingForm` passes
+  `false`: it needs every item of each dimension, and letting the saved mapping
+  narrow the lists would hide exactly the items being mapped.
+- **Empty mapping is a valid save** (user decision, `c11cce759`): the screen maps
+  AND unmaps, so removing every row and submitting sends `[]`, after a warning
+  confirm ("Remove all mappings?"). The old "Add at least one mapping" block is
+  commented out, not deleted. Saving `[]` should flip the company back to flat
+  mode via the setup status above (backend reports `NotConfigured`); that
+  round trip is not verified here.
+
 **`useDimensionOptions` de-dupe fix, same day:** the "already fetched" check read
 `optionsMap` state through the closure while the in-flight flag lived in a ref
 and cleared on settle — an effect from a render in between refetched the same
 list (seen on the mapping screen even before this change; flat mode, which
 preloads every dimension at once, made it common). The cache is a ref now and
 `ensureOptions` has a stable identity.
+
+> **Superseded 2026-11-05:** the per-filter restore effects described in the
+> next paragraph were replaced by the shared `useDimensionCascade` hook, and
+> `Forms.jsx` was deleted (see [[report-filter-revamp]]). The hook's effect
+> already depends on `dimensionFields`, so the reload fix lives on inside it.
+> The LedgerSummaryReportFilter TDZ trap no longer exists.
 
 **Restore after a hard reload — FIXED 2026-10-26:** the child-restore effect in
 `TrialBalanceReportFilter`, `LedgerSummaryReportFilter` and
@@ -84,9 +103,13 @@ Empty object `{}` when no `dimensionItem` present. No network calls in the hook.
 ## What AccReactSelectInputController stores in RHF
 `valueKey: 'id'` → stores the GUID string only, NOT the full option object. `setValue('dimension_<id>', guidString)` is the correct call.
 
-## Filter restoration pattern (TrialBalanceReportFilter, LedgerSummaryReportFilter, Forms.jsx)
+## Filter restoration pattern (since 2026-11-05: `useDimensionCascade`)
 
-### Effect 1 — apply values
+Used by Trial Balance, Ledger Summary, General Ledger (`LedgerFilterForm`),
+Financial (`useFinancialReportForm`), Transaction Report, InvoiceListFilters,
+DashboardFilters.
+
+### 1 — the caller still applies the VALUES
 ```js
 useEffect(() => {
   if (!isEmptyObject(filtering)) {   // MUST use isEmptyObject — {} is truthy
@@ -95,27 +118,30 @@ useEffect(() => {
   Object.entries(resolvedDimensions).forEach(([key, value]) => setValue(key, value));
 }, [filtering, resolvedDimensions]);
 ```
+(General Ledger instead spreads `resolvedDimensions` into its form's initial
+values via `buildInitialValues`.)
 
-### Effect 2 — cascade-load child dropdown options
-`setValue` bypasses `onChangeHandler`, so child options are never fetched automatically. Call `ensureOptions` explicitly:
+### 2 — the hook loads the restored values' CHILD OPTIONS
+`setValue` bypasses `onChangeHandler`, so children's options are never fetched
+by it. Pass the parsed dimensions to the hook instead of hand-writing an effect:
 ```js
-useEffect(() => {
-  if (!Object.keys(resolvedDimensions).length) return;
-  dimensionFields.forEach((dim) => {
-    if (!dim.parentId) return;
-    const parentItemId = resolvedDimensions[`dimension_${dim.parentId}`];
-    if (parentItemId) ensureOptions(dim.id, parentItemId);
-  });
-}, [resolvedDimensions]);
-// dimensionFields from useCompanyDimensions({ ordered: true }) — parent always before children
+const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+  dimensionFields, watch, setValue,
+  restoredDimensions: resolvedDimensions // null/{} when nothing to restore
+});
 ```
+Its effect depends on `[restoredDimensions, dimensionFields, ensureOptions]`, so
+it re-runs when the fields arrive after a hard reload. `handleDimensionChange`
+is the dropdown's `onChangeHandler` (clears descendants, loads children);
+`getDimensionOptions(field)` gives the options for the parent's current item.
 
 ## Key hooks
 | Hook | File | Role |
 |---|---|---|
 | `useReportNavigation` | `src/accounting/hooks/useReportNavigation.js` | Parses dimensionItem → `resolvedDimensions` |
 | `useCompanyDimensions` | `src/accounting/components/DynamicDimensions/useCompanyDimensions.js` | Field definitions; `ordered: true` gives parent-before-child order |
-| `useDimensionOptions` | `src/accounting/components/DynamicDimensions/useDimensionOptions.js` | Per-instance options cache; `ensureOptions(dimId, parentItemId)` fetches child options |
+| `useDimensionOptions` | `src/accounting/components/DynamicDimensions/useDimensionOptions.js` | Per-instance options cache; `ensureOptions(dimId, parentItemId)` fetches child options; optional `isMappingConsidered` boolean |
+| `useDimensionCascade` | `src/accounting/components/DynamicDimensions/useDimensionCascade.js` | Report-filter cascade on top of `useDimensionOptions`: change handler, options getter, restore-children effect |
 
 ## Carry-forward (navigating TO a report)
 Spread `...queryParams` as base of `targetFilters` so `dimensionItem` travels automatically:
@@ -128,14 +154,13 @@ navigateTo(route, {
 });
 ```
 
-## dimensionItem in GeneralLedgerReportFilter baseModel
-Must explicitly include `dimensionItem` in `baseModel` — it is NOT picked up by the individual-field spread:
-```js
-const baseModel = useMemo(() => ({
-  // ... other fields ...
-  dimensionItem: initialFiltering?.dimensionItem ?? null   // ← required for dimension restoration
-}), [...deps]);
-```
+## dimensionItem on the General Ledger report (rewritten 2026-11-05)
+The old `baseModel` in `GeneralLedgerReportFilter` (which had to list
+`dimensionItem` explicitly) is gone. `buildLedgerParams` in
+`ledgerReportConfig.js` strips the `dimension_*` form keys and sends
+`dimensionItem: JSON.stringify(dimensionResolver(data)[0])`, or `null` when no
+dimension is picked. Restoration comes from `resolvedDimensions` spread into
+the form's initial values. See [[report-filter-revamp]].
 
 ## Dashboard variant uses capital-case `DimensionItem`
 `DashboardFilters.jsx` / `useDashboardData.js`'s `useDashboardSummary` build/consume the same JSON payload but under `DimensionItem` (capital D — matches that endpoint's existing `FromDate`/`ToDate` casing convention), not the lowercase `dimensionItem` used everywhere else. Same shape, different key casing — don't conflate the two when touching either.

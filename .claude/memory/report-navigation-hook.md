@@ -103,10 +103,16 @@ if (preSelectedBranches?.length > 0) {
 }
 ```
 
-## Filter keys in use
+## Filter keys in use (re-checked 2026-11-08 against `useReportNavigation('<key>')` calls)
 | Report page | filterKey |
 |---|---|
 | `TrialBalanceReport.jsx` | `trialBalanceReportPageFilter` |
 | `LedgerReportSummary.jsx` | `glSummaryReportPageFilter` |
-| `LedgerReportGeneral.jsx` | `generalLedgerReportFilter` |
-| `SupplierWiseSummaryReport.jsx` / `CustomerWiseSummaryReport.jsx` | `indicatorWiseReportFilter` |
+| `LedgerReportGeneral.jsx` | `generalLedgerReportFilter` (most drill-down target; an incoming filter opens its own ledger tab and auto-runs, see [[report-filter-revamp]]) |
+| `SummaryReport/GeneralReportDetails.jsx` | `indicatorWiseReportFilter` (Supplier/Customer/Employee/Feeder-wise summary reports navigate into it) |
+| `CustomerWiseBalance.jsx` / `SupplierWiseBalance.jsx` | `customerWiseBalanceFilter` / `supplierWiseBalanceFilter` |
+| `EmployeeWiseBalance.jsx` / `FeederWiseBalance.jsx` | `employeeWiseBalanceFilter` / `feederWiseBalanceFilter` |
+| `CustomerLedgerReport.jsx` / `SupplierLedgerReport.jsx` | `customerLedgerFilter` / `supplierLedgerFilter` |
+| `LedgerReport.jsx` | `ledgerReportPageFilter` |
+| `GLmodule/Voucher365List.jsx` | `batchVoucherListFilter` |
+| `src/revenue/.../RevenueTransactionLog.jsx` | `revenueTransactionLogFilter` |
