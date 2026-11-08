@@ -315,6 +315,7 @@ const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
 @.claude/memory/report-filter-revamp.md
 @.claude/memory/requisition-view-in-voucher.md
 @.claude/memory/voucher-list-permissions.md
+@.claude/memory/requisition-dashboard-filter-mode.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap

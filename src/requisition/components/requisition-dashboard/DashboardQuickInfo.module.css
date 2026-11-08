@@ -24,6 +24,11 @@
     padding-left: 1.25rem;
     border-left: 1px solid var(--border-color);
   }
+
+  /* One group (the dashboard shows only its mode's group): full width. */
+  .groupsSingle {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .group {

@@ -17,11 +17,18 @@ import DashboardQuickInfo, {
 } from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
 import RequisitionStatusChip from '@requisition/components/requisition-dashboard/RequisitionStatusChip';
 import getDefinition from '@requisition/helpers/pdfDocumentDefinition';
-import useDashboardListParams from '@requisition/hooks/useDashboardListParams';
+import useDashboardListParams, {
+  DASHBOARD_FILTER_KEYS
+} from '@requisition/hooks/useDashboardListParams';
 import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
 import { dashboardReturnState } from '@requisition/hooks/useReturnToDashboard';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
+import {
+  DASHBOARD_MODE,
+  DASHBOARD_MODE_OPTIONS,
+  dashboardModeOption
+} from '@requisition/utils/dashboardMode';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
   REQUISITION_CREATION__ROUTE_PATH,
@@ -29,7 +36,6 @@ import {
 } from '@requisition/utils/routePathName';
 import {
   STATUS_CODE_REF,
-  STATUS_NAME_REF,
   STATUS_SCOPE_REF
 } from '@requisition/utils/statusNameCode';
 
@@ -45,9 +51,11 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 // import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useIsSearching from '@accounting/hooks/useIsSearching';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import {
+  getFormattedFileName,
+  withoutEmptyValues
+} from '@accounting/utils/commonFunc';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
@@ -78,6 +86,23 @@ const STATUS_CODE = {
   PartiallyRejected: 7
 };
 
+// The page-wide Maker / Approver mode lives in utils/dashboardMode.js.
+
+// The two user filters. Exactly one is the user (the mode's own side, never
+// stored); the other may name someone else.
+const USER_FILTER_KEYS = ['CreatedBy', 'ApprovedBy'];
+
+const withoutUserFilters = (values) =>
+  Object.fromEntries(
+    Object.entries(values ?? {}).filter(
+      ([key]) => !USER_FILTER_KEYS.includes(key)
+    )
+  );
+
+// User ids are GUIDs from more than one service; don't trust their casing.
+const isSameUser = (a, b) =>
+  !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase();
+
 function RequisitionDashboard() {
   const { hasViewPermission, hasAddPermission } = useAccessPermission();
 
@@ -85,34 +110,36 @@ function RequisitionDashboard() {
   const { id: userId, email: userEmail } = userData ?? {};
 
   // states
-  const [searchLayout, setSearchLayout] = useState(false);
   const [approversListModal, setApproversListModal] = useState(false);
   const [addBtn] = useState(false);
-  const [searchValues, setSearchValues] = useState({});
-  const [searchPage, setSearchPage] = useState(1);
   const [approvers, setApprovers] = useState([]);
 
-  // Status tile, page and page size live in the URL, so opening a requisition
-  // and coming back (or a refresh) keeps the list as it was. The Filters panel
-  // values and their page (`searchPage`) are not kept.
+  // Mode, status tile, Filters panel values, page and page size all live in
+  // the URL (2026-11-08: mode and filters added), so opening a requisition and
+  // coming back, a refresh, or browser Back keeps the list exactly as it was.
   const {
+    mode,
+    setMode,
     statusKey,
     setStatusKey,
-    page: listPage,
-    setPage: setListPage,
+    filters,
+    setFilters,
+    page,
+    setPage,
     pageSize,
     setPageSize,
     dashboardUrl
   } = useDashboardListParams();
 
-  const searchStatus =
-    statusKey === ALL_STATUS_KEY
-      ? {}
-      : {
-          key: statusKey,
-          statusCode: STATUS_CODE_REF?.[statusKey],
-          statusName: STATUS_NAME_REF?.[statusKey]
-        };
+  const isApproverMode = mode === DASHBOARD_MODE.APPROVER;
+  const modeOption = dashboardModeOption(mode);
+
+  // Stored cleaned (no empty values), so any key means a Filters search is on.
+  const isFiltering = Object.keys(filters).length > 0;
+
+  // Coming back to a filtered list re-opens the panel, so it is visible why
+  // the list is narrowed and the tiles show none selected.
+  const [searchLayout, setSearchLayout] = useState(isFiltering);
 
   const navigate = useNavigate();
 
@@ -155,35 +182,48 @@ function RequisitionDashboard() {
 
   // data fetching
   // -- requisition data --
-  const isSearching = useIsSearching(searchValues);
 
-  // A Filters search pages through `searchPage`; the tiles (All included)
-  // through the URL-kept `listPage`. The query, the pager's display and its
-  // setter must agree on this - the pager once drove one page while the query
-  // read the other, so its clicks did nothing.
-  const page = isSearching ? searchPage : listPage;
-  const setPage = isSearching ? setSearchPage : setListPage;
+  // The tile whose filter is applied right now: none while a Filters search is
+  // on (the two never combine - a tile click clears the filters, a filter
+  // search clears the tile); with neither, the list is the mode's "All".
+  const activeStatusKey = isFiltering ? null : statusKey;
 
-  // The tile whose filter is applied right now. cParams ignores the tiles while
-  // the Filters panel holds values, so no tile is marked then; with nothing
-  // picked yet the list is the "All" query.
-  const activeStatusKey =
-    Object.keys(searchValues)?.length > 0 ? null : statusKey;
+  const isOtherUser = (id) => !!id && !isSameUser(id, userId);
 
-  const cParams = (searchStatus, searchValues) => {
-    if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
-      const scope = STATUS_SCOPE_REF[searchStatus?.key];
-      if (scope === 'notified') {
-        return `&status=${searchStatus?.statusCode}&NotifyTo=${userEmail}`;
-      }
-      if (scope === 'approver') {
-        return `&status=${searchStatus?.statusCode}&ApprovedBy=${userId}`;
-      }
+  /**
+   * GetAll's query (2026-11-08). "Me" comes from the mode alone - Maker
+   * `CreatedBy=<me>`, Approver `ApprovedBy=<me>` - with `IsApprover` on every
+   * request. LoggedInId / LoggedInEmail are never sent (user decision).
+   *
+   * - Filters search: its values, plus the one user filter the mode offers
+   *   (Approver in Maker, Requested By in Approver) when it names someone else.
+   * - Tile: its status. "Notified to me" is about the user as a NOTIFIER, so it
+   *   sends NotifyTo instead of ApprovedBy.
+   * - Neither: the mode's whole list.
+   */
+  const buildListParams = () => {
+    const me = isApproverMode ? { ApprovedBy: userId } : { CreatedBy: userId };
+    const flag = { IsApprover: isApproverMode };
 
-      return `&status=${searchStatus?.statusCode}&CreatedBy=${userId}`;
+    if (isFiltering) {
+      const otherKey = isApproverMode ? 'CreatedBy' : 'ApprovedBy';
+      const other = filters[otherKey];
+      return {
+        ...withoutUserFilters(filters),
+        ...(isOtherUser(other) && { [otherKey]: other }),
+        ...me,
+        ...flag
+      };
     }
 
-    return `&CreatedBy=${userId}`;
+    if (activeStatusKey !== ALL_STATUS_KEY) {
+      const status = STATUS_CODE_REF[activeStatusKey];
+      return STATUS_SCOPE_REF[activeStatusKey] === 'notified'
+        ? { status, NotifyTo: userEmail, ...flag }
+        : { status, ...me, ...flag };
+    }
+
+    return { ...me, ...flag };
   };
 
   const {
@@ -191,9 +231,10 @@ function RequisitionDashboard() {
     isLoading: loadingRequisitionData,
     refetch
   } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${page}&PageSize=${pageSize}${cParams(searchStatus, searchValues)}`,
-    queryParams: searchValues,
-    isEnable: hasViewPermission,
+    apiEndpoint: `${API.GET_ALL_REQUISITION__URL}?PageNumber=${page}&PageSize=${pageSize}`,
+    queryParams: buildListParams(),
+    // No request before the user is known: "me" would go out as undefined.
+    isEnable: hasViewPermission && !!userId,
     noCache: true
   });
 
@@ -208,23 +249,27 @@ function RequisitionDashboard() {
   });
 
   // -- requisition dropdown
-  const { data: requisitionDropdownData } = useGET({
-    apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
-    queryParams: {
-      createdBy: userData?.id
-    },
-    isEnable: searchLayout
-  });
-
-  const requisitionDropdownList = requisitionDropdownData?.data
-    ?.map((requisition) => {
-      return {
-        id: requisition?.code,
-        name: requisition?.code
-        // value: requisition?.code
-      };
-    })
-    .filter((item) => item.id !== null && item.name !== null);
+  // 2026-11-08: Requisition Code is a plain text input now (user decision).
+  // This list only ever held codes the user CREATED, so in Approver mode it
+  // could not offer the requisitions they approve. Kept commented, not
+  // deleted; GetDropDownForRequisition also takes `approvedBy` if it returns.
+  // const { data: requisitionDropdownData } = useGET({
+  //   apiEndpoint: `${API.GET_REQUISITION_DROPDOWN__URL}`,
+  //   queryParams: {
+  //     createdBy: userData?.id
+  //   },
+  //   isEnable: searchLayout
+  // });
+  //
+  // const requisitionDropdownList = requisitionDropdownData?.data
+  //   ?.map((requisition) => {
+  //     return {
+  //       id: requisition?.code,
+  //       name: requisition?.code
+  //       // value: requisition?.code
+  //     };
+  //   })
+  //   .filter((item) => item.id !== null && item.name !== null);
 
   // -- status dropdown
   const { data: requisitionStatusDropdownData } = useGET({
@@ -265,15 +310,23 @@ function RequisitionDashboard() {
     isEnable: searchLayout
   });
 
+  // The selectable user field lists everyone EXCEPT the logged-in user: they
+  // are already pinned to the other side by the mode.
+  const otherUsers = (rows) =>
+    rows?.filter((user) => !isSameUser(user?.id, userId)) ?? [];
+
   // start filtering & table-action
+  //
+  // Exactly one of Requested By / Approver is in the list in each mode, so the
+  // field COUNT never changes - CommonFilterFields calls a hook per field in a
+  // loop. It is also remounted per mode (`key`), so this is belt and braces.
   const searchFields = [
-    // request code
+    // request code - typed, works the same in both modes (see the commented
+    // requisition dropdown above for why it is no longer a list)
     {
       label: 'Requisition Code',
       name: 'requisitionCode',
-      type: 'dropdown',
-      options: requisitionDropdownList,
-      isSearchable: true,
+      type: 'text',
       placeholder: 'Enter Requisition Code'
     },
     // department name
@@ -295,28 +348,36 @@ function RequisitionDashboard() {
       dataLabel: 'name',
       dataValue: 'id'
     },
-    // requested by
-    {
-      label: 'Requested By',
-      name: 'CreatedBy',
-      type: 'dropdown',
-      options: userDropdownData?.data,
-      isSearchable: true,
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'All'
-    },
-    // approved by
-    {
-      label: 'Approver',
-      name: 'approvedBy',
-      type: 'dropdown',
-      options: approversDropdownData?.data,
-      isSearchable: true,
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'All'
-    },
+    // requested by - Approver mode only (in Maker mode it is the user)
+    ...(isApproverMode
+      ? [
+          {
+            label: 'Requested By',
+            name: 'CreatedBy',
+            type: 'dropdown',
+            options: otherUsers(userDropdownData?.data),
+            isSearchable: true,
+            dataLabel: 'name',
+            dataValue: 'id',
+            placeholder: 'All'
+          }
+        ]
+      : []),
+    // approved by - Maker mode only (in Approver mode it is the user)
+    ...(isApproverMode
+      ? []
+      : [
+          {
+            label: 'Approver',
+            name: 'ApprovedBy',
+            type: 'dropdown',
+            options: otherUsers(approversDropdownData?.data),
+            isSearchable: true,
+            dataLabel: 'name',
+            dataValue: 'id',
+            placeholder: 'All'
+          }
+        ]),
     // priority
     {
       label: 'Priority',
@@ -668,19 +729,59 @@ function RequisitionDashboard() {
 
   function handleDashboardItemClick(status) {
     // Clicking the active tile again clears it, back to the full list.
-    setStatusKey(status?.key === statusKey ? ALL_STATUS_KEY : (status?.key ?? ALL_STATUS_KEY));
+    setStatusKey(
+      status?.key === statusKey
+        ? ALL_STATUS_KEY
+        : (status?.key ?? ALL_STATUS_KEY)
+    );
+    // A tile REPLACES a Filters search (they never combine); before, a tile
+    // clicked while filters were kept did nothing visible.
+    setFilters({});
     // A different status is a different list - start it on its first page.
-    setListPage(1);
+    setPage(1);
   }
+
+  /**
+   * A Filters search: only the panel's own fields are kept (the form also
+   * carries whatever it was reset with), empty ones dropped, and the user
+   * filter of the OTHER mode dropped - "me" is added per request by
+   * buildListParams, never stored. CommonFilterFields resets the page itself
+   * on a real submit (setSearchPage).
+   */
   const getSearchValues = (data) => {
-    const queryData = {
+    const formatted = withoutEmptyValues({
       ...data,
+      // Typed, not picked: stray spaces must not break the match, and a
+      // spaces-only entry counts as empty.
+      requisitionCode: data?.requisitionCode?.trim(),
       requiredDateFrom: formatDate(data?.requiredDateFrom),
       requiredDateTo: formatDate(data?.requiredDateTo),
       createdDateTo: formatDate(data?.createdDateTo),
       createdDateFrom: formatDate(data?.createdDateFrom)
-    };
-    setSearchValues(queryData);
+    });
+    const ownUserKey = isApproverMode ? 'ApprovedBy' : 'CreatedBy';
+    const next = Object.fromEntries(
+      DASHBOARD_FILTER_KEYS.filter(
+        (key) => key !== ownUserKey && key in formatted
+      ).map((key) => [key, formatted[key]])
+    );
+
+    setFilters(next);
+    // A real search replaces the tile. Opening the panel also "submits" its
+    // empty defaults once (CommonFilterFields' first render) - that must not
+    // throw away a tile the user picked.
+    if (Object.keys(next).length > 0) setStatusKey(ALL_STATUS_KEY);
+  };
+
+  // Mode switch: the mode's whole list, first page, no tile. The other-person
+  // filter flips meaning with the mode (Approver <-> Requested By), so it is
+  // dropped; every other filter carries over.
+  const handleModeChange = (nextMode) => {
+    if (nextMode === mode) return;
+    setMode(nextMode);
+    setStatusKey(ALL_STATUS_KEY);
+    setFilters((previous) => withoutUserFilters(previous));
+    setPage(1);
   };
 
   return (
@@ -703,13 +804,38 @@ function RequisitionDashboard() {
               disabledFilter={!hasViewPermission}
             />
 
+            {/* Page-wide mode, outside the Filters panel (2026-11-08): it
+                drives the tiles AND the panel, so it is always on screen. */}
+            {hasViewPermission && (
+              <div className={`card-body pt-3 pb-0 ${st['mode-bar']}`}>
+                <div
+                  className="odoo-submodule-toggle"
+                  role="group"
+                  aria-label="Dashboard mode">
+                  {DASHBOARD_MODE_OPTIONS.map((option) => (
+                    <button
+                      key={option.mode}
+                      type="button"
+                      className={`odoo-submodule-toggle-btn${mode === option.mode ? ' is-selected' : ''}`}
+                      aria-pressed={mode === option.mode}
+                      data-testid={`dashboard-mode-${option.mode}`}
+                      onClick={() => handleModeChange(option.mode)}>
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+                <span className={st['mode-hint']}>{modeOption.hint}</span>
+              </div>
+            )}
+
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
+                key={mode}
                 fields={searchFields}
                 getSearchFieldsValue={getSearchValues}
-                searchValues={searchValues}
+                searchValues={filters}
                 refetch={refetch}
-                setSearchPage={setSearchPage}
+                setSearchPage={setPage}
               />
             )}
 
@@ -722,6 +848,7 @@ function RequisitionDashboard() {
                       statusData={dashboardStatusCount?.data}
                       activeKey={activeStatusKey}
                       onClick={handleDashboardItemClick}
+                      tileGroup={modeOption.tileGroup}
                     />
                   </div>
                 )}

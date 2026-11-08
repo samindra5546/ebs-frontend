@@ -72,7 +72,7 @@ const buildPartnerAndReferenceRows = (dataArr) => [
           {},
           {
             text: `${dataArr?.partnerTypeName ?? ''}`,
-            alignment: 'center',
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -86,7 +86,7 @@ const buildPartnerAndReferenceRows = (dataArr) => [
           {},
           {
             text: `${dataArr?.partnerName ?? ''}`,
-            alignment: 'center',
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -221,16 +221,7 @@ const getDefinition = (apiData) => {
 
   const itemRows =
     dataArr?.requisitionDetails?.map(
-      (
-        {
-          amount,
-          itemDescription,
-          quantity,
-          unit,
-          unitPrice
-        },
-        index
-      ) => [
+      ({ amount, itemDescription, quantity, unit, unitPrice }, index) => [
         {
           text: index + 1,
           colSpan: 1
@@ -261,8 +252,7 @@ const getDefinition = (apiData) => {
         },
         {},
         {
-          text:
-            resolveCurrencyCode(dataArr),
+          text: resolveCurrencyCode(dataArr),
           colSpan: 1
         }
       ]
@@ -489,7 +479,7 @@ const getDefinition = (apiData) => {
           {},
           {
             text: `${dataArr?.requisitionCode ?? ''}`,
-            alignment: 'center',
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -504,7 +494,7 @@ const getDefinition = (apiData) => {
           {},
           {
             text: formatDateWithTime12H(dataArr?.requisitionDate) ?? '',
-            alignment: 'center',
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -544,7 +534,7 @@ const getDefinition = (apiData) => {
           {},
           {
             text: `${dataArr?.requisitionTypeName ?? ''}`,
-            alignment: 'center',
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -559,7 +549,7 @@ const getDefinition = (apiData) => {
           {},
           {
             text: `${dataArr?.priorityName ?? ''}`,
-            alignment: 'center',
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -576,7 +566,7 @@ const getDefinition = (apiData) => {
           {},
           {
             text: formatDatewithMonth(dataArr?.requiredDate) ?? '',
-            alignment: 'center',
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -589,8 +579,8 @@ const getDefinition = (apiData) => {
           },
           {},
           {
-            text: `${dataArr?.department}`,
-            alignment: 'center',
+            text: `${dataArr?.department ?? ''}`,
+            alignment: 'left',
             colSpan: 4
           },
           {},
@@ -651,7 +641,7 @@ const getDefinition = (apiData) => {
           {},
           {
             text: `${dataArr?.statusName ?? ''}`,
-            alignment: 'left',
+            alignment: 'center',
             colSpan: 4
           },
           {},
@@ -722,8 +712,7 @@ const getDefinition = (apiData) => {
                   },
                   {},
                   {
-                    text:
-                      resolveCurrencyCode(dataArr),
+                    text: resolveCurrencyCode(dataArr),
                     colSpan: 1
                   }
                 ]
@@ -882,16 +871,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
 
       const itemRows =
         dataArr?.requisitionDetails?.map(
-          (
-            {
-              amount,
-                  itemDescription,
-              quantity,
-              unit,
-              unitPrice
-            },
-            index
-          ) => [
+          ({ amount, itemDescription, quantity, unit, unitPrice }, index) => [
             {
               text: index + 1,
               colSpan: 1
@@ -922,8 +902,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
             },
             {},
             {
-              text:
-                resolveCurrencyCode(dataArr),
+              text: resolveCurrencyCode(dataArr),
               colSpan: 1
             }
           ]
@@ -1071,7 +1050,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               {},
               {
                 text: `${dataArr?.requisitionCode ?? ''}`,
-                alignment: 'center',
+                alignment: 'left',
                 colSpan: 4
               },
               {},
@@ -1086,7 +1065,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               {},
               {
                 text: formatDateWithTime12H(dataArr?.requisitionDate) ?? '',
-                alignment: 'center',
+                alignment: 'left',
                 colSpan: 4
               },
               {},
@@ -1126,7 +1105,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               {},
               {
                 text: `${dataArr?.requisitionTypeName ?? ''}`,
-                alignment: 'center',
+                alignment: 'left',
                 colSpan: 4
               },
               {},
@@ -1141,7 +1120,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               {},
               {
                 text: `${dataArr?.priorityName ?? ''}`,
-                alignment: 'center',
+                alignment: 'left',
                 colSpan: 4
               },
               {},
@@ -1158,7 +1137,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               {},
               {
                 text: formatDatewithMonth(dataArr?.requiredDate) ?? '',
-                alignment: 'center',
+                alignment: 'left',
                 colSpan: 4
               },
               {},
@@ -1171,8 +1150,8 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               },
               {},
               {
-                text: `${dataArr?.department}`,
-                alignment: 'center',
+                text: `${dataArr?.department ?? ''}`,
+                alignment: 'left',
                 colSpan: 4
               },
               {},
@@ -1233,7 +1212,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
               {},
               {
                 text: `${dataArr?.statusName ?? ''}`,
-                alignment: 'left',
+                alignment: 'center',
                 colSpan: 4
               },
               {},
@@ -1304,8 +1283,7 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
                       },
                       {},
                       {
-                        text:
-                          resolveCurrencyCode(dataArr),
+                        text: resolveCurrencyCode(dataArr),
                         colSpan: 1
                       }
                     ]
@@ -1388,4 +1366,3 @@ export const getMultipleDefinition = (allItems, showInSinglePage) => {
 };
 
 export default getDefinition;
-

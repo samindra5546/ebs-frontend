@@ -78,6 +78,13 @@ export default function RequisitionViewDetails({
     { label: 'Advance Purpose', value: data?.advancePurposeName }
   ].filter(({ value }) => hasText(value));
 
+  // The PDF has always printed this (`requestedUser`, same Get/{id} record);
+  // the screen never showed it until 2026-11-08. A plain name string, so it
+  // gets a one-chip list to match Approver / Notify To.
+  const requestedBy = hasText(data?.requestedUser)
+    ? [{ id: data?.requestedBy ?? 'requested-by', name: data?.requestedUser }]
+    : [];
+
   return (
     <section className={styles.panel} aria-label="Requisition summary">
       <dl className={styles.list}>
@@ -112,6 +119,7 @@ export default function RequisitionViewDetails({
         </div>
 
         <div className={styles.people}>
+          <People label="Requested By" users={requestedBy} />
           <People label="Approver" users={approvers} />
           <People label="Notify To" users={notifyTo} />
         </div>

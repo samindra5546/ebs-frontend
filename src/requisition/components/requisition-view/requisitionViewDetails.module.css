@@ -58,10 +58,18 @@
   border-bottom: 1px solid var(--border-color);
 }
 
+/* Requested By | Approver | Notify To: three across on desktop, two below lg,
+   one on phones. */
 .people {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.875rem 1.5rem;
+}
+
+@media (max-width: 991.98px) {
+  .people {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .chips {
