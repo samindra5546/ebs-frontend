@@ -120,6 +120,10 @@ const TrialBalanceReportPreview = ({ params }) => {
 
   const summaryExportData = filterSummaryTree(dataArr, globalFilter);
 
+  // Details view: repeat the account and parent dimensions on every row. Kept
+  // here rather than in the table because the Excel export follows it too.
+  const [fillEmptyCells, setFillEmptyCells] = useState(false);
+
   // const gtClosingBalance = data?.data?.gtClosingBalance || null;
   // const gtOpeningBalance = data?.data?.gtOpeningBalance || null;
 
@@ -294,33 +298,48 @@ const TrialBalanceReportPreview = ({ params }) => {
       //    so we flatten first and pass the result as a plain list.
       const flatDetailRows = [];
 
-      const flattenDetail = (nodes, depth) => {
+      // `inherited` holds the label cells of this row's ancestors, repeated
+      // on the row when fillEmptyCells is on.
+      const flattenDetail = (nodes, depth, inherited = {}) => {
         if (!Array.isArray(nodes)) return;
         for (const node of nodes) {
           const isRoot = depth === 0;
+          // The label cells this row owns: the account on a root row, its own
+          // dimension below that.
+          const own = isRoot
+            ? {
+                accountNo: node?.accountNo ?? '',
+                accountName: node?.accountName ?? node?.name ?? ''
+              }
+            : node?.dimensionName
+              ? { [node.dimensionName]: node?.name ?? '' }
+              : {};
           const row = {
-            accountNo: isRoot ? (node?.accountNo ?? '') : '',
-            accountName: isRoot ? (node?.accountName ?? node?.name ?? '') : ''
+            accountNo: '',
+            accountName: '',
+            ...Object.fromEntries(dimCols.map((dim) => [dim, ''])),
+            ...(fillEmptyCells ? inherited : {}),
+            ...own
           };
-          dimCols.forEach((dim) => {
-            row[dim] =
-              !isRoot && node?.dimensionName === dim ? (node?.name ?? '') : '';
-          });
           row.openingBalance = Math.abs(parseFloat(node?.openingBalance) || 0);
           row.totalDrAmount = Math.abs(parseFloat(node?.totalDrAmount) || 0);
           row.totalCrAmount = Math.abs(parseFloat(node?.totalCrAmount) || 0);
           row.closingBalance = Math.abs(parseFloat(node?.closingBalance) || 0);
           flatDetailRows.push(row);
           if (Array.isArray(node?.children) && node.children.length > 0) {
-            flattenDetail(node.children, depth + 1);
+            flattenDetail(node.children, depth + 1, { ...inherited, ...own });
           }
         }
       };
 
       flattenDetail(dataArr, 0);
 
-      // 3. Shared style helpers — root rows (accountName present) get bold + grey bg
-      const isRootRow = (row) => !!row.accountName;
+      // 3. Shared style helpers — root rows get bold + grey bg. A root row is
+      //    the only one with an account name, unless fillEmptyCells repeated
+      //    it; then it is the only one with no dimension.
+      const isRootRow = fillEmptyCells
+        ? (row) => dimCols.every((dim) => !row[dim])
+        : (row) => !!row.accountName;
       const amountColStyle = {
         format: '#,##0.00',
         width: 18,
@@ -1089,6 +1108,8 @@ const TrialBalanceReportPreview = ({ params }) => {
               <DimensionBreakdownTable
                 data={dataArr}
                 isLoading={trialBalanceDataLoading}
+                fillEmptyCells={fillEmptyCells}
+                onFillEmptyCellsChange={setFillEmptyCells}
                 rootColumnHeader="Account Name"
                 rootLeadingColumns={[
                   { key: 'accountNo', header: 'Account No' }

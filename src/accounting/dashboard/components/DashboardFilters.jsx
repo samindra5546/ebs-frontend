@@ -1,20 +1,24 @@
+// --- third-party packages ---
 import { useRef, useState } from 'react';
 import { Button, Col, Collapse, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdEdit, MdFilterAlt, MdRefresh } from 'react-icons/md';
 
+// --- @accounting module ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
-import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions';
+import useDimensionCascade from '@accounting/components/DynamicDimensions/useDimensionCascade';
 import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
-import formatDate from '@accounting/utils/formatDate';
 import {
   TIME_PERIODS,
   TIME_PERIOD_OPTIONS,
   getRangeForPeriod
 } from '@accounting/dashboard/utils/dashboardSummary';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- local ---
 import './DashboardFilters.scss';
 
 const DashboardFilters = ({
@@ -33,10 +37,6 @@ const DashboardFilters = ({
   const { dimensionFields, dimensionLoading } = useCompanyDimensions({
     ordered: true
   });
-  const { getOptions, ensureOptions } = useDimensionOptions({
-    dimensions: dimensionFields
-  });
-
   const {
     control,
     handleSubmit,
@@ -58,25 +58,11 @@ const DashboardFilters = ({
   const customTo = watch('customTo');
   const isCustom = timePeriod === TIME_PERIODS.CUSTOM;
 
-  const clearChildren = (parentId) => {
-    dimensionFields
-      ?.filter((d) => d?.parentId === parentId)
-      ?.forEach((child) => {
-        setValue(`dimension_${child?.id}`, null);
-        clearChildren(child?.id);
-      });
-  };
-
-  const dimensionChangeHandler = async (dimension, value) => {
-    clearChildren(dimension?.id);
-    if (!value?.id) return;
-    const children = dimensionFields?.filter(
-      (d) => d?.parentId === dimension?.id
-    );
-    await Promise.all(
-      children?.map((child) => ensureOptions(child?.id, value?.id))
-    );
-  };
+  const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+    dimensionFields,
+    watch,
+    setValue
+  });
 
   const handlePeriodSelect = (option) => {
     if (option?.value === TIME_PERIODS.CUSTOM) {
@@ -235,12 +221,9 @@ const DashboardFilters = ({
                         optionMaxWidth="300px"
                         floatingLabel
                         noBottomMargin
-                        options={getOptions(
-                          field?.id,
-                          watch(`dimension_${field?.parentId}`)
-                        )}
+                        options={getDimensionOptions(field)}
                         onChangeHandler={(value) =>
-                          dimensionChangeHandler(field, value)
+                          handleDimensionChange(field, value)
                         }
                       />
                     </div>
