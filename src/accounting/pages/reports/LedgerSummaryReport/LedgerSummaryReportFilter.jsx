@@ -10,7 +10,7 @@ import { API } from '@accounting/api/endpoints.js';
 import LedgerReportSchema from '@accounting/components/centralconfiguration/validation/ledger-report-validation-schema.js';
 import CommonInputFields from '@accounting/components/common/CommonInputFields.jsx';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton.jsx';
-import useDimensionOptions from '@accounting/components/DynamicDimensions/useDimensionOptions.js';
+import useDimensionCascade from '@accounting/components/DynamicDimensions/useDimensionCascade.js';
 import { dimensionResolver } from '@accounting/components/GLmodule/Helpers365/initialConfiguration.js';
 import useGET from '@accounting/hooks/use-get.hook.js';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions.js';
@@ -19,13 +19,14 @@ import { FORM_TEXTS } from '@accounting/utils/formText.js';
 import formatDate from '@accounting/utils/formatDate.js';
 
 // --- local ---
+import FilterSection from '../FilterComponents/FilterSection.jsx';
 import { getPreselectedBranchArrOptions } from '../transactionHelper.js';
 import useBranches from '../useBranches.js';
 
 const { GEN_REP, CLEAR } = FORM_TEXTS;
 
 const LedgerSummaryReportFilter = ({
-  fields,
+  sections = [],
   setFields,
   filtering,
   setSpecialParams,
@@ -115,24 +116,6 @@ const LedgerSummaryReportFilter = ({
       setValue(key, value, { shouldDirty: true })
     );
   }, [filtering, resolvedDimensions]);
-
-  // Load child dimension options in this component's useDimensionOptions cache when
-  // dimensions are restored from dimensionItem — setValue bypasses the onChangeHandler
-  // that normally triggers cascade loading, so options must be loaded explicitly.
-  // Re-runs when `dimensionFields` arrive: after a page reload they are still
-  // loading at mount. ensureOptions is cached, so re-runs are free.
-  // ensureOptions stays OUT of the deps: it is declared further down
-  // (useDimensionOptions), and naming it here would read it during render,
-  // before its `const` is initialised - a TDZ crash. It is stable anyway.
-  useEffect(() => {
-    if (!Object.keys(resolvedDimensions).length) return;
-    dimensionFields.forEach((dim) => {
-      if (!dim.parentId) return;
-      const parentItemId = resolvedDimensions[`dimension_${dim.parentId}`];
-      if (parentItemId) ensureOptions(dim.id, parentItemId);
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resolvedDimensions, dimensionFields]);
 
   const {
     handleSubmit,
@@ -232,32 +215,14 @@ const LedgerSummaryReportFilter = ({
     [branchWiseGLs, isActiveBranchConsolidated]
   );
 
-  const { getOptions, ensureOptions, optionsMap } = useDimensionOptions({
-    dimensions: dimensionFields
+  // Restored values are set by the `filtering` effect above; the hook loads
+  // their children's options.
+  const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+    dimensionFields,
+    watch,
+    setValue,
+    restoredDimensions: resolvedDimensions
   });
-
-  const clearChildren = (parentId) => {
-    const children = dimensionFields?.filter((d) => d?.parentId === parentId);
-
-    children?.forEach((child) => {
-      setValue(`dimension_${child?.id}`, null);
-      clearChildren(child?.id);
-    });
-  };
-
-  const searchableDropdownHandler = async (dimension, value) => {
-    clearChildren(dimension?.id);
-
-    if (!value?.id) return;
-
-    const children = dimensionFields?.filter(
-      (d) => d?.parentId === dimension?.id
-    );
-
-    await Promise.all(
-      children?.map((child) => ensureOptions(child?.id, value?.id))
-    );
-  };
 
   const _handleSubmit = (data) => {
     const filterFields = {
@@ -339,197 +304,177 @@ const LedgerSummaryReportFilter = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [glOptions, glLoaded, glLoading, accountNumberValue]);
 
+  const isStaticFieldShown = (field) => {
+    if (field?.isDynamic) return false;
+    if (field?.name === 'branchIds') return isActiveBranchConsolidated;
+    return true;
+  };
+
+  const renderStaticField = (field, section) => (
+    <Col key={field?.name} {...(field?.col ?? section?.fieldCol)}>
+      {field?.name === 'accountNumber' ? (
+        <div className="position-relative">
+          <CommonInputFields
+            label={field?.label}
+            errors={errors}
+            type={field?.type}
+            name={field?.name}
+            control={control}
+            options={glOptions}
+            labelKey="displayLabel"
+            valueKey="accountNo"
+            // The option list is rebuilt from scratch on every branch change,
+            // so this field has a loading state of its own that the rest of
+            // the form does not. `isLoading` shows react-select's spinner
+            // whenever a fetch is in flight; `readOnly` (-> isDisabled)
+            // additionally blocks interaction, but ONLY while there is nothing
+            // to show - a background refetch over React Query's cached result
+            // (switching back to a branch set already loaded) keeps the list
+            // usable instead of greying out a field that is displaying correct
+            // data. Deliberately not keyed on `isLoading` from useGET: that
+            // stays true forever while a query is disabled (RQ v4), which is
+            // exactly the no-branches-selected case.
+            isLoading={glLoading}
+            readOnly={glLoading && !glOptions?.length}
+            isClearable
+            optionMaxWidth="100%"
+            onChangeHandler={getSelectedValueParentGlName}
+            placeholder={field?.placeholder}
+            required={field?.required}
+            floatingLabel={true}
+            noBottomMargin={true}
+          />
+          {/* `accountName` is still required by the schema but no longer has
+              an input of its own, so its error would have nowhere to render.
+              It moves in lockstep with the selection, so this only ever fires
+              on a malformed restored filter - without it that case blocks
+              submit with no message. */}
+          {errors?.accountName?.message && !errors?.accountNumber?.message && (
+            <p className="text-danger m-0">{errors?.accountName?.message}</p>
+          )}
+          {/* <Button
+            className="position-absolute p-2"
+            variant="outline-success"
+            style={{
+              right: 0,
+              bottom: errors?.accountNumber ? '18px' : 0
+            }}>
+            <BiSearch
+              size={25}
+              onClick={() => setShowModal(true)}
+            />
+          </Button> */}
+        </div>
+      ) : (
+        <CommonInputFields
+          label={field?.label}
+          errors={errors}
+          type={field?.type}
+          name={field?.name}
+          control={control}
+          floatingLabel={true}
+          required={field?.required}
+          placeholder={field?.placeholder}
+          disabled={field?.disabled}
+          noBottomMargin={true}
+          {...(field?.type === 'searchableDropdown' && {
+            labelKey: field?.dataLabel,
+            valueKey: field?.dataValue,
+            options: field?.options,
+            isClearable: true,
+            optionMaxWidth: '400px'
+          })}
+          {...(field?.type === 'datePicker' && {
+            canEdit: true
+          })}
+          {...(field?.type === 'radioGroup' && {
+            options:
+              field?.name === 'currencyCode' ? currencyOptions : field?.options,
+            dataLabel: 'label',
+            dataValue: 'value'
+          })}
+          {...(field?.type === 'searchableMultiselectDropdown' && {
+            options: field?.options,
+            disabled: !isActiveBranchConsolidated
+          })}
+          {...(field?.type === 'booleanRadio' && {
+            trueLabel: field?.trueLabel,
+            falseLabel: field?.falseLabel
+          })}
+        />
+      )}
+    </Col>
+  );
+
+  const renderDimensionField = (field, section) => (
+    <Col key={field?.name} {...(field?.col ?? section?.fieldCol)}>
+      <CommonInputFields
+        label={field?.label}
+        errors={errors}
+        type={field?.type}
+        name={field?.name}
+        control={control}
+        floatingLabel={true}
+        noBottomMargin={true}
+        isClearable
+        optionMaxWidth="400px"
+        options={getDimensionOptions(field)}
+        onChangeHandler={(data) => handleDimensionChange(field, data)}
+      />
+    </Col>
+  );
+
   return (
     <>
       <form onSubmit={handleSubmit(_handleSubmit)}>
         <Row>
-          {fields?.map((item, index) => (
-            <Col key={item.id} lg={item?.name === 'center' ? 12 : 6}>
-              <fieldset
-                className="border border-2 rounded"
-                style={{
-                  marginBottom: '1rem',
-                  paddingLeft: '1rem',
-                  paddingRight: '1rem',
-                  paddingBottom: '1rem'
-                }}>
-                <legend className="float-none w-auto fs-4 fw-bold">
-                  {item?.title}
-                </legend>
+          {sections.map((section) => {
+            const staticFields = section?.options?.filter(isStaticFieldShown);
+            const dimensionInputs = section?.containsDimensions
+              ? section?.options?.filter((field) => field?.isDynamic)
+              : [];
+            const showSkeleton =
+              section?.containsDimensions && dimensionLoading;
+            const fieldCount =
+              (staticFields?.length ?? 0) +
+              (showSkeleton ? 0 : (dimensionInputs?.length ?? 0));
 
-                {/* Static fields — CSS grid, always ready */}
-                <div
-                  className="grid gap-3"
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))'
-                  }}>
-                  {item?.options
-                    ?.filter((field) =>
-                      field?.isDynamic
-                        ? false
-                        : field?.name === 'branchIds'
-                          ? isActiveBranchConsolidated
-                          : true
-                    )
-                    ?.map((field) => (
-                      <div key={field.name}>
-                        {field?.name === 'accountNumber' ? (
-                          <div className="position-relative">
-                            <CommonInputFields
-                              label={field?.label}
-                              errors={errors}
-                              type={field?.type}
-                              name={field?.name}
-                              control={control}
-                              options={glOptions}
-                              labelKey="displayLabel"
-                              valueKey="accountNo"
-                              // The option list is rebuilt from scratch on every
-                              // branch change, so this field has a loading state
-                              // of its own that the rest of the form does not.
-                              // `isLoading` shows react-select's spinner
-                              // whenever a fetch is in flight; `readOnly`
-                              // (-> isDisabled) additionally blocks interaction,
-                              // but ONLY while there is nothing to show - a
-                              // background refetch over React Query's cached
-                              // result (switching back to a branch set already
-                              // loaded) keeps the list usable instead of
-                              // greying out a field that is displaying correct
-                              // data. Deliberately not keyed on `isLoading`
-                              // from useGET: that stays true forever while a
-                              // query is disabled (RQ v4), which is exactly the
-                              // no-branches-selected case.
-                              isLoading={glLoading}
-                              readOnly={glLoading && !glOptions?.length}
-                              isClearable
-                              optionMaxWidth="100%"
-                              onChangeHandler={getSelectedValueParentGlName}
-                              placeholder={field?.placeholder}
-                              required={field?.required}
-                              floatingLabel={true}
-                              noBottomMargin={true}
-                            />
-                            {/* `accountName` is still required by the schema but
-                                no longer has an input of its own, so its error
-                                would have nowhere to render. It moves in
-                                lockstep with the selection, so this only ever
-                                fires on a malformed restored filter - without
-                                it that case blocks submit with no message. */}
-                            {errors?.accountName?.message &&
-                              !errors?.accountNumber?.message && (
-                                <p className="text-danger m-0">
-                                  {errors?.accountName?.message}
-                                </p>
-                              )}
-                            {/* <Button
-                              className="position-absolute p-2"
-                              variant="outline-success"
-                              style={{
-                                right: 0,
-                                bottom: errors?.accountNumber ? '18px' : 0
-                              }}>
-                              <BiSearch
-                                size={25}
-                                onClick={() => setShowModal(true)}
-                              />
-                            </Button> */}
-                          </div>
-                        ) : (
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            floatingLabel={true}
-                            required={field?.required}
-                            placeholder={field?.placeholder}
-                            disabled={field?.disabled}
-                            noBottomMargin={true}
-                            {...(field?.type === 'searchableDropdown' && {
-                              labelKey: field?.dataLabel,
-                              valueKey: field?.dataValue,
-                              options: field?.options,
-                              isClearable: true,
-                              optionMaxWidth: '400px'
-                            })}
-                            {...(field?.type === 'datePicker' && {
-                              canEdit: true
-                            })}
-                            {...(field?.type === 'radioGroup' && {
-                              options:
-                                field?.name === 'currencyCode'
-                                  ? currencyOptions
-                                  : field?.options,
-                              dataLabel: 'label',
-                              dataValue: 'value'
-                            })}
-                            {...(field?.type ===
-                              'searchableMultiselectDropdown' && {
-                              options: field?.options,
-                              disabled: !isActiveBranchConsolidated
-                            })}
-                            {...(field?.type === 'booleanRadio' && {
-                              trueLabel: field?.trueLabel,
-                              falseLabel: field?.falseLabel
-                            })}
-                          />
-                        )}
-                      </div>
-                    ))}
-                </div>
+            // e.g. no dimensions configured for the company.
+            if (!fieldCount && !showSkeleton) return null;
 
-                {/* Dynamic dimension fields — skeleton while loading */}
-                {item?.containsDimensions &&
-                  (dimensionLoading ? (
+            return (
+              <FilterSection
+                key={section?.name}
+                title={section?.title}
+                col={section?.col}
+                // Dimension fields - skeleton while they load
+                afterFields={
+                  showSkeleton && (
                     <InputLoaderSkeleton
                       count={dimensionFields?.length || 4}
-                      lg={6}
-                      xl={4}
+                      lg={section?.fieldCol?.lg}
+                      xl={section?.fieldCol?.xl}
+                      xxl={section?.fieldCol?.xxl}
                     />
-                  ) : (
-                    <div
-                      className="grid gap-3 mt-2"
-                      style={{
-                        display: 'grid',
-                        gridTemplateColumns:
-                          'repeat(auto-fit, minmax(220px, 1fr))'
-                      }}>
-                      {dimensionFields?.map((field) => (
-                        <div key={field?.name}>
-                          <CommonInputFields
-                            label={field?.label}
-                            errors={errors}
-                            type={field?.type}
-                            name={field?.name}
-                            control={control}
-                            floatingLabel={true}
-                            noBottomMargin={true}
-                            isClearable
-                            optionMaxWidth="400px"
-                            options={getOptions(
-                              field?.id,
-                              watch(`dimension_${field?.parentId}`)
-                            )}
-                            onChangeHandler={(data) =>
-                              searchableDropdownHandler(field, data)
-                            }
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-              </fieldset>
-            </Col>
-          ))}
+                  )
+                }>
+                {staticFields?.map((field) =>
+                  renderStaticField(field, section)
+                )}
+                {!showSkeleton &&
+                  dimensionInputs?.map((field) =>
+                    renderDimensionField(field, section)
+                  )}
+              </FilterSection>
+            );
+          })}
         </Row>
 
         {errors?.['']?.message && (
           <p className="text-danger text-center">{errors?.['']?.message}</p>
         )}
 
-        <div className="d-flex justify-content-center gap-3">
+        <div className="d-flex align-items-center justify-content-center gap-3">
           <Button
             type="button"
             variant="danger"

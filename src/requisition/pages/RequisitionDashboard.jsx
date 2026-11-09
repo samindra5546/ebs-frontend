@@ -29,7 +29,8 @@ import {
 } from '@requisition/utils/routePathName';
 import {
   STATUS_CODE_REF,
-  STATUS_NAME_REF
+  STATUS_NAME_REF,
+  STATUS_SCOPE_REF
 } from '@requisition/utils/statusNameCode';
 
 // --- other modules ---
@@ -171,18 +172,12 @@ function RequisitionDashboard() {
 
   const cParams = (searchStatus, searchValues) => {
     if (searchStatus?.statusCode && Object.keys(searchValues)?.length === 0) {
-      // notified checking
-      if (
-        searchStatus?.statusCode === STATUS_CODE_REF?.sendForApproval &&
-        searchStatus?.statusName === STATUS_NAME_REF?.notified
-      ) {
+      const scope = STATUS_SCOPE_REF[searchStatus?.key];
+      if (scope === 'notified') {
         return `&status=${searchStatus?.statusCode}&NotifyTo=${userEmail}`;
-        // pending checking
-      } else if (
-        STATUS_CODE_REF?.sendForApproval === 5 &&
-        searchStatus?.statusName === STATUS_NAME_REF?.pending
-      ) {
-        return `&status=5&ApprovedBy=${userId}`;
+      }
+      if (scope === 'approver') {
+        return `&status=${searchStatus?.statusCode}&ApprovedBy=${userId}`;
       }
 
       return `&status=${searchStatus?.statusCode}&CreatedBy=${userId}`;
@@ -386,6 +381,10 @@ function RequisitionDashboard() {
     return concatenatedLabels;
   };
 
+  // Edit and Delete: only the user who created the requisition.
+  const isCreator = (item) =>
+    !!userData?.id && item?.requestedBy === userData?.id;
+
   // actions
   const actionIcons = [
     {
@@ -401,7 +400,7 @@ function RequisitionDashboard() {
       tooltip: 'Edit',
       disableHandler: (item) => {
         if (
-          item?.requestedBy === userData?.id &&
+          isCreator(item) &&
           (item?.status === STATUS_CODE['Drafted'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
@@ -412,7 +411,7 @@ function RequisitionDashboard() {
       },
       isShow: (item) => {
         if (
-          item?.requestedBy === userData?.id &&
+          isCreator(item) &&
           (item?.status === STATUS_CODE['Drafted'] ||
             item?.status === STATUS_CODE['SentBack'])
         ) {
@@ -429,7 +428,7 @@ function RequisitionDashboard() {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       isShow: (item) => {
-        const show = item?.statusName == 'Drafted' ? true : false;
+        const show = isCreator(item) && item?.statusName == 'Drafted';
         return show;
       },
       componentCode: RequisitionComponentCode.Delete
@@ -668,7 +667,8 @@ function RequisitionDashboard() {
   ];
 
   function handleDashboardItemClick(status) {
-    setStatusKey(status?.key ?? ALL_STATUS_KEY);
+    // Clicking the active tile again clears it, back to the full list.
+    setStatusKey(status?.key === statusKey ? ALL_STATUS_KEY : (status?.key ?? ALL_STATUS_KEY));
     // A different status is a different list - start it on its first page.
     setListPage(1);
   }

@@ -14,6 +14,11 @@ import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 
 // --- local ---
+import {
+  DIMENSION_FIELD_COL,
+  FULL_SECTION,
+  HALF_SECTION
+} from '../FilterComponents/reportFilterLayout';
 import useBranches from '../useBranches';
 import LedgerReportSummaryPreview from './LedgerReportSummaryPreview';
 import LedgerSummaryReportFilter from './LedgerSummaryReportFilter';
@@ -22,12 +27,31 @@ const LedgerReportSummary = () => {
   const { operationalBranchesOnly } = useBranches();
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
-  const fields = [
+  // Grouped by what each control DOES, like the other revamped report filters
+  // (see reportFilterLayout.js) - 2026-11-05:
+  //
+  //   [ GL Details        | Period & Currency ]
+  //   [ Dimensions                            ]
+  //
+  // Branches sits with the account because it scopes the GL list (the filter
+  // loads GetByGLCode?branchIds=<selected branches>). Only the grouping
+  // changed - every field keeps its name and default, so the request is the
+  // same. A field's own `col` overrides its section's `fieldCol`.
+  const sections = [
     {
-      id: 1,
       name: 'glDetails',
       title: 'GL Details',
+      ...HALF_SECTION,
       options: [
+        // Rendered for a consolidated branch only (see the filter).
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'branchIds',
+          label: 'Branches',
+          options: operationalBranchesOnly ?? [],
+          required: true,
+          col: { xs: 12 }
+        },
         {
           // Branch-scoped GL list - LedgerSummaryReportFilter loads the options
           // from GetByGLCode?branchIds=<selected branches>, so the account set
@@ -44,14 +68,23 @@ const LedgerReportSummary = () => {
           name: 'accountNumber',
           placeholder: 'Select Account Number & Name',
           type: 'searchableDropdown',
-          required: true
+          required: true,
+          col: { xs: 12 }
+        },
+        {
+          type: 'booleanRadio',
+          name: 'isWithRectifyingEntries',
+          label: 'Rectifying Entries',
+          falseLabel: 'Without Rectifying Entries',
+          trueLabel: 'With Rectifying Entries',
+          col: { xs: 12 }
         }
       ]
     },
     {
-      id: 2,
-      name: 'DateRange',
-      title: 'Date Range',
+      name: 'period',
+      title: 'Period & Currency',
+      ...HALF_SECTION,
       options: [
         {
           label: 'From Date',
@@ -64,37 +97,23 @@ const LedgerReportSummary = () => {
           name: 'toDate',
           type: 'datePicker',
           required: true
-        }
-      ]
-    },
-    {
-      id: 3,
-      name: 'center',
-      title: 'Other Information',
-      containsDimensions: true,
-      options: [
-        ...dimensionFields,
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'branchIds',
-          label: 'Branches',
-          options: operationalBranchesOnly ?? [],
-          required: true
         },
         {
           type: 'radioGroup',
           name: 'currencyCode',
           label: 'Currency',
-          required: true
-        },
-        {
-          type: 'booleanRadio',
-          name: 'isWithRectifyingEntries',
-          label: 'Rectifying Entries',
-          falseLabel: 'Without Rectifying Entries',
-          trueLabel: 'With Rectifying Entries'
+          required: true,
+          col: { xs: 12 }
         }
       ]
+    },
+    {
+      name: 'dimensions',
+      title: 'Dimensions',
+      ...FULL_SECTION,
+      fieldCol: DIMENSION_FIELD_COL,
+      containsDimensions: true,
+      options: [...dimensionFields]
     }
   ];
 
@@ -163,7 +182,7 @@ const LedgerReportSummary = () => {
             </AccordionHeader>
             <AccordionBody>
               <LedgerSummaryReportFilter
-                fields={fields}
+                sections={sections}
                 setFields={setParams}
                 filtering={glSummaryReportPageFilter}
                 setSpecialParams={setSpecialParams}

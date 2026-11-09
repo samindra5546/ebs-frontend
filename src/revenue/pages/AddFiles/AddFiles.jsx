@@ -8,7 +8,8 @@ import {
   MdCheckCircle,
   MdDownload,
   MdError,
-  MdRemoveCircle
+  MdRemoveCircle,
+  MdWarning
 } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
@@ -30,6 +31,7 @@ import CommonInputFields, {
   Label
 } from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
+import { notifyError } from '@accounting/utils/customToast';
 
 // --- local ---
 import addFilesSchema, { hasType } from './addFilesSchema';
@@ -61,6 +63,8 @@ const toFileResult = (result) => {
   const info = result?.data ?? {};
   const errors = (info?.importResult?.errors ?? []).flatMap(errorTexts);
   const requestFailed = Number(result?.statusCode) >= 400;
+  const warning = (key) =>
+    info?.importResult?.[key] ?? info?.[key] ?? result?.[key];
 
   return {
     fileName: result?.fileName ?? info?.fileName,
@@ -71,6 +75,13 @@ const toFileResult = (result) => {
     // The backend's own error log for the rejected rows, when it made one.
     errorFileKey: info?.importResult?.errorFileKey,
     errorFileName: info?.importResult?.errorFileName,
+    // Warnings (e.g. "Capping Import Warnings"): all three are null when there
+    // are none, in which case nothing warning-related is shown.
+    // Read from importResult, falling back to the file's own `data` and the
+    // top level, since where the backend nests them is not confirmed.
+    warningCount: Number(warning('warningCount')) || 0,
+    warningFileKey: warning('warningFileKey'),
+    warningFileName: warning('warningFileName'),
     ok: !requestFailed && errors.length === 0
   };
 };
@@ -172,19 +183,18 @@ const AddFiles = () => {
   // its busy state.
   const [downloadingKey, setDownloadingKey] = useState(null);
 
-  const downloadErrorFile = async (file) => {
-    setDownloadingKey(file.errorFileKey);
+  const downloadLogFile = async (fileKey, fileName, fallbackName) => {
+    setDownloadingKey(fileKey);
     try {
       const response = await revenueAxiosInstance.get(API.DOWNLOAD_FILE, {
-        params: { key: file.errorFileKey },
+        params: { key: fileKey },
         responseType: 'blob'
       });
       const blobUrl = window.URL.createObjectURL(response.data);
       const link = document.createElement('a');
       link.style.display = 'none';
       link.href = blobUrl;
-      link.download =
-        file.errorFileName || file.errorFileKey.split('/').pop() || 'error-log';
+      link.download = fileName || fileKey.split('/').pop() || fallbackName;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -204,20 +214,60 @@ const AddFiles = () => {
     true
   );
 
+  // The mapping check that runs before the upload, and the names of the types
+  // whose columns are not mapped yet (drives the "map your columns" modal).
+  const [checkingMapping, setCheckingMapping] = useState(false);
+  const [unmappedTypes, setUnmappedTypes] = useState([]);
+
   /**
    * One form field per type, named `<type>Files` in camelCase - CAPPING ->
    * `cappingFiles`, built off the name the API itself returned so a new type
    * needs no change here. The File is `attachment.file`: MultiVoucherAttachment
    * stores a wrapper, not the File.
    */
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
+    const picked = data.rows
+      .map((row) => ({
+        typeId: row.excelType,
+        typeName: excelTypes.find((type) => type.id === row.excelType)?.name,
+        file: row.file?.[0]?.file
+      }))
+      .filter((item) => item.typeName && item.file);
+
+    // Every file's columns must already be mapped BEFORE anything is uploaded.
+    // All are asked at once; one unmapped (or unanswered) file stops the whole
+    // upload, so a half-imported set can never happen.
+    setCheckingMapping(true);
+    try {
+      const answers = await Promise.all(
+        picked.map(async ({ typeId, file }) => {
+          const body = new FormData();
+          body.append('formFile', file);
+          const response = await revenueAxiosInstance.post(
+            `${API.MAPPING_STATUS}?fileId=${typeId}`,
+            body,
+            { headers: { 'Content-Type': 'multipart/form-data' } }
+          );
+          return !!response?.data?.data?.isMapped;
+        })
+      );
+
+      const unmapped = picked.filter((_, index) => !answers[index]);
+      if (unmapped.length > 0) {
+        setUnmappedTypes(unmapped.map((item) => item.typeName));
+        return;
+      }
+    } catch (error) {
+      notifyError(
+        error?.response?.data?.message || 'Could not check the column mapping'
+      );
+      return;
+    } finally {
+      setCheckingMapping(false);
+    }
+
     const formData = new FormData();
-
-    data.rows.forEach((row) => {
-      const typeName = excelTypes.find((type) => type.id === row.excelType)?.name;
-      const file = row.file?.[0]?.file;
-      if (!typeName || !file) return;
-
+    picked.forEach(({ typeName, file }) => {
       formData.append(`${typeName.toLowerCase()}Files`, file);
     });
 
@@ -232,6 +282,38 @@ const AddFiles = () => {
 
   return (
     <>
+      <CommonModal
+        show={unmappedTypes.length > 0}
+        onClose={() => setUnmappedTypes([])}
+        closeOnEscape
+        showCloseButton
+        size="md">
+        <div className="text-center">
+          <MdWarning
+            size={56}
+            className="mb-2"
+            style={{ color: 'var(--warning)' }}
+          />
+          <h5 className="mb-2">Columns are not mapped</h5>
+          <p className="text-muted mb-2">
+            The column headers in your {unmappedTypes.join(', ')}{' '}
+            {unmappedTypes.length > 1 ? 'files do' : 'file does'} not match the
+            saved column mapping, so nothing has been uploaded.
+          </p>
+          <p className="mb-4">
+            Go to Column Mapping, map the columns for{' '}
+            {unmappedTypes.length > 1 ? 'these file types' : 'this file type'},
+            then upload again.
+          </p>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => navigate('/column-mapping')}>
+            Go to Column Mapping
+          </button>
+        </div>
+      </CommonModal>
+
       <CommonModal
         show={!!uploadResults}
         onClose={closeResults}
@@ -264,18 +346,59 @@ const AddFiles = () => {
 
             {/* Failed uploads only: the backend's error log for this file. */}
             {!file.ok && file.errorFileKey && (
-              <button
-                type="button"
-                className="btn btn-link p-0 mt-1 d-inline-flex align-items-center gap-1"
-                disabled={downloadingKey === file.errorFileKey}
-                onClick={() => downloadErrorFile(file)}>
-                <MdDownload size={18} />
-                {downloadingKey === file.errorFileKey
-                  ? 'Downloading...'
-                  : 'Download Error Log'}
-              </button>
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-link p-0 mt-1 d-inline-flex align-items-center gap-1"
+                  style={{ color: 'var(--danger)' }}
+                  disabled={downloadingKey === file.errorFileKey}
+                  onClick={() =>
+                    downloadLogFile(
+                      file.errorFileKey,
+                      file.errorFileName,
+                      'error-log'
+                    )
+                  }>
+                  <MdDownload size={18} />
+                  {downloadingKey === file.errorFileKey
+                    ? 'Downloading...'
+                    : 'Download Error Log'}
+                </button>
+              </div>
             )}
 
+            {/* Warnings, only when the backend reported any. With errors too,
+                the static notice goes between the two downloads. */}
+            {file.warningFileKey && (
+              <>
+                {file.errorFileKey && !file.ok && (
+                  <div className="mt-1 fw-bold">
+                    {file.warningCount} warning(s) found; download the warning
+                    file for details and resolve the warning issues, otherwise
+                    the transactions will not be generated.
+                  </div>
+                )}
+                <div>
+                  <button
+                    type="button"
+                    className="btn btn-link p-0 mt-1 d-inline-flex align-items-center gap-1"
+                    style={{ color: 'var(--warning)' }}
+                    disabled={downloadingKey === file.warningFileKey}
+                    onClick={() =>
+                      downloadLogFile(
+                        file.warningFileKey,
+                        file.warningFileName,
+                        'warning-log'
+                      )
+                    }>
+                    <MdDownload size={18} />
+                    {downloadingKey === file.warningFileKey
+                      ? 'Downloading...'
+                      : 'Download Warning Log'}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         ))}
       </CommonModal>
@@ -383,16 +506,16 @@ const AddFiles = () => {
                 <button
                   type="button"
                   className="btn btn-danger"
-                  disabled={uploading}
+                  disabled={uploading || checkingMapping}
                   onClick={handleCancel}>
                   Cancel
                 </button>
                 <button
                   type="button"
                   className="btn btn-success"
-                  disabled={uploading}
+                  disabled={uploading || checkingMapping}
                   onClick={handleSubmit(onSubmit)}>
-                  {uploading ? 'Submitting...' : 'Submit'}
+                  {uploading || checkingMapping ? 'Submitting...' : 'Submit'}
                 </button>
               </div>
             </div>

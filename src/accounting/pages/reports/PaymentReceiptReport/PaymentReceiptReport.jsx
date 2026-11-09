@@ -1,5 +1,6 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useEffect, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import {
   Accordion,
   AccordionBody,
@@ -11,16 +12,29 @@ import {
 } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
-import { useUserContext } from '@/context/UserProvider';
-import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- @accounting module ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import formatDate from '@accounting/utils/formatDate';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { getActiveBranch } from '@/utilities/localStorage';
+
+// --- local ---
 import useBranches from '../useBranches';
 import PaymentReceiptReportPreview from './PaymentReceiptReportPreview';
+
+// Report/PaymentReceipt's optional AccountSubType filter (2026-11-05). Left
+// empty it is not sent, and the report covers both.
+const ACCOUNT_SUB_TYPE_OPTIONS = [
+  { id: 1, name: 'Cash' },
+  { id: 2, name: 'Bank' }
+];
 
 const PaymentReceiptReport = () => {
   const {
@@ -62,6 +76,7 @@ const PaymentReceiptReport = () => {
     defaultValues: {
       toDate: '',
       fromDate: '',
+      accountSubType: null,
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
@@ -119,7 +134,9 @@ const PaymentReceiptReport = () => {
       fromDate: formatDate(data?.fromDate) ?? '',
       // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
       currencyCode: toPayloadCurrency(data?.currencyCode),
-      branchIds: data?.branchIds?.map((b) => b?.value)?.join(',')
+      branchIds: data?.branchIds?.map((b) => b?.value)?.join(','),
+      // null is dropped from the query string, i.e. Cash and Bank both.
+      accountSubType: data?.accountSubType || null
     };
     // console.log(formData);
 
@@ -135,12 +152,14 @@ const PaymentReceiptReport = () => {
         {
           label: 'From Date',
           name: 'fromDate',
-          type: 'datePicker'
+          type: 'datePicker',
+          required: true
         },
         {
           label: 'To Date',
           name: 'toDate',
-          type: 'datePicker'
+          type: 'datePicker',
+          required: true
         }
       ]
     },
@@ -153,14 +172,22 @@ const PaymentReceiptReport = () => {
           type: 'searchableMultiselectDropdown',
           name: 'branchIds',
           label: 'Branches',
-          options: availableBranches ?? []
+          options: availableBranches ?? [],
+          required: true
         },
         {
           type: 'radioGroup',
           name: 'currencyCode',
           label: 'Currency',
           dataLabel: 'label',
-          dataValue: 'value'
+          dataValue: 'value',
+          required: true
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'accountSubType',
+          label: 'Account Sub Type',
+          options: ACCOUNT_SUB_TYPE_OPTIONS
         }
       ]
     }
@@ -213,7 +240,7 @@ const PaymentReceiptReport = () => {
                                     errors={errors}
                                     control={control}
                                     placeholder={field?.placeholder}
-                                    required
+                                    required={field?.required}
                                     {...(field?.type === 'datePicker' && {
                                       canEdit: true
                                     })}
@@ -228,6 +255,11 @@ const PaymentReceiptReport = () => {
                                       disabled: !isActiveBranchConsolidated
                                       // onChangeCustom: (data) =>
                                       //     console.log(data)
+                                    })}
+                                    {...(field?.type ===
+                                      'searchableDropdown' && {
+                                      options: field?.options,
+                                      isClearable: true
                                     })}
                                   />
                                 </Col>
