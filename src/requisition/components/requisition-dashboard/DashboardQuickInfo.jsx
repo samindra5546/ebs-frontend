@@ -24,7 +24,7 @@ import styles from './DashboardQuickInfo.module.css';
 export const ALL_STATUS_KEY = 'all';
 
 // Two groups, because the tiles answer two different questions (see the
-// dashboard's cParams): "For me" lists requisitions the viewer acts on as an
+// dashboard's listParams): "For me" lists requisitions the viewer acts on as an
 // APPROVER or is NOTIFIED on - other people's requisitions - while "By others"
 // lists the ones the viewer CREATED, by where they stand. There is no All tile:
 // with no tile picked the list shows everything. `key` is the field in the
@@ -59,11 +59,20 @@ const STATUS_GROUPS = [
  * Status tiles above the requisition list; a click filters the list by that
  * status. `activeKey` is the tile whose filter is applied right now, or null
  * when none is (the Filters panel overrides the tiles).
+ *
+ * `tileGroup` ('review' | 'raised') shows that group alone - the dashboard
+ * passes its mode's group (2026-11-08: Maker -> "Raised by you", Approver ->
+ * "For your review"). Left out, both groups show side by side as before.
  */
-function DashboardQuickInfo({ statusData, activeKey, onClick }) {
+function DashboardQuickInfo({ statusData, activeKey, onClick, tileGroup }) {
+  const groups = tileGroup
+    ? STATUS_GROUPS.filter(({ key }) => key === tileGroup)
+    : STATUS_GROUPS;
+
   return (
-    <div className={styles.groups}>
-      {STATUS_GROUPS.map((group) => {
+    <div
+      className={`${styles.groups} ${groups.length === 1 ? styles.groupsSingle : ''}`}>
+      {groups.map((group) => {
         const titleId = `requisition-status-group-${group.key}`;
 
         return (

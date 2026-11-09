@@ -79,6 +79,11 @@
 
 ## Call sites (inventory as of 2026-09-30; "V" = uses the shared MenuList)
 
+> Paths below are as of that date. Since deleted (2026-11-05, see
+> [[report-filter-revamp]]): `LedgerReportGeneral/Forms.jsx` (now
+> `LedgerFilterForm.jsx`) and `FinancialReport/CreateFinancialReport.jsx` (now
+> `BalanceSheetFilter.jsx` / `IncomeStatementFilter.jsx` / `FinancialFilterForm.jsx`).
+
 ### V1 searchableDropdown (CommonInputFields) -> AccReactSelectInputController — 115 file(s)
 
 - `src/accounting/components/DynamicDimensions/useCompanyDimensions.js`

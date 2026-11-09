@@ -21,8 +21,9 @@
 // `src/index.jsx`) writes each value as a CSS custom property on <html>, and
 // `src/scss/components/tables/_table-basic.scss` and
 // `src/scss/components/odoo/_odoo-tables.scss` read them with `var()`.
-// That covers every `.table` — CommonTable, DataTable, SimpleTableBuilder,
-// SortingCommonTable and react-bootstrap <Table>.
+// That covers every `.table` — CommonTable, DataTable, SimpleTableBuilder
+// and react-bootstrap <Table>. (SortingCommonTable was removed 2026-11-09;
+// its last users moved to DataTable.)
 //
 // NOT covered: raw <table> elements without the `.table` class, and the batch
 // voucher page, which forces its own size via `--voucher-table-font-size`

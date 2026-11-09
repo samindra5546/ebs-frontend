@@ -4,35 +4,101 @@ import { useLocation, useSearchParams } from 'react-router-dom';
 
 // --- @requisition module ---
 import { ALL_STATUS_KEY } from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
+import {
+  isRequisitionMode,
+  modeOfTile,
+  REQUISITION_MODE
+} from '@requisition/utils/requisitionMode';
 import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathName';
-import { STATUS_CODE_REF } from '@requisition/utils/statusNameCode';
 
-// CommonTable's page-size choices; anything else in the URL falls back.
-const PAGE_SIZES = [10, 20, 50, 100, 500, 1000];
+// Maker: the dashboard listed "created by me" before modes existed.
+// (Requisition Reports defaults to Approver - each page picks its own.)
+const DEFAULT_DASHBOARD_MODE = REQUISITION_MODE.MAKER;
+
+// The list's page-size choices; anything else in the URL falls back. Exported
+// so the dashboard's DataTable offers exactly these (its own default adds
+// 2000, which this parser would reject on the way back).
+export const DASHBOARD_PAGE_SIZES = [10, 20, 50, 100, 500, 1000];
+const PAGE_SIZES = DASHBOARD_PAGE_SIZES;
 const DEFAULT_PAGE_SIZE = 10;
+
+/**
+ * The Filters panel's fields, in URL order. Each is kept as `f.<key>` - the
+ * prefix keeps the panel's own `status` apart from the tile's `status` - and
+ * only these are read back, so a hand-edited link cannot push other keys into
+ * the GetAll request.
+ */
+export const DASHBOARD_FILTER_KEYS = [
+  'requisitionCode',
+  'departmentId',
+  'status',
+  'CreatedBy',
+  'ApprovedBy',
+  'priority',
+  'requiredDateFrom',
+  'requiredDateTo',
+  'createdDateFrom',
+  'createdDateTo'
+];
+const FILTER_PREFIX = 'f.';
+
+// Option ids that are numbers. The URL hands every value back as a string, and
+// the searchable dropdown matches its value with `===`, so "2" would leave
+// Priority looking empty while the filter is in fact applied.
+const NUMERIC_FILTER_KEYS = ['status', 'priority'];
 
 const toPositiveInt = (value) => {
   const number = Number(value);
   return Number.isInteger(number) && number > 0 ? number : null;
 };
 
+const hasValue = (value) =>
+  value !== undefined && value !== null && String(value).trim() !== '';
+
+const parseFilters = (searchParams) =>
+  Object.fromEntries(
+    DASHBOARD_FILTER_KEYS.map((key) => {
+      const raw = searchParams.get(`${FILTER_PREFIX}${key}`)?.trim();
+      const value =
+        NUMERIC_FILTER_KEYS.includes(key) && /^\d+$/.test(raw ?? '')
+          ? Number(raw)
+          : raw;
+      return [key, value];
+    }).filter(([, value]) => hasValue(value))
+  );
+
 const parse = (searchParams) => {
-  const status = searchParams.get('status');
+  const tile = searchParams.get('status');
+  const tileMode = modeOfTile(tile);
+  const modeParam = searchParams.get('mode');
   const size = toPositiveInt(searchParams.get('size'));
 
+  // No `mode` in the URL (an older link, or Maker, which is left out): take it
+  // from the tile, so `?status=pendingForMe` still opens the review tiles.
+  const mode = isRequisitionMode(modeParam)
+    ? modeParam
+    : (tileMode ?? DEFAULT_DASHBOARD_MODE);
+
   return {
-    statusKey: Object.prototype.hasOwnProperty.call(STATUS_CODE_REF, status)
-      ? status
-      : ALL_STATUS_KEY,
+    mode,
+    // A tile from the other mode's group is not shown, so it cannot apply.
+    statusKey: tileMode === mode ? tile : ALL_STATUS_KEY,
+    filters: parseFilters(searchParams),
     page: toPositiveInt(searchParams.get('page')) ?? 1,
     pageSize: PAGE_SIZES.includes(size) ? size : DEFAULT_PAGE_SIZE
   };
 };
 
 // Defaults are left out, so the plain dashboard keeps its plain URL.
-const toSearch = ({ statusKey, page, pageSize }) => {
+const toSearch = ({ mode, statusKey, filters, page, pageSize }) => {
   const params = new URLSearchParams();
+  if (mode !== DEFAULT_DASHBOARD_MODE) params.set('mode', mode);
   if (statusKey !== ALL_STATUS_KEY) params.set('status', statusKey);
+  DASHBOARD_FILTER_KEYS.forEach((key) => {
+    if (hasValue(filters?.[key])) {
+      params.set(`${FILTER_PREFIX}${key}`, String(filters[key]).trim());
+    }
+  });
   if (page > 1) params.set('page', String(page));
   if (pageSize !== DEFAULT_PAGE_SIZE) params.set('size', String(pageSize));
 
@@ -41,9 +107,10 @@ const toSearch = ({ statusKey, page, pageSize }) => {
 };
 
 /**
- * The dashboard list's status tile, page and page size, kept in its URL
- * (`/requisition?status=rejected&page=2`) so they survive opening a
- * requisition and coming back, a refresh, and browser Back.
+ * Everything that defines the dashboard list - mode, status tile, Filters
+ * panel values, page and page size - kept in its URL
+ * (`/requisition?mode=approver&status=pendingForMe&page=2`), so all of it
+ * survives opening a requisition and coming back, a refresh, and browser Back.
  *
  * React state stays the source of truth and is mirrored into the URL, rather
  * than reading the URL directly: CommonTable's page-size pick calls `setSize`
@@ -58,14 +125,16 @@ export default function useDashboardListParams() {
   const location = useLocation();
 
   const [initial] = useState(() => parse(searchParams));
+  const [mode, setMode] = useState(initial.mode);
   const [statusKey, setStatusKey] = useState(initial.statusKey);
+  const [filters, setFilters] = useState(initial.filters);
   const [page, setPage] = useState(initial.page);
   const [pageSize, setPageSize] = useState(initial.pageSize);
 
-  const search = toSearch({ statusKey, page, pageSize });
+  const search = toSearch({ mode, statusKey, filters, page, pageSize });
 
-  // State -> URL. `replace`: changing the tile or page is not a step for
-  // browser Back to walk through.
+  // State -> URL. `replace`: changing the mode, tile, filters or page is not a
+  // step for browser Back to walk through.
   useEffect(() => {
     if (location.search !== search) {
       setSearchParams(search, { replace: true });
@@ -80,7 +149,9 @@ export default function useDashboardListParams() {
   useEffect(() => {
     const fromUrl = parse(searchParams);
     if (toSearch(fromUrl) !== search) {
+      setMode(fromUrl.mode);
       setStatusKey(fromUrl.statusKey);
+      setFilters(fromUrl.filters);
       setPage(fromUrl.page);
       setPageSize(fromUrl.pageSize);
     }
@@ -88,8 +159,12 @@ export default function useDashboardListParams() {
   }, [location.key]);
 
   return {
+    mode,
+    setMode,
     statusKey,
     setStatusKey,
+    filters,
+    setFilters,
     page,
     setPage,
     pageSize,

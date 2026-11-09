@@ -1,0 +1,13 @@
+/* Maker | Approver switch + its hint (2026-11-08). No padding of its own:
+   each page places it inside its own inset (card body / card header). */
+.bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}

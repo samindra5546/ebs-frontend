@@ -9,7 +9,7 @@ import {
 } from 'react';
 import { FiChevronDown, FiChevronUp } from 'react-icons/fi';
 import { MdChevronRight } from 'react-icons/md';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- other modules ---
 import { slugify } from '@/utilities/testIds';
@@ -42,21 +42,49 @@ const sectionTestId = (menu) => `nav-section-${slugify(menu?.name)}`;
 
 const menuKey = (menu) => `${menu?.id}-${menu?.frontendRoute ?? ''}`;
 
-const MenuLeaf = ({ menu, onNavigate }) => (
-  <li role="none">
-    <button
-      type="button"
-      role="menuitem"
-      className="odoo-dropdown-item"
-      data-testid={leafTestId(menu)}
-      onClick={() => onNavigate(menu)}>
-      {menu?.icon && (
-        <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>
-      )}
-      <span className="odoo-dropdown-label">{menu?.name}</span>
-    </button>
-  </li>
-);
+// The page the user is on (2026-11-08). Same rule MenuProvider uses to pick
+// the active ROOT menu - a page belongs to the menu whose `frontendRoute` is
+// the URL's leading segment - so `/general-ledger-config/create` still marks
+// "General Ledger", and the dropdown can never disagree with the navbar.
+const trimSlashes = (route) =>
+  `${route ?? ''}`.split('/').filter(Boolean).join('/');
+
+const isRouteActive = (frontendRoute, pathname) => {
+  const route = trimSlashes(frontendRoute);
+  if (!route) return false;
+  const path = trimSlashes(pathname);
+  return path === route || path.startsWith(`${route}/`);
+};
+
+// A branch holds the current page if any descendant leaf does, at any depth.
+const containsActiveRoute = (menus, pathname) =>
+  (menus ?? []).some(
+    (menu) =>
+      isRouteActive(menu?.frontendRoute, pathname) ||
+      containsActiveRoute(menu?.children, pathname)
+  );
+
+const MenuLeaf = ({ menu, onNavigate }) => {
+  const { pathname } = useLocation();
+  const isActive = isRouteActive(menu?.frontendRoute, pathname);
+
+  return (
+    <li role="none">
+      <button
+        type="button"
+        role="menuitem"
+        aria-current={isActive ? 'page' : undefined}
+        className={`odoo-dropdown-item${isActive ? ' odoo-dropdown-item--active' : ''}`}
+        data-testid={leafTestId(menu)}
+        onClick={() => onNavigate(menu)}>
+        {menu?.icon && (
+          <i className="material-icons odoo-dropdown-icon">{menu.icon}</i>
+        )}
+        <span className="odoo-dropdown-label">{menu?.name}</span>
+      </button>
+    </li>
+  );
+};
 
 // Hover-intent grace period. The flyout sits flush against the parent item,
 // but a cursor crossing the seam can still briefly be over neither box; the
@@ -335,6 +363,10 @@ const MenuBranch = ({ menu, onNavigate, group }) => {
     cancelScheduledClose
   } = useFixedMenu('side', group);
 
+  // Its flyout is closed until hovered, so the row itself shows the trail.
+  const { pathname } = useLocation();
+  const holdsActive = containsActiveRoute(menu?.children, pathname);
+
   return (
     <li
       role="none"
@@ -347,7 +379,7 @@ const MenuBranch = ({ menu, onNavigate, group }) => {
         role="menuitem"
         aria-haspopup="true"
         aria-expanded={open}
-        className="odoo-dropdown-item odoo-dropdown-item--branch"
+        className={`odoo-dropdown-item odoo-dropdown-item--branch${holdsActive ? ' odoo-dropdown-item--trail' : ''}`}
         data-testid={branchTestId(menu)}
         onClick={() => (open ? closeMenu() : openMenu())}>
         {menu?.icon && (

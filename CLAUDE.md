@@ -91,7 +91,7 @@ Rules within the block:
 4. **Short relative paths stay relative** (user decision, 2026-09-14). An alias is for crossing a module/root boundary, not for a file's own neighbours: `./Foo`, `./components/Bar` and `../Helpers365/x` are left alone under a `// --- local ---` group. Convert only the paths that climb out to `src/` (`../../../utils/foo` → `@accounting/utils/foo`).
 5. **CSS / side-effect imports are not a separate group** — they sit at the end of `other modules` (`import '@/index.css'`). A `*.module.css` imported from the same folder belongs in `local`. Keep style imports last within their group, since CSS order is load-bearing.
 
-**Known outlier — the requisition files use an older, different grouping.** The remaining file — [RequisitionFilter.jsx](src/requisition/RequisitionFilter/RequisitionFilter.jsx) — carries `// External` / `// Shared / accounting` / `// Requisition-internal`. It is already alias-based, but the **group order is inverted** — own-module last, cross-module in the middle — which is the opposite of the canonical order above. Normalize such a file to the canonical headers and order when you touch it for other reasons; don't sweep them separately. (RequisitionView.jsx, RequisitionApproval.jsx, RequisitionCreation.jsx and RequisitionCreateOrUpdate.jsx are normalized as of 2026-11-03.) These files are also where the import hazard below actually bit.
+**Former outlier — the requisition files used an older, different grouping** (`// External` / `// Shared / accounting` / `// Requisition-internal`, own-module group LAST). All of them are normalized now: RequisitionView.jsx, RequisitionApproval.jsx, RequisitionCreation.jsx and RequisitionCreateOrUpdate.jsx on 2026-11-03, [RequisitionFilter.jsx](src/requisition/RequisitionFilter/RequisitionFilter.jsx) and RequisitionReports.jsx (which used plain relative paths) on 2026-11-08. If another file with those headers turns up, normalize it when you touch it for other reasons; don't sweep. These files are also where the import hazard below actually bit.
 
 **Hazard — run `npm run lint` after reordering any import block.** This has bitten the repo before (2026-09-10, cherry-picking onto `RequisitionView.jsx`): rewriting the block wholesale silently deleted `import styles from './itemDescription.module.css'`, and **`vite build` still passed** — Vite/Rollup does no undefined-variable checking in JSX, so it would have been a runtime `ReferenceError` on render. ESLint's `no-undef` was the only thing that caught it (same failure class as the `transactionReportDetailsData` bug in `.claude/memory/voucher-report-display-fixes.md`). A green build is **not** sufficient verification for an import-block change.
 
@@ -249,7 +249,7 @@ const { dimensionFields, orderedDimensions, availableDimensions, dimensionLoadin
 - `ordered: true` (default): tree-traversal order, parent before children
 - `ordered: false`: raw flat array as returned by `API.CompanyDimensions_DD`
 - `dimensionFields` includes full field shape: `id`, `parentId`, `isDynamic`, `type`, `required`, `displayFieldNameKey`, `displayOrder`
-- **Linked vs flat (2026-10-26):** items cascade parent → child only when CommonSetup's `CompanyDimensionItemsMapping` section is configured. When it reports `NotConfigured`, the hook sets `parentId: null` on every field, so every consumer renders flat with no change of its own (they all derive the cascade from that one value). A failed request, a missing section or `Error` keep it linked. `hierarchy: 'always'` opts out — only the mapping screen uses it. In flat mode voucher submits send every dimension a row left empty as `{ id: null, name: null }` (via `flatDimensionIds` → `buildDimensionItem`'s 3rd arg), so the dimension chain is still in the payload. See [dynamic-dimensions-cross-report.md](.claude/memory/dynamic-dimensions-cross-report.md).
+- **Linked vs flat (2026-10-26):** items cascade parent → child only when CommonSetup's `CompanyDimensionItemsMapping` section is configured. When it reports `NotConfigured`, the hook sets `parentId: null` on every field, so every consumer renders flat with no change of its own (they all derive the cascade from that one value). A failed request, a missing section or `Error` keep it linked. `hierarchy: 'always'` opts out — only the mapping screen uses it. In flat mode voucher submits send every dimension a row left empty as `{ id: null, name: null }` (via `flatDimensionIds` → `buildDimensionItem`'s 3rd arg), so the dimension chain is still in the payload. The mapping screen fetches items with `isMappingConsidered: false` (an opt-in `useDimensionOptions` arg; other callers send nothing) and may save an empty mapping after a warning (2026-11-05). See [dynamic-dimensions-cross-report.md](.claude/memory/dynamic-dimensions-cross-report.md).
 
 ### Cross-Report Navigation Hook (`src/accounting/hooks/useReportNavigation.js`)
 Centralises filter carry-forward/back between report pages. State lives in `location.state` only — no sessionStorage. Browser history preserves it on refresh; fresh sidebar click gives `null` → clean state.
@@ -258,16 +258,21 @@ const { myFilters, resolvedDimensions, rowIdentity, isDeepNavigation, navigateTo
   useReportNavigation('glSummaryReportPageFilter');
 ```
 - `myFilters` — always `{}` minimum, **never** null/undefined. Use `Object.keys(myFilters ?? {}).length > 0`, not `if (myFilters)` — empty object is truthy and will overwrite default form values (e.g. `branchIds`) if not guarded.
-- `resolvedDimensions` — synchronous parse of `myFilters.metaData` → `{ 'dimension_<guid>': selectedItemGuid }`. No API calls in the hook.
-- `navigateTo(route, { targetFilterKey, targetFilters, selfFilters?, selfRowIdentity? })` — pushes forward; spread `...queryParams` into `targetFilters` so `metaData` travels with it.
+- `resolvedDimensions` — synchronous parse of `myFilters.dimensionItem` (was `metaData` before the backend rename) → `{ 'dimension_<guid>': selectedItemGuid }`. No API calls in the hook.
+- `navigateTo(route, { targetFilterKey, targetFilters, selfFilters?, selfRowIdentity? })` — pushes forward; spread `...queryParams` into `targetFilters` so `dimensionItem` travels with it.
 - `goBack()` — restores full `allFilters` envelope to previous report.
 
-### Dynamic Dimension Restoration in Filter Components
-When restoring dimension selections from navigation (back/forward), two `useEffect`s are needed in each filter component:
-1. **Apply values** — `useEffect([filtering, resolvedDimensions])`: call `setValue('dimension_<guid>', guidString)` per resolved dimension. Guard with `if (!isEmptyObject(filtering))` (NOT `if (filtering)`).
-2. **Cascade load** — `useEffect([resolvedDimensions])`: call `ensureOptions(childId, parentItemId)` for every child dimension. `setValue` bypasses `onChangeHandler` so child options are never loaded automatically.
+### Dimension Cascade + Restoration in Report Filters (`useDimensionCascade`, 2026-11-05)
+Every report filter (Trial Balance, Ledger Summary, General Ledger, Financial, Transaction Report, InvoiceListFilters, DashboardFilters) gets its parent → child dimension cascade from ONE hook, `src/accounting/components/DynamicDimensions/useDimensionCascade.js`. **Use it in any new or rewritten filter; don't hand-write the cascade/restore effects again.**
+```js
+const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
+  dimensionFields, watch, setValue, restoredDimensions: resolvedDimensions
+});
+```
+1. **Apply values — still the caller's job:** `setValue('dimension_<guid>', guidString)` per resolved dimension (or spread `resolvedDimensions` into initial values). Guard other restored fields with `if (!isEmptyObject(filtering))` (NOT `if (filtering)`).
+2. **Children's options — the hook does it:** `setValue` bypasses `onChangeHandler`, so the hook's own effect calls `ensureOptions(childId, parentItemId)` for every restored parent, and re-runs when `dimensionFields` arrive (hard reload).
 
-`metaData` shape: `{ [dimId: GUID]: { id: selectedItemId: GUID } }` — all GUIDs, root first. Produced by `dimensionResolver(formData)` in `src/accounting/components/GLmodule/Helpers365/initialConfiguration.js`.
+`dimensionItem` shape: `{ [dimId: GUID]: { id: selectedItemId: GUID } }` — all GUIDs, root first. Produced by `dimensionResolver(formData)` in `src/accounting/components/GLmodule/Helpers365/initialConfiguration.js`. The shared filter layout (`FilterSection` + `reportFilterLayout.js`) and the deleted `Forms.jsx` / `CreateFinancialReport.jsx` are covered in [report-filter-revamp.md](.claude/memory/report-filter-revamp.md).
 
 ## Known Patterns
 - Dropdown menus: every virtualising select uses the ONE shared `VirtualizedMenuList` (`src/common/components/CustomInputComponents/`) — full list up to 100 options, virtualised above; a field can force either with `virtualize: true | false`. Don't reintroduce a per-controller copy. Select controllers must pass react-select the option OBJECT from `options` as `value` (react-select matches the open-at-selected position by reference). See `.claude/memory/dropdown-virtualization.md`.
@@ -307,6 +312,11 @@ When restoring dimension selections from navigation (back/forward), two `useEffe
 @.claude/memory/asset-barcode-labels.md
 @.claude/memory/landing-page.md
 @.claude/memory/user-pictures.md
+@.claude/memory/report-filter-revamp.md
+@.claude/memory/requisition-view-in-voucher.md
+@.claude/memory/voucher-list-permissions.md
+@.claude/memory/requisition-dashboard-filter-mode.md
+@.claude/memory/requisition-submit-flow.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap
