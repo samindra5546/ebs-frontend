@@ -1,7 +1,10 @@
+// --- third-party packages ---
 import { useEffect, useRef } from 'react';
 import Swal from 'sweetalert2';
 
-const progressHtml = (percent) => `
+// Exported so a hand-driven multi-step dialog (requisition submit) shows the
+// same bar instead of a copy of it.
+export const progressHtml = (percent) => `
     <div class="upload-progress-container">
         <div class="upload-progress-track">
             <div class="upload-progress-fill" style="width: ${percent}%"></div>

@@ -2,7 +2,9 @@
 import { useEffect, useRef } from 'react';
 import Swal from 'sweetalert2';
 
-const alertContainer = ` 
+// Exported so a hand-driven multi-step dialog (requisition submit) shows the
+// same spinner instead of a copy of it.
+export const alertContainer = `
     <div class="my-container">
         <div class="my-spinner"></div>
     </div>
