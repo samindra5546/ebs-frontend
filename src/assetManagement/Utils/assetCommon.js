@@ -97,3 +97,14 @@ export const STATUS_NAME_TONES = [
 export const toneByName = (name, rules = STATUS_NAME_TONES) =>
   rules.find(([keyword]) => normalizeText(name).includes(keyword))?.[1] ??
   NEUTRAL_TONE;
+
+// JSON with object keys sorted at every level, so two filter payloads with the
+// same content but a different key order compare equal.
+export const stableStringify = (value) =>
+  JSON.stringify(value, (_key, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.entries(v).sort(([a], [b]) => a.localeCompare(b))
+        )
+      : v
+  );

@@ -189,7 +189,11 @@ export const getSearchFields = ({
   hasAssetGroup = false,
   hasRegistration = false,
   selectedAssetName = '',
-  onCascadeSelect = () => {}
+  onCascadeSelect = () => {},
+  isConsolidated = false,
+  branchOptions = [],
+  currencyOptions = [],
+  onBranchesChange = () => {}
 }) => [
   // Backend free-text `Search`. Verified on dev 2026-10-07: it matches CODES
   // only - unit code, disposal code, asset code, voucher number - partial and
@@ -289,6 +293,30 @@ export const getSearchFields = ({
     label: 'Disposal Date To',
     name: 'DisposalDateTo',
     type: 'datePicker'
+  },
+  // Like Trial Balance: Currency is always offered, Branches only for a
+  // consolidated branch (any other branch searches its own branch id).
+  ...(isConsolidated
+    ? [
+        {
+          label: 'Branches',
+          name: 'branchIds',
+          type: 'searchableMultiselectDropdown',
+          options: branchOptions,
+          defaultAllSelect: true,
+          // Live selection, so the page can offer a lone branch's currency.
+          onChangeCustom: onBranchesChange
+        }
+      ]
+    : []),
+  {
+    label: 'Currency',
+    name: 'currencyCode',
+    type: 'radioGroup',
+    options: currencyOptions,
+    dataLabel: 'label',
+    dataValue: 'value',
+    col: { xs: 12, md: 6, lg: 4, xl: 3 }
   }
 ];
 

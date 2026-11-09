@@ -1,11 +1,19 @@
 // --- third-party packages ---
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
+import { stableStringify } from '@assetManagement/Utils/assetCommon';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -17,6 +25,8 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import useBranches from '@accounting/pages/reports/useBranches';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
@@ -39,7 +49,10 @@ const AssetDetailsReport = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetDetailsReport;
 
   const [searchLayout, setSearchLayout] = useState(false);
+  // searchValues drives the request (changes on Search only); panelValues is
+  // what the filter panel shows, so its auto-selected branches survive.
   const [searchValues, setSearchValues] = useState({});
+  const [panelValues, setPanelValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
@@ -63,13 +76,6 @@ const AssetDetailsReport = () => {
     });
   };
 
-  useEffect(() => {
-    if (!searchLayout) {
-      setSearchValues({});
-      setPage(1);
-    }
-  }, [searchLayout]);
-
   const { data: assetGroupRes } = useGET(
     API.ASSET_GROUP_DROPDOWN,
     null,
@@ -77,20 +83,133 @@ const AssetDetailsReport = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const searchFields = getSearchFields(assetGroupOptions);
+  const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
+    useBranches();
+  // The filter form lives inside CommonFilterFields, so there is no live
+  // watch/setValue to hand over: the hook reads the branches from the last
+  // submitted panel values (the initial all-branches submit, then each Search).
+  // Live branch selection (fed by the Branches field's onChangeCustom), so the
+  // currency list follows the ticks like Trial Balance: one selected branch
+  // whose currency is not a reporting currency adds that currency. Null until
+  // the user ticks something - then the last submitted selection applies.
+  const [liveBranchIds, setLiveBranchIds] = useState(null);
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
+    watch: (name) =>
+      name === 'branchIds'
+        ? (liveBranchIds ?? panelValues?.branchIds)
+        : panelValues?.[name],
+    setValue: () => {}
+  });
 
-  const isSearching = useIsSearching(searchValues);
+  // A submit/clear makes the submitted values the truth again.
+  useEffect(() => {
+    setLiveBranchIds(null);
+  }, [panelValues]);
+
+  // Same defaults as Trial Balance: a consolidated branch starts on BDT, any
+  // other branch on its own currency (falling back to the first option).
+  const defaultCurrency = useMemo(() => {
+    if (!currencyOptions?.length) return null;
+    const preferred = isActiveBranchConsolidated
+      ? 'bdt'
+      : activeBranch?.currencyCode?.toLowerCase();
+    return currencyOptions.some((o) => o?.value === preferred)
+      ? preferred
+      : currencyOptions[0]?.value;
+  }, [isActiveBranchConsolidated, currencyOptions, activeBranch?.currencyCode]);
+
+  useEffect(() => {
+    if (!searchLayout) {
+      const initial = defaultCurrency ? { currencyCode: defaultCurrency } : {};
+      setPanelValues(initial);
+      // Closing the panel only resets its form - it must not change the
+      // request. Seed the default currency once, never overwrite a search.
+      setSearchValues((prev) =>
+        prev?.currencyCode || !defaultCurrency ? prev : { ...prev, ...initial }
+      );
+    }
+  }, [searchLayout, defaultCurrency]);
+
+  // CommonFilterFields fires one automatic submit when it mounts (after it
+  // auto-selects all branches). Opening the panel must not call the API, so
+  // that first submit is ignored; only the Search button counts.
+  // Layout effect on purpose: the panel's own mount effects (child) run before
+  // any parent useEffect, so the flag must be set before passive effects start.
+  const skipInitialSubmitRef = useRef(false);
+  useLayoutEffect(() => {
+    skipInitialSubmitRef.current = searchLayout;
+  }, [searchLayout]);
+
+  const searchFields = getSearchFields(assetGroupOptions, {
+    isConsolidated: isActiveBranchConsolidated,
+    branchOptions: operationalBranchesOnly,
+    currencyOptions,
+    onBranchesChange: setLiveBranchIds
+  });
+
+  // searchValues stays in the form's own shape (branchIds = option objects) so
+  // the filter panel can restore it. The request gets the API shape, like
+  // Trial Balance: branch ids as ONE comma-separated value - the selection for
+  // a consolidated branch, otherwise the user's own (active) branch - and the
+  // currency through toPayloadCurrency (a branch's base currency => omitted,
+  // "as booked").
+  const requestParams = useMemo(() => {
+    const { branchIds, currencyCode, ...rest } = searchValues ?? {};
+    const branches = isActiveBranchConsolidated
+      ? Array.isArray(branchIds)
+        ? branchIds.map((b) => b?.value).join(',')
+        : ''
+      : (activeBranch?.branchId ?? '');
+    const currency = currencyCode ? toPayloadCurrency(currencyCode) : null;
+
+    return {
+      ...rest,
+      ...(branches ? { BranchIds: branches } : {}),
+      ...(currency ? { CurrencyCode: currency } : {})
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchValues, isActiveBranchConsolidated]);
+
+  // Branches / currency are always present - they are not a search.
+  const isSearching = useIsSearching({
+    ...searchValues,
+    branchIds: null,
+    currencyCode: null
+  });
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_DETAILS_REPORT_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    requestParams,
     hasViewPermission
   );
 
   const columns = useMemo(() => getColumns(page, size), [page, size]);
 
-  const handleSearchFieldsValue = (payload) => setSearchValues(payload);
+  const handleSearchFieldsValue = (rawPayload) => {
+    // A currency picked for a branch selection that has since changed may no
+    // longer be offered (the radio then shows none) - fall back to the default.
+    const payload =
+      defaultCurrency &&
+      rawPayload?.currencyCode &&
+      !currencyOptions.some((o) => o?.value === rawPayload.currencyCode)
+        ? { ...rawPayload, currencyCode: defaultCurrency }
+        : rawPayload;
+    setPanelValues(payload);
+    if (skipInitialSubmitRef.current) {
+      skipInitialSubmitRef.current = false;
+      return;
+    }
+
+    // Searching with nothing changed leaves the request params identical, so
+    // React Query would answer from cache and never call the API. Search must
+    // always fetch, so refetch explicitly in that case.
+    const isUnchanged =
+      stableStringify(payload) === stableStringify(searchValues);
+
+    setSearchValues(payload);
+    if (isUnchanged) refetch();
+  };
 
   const printPdf = () => {
     const header = PDF_HEADER.map((text) => ({
@@ -252,7 +371,7 @@ const AssetDetailsReport = () => {
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={handleSearchFieldsValue}
-                searchValues={searchValues}
+                searchValues={panelValues}
                 refetch={refetch}
               />
             )}

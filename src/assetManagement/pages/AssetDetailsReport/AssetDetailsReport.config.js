@@ -124,7 +124,19 @@ export const getColumns = (page, size) => [
   }
 ];
 
-export const getSearchFields = (assetGroupOptions = []) => [
+// Same rule as the Trial Balance filter: Currency is ALWAYS offered; Branches
+// only for a consolidated active branch (any other branch searches its own
+// branch id, passed by the page). Names match TB's keys (branchIds,
+// currencyCode).
+export const getSearchFields = (
+  assetGroupOptions = [],
+  {
+    isConsolidated = false,
+    branchOptions = [],
+    currencyOptions = [],
+    onBranchesChange = () => {}
+  } = {}
+) => [
   {
     label: 'Asset Group',
     name: 'AssetGroupId',
@@ -150,5 +162,27 @@ export const getSearchFields = (assetGroupOptions = []) => [
     dataValue: 'value',
     placeholder: 'Select Status',
     isSearchable: true
+  },
+  ...(isConsolidated
+    ? [
+        {
+          label: 'Branches',
+          name: 'branchIds',
+          type: 'searchableMultiselectDropdown',
+          options: branchOptions,
+          defaultAllSelect: true,
+          // Live selection, so the page can offer a lone branch's currency.
+          onChangeCustom: onBranchesChange
+        }
+      ]
+    : []),
+  {
+    label: 'Currency',
+    name: 'currencyCode',
+    type: 'radioGroup',
+    options: currencyOptions,
+    dataLabel: 'label',
+    dataValue: 'value',
+    col: { xs: 12, md: 6, lg: 4, xl: 3 }
   }
 ];

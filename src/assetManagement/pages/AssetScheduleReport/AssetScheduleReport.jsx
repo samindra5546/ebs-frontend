@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -12,6 +12,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
+import { stableStringify } from '@assetManagement/Utils/assetCommon';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
@@ -23,6 +24,8 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import useBranches from '@accounting/pages/reports/useBranches';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
@@ -72,6 +75,73 @@ const AssetScheduleReport = () => {
   );
   const [selectedFiscalYearId, setSelectedFiscalYearId] = useState('');
 
+  const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
+    useBranches();
+  // The filter form lives inside CommonFilterFields, so there is no live
+  // watch/setValue to hand over: the hook reads the branches from the last
+  // submitted form values (the initial all-branches submit, then each Search).
+  // Live branch selection (fed by the Branches field's onChangeCustom), so the
+  // currency list follows the ticks like Trial Balance: one selected branch
+  // whose currency is not a reporting currency adds that currency. Null until
+  // the user ticks something - then the last submitted selection applies.
+  const [liveBranchIds, setLiveBranchIds] = useState(null);
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
+    watch: (name) =>
+      name === 'branchIds'
+        ? (liveBranchIds ?? searchValues?.branchIds)
+        : searchValues?.[name],
+    setValue: () => {}
+  });
+
+  // A submit/clear makes the submitted values the truth again.
+  useEffect(() => {
+    setLiveBranchIds(null);
+  }, [searchValues]);
+
+  // Same defaults as Trial Balance: a consolidated branch starts on BDT, any
+  // other branch on its own currency (falling back to the first option).
+  const defaultCurrency = useMemo(() => {
+    if (!currencyOptions?.length) return null;
+    const preferred = isActiveBranchConsolidated
+      ? 'bdt'
+      : activeBranch?.currencyCode?.toLowerCase();
+    return currencyOptions.some((o) => o?.value === preferred)
+      ? preferred
+      : currencyOptions[0]?.value;
+  }, [isActiveBranchConsolidated, currencyOptions, activeBranch?.currencyCode]);
+
+  // Seed the form's currency; a search/auto-submit always carries one too.
+  useEffect(() => {
+    if (!defaultCurrency) return;
+    setSearchValues((prev) =>
+      prev?.currencyCode ? prev : { ...prev, currencyCode: defaultCurrency }
+    );
+  }, [defaultCurrency]);
+
+  // searchValues keeps the form's own shape (branchIds = option objects); the
+  // request gets the API shape, like Trial Balance: branch ids as ONE
+  // comma-separated value (the selection for a consolidated branch, otherwise
+  // the user's own branch) and the currency through toPayloadCurrency (a
+  // branch's base currency => omitted, "as booked").
+  const toApiParams = ({ branchIds, currencyCode, ...rest }) => {
+    const branches = isActiveBranchConsolidated
+      ? Array.isArray(branchIds)
+        ? branchIds.map((b) => b?.value).join(',')
+        : ''
+      : (activeBranch?.branchId ?? '');
+    const currency = currencyCode ? toPayloadCurrency(currencyCode) : null;
+    return {
+      ...rest,
+      ...(branches ? { BranchIds: branches } : {}),
+      ...(currency ? { CurrencyCode: currency } : {})
+    };
+  };
+
+  // CommonFilterFields submits once on mount (after it auto-selects branches).
+  // That only fills the form - nothing is fetched until the user searches.
+  const isInitialSubmitRef = useRef(true);
+  const [hasSearched, setHasSearched] = useState(false);
+
   const { data: periodRes } = useGET(
     `${ACCOUNTING_API.GetByFinancialYearId}/${selectedFiscalYearId}`,
     null,
@@ -82,13 +152,20 @@ const AssetScheduleReport = () => {
     financialYearOptions: financialYearRes?.data ?? [],
     periodOptions: selectedFiscalYearId ? (periodRes?.data ?? []) : [],
     hasFiscalYear: Boolean(selectedFiscalYearId),
-    onFiscalYearChange: (option) => setSelectedFiscalYearId(option?.id ?? '')
+    onFiscalYearChange: (option) => setSelectedFiscalYearId(option?.id ?? ''),
+    isConsolidated: isActiveBranchConsolidated,
+    branchOptions: operationalBranchesOnly,
+    currencyOptions,
+    onBranchesChange: setLiveBranchIds
   });
+
+  // Only a real Search fills this - the form's auto-submit does not.
+  const [queryParams, setQueryParams] = useState({});
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_SCHEDULE_REPORT,
-    searchValues,
-    hasViewPermission && Boolean(searchValues?.FiscalYearId)
+    queryParams,
+    hasViewPermission && hasSearched && Boolean(queryParams?.FiscalYearId)
   );
 
   const report = data?.data;
@@ -155,9 +232,34 @@ const AssetScheduleReport = () => {
     });
   };
 
+  // A currency picked for a branch selection that has since changed may no
+  // longer be offered (the radio then shows none) - fall back to the default.
+  const isOfferedCurrency = (code) =>
+    Boolean(code) && currencyOptions.some((o) => o?.value === code);
+
   const handleSearchFieldsValue = (payload) => {
-    setSelectedFiscalYearId(payload?.FiscalYearId ?? '');
-    setSearchValues(payload);
+    const isInitialSubmit = isInitialSubmitRef.current;
+    isInitialSubmitRef.current = false;
+
+    const values = {
+      ...payload,
+      ...(defaultCurrency && !isOfferedCurrency(payload?.currencyCode)
+        ? { currencyCode: defaultCurrency }
+        : {})
+    };
+
+    setSelectedFiscalYearId(values?.FiscalYearId ?? '');
+    setSearchValues(values);
+    if (isInitialSubmit) return;
+
+    // Searching with nothing changed leaves the params identical, so React
+    // Query would answer from cache and never call the API. Search must always
+    // fetch, so refetch explicitly in that case.
+    const next = toApiParams(values);
+    if (hasSearched && stableStringify(next) === stableStringify(queryParams))
+      refetch();
+    setQueryParams(next);
+    setHasSearched(true);
     setIsFilterOpen(false);
     setIsPreviewOpen(true);
   };
@@ -196,14 +298,14 @@ const AssetScheduleReport = () => {
             </AccordionHeader>
             <AccordionBody>
               {!hasViewPermission && <UnauthorizedError />}
-              {hasViewPermission && !searchValues?.FiscalYearId && (
+              {hasViewPermission && !queryParams?.FiscalYearId && (
                 <div className="text-center fs-5 fw-semibold py-4">
                   Select a Fiscal Year to see the report.
                 </div>
               )}
               {hasViewPermission &&
                 hasDownloadPermission &&
-                searchValues?.FiscalYearId && (
+                queryParams?.FiscalYearId && (
                   <div className="d-flex justify-content-end align-items-center gap-2 mb-3">
                     <CommonTooltip text={'PDF'}>
                       <button
@@ -230,7 +332,7 @@ const AssetScheduleReport = () => {
               {hasViewPermission && report?.fiscalYearName && (
                 <h4 className="text-center fw-bold mb-3">{title}</h4>
               )}
-              {hasViewPermission && searchValues?.FiscalYearId && (
+              {hasViewPermission && queryParams?.FiscalYearId && (
                 <DataTable
                   isLoading={isLoading}
                   columns={columns}
