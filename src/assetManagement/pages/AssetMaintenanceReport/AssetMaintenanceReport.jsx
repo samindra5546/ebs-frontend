@@ -1,5 +1,11 @@
 // --- third-party packages ---
-import React, { useCallback, useMemo, useState } from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -12,6 +18,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
+import { stableStringify } from '@assetManagement/Utils/assetCommon';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useGroupPartyOptions, {
   GROUP_PARTY
@@ -27,6 +34,8 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import useBranches from '@accounting/pages/reports/useBranches';
 // import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 // import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
@@ -125,6 +134,49 @@ const AssetMaintenanceReport = () => {
 
   const selectedAssetName = assetInfo?.assetName ?? '';
 
+  const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
+    useBranches();
+  // The filter form lives inside CommonFilterFields, so there is no live
+  // watch/setValue to hand over: the hook reads the branches from the last
+  // submitted form values (the initial all-branches submit, then each Search).
+  // Live branch selection (fed by the Branches field's onChangeCustom), so the
+  // currency list follows the ticks like Trial Balance: one selected branch
+  // whose currency is not a reporting currency adds that currency. Null until
+  // the user ticks something - then the last submitted selection applies.
+  const [liveBranchIds, setLiveBranchIds] = useState(null);
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
+    watch: (name) =>
+      name === 'branchIds'
+        ? (liveBranchIds ?? searchValues?.branchIds)
+        : searchValues?.[name],
+    setValue: () => {}
+  });
+
+  // A submit/clear makes the submitted values the truth again.
+  useEffect(() => {
+    setLiveBranchIds(null);
+  }, [searchValues]);
+
+  // Same defaults as Trial Balance: a consolidated branch starts on BDT, any
+  // other branch on its own currency (falling back to the first option).
+  const defaultCurrency = useMemo(() => {
+    if (!currencyOptions?.length) return null;
+    const preferred = isActiveBranchConsolidated
+      ? 'bdt'
+      : activeBranch?.currencyCode?.toLowerCase();
+    return currencyOptions.some((o) => o?.value === preferred)
+      ? preferred
+      : currencyOptions[0]?.value;
+  }, [isActiveBranchConsolidated, currencyOptions, activeBranch?.currencyCode]);
+
+  // Seed the form's currency; a search/auto-submit always carries one too.
+  useEffect(() => {
+    if (!defaultCurrency) return;
+    setSearchValues((prev) =>
+      prev?.currencyCode ? prev : { ...prev, currencyCode: defaultCurrency }
+    );
+  }, [defaultCurrency]);
+
   const searchFields = getSearchFields({
     assetGroupOptions,
     registrationOptions,
@@ -141,7 +193,11 @@ const AssetMaintenanceReport = () => {
     hasAssetGroup,
     hasRegistration,
     selectedAssetName,
-    onCascadeSelect: handleCascadeSelect
+    onCascadeSelect: handleCascadeSelect,
+    isConsolidated: isActiveBranchConsolidated,
+    branchOptions: operationalBranchesOnly,
+    currencyOptions,
+    onBranchesChange: setLiveBranchIds
   });
 
   const handleSelectedData = (name, data) => {
@@ -151,12 +207,30 @@ const AssetMaintenanceReport = () => {
 
   // Mirrors the Trial Balance flow: a search collapses the filters and opens
   // the preview, so the result is what you are left looking at.
+  // A currency picked for a branch selection that has since changed may no
+  // longer be offered (the radio then shows none) - fall back to the default.
+  const isOfferedCurrency = (code) =>
+    Boolean(code) && currencyOptions.some((o) => o?.value === code);
+
+  // CommonFilterFields submits once on mount (after it auto-selects branches).
+  // That only fills the form - nothing is fetched until the user searches.
+  const isInitialSubmitRef = useRef(true);
+  const [hasSearched, setHasSearched] = useState(false);
+
   const handleSearchFieldsValue = (payload) => {
-    setIsFilterOpen(false);
-    setIsPreviewOpen(true);
+    const isInitialSubmit = isInitialSubmitRef.current;
+    isInitialSubmitRef.current = false;
+
+    if (!isInitialSubmit) {
+      setIsFilterOpen(false);
+      setIsPreviewOpen(true);
+    }
 
     const values = {
       ...payload,
+      ...(defaultCurrency && !isOfferedCurrency(payload?.currencyCode)
+        ? { currencyCode: defaultCurrency }
+        : {}),
       ...(payload?.MaintenanceDateFrom
         ? { MaintenanceDateFrom: toIsoOrNull(payload.MaintenanceDateFrom) }
         : {}),
@@ -166,17 +240,58 @@ const AssetMaintenanceReport = () => {
     };
 
     setSearchValues(values);
-    setQueryParams(toReportParams(values));
+    if (isInitialSubmit) return;
+
+    // Searching with nothing changed leaves the params identical, so React
+    // Query would answer from cache and never call the API. Search must always
+    // fetch, so refetch explicitly in that case.
+    const next = toApiParams(toReportParams(values));
+    if (hasSearched && stableStringify(next) === stableStringify(queryParams))
+      refetch();
+    setQueryParams(next);
+    setHasSearched(true);
   };
 
-  const isSearching = useIsSearching(queryParams);
+  // searchValues keeps the form's own shape (branchIds = option objects); the
+  // request gets the API shape, like Trial Balance: branch ids as ONE
+  // comma-separated value (the selection for a consolidated branch, otherwise
+  // the user's own branch) and the currency through toPayloadCurrency (a
+  // branch's base currency => omitted, "as booked").
+  const toApiParams = ({ branchIds, currencyCode, ...rest }) => {
+    const branches = isActiveBranchConsolidated
+      ? Array.isArray(branchIds)
+        ? branchIds.map((b) => b?.value).join(',')
+        : ''
+      : (activeBranch?.branchId ?? '');
+    const currency = currencyCode ? toPayloadCurrency(currencyCode) : null;
+    return {
+      ...rest,
+      ...(branches ? { BranchIds: branches } : {}),
+      ...(currency ? { CurrencyCode: currency } : {})
+    };
+  };
 
-  const { data, isLoading, refetch } = useGET(
+  // Branches / currency alone are not a search - keep paging on them.
+  const isSearching = useIsSearching({
+    ...queryParams,
+    BranchIds: null,
+    CurrencyCode: null
+  });
+
+  const {
+    data,
+    isLoading: isQueryLoading,
+    refetch
+  } = useGET(
     API.ASSET_MAINTENANCE_REPORT +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     queryParams,
-    hasViewPermission
+    hasViewPermission && hasSearched
   );
+
+  // A disabled query (before the first Search) stays "loading" in React
+  // Query v4 - that must not show the table skeleton.
+  const isLoading = isQueryLoading && hasSearched;
 
   const columns = useMemo(
     () =>
