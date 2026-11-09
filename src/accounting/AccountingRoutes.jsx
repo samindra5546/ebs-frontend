@@ -26,6 +26,7 @@ import {
   group_wise_customer_code_range_route__path,
   group_wise_supplier_code_range_route__path,
   INTEGRATED_DATA_LIST,
+  NOTIFICATION_GROUP,
   OPERATION,
   periods_route__path,
   posting_key_route__path,
@@ -34,6 +35,7 @@ import {
   SUPPLIER_RECON_CONFIG,
   SYSTEM_HEALTH_PATH,
   voucher_category_route__path,
+  VOUCHER_TEMPLATE,
   VOUCHER_TYPE,
   VOUCHER_TYPE_PARTICULAR
 } from '@accounting/utilities/pathName';
@@ -304,6 +306,15 @@ const PaymentReceiptReport = lazy(
 const ParentGL = lazy(() => import('./pages/centralconfiguration/ParentGL'));
 const SubsidiaryGL = lazy(
   () => import('./pages/centralconfiguration/SubsidiaryGL')
+);
+const VoucherTemplateList = lazy(
+  () => import('./pages/voucherTemplate/VoucherTemplateList')
+);
+const NotificationGroupList = lazy(
+  () => import('./pages/notificationGroup/NotificationGroupList')
+);
+const NotificationGroupCreateOrUpdate = lazy(
+  () => import('./pages/notificationGroup/NotificationGroupCreateOrUpdate')
 );
 const ContraGLMapping = lazy(
   () => import('./pages/centralconfiguration/ContraGLMapping')
@@ -911,6 +922,22 @@ const AccountingRoutes = [
   {
     path: 'general-ledger-config',
     element: <SubsidiaryGL />
+  },
+  {
+    path: VOUCHER_TEMPLATE,
+    element: <VoucherTemplateList />
+  },
+  {
+    path: NOTIFICATION_GROUP,
+    element: <NotificationGroupList />
+  },
+  {
+    path: `${NOTIFICATION_GROUP}/${CHEQUE_MODIFY_CREATE}`,
+    element: <NotificationGroupCreateOrUpdate />
+  },
+  {
+    path: `${NOTIFICATION_GROUP}/${CHEQUE_MODIFY_UPDATE}`,
+    element: <NotificationGroupCreateOrUpdate />
   },
   {
     path: 'contra-gl-mapping',

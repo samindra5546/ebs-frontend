@@ -58,6 +58,8 @@ export const CHEQUE_PRINTING = 'cheque-printing';
 // voucher
 export const general_entry_path = '/single-voucher';
 export const general_list_path = '/voucher-list';
+export const VOUCHER_TEMPLATE = 'voucher-template';
+export const NOTIFICATION_GROUP = 'notification-group';
 
 export const gl_summary_report_path = '/ledger-report-summary';
 export const trial_balance_path = '/trial-balance-report';
