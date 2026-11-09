@@ -19,7 +19,7 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 // import CommonTable from '@accounting/components/common/CommonTable';
-import SortingCommonTable from '@accounting/components/common/SortingCommonTable';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -122,12 +122,18 @@ const GenericEntry = () => {
           }))
         : [];
 
+    // DataTable since 2026-11-09 (was SortingCommonTable): the SL column opts
+    // out of filtering / search and of the column-visibility list, like every
+    // other DataTable SL column. No column is hidden by default here.
     const serialColumn = {
       header: dynamicColumns?.length > 0 ? 'SL' : null,
       accessorKey: 'slNo',
+      size: 50,
       cell: ({ row }) => row.index + 1 + size * (page - 1),
       enableSorting: false,
-      enableFilter: false
+      enableGlobalFilter: false,
+      enableColumnFilter: false,
+      meta: { hideInToggler: true }
     };
 
     return [serialColumn, ...dynamicColumns];
@@ -191,18 +197,21 @@ const GenericEntry = () => {
     }
   };
 
+  // DataTable renders an action only when its `isShow(row)` allows it.
   const tableActionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-primary',
-      tooltip: 'Edit'
+      tooltip: 'Edit',
+      isShow: () => true
     },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
       bgColor: 'btn-danger',
-      tooltip: 'Delete'
+      tooltip: 'Delete',
+      isShow: () => true
     }
   ];
 
@@ -297,18 +306,22 @@ const GenericEntry = () => {
               </div>
 
               {hasViewPermission ? (
-                <SortingCommonTable
+                <DataTable
                   columns={columns}
                   actionIcons={tableActionIcons}
                   isActionSticky={true}
-                  data={tableData}
+                  data={tableData ?? []}
                   page={page}
                   setPage={setPage}
                   size={size}
                   setSize={setSize}
                   totalPages={data?.data?.totalPages}
-                  isLoading={isLoading && tableName}
-                  headerWrap={false}
+                  totalRecords={data?.data?.totalRecords}
+                  // A disabled query (no table picked) reports isLoading
+                  // forever in React Query v4.
+                  isLoading={isLoading && !!tableName}
+                  isHeaderSticky={true}
+                  testId="generic-entry-list"
                 />
               ) : (
                 <UnauthorizedError />

@@ -232,6 +232,7 @@ const RequisitionReports = () => {
                 approversLoading={approversLoading}
                 notifiersLoading={notifiersLoading}
                 allNotifyTo={allNotifyTo}
+                mode={mode}
               />
               {/* // ) : (
               //   <div className="alert alert-info" role="alert">

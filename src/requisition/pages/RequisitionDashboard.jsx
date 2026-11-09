@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { Fragment, useState } from 'react';
+import { Fragment, useCallback, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsEyeFill, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import {
@@ -12,19 +12,23 @@ import { useNavigate } from 'react-router-dom';
 
 // --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
+import RequisitionModeToggle from '@requisition/components/common/RequisitionModeToggle';
+import {
+  buildRequisitionColumns,
+  requisitionHiddenColumns
+} from '@requisition/components/common/requisitionListColumns';
 import DashboardQuickInfo, {
   ALL_STATUS_KEY
 } from '@requisition/components/requisition-dashboard/DashboardQuickInfo';
-import RequisitionStatusChip from '@requisition/components/requisition-dashboard/RequisitionStatusChip';
 import getDefinition from '@requisition/helpers/pdfDocumentDefinition';
 import useDashboardListParams, {
-  DASHBOARD_FILTER_KEYS
+  DASHBOARD_FILTER_KEYS,
+  DASHBOARD_PAGE_SIZES
 } from '@requisition/hooks/useDashboardListParams';
 import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
 import { dashboardReturnState } from '@requisition/hooks/useReturnToDashboard';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
-import RequisitionModeToggle from '@requisition/components/common/RequisitionModeToggle';
 import {
   isSameUser,
   modeIdentity,
@@ -48,13 +52,13 @@ import {
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
 import { useUserContext } from '@/context/UserProvider';
-import { formatDateWithTime12H } from '@/utilities/dateFormatter';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 // import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import {
@@ -64,11 +68,7 @@ import {
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
-import amountFormatter from '@accounting/utils/other-text';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
-
-// --- local ---
-import st from './common.module.css';
 
 pdfMake.vfs = vfs_fonts;
 pdfMake.fonts = {
@@ -95,7 +95,18 @@ const STATUS_CODE = {
 // utils/requisitionMode.js (shared with Requisition Reports).
 
 function RequisitionDashboard() {
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
+  const { hasPermission: hasApprovePermission } = useAccessPermission(
+    RequisitionComponentCode.Approve
+  );
+  const { hasPermission: hasViewRequisitionPermission } = useAccessPermission(
+    RequisitionComponentCode.ViewRequisition
+  );
 
   const { userData } = useUserContext();
   const { id: userId, email: userEmail } = userData ?? {};
@@ -604,106 +615,41 @@ function RequisitionDashboard() {
   ];
   // end filtering & table-action
 
-  const headings = [
-    {
-      label: 'Requisition Date',
-      className: '',
-      key: 'requisitionDate',
-      render: (value) => formatDateWithTime12H(value)
-    },
-    { label: 'Requisition Code', className: '', key: 'requisitionCode' },
-    {
-      label: 'Requisition Type',
-      className: '',
-      key: 'requisitionTypeName',
-      render: (value) => value || '-'
-    },
-    // Only "Advance" requisitions carry a partner type; every other row shows "-".
-    {
-      label: 'Partner Type',
-      className: '',
-      key: 'partnerTypeName',
-      render: (value) => value || '-'
-    },
-    {
-      label: 'Partner Name',
-      className: '',
-      key: 'partnerName',
-      render: (value) => value || '-'
-    },
-    {
-      label: 'Purchase Reference',
-      className: '',
-      key: 'requisitionRefName',
-      render: (value) => value || '-'
-    },
-    // Only "Advance" requisitions carry a purpose; every other row shows "-".
-    {
-      label: 'Advance Purpose',
-      className: '',
-      key: 'advancePurposeName',
-      render: (value) => value || '-'
-    },
-    {
-      label: 'Subject',
-      className: '',
-      key: 'subject',
-      render: (value) =>
-        value?.length > 20 ? (
-          <div className={`${st['change-opacity']}`}>
-            {value?.substring(0, 15) + '. . .'}
-            <div className={`${st['subject-tooltip']}`}>
-              <span>{value}</span>
-            </div>
-          </div>
-        ) : (
-          value
-        )
-    },
-    // { label: 'Requested By', className: '', key: 'requestedUser' },
-    { label: 'Department', className: '', key: 'department' },
-    {
-      label: 'Approver',
-      className: '',
-      key: 'requisitionApproverRemarks',
-      render: (value) => value?.map((val) => val?.approverName).join(', ')
-    },
-    // {
-    //   label: 'Approver Email',
-    //   className: '',
-    //   key: 'requisitionApproverRemarks',
-    //   render: (value) => value?.map((val) => val?.approverMail)?.join(', ')
-    // },
-    {
-      label: 'In Amount',
-      className: 'text-end',
-      key: 'totalAmount',
-      render: (value) => amountFormatter(value)
-    },
-    { label: 'Priority', className: '', key: 'priorityName' },
-    {
-      label: 'Status',
-      className: '',
-      key: 'status',
-      // Coloured like the matching status tile.
-      render: (_, item) => (
-        <RequisitionStatusChip
-          statusName={item?.statusName}
-          onClick={() => {
-            setApproversListModal(true);
-            setApprovers(item?.requisitionApproverRemarks);
-          }}
-        />
-      )
-    },
-    // 2026-11-08: GetAll's `paymentStatusName`.
-    {
-      label: 'Payment Status',
-      className: '',
-      key: 'paymentStatusName',
-      render: (value) => value || '-'
-    }
-  ];
+  // DataTable (2026-11-08, was CommonTable) shows an action only when
+  // `isShow(row)` allows it, and - unlike CommonTable's PermissionWrapper - it
+  // reads `componentCode` for the test id ONLY. So each action's permission
+  // joins its own rule here; the same allow-by-default answer
+  // PermissionWrapper gave (useAccessPermission).
+  const permissionByCode = {
+    [RequisitionComponentCode.Update]: hasUpdatePermission,
+    [RequisitionComponentCode.Delete]: hasDeletePermission,
+    [RequisitionComponentCode.Approve]: hasApprovePermission,
+    [RequisitionComponentCode.ViewRequisition]: hasViewRequisitionPermission
+  };
+  const tableActions = actionIcons.map((action) => ({
+    ...action,
+    isShow: ({ original: item }) =>
+      permissionByCode[action.componentCode] !== false && action.isShow(item)
+  }));
+
+  // Status chip opens the approvers list. Stable, so the columns below are
+  // only rebuilt when the page changes.
+  const showApprovers = useCallback((item) => {
+    setApprovers(item?.requisitionApproverRemarks);
+    setApproversListModal(true);
+  }, []);
+
+  // Shared with Requisition Reports (requisitionListColumns.jsx). Optional
+  // columns start unchecked - see requisitionHiddenColumns.
+  const columns = useMemo(
+    () =>
+      buildRequisitionColumns({
+        page,
+        size: pageSize,
+        onStatusClick: showApprovers
+      }),
+    [page, pageSize, showApprovers]
+  );
 
   const approversHeadings = [
     { label: 'Approver Name', className: '', key: 'approverName' },
@@ -827,17 +773,21 @@ function RequisitionDashboard() {
                   </div>
                 )}
                 <div className="card-body">
-                  <CommonTable
-                    headings={headings}
-                    data={allRequisitionData?.data}
+                  <DataTable
+                    columns={columns}
+                    data={allRequisitionData?.data?.data ?? []}
                     isLoading={loadingRequisitionData}
-                    actionIcons={actionIcons}
+                    actionIcons={tableActions}
                     page={page}
                     setPage={setPage}
                     size={pageSize}
                     setSize={setPageSize}
-                    isActionSticky={true}
-                    checkPermission={true}
+                    totalPages={allRequisitionData?.data?.totalPages}
+                    totalRecords={allRequisitionData?.data?.totalRecords}
+                    pageSizeOptions={DASHBOARD_PAGE_SIZES}
+                    defaultHiddenColumns={requisitionHiddenColumns(mode)}
+                    isHeaderSticky={true}
+                    testId="requisition-list"
                   />
                 </div>
               </>

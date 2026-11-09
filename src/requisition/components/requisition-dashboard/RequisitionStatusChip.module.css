@@ -14,10 +14,15 @@
   font-weight: 500;
   line-height: 1.4;
   white-space: nowrap;
+}
+
+/* Only the clickable chip (dashboard) looks clickable; the plain one
+   (Requisition Reports) is a <span>. */
+button.chip {
   cursor: pointer;
 }
 
-.chip:hover {
+button.chip:hover {
   filter: brightness(0.95);
 }
 

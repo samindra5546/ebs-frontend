@@ -77,6 +77,43 @@ PDF layouts. Empty shows "-" on screen, blank in the PDF.
 - In the PDF header table every value is left-aligned EXCEPT Status, which the
   user re-centred in `ed938719d` after a left-align pass - deliberate, keep it.
 
+## Both lists are DataTable now (2026-11-08)
+Dashboard was CommonTable, Reports SortingCommonTable. Both use DataTable with
+ONE column set: `components/common/requisitionListColumns.jsx`
+(`buildRequisitionColumns({ page, size, onStatusClick })`).
+- Optional columns start UNCHECKED via `defaultHiddenColumns`
+  (`requisitionHiddenColumns(mode)`): Partner Type, Partner Name, Purchase
+  Reference, Advance Purpose always; **Requested By** too in Maker mode (it is
+  the user) but shown in Approver mode. A mode switch re-applies the list.
+- Subject uses DataTable's `CustomOverlay` (the old absolutely-positioned hover
+  box was clipped by the table's scroll container). `CustomOverlay` itself was
+  fixed: its hook ran AFTER an early `return null`, a hook-order crash when a
+  cell's text goes empty -> filled.
+- Reports' "In Amount" was `requisitionDetails[0].amount` (first line only);
+  now `totalAmount` like the dashboard. Reports gained the dashboard's columns.
+- Status chip: a button only when `onClick` is given (dashboard opens the
+  approvers list); a plain `<span>` in Reports. Pointer/hover CSS scoped to
+  `button.chip`.
+- **Permissions:** DataTable reads `componentCode` for the test id ONLY, so the
+  dashboard maps each action's code to its `useAccessPermission` flag and ANDs
+  it into `isShow({ original })` (`permissionByCode` / `tableActions`). Same
+  allow-by-default answer CommonTable's PermissionWrapper gave. DataTable also
+  renders NO action without an `isShow` - Reports' View got `isShow: () => true`.
+- `pageSizeOptions={DASHBOARD_PAGE_SIZES}` on the dashboard: DataTable's default
+  list adds 2000, which the URL parser rejects (back to 10 on return).
+- GetAll's paged envelope (confirmed by the user 2026-11-09):
+  `{ data, totalRecords, currentPageNumber, pageSize, totalPages, hasNextPage,
+  hasPreviousPage }` - so `totalRecords` is passed straight through. It matters:
+  DataTable HIDES its whole pager unless totalRecords > 1. (A same-day fallback
+  helper, `requisitionListTotal`, was removed once this was confirmed.)
+- Test ids: `requisition-list` (dashboard), `requisition-report-list`.
+- **`SortingCommonTable` was DELETED 2026-11-09** (user request). Its two users
+  moved to DataTable: Requisition Reports and `accounting/pages/audit/GenericEntry.jsx`
+  (dynamic columns from the picked table, none hidden by default, Edit/Delete
+  given `isShow: () => true`, test id `generic-entry-list`). Its accounting
+  endpoint returns the same paged envelope (`data.totalRecords`, confirmed by
+  the user 2026-11-09), so its pager works as-is.
+
 ## Traps
 - CommonFilterFields (dashboard) calls hooks in a loop over `fields`: field
   COUNT must stay constant. One user field is swapped per mode, plus

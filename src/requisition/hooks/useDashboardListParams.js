@@ -15,8 +15,11 @@ import { REQUISITION_DASHBOARD__ROUTE_PATH } from '@requisition/utils/routePathN
 // (Requisition Reports defaults to Approver - each page picks its own.)
 const DEFAULT_DASHBOARD_MODE = REQUISITION_MODE.MAKER;
 
-// CommonTable's page-size choices; anything else in the URL falls back.
-const PAGE_SIZES = [10, 20, 50, 100, 500, 1000];
+// The list's page-size choices; anything else in the URL falls back. Exported
+// so the dashboard's DataTable offers exactly these (its own default adds
+// 2000, which this parser would reject on the way back).
+export const DASHBOARD_PAGE_SIZES = [10, 20, 50, 100, 500, 1000];
+const PAGE_SIZES = DASHBOARD_PAGE_SIZES;
 const DEFAULT_PAGE_SIZE = 10;
 
 /**

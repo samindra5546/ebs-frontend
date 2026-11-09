@@ -139,9 +139,12 @@ export function ActionButton({ action, index, item, containerRef }) {
 }
 
 export function CustomOverlay({ body = '', maxLength = 50 }) {
-  if (!body) return null;
-
+  // The hook comes BEFORE the empty-body return: a cell whose text goes from
+  // empty to filled (paging onto another row) would otherwise call a different
+  // number of hooks between renders and React throws.
   const containerRef = useTooltipContainer();
+
+  if (!body) return null;
 
   if (body.length <= maxLength) {
     return <span>{body}</span>;
