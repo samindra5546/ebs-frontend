@@ -1,5 +1,12 @@
 // --- third-party packages ---
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { SiMicrosoftexcel } from 'react-icons/si';
@@ -41,7 +48,10 @@ const AssetDetailsReport = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.assetDetailsReport;
 
   const [searchLayout, setSearchLayout] = useState(false);
+  // searchValues drives the request (changes on Search only); panelValues is
+  // what the filter panel shows, so its auto-selected branches survive.
   const [searchValues, setSearchValues] = useState({});
+  const [panelValues, setPanelValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
@@ -65,13 +75,6 @@ const AssetDetailsReport = () => {
     });
   };
 
-  useEffect(() => {
-    if (!searchLayout) {
-      setSearchValues({});
-      setPage(1);
-    }
-  }, [searchLayout]);
-
   const { data: assetGroupRes } = useGET(
     API.ASSET_GROUP_DROPDOWN,
     null,
@@ -83,10 +86,43 @@ const AssetDetailsReport = () => {
   // The filter form lives inside CommonFilterFields, so there is no
   // watch/setValue to hand over: reporting currencies only (the branch
   // currency is not appended per selection).
-  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
-    watch: () => undefined,
-    setValue: () => {}
-  });
+  const { currencyOptions, toPayloadCurrency, branchBaseCurrency } =
+    useDynamicCurrencyOptions({
+      watch: () => undefined,
+      setValue: () => {}
+    });
+
+  // Currency starts selected: the branch's own currency when offered, else the
+  // first option. Only consolidated branches have the currency field.
+  const defaultCurrency = useMemo(() => {
+    if (!isActiveBranchConsolidated || !currencyOptions?.length) return null;
+    const base = branchBaseCurrency?.toLowerCase();
+    return currencyOptions.some((o) => o?.value === base)
+      ? base
+      : currencyOptions[0]?.value;
+  }, [isActiveBranchConsolidated, currencyOptions, branchBaseCurrency]);
+
+  useEffect(() => {
+    if (!searchLayout) {
+      const initial = defaultCurrency ? { currencyCode: defaultCurrency } : {};
+      setPanelValues(initial);
+      // Closing the panel only resets its form - it must not change the
+      // request. Seed the default currency once, never overwrite a search.
+      setSearchValues((prev) =>
+        prev?.currencyCode || !defaultCurrency ? prev : { ...prev, ...initial }
+      );
+    }
+  }, [searchLayout, defaultCurrency]);
+
+  // CommonFilterFields fires one automatic submit when it mounts (after it
+  // auto-selects all branches). Opening the panel must not call the API, so
+  // that first submit is ignored; only the Search button counts.
+  // Layout effect on purpose: the panel's own mount effects (child) run before
+  // any parent useEffect, so the flag must be set before passive effects start.
+  const skipInitialSubmitRef = useRef(false);
+  useLayoutEffect(() => {
+    skipInitialSubmitRef.current = searchLayout;
+  }, [searchLayout]);
 
   const searchFields = getSearchFields(assetGroupOptions, {
     isConsolidated: isActiveBranchConsolidated,
@@ -114,7 +150,7 @@ const AssetDetailsReport = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchValues, isActiveBranchConsolidated]);
 
-  const isSearching = useIsSearching(searchValues);
+  const isSearching = useIsSearching({ ...searchValues, currencyCode: null });
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_DETAILS_REPORT_LIST +
@@ -125,7 +161,14 @@ const AssetDetailsReport = () => {
 
   const columns = useMemo(() => getColumns(page, size), [page, size]);
 
-  const handleSearchFieldsValue = (payload) => setSearchValues(payload);
+  const handleSearchFieldsValue = (payload) => {
+    setPanelValues(payload);
+    if (skipInitialSubmitRef.current) {
+      skipInitialSubmitRef.current = false;
+      return;
+    }
+    setSearchValues(payload);
+  };
 
   const printPdf = () => {
     const header = PDF_HEADER.map((text) => ({
@@ -287,7 +330,7 @@ const AssetDetailsReport = () => {
               <CommonFilterFields
                 fields={searchFields}
                 getSearchFieldsValue={handleSearchFieldsValue}
-                searchValues={searchValues}
+                searchValues={panelValues}
                 refetch={refetch}
               />
             )}
