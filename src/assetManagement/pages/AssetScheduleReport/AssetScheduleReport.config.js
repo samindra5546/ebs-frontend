@@ -127,8 +127,8 @@ export const getSearchFields = ({
       ? 'Whole fiscal year'
       : 'Select fiscal year first'
   },
-  // Branches + currency only exist for a consolidated active branch - same
-  // fields as the Asset Details report.
+  // Like Trial Balance: Currency is always offered, Branches only for a
+  // consolidated branch (any other branch searches its own branch id).
   ...(isConsolidated
     ? [
         {
@@ -137,18 +137,18 @@ export const getSearchFields = ({
           type: 'searchableMultiselectDropdown',
           options: branchOptions,
           defaultAllSelect: true
-        },
-        {
-          label: 'Currency',
-          name: 'currencyCode',
-          type: 'radioGroup',
-          options: currencyOptions,
-          dataLabel: 'label',
-          dataValue: 'value',
-          col: { xs: 12, md: 6, lg: 4, xl: 3 }
         }
       ]
-    : [])
+    : []),
+  {
+    label: 'Currency',
+    name: 'currencyCode',
+    type: 'radioGroup',
+    options: currencyOptions,
+    dataLabel: 'label',
+    dataValue: 'value',
+    col: { xs: 12, md: 6, lg: 4, xl: 3 }
+  }
 ];
 
 const exportColumns = columns.flatMap((col) =>

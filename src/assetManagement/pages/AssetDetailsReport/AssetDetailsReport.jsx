@@ -13,6 +13,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
+import { stableStringify } from '@assetManagement/Utils/assetCommon';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
@@ -181,15 +182,8 @@ const AssetDetailsReport = () => {
     // Searching with nothing changed leaves the request params identical, so
     // React Query would answer from cache and never call the API. Search must
     // always fetch, so refetch explicitly in that case.
-    const sortedJson = (value) =>
-      JSON.stringify(value, (_key, v) =>
-        v && typeof v === 'object' && !Array.isArray(v)
-          ? Object.fromEntries(
-              Object.entries(v).sort(([a], [b]) => a.localeCompare(b))
-            )
-          : v
-      );
-    const isUnchanged = sortedJson(payload) === sortedJson(searchValues);
+    const isUnchanged =
+      stableStringify(payload) === stableStringify(searchValues);
 
     setSearchValues(payload);
     if (isUnchanged) refetch();

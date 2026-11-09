@@ -16,6 +16,7 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
+import { stableStringify } from '@assetManagement/Utils/assetCommon';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useAssetUnitFilterCascade from '@assetManagement/hooks/useAssetUnitFilterCascade';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
@@ -112,22 +113,27 @@ const AssetDisposalReport = () => {
 
   const selectedAssetName = assetInfo?.assetName ?? '';
 
-  const { operationalBranchesOnly, isActiveBranchConsolidated } = useBranches();
-  const { currencyOptions, toPayloadCurrency, branchBaseCurrency } =
-    useDynamicCurrencyOptions({
-      watch: () => undefined,
-      setValue: () => {}
-    });
+  const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
+    useBranches();
+  // The filter form lives inside CommonFilterFields, so there is no live
+  // watch/setValue to hand over: the hook reads the branches from the last
+  // submitted form values (the initial all-branches submit, then each Search).
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
+    watch: (name) => searchValues?.[name],
+    setValue: () => {}
+  });
 
-  // Currency starts selected: the branch's own currency when offered, else the
-  // first option. Only consolidated branches have the currency field.
+  // Same defaults as Trial Balance: a consolidated branch starts on BDT, any
+  // other branch on its own currency (falling back to the first option).
   const defaultCurrency = useMemo(() => {
-    if (!isActiveBranchConsolidated || !currencyOptions?.length) return null;
-    const base = branchBaseCurrency?.toLowerCase();
-    return currencyOptions.some((o) => o?.value === base)
-      ? base
+    if (!currencyOptions?.length) return null;
+    const preferred = isActiveBranchConsolidated
+      ? 'bdt'
+      : activeBranch?.currencyCode?.toLowerCase();
+    return currencyOptions.some((o) => o?.value === preferred)
+      ? preferred
       : currencyOptions[0]?.value;
-  }, [isActiveBranchConsolidated, currencyOptions, branchBaseCurrency]);
+  }, [isActiveBranchConsolidated, currencyOptions, activeBranch?.currencyCode]);
 
   // Seed the form's currency; a search/auto-submit always carries one too.
   useEffect(() => {
@@ -138,12 +144,16 @@ const AssetDisposalReport = () => {
   }, [defaultCurrency]);
 
   // searchValues keeps the form's own shape (branchIds = option objects); the
-  // request gets PascalCase keys with branch ids as ONE comma-separated value.
+  // request gets the API shape, like Trial Balance: branch ids as ONE
+  // comma-separated value (the selection for a consolidated branch, otherwise
+  // the user's own branch) and the currency through toPayloadCurrency (a
+  // branch's base currency => omitted, "as booked").
   const toApiParams = ({ branchIds, currencyCode, ...rest }) => {
-    if (!isActiveBranchConsolidated) return rest;
-    const branches = Array.isArray(branchIds)
-      ? branchIds.map((b) => b?.value).join(',')
-      : '';
+    const branches = isActiveBranchConsolidated
+      ? Array.isArray(branchIds)
+        ? branchIds.map((b) => b?.value).join(',')
+        : ''
+      : (activeBranch?.branchId ?? '');
     const currency = currencyCode ? toPayloadCurrency(currencyCode) : null;
     return {
       ...rest,
@@ -203,14 +213,18 @@ const AssetDisposalReport = () => {
     setSearchValues(values);
     if (isInitialSubmit) return;
 
-    setQueryParams(
-      toApiParams({
-        ...toReportParams(values),
-        ...(values?.AssetRegistrationId
-          ? { AssetRegistrationId: values.AssetRegistrationId }
-          : {})
-      })
-    );
+    // Searching with nothing changed leaves the params identical, so React
+    // Query would answer from cache and never call the API. Search must always
+    // fetch, so refetch explicitly in that case.
+    const next = toApiParams({
+      ...toReportParams(values),
+      ...(values?.AssetRegistrationId
+        ? { AssetRegistrationId: values.AssetRegistrationId }
+        : {})
+    });
+    if (hasSearched && stableStringify(next) === stableStringify(queryParams))
+      refetch();
+    setQueryParams(next);
     setHasSearched(true);
   };
 
@@ -222,7 +236,11 @@ const AssetDisposalReport = () => {
     CurrencyCode: null
   });
 
-  const { data, isLoading: isQueryLoading, refetch } = useGET(
+  const {
+    data,
+    isLoading: isQueryLoading,
+    refetch
+  } = useGET(
     API.ASSET_DISPOSAL_REPORT +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
     queryParams,
