@@ -105,6 +105,13 @@
   }
 }
 
+// Hour / minute / AM-PM cells (AccTimePickerController, and the date-time
+// picker's time view) rounded like the day cells (rsuite's 6px), so a selected
+// time reads like a selected date - rsuite fills both with --rs-bg-active.
+.rs-calendar-time-dropdown-cell {
+  border-radius: 6px;
+}
+
 .rs-picker-toolbar {
   padding: 8px 15px 3px;
 }
@@ -230,6 +237,31 @@
       .rs-calendar-header-backward:hover,
       .rs-calendar-header-forward:hover {
         background-color: rgba(255, 255, 255, 0.1);
+      }
+
+      // Time columns (2026-11-09): only the day grid above was themed, so the
+      // hour / minute / AM-PM cells kept rsuite's dark-grey text on the dark
+      // card. Same treatment as the day cells.
+      .rs-calendar-time-dropdown-column-title {
+        background-color: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      .rs-calendar-time-dropdown-cell {
+        color: $white;
+
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.12);
+          color: $white;
+        }
+      }
+
+      // Restated after the hover above, which out-ranks rsuite's own active
+      // rule: the selected cell keeps the selected-date colour on hover too.
+      .rs-calendar-time-dropdown-cell.rs-calendar-time-dropdown-cell-active,
+      .rs-calendar-time-dropdown-cell.rs-calendar-time-dropdown-cell-active:hover {
+        background-color: var(--rs-bg-active);
+        color: var(--rs-calendar-date-selected-text);
       }
     }
 

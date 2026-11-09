@@ -8,6 +8,7 @@ import * as yup from 'yup';
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccDatePickerController from '@accounting/components/common/AccDatePickerController';
+import AccTimePickerController from '@accounting/components/common/AccTimePickerController';
 import CommonModal from '@accounting/components/common/CommonModal';
 import AccReactSelectInputController from '@accounting/components/common/FormController/AccReactSelectInputController';
 import useGET from '@accounting/hooks/use-get.hook';
@@ -779,18 +780,15 @@ const ReminderForm = ({
           <label className="form-label common-field-label" htmlFor="timeOfDay">
             Time <span className="text-danger">*</span>
           </label>
-          <Controller
+          {/* rsuite, like the Date field (2026-11-09): a native time input's
+              pop-up is drawn by the browser and could not take the theme's
+              selected colour. Still stores "HH:mm". */}
+          <AccTimePickerController
             control={control}
             name="timeOfDay"
-            render={({ field: { value, onChange } }) => (
-              <Form.Control
-                id="timeOfDay"
-                type="time"
-                value={value ?? ''}
-                disabled={readOnly}
-                onChange={(e) => onChange(e.target.value)}
-              />
-            )}
+            id="timeOfDay"
+            readOnly={readOnly}
+            showError={false}
           />
           <FieldError error={errors?.timeOfDay} />
         </Col>
