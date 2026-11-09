@@ -77,6 +77,7 @@ const PaymentReceiptReport = () => {
       toDate: '',
       fromDate: '',
       accountSubType: null,
+      isWithUnposted: false,
       currencyCode: isActiveBranchConsolidated
         ? 'bdt'
         : activeBranch?.currencyCode?.toLowerCase(),
@@ -136,7 +137,8 @@ const PaymentReceiptReport = () => {
       currencyCode: toPayloadCurrency(data?.currencyCode),
       branchIds: data?.branchIds?.map((b) => b?.value)?.join(','),
       // null is dropped from the query string, i.e. Cash and Bank both.
-      accountSubType: data?.accountSubType || null
+      accountSubType: data?.accountSubType || null,
+      isWithUnposted: Boolean(data?.isWithUnposted)
     };
     // console.log(formData);
 
@@ -184,6 +186,11 @@ const PaymentReceiptReport = () => {
           required: true
         },
         {
+          type: 'checkbox',
+          name: 'isWithUnposted',
+          text: 'With Unposted Entries'
+        },
+        {
           type: 'searchableDropdown',
           name: 'accountSubType',
           label: 'Account Sub Type',
@@ -211,7 +218,7 @@ const PaymentReceiptReport = () => {
               <form onSubmit={handleSubmit(formSubmit)}>
                 <Row>
                   {filterFields.map((item) => (
-                    <Col key={item?.id} xl={6}>
+                    <Col key={item?.id} xl={item?.name === 'Others' ? 7 : 5}>
                       <fieldset
                         className="border border-2 rounded"
                         style={{
@@ -224,7 +231,11 @@ const PaymentReceiptReport = () => {
                         </legend>
 
                         <>
-                          <Row>
+                          <Row
+                            // Tight gutter between the fields in a row.
+                            className={`gx-1 ${
+                              item?.name === 'Others' ? 'flex-xl-nowrap' : ''
+                            }`}>
                             {item?.options
                               ?.filter((field) =>
                                 field?.name === 'branchIds'
@@ -232,7 +243,16 @@ const PaymentReceiptReport = () => {
                                   : true
                               )
                               ?.map((field, index) => (
-                                <Col key={index} xl={6}>
+                                <Col
+                                  key={index}
+                                  xl={item?.name === 'Others' ? true : 6}
+                                  // General Selection: one row, one line
+                                  // from xl up (wraps below that).
+                                  style={
+                                    item?.name === 'Others'
+                                      ? { whiteSpace: 'nowrap' }
+                                      : undefined
+                                  }>
                                   <CommonInputFields
                                     name={field?.name}
                                     label={field?.label}
@@ -241,6 +261,9 @@ const PaymentReceiptReport = () => {
                                     control={control}
                                     placeholder={field?.placeholder}
                                     required={field?.required}
+                                    {...(field?.type === 'checkbox' && {
+                                      text: field?.text
+                                    })}
                                     {...(field?.type === 'datePicker' && {
                                       canEdit: true
                                     })}
@@ -258,6 +281,7 @@ const PaymentReceiptReport = () => {
                                     })}
                                     {...(field?.type ===
                                       'searchableDropdown' && {
+                                      labelCol: 6,
                                       options: field?.options,
                                       isClearable: true
                                     })}
