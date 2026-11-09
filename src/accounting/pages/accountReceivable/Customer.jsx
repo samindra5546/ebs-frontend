@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { Fragment, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row, Tab, Tabs } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
@@ -34,7 +34,7 @@ import {
 } from '@accounting/utils/commonFunc';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { booleanOptions, postingKeyTypes } from '@accounting/utils/constants';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
 
@@ -470,6 +470,9 @@ const Customer = () => {
 
   const onGroupCreateSuccess = (message, data) => {
     notifySuccess(message);
+    // The stored code was just used - get the next one for another create.
+    generatedGroupCodeRef.current = '';
+    loadGroupCode();
     refetchGroupsDropDown();
 
     if (pendingGroupActionRef.current === 'createAndEdit') {
@@ -490,16 +493,55 @@ const Customer = () => {
     onGroupCreateSuccess
   );
 
+  // Every new group needs a backend-generated code (sent as `groupCode`).
+  // It is requested when the Customer form opens and held in a temp ref (not
+  // state - nothing renders it). A code is consumed by a successful create,
+  // so the ref is refilled after each one.
+  const generatedGroupCodeRef = useRef('');
+  const { refetch: refetchGeneratedGroupCode } = useGET(
+    API.PARTNER_GROUP_GENERATE_CODE,
+    null,
+    false
+  );
+
+  const loadGroupCode = async () => {
+    const { data: res } = await refetchGeneratedGroupCode();
+    generatedGroupCodeRef.current =
+      res?.data?.partnerGroupCode ?? res?.partnerGroupCode ?? '';
+    return generatedGroupCodeRef.current;
+  };
+
+  useEffect(() => {
+    if (!isAdd || isUpdating) return;
+    generatedGroupCodeRef.current = '';
+    loadGroupCode();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdd, isUpdating]);
+
+  const createPartnerGroup = async (name) => {
+    // Normally already loaded on open; fetch now only if that has not landed.
+    const groupCode = generatedGroupCodeRef.current || (await loadGroupCode());
+
+    if (!groupCode) {
+      pendingGroupActionRef.current = 'select';
+      notifyError('Could not generate a group code. Please try again.');
+      return;
+    }
+
+    addPartnerGroup({
+      name,
+      groupCode,
+      partnerType: postingKeyTypes.Customer,
+      parentGroupId: null
+    });
+  };
+
   const handleCreateGroup = (inputValue) => {
     const name = inputValue?.trim();
     if (!name || addGroupInProgress) return;
 
     pendingGroupActionRef.current = 'select';
-    addPartnerGroup({
-      name,
-      partnerType: postingKeyTypes.Customer,
-      parentGroupId: null
-    });
+    createPartnerGroup(name);
   };
 
   const handleCreateAndEditGroup = (inputValue) => {
@@ -518,11 +560,7 @@ const Customer = () => {
   const confirmCreateAndEditGroup = () => {
     setShowCreateAndEditConfirm(false);
     pendingGroupActionRef.current = 'createAndEdit';
-    addPartnerGroup({
-      name: pendingGroupName,
-      partnerType: postingKeyTypes.Customer,
-      parentGroupId: null
-    });
+    createPartnerGroup(pendingGroupName);
     setPendingGroupName('');
   };
 
