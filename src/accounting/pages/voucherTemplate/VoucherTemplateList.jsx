@@ -183,7 +183,6 @@ const VoucherTemplateList = () => {
     {
       label: 'Reminder',
       key: 'notificationDayOfMonth',
-      style: { whiteSpace: 'normal', minWidth: '14rem' },
       render: (value, item) => {
         const schedule = formatSchedule({
           frequency: item?.notificationFrequency,
@@ -193,20 +192,19 @@ const VoucherTemplateList = () => {
           timeOfDay: item?.notificationTimeOfDay
         });
         if (!schedule) return <span className="text-muted">Not set up</span>;
+        const names = (item?.notifyTo ?? []).map(
+          (target) => target?.name ?? '(deleted)'
+        );
+        const recipients =
+          names.length > 1
+            ? `${names[0]} +${names.length - 1} more`
+            : (names[0] ?? '');
         return (
-          <div>
+          <div title={names.join(', ')}>
             <div>{schedule}</div>
-            <div className="d-flex flex-wrap gap-1 mt-1">
-              {(item?.notifyTo ?? []).map((target, index) => (
-                <Badge
-                  key={`${target?.targetType}-${target?.id ?? index}`}
-                  bg="light"
-                  text="dark"
-                  className="border fw-normal">
-                  {target?.name}
-                </Badge>
-              ))}
-            </div>
+            {recipients && (
+              <div className="text-muted small">{recipients}</div>
+            )}
           </div>
         );
       }
