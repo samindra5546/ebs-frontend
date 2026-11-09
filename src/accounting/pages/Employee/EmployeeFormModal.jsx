@@ -1,13 +1,17 @@
-// Stepper design replaced by top fields + tabs (see below) - kept commented
-// in case the step-by-step flow needs to come back.
-// import FormStepper from '@/common/components/FormStepper/FormStepper';
-// import SectionTitle from '@/common/components/SectionTitle';
+// --- third-party packages ---
+import { useState } from 'react';
+import { Button, Tab, Tabs } from 'react-bootstrap';
+
+// --- @accounting module ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import Loading from '@accounting/components/common/Loading';
 import { FORM_TEXTS } from '@accounting/utils/formText';
-import { useState } from 'react';
-import { Button, Tab, Tabs } from 'react-bootstrap';
+
+// Stepper design replaced by top fields + tabs (see below) - kept commented
+// in case the step-by-step flow needs to come back.
+// import FormStepper from '@/common/components/FormStepper/FormStepper';
+// import SectionTitle from '@/common/components/SectionTitle';
 
 const toFieldProps = ({ col, ...field }) => field;
 
@@ -44,7 +48,8 @@ const EmployeeFormModal = ({
   isDetailsLoading,
   onSubmit,
   onReset,
-  onClose
+  onClose,
+  style
 }) => {
   // First section ("Employee Information") renders as the always-visible
   // top fields, the same way Supplier.jsx/Customer.jsx pull their first
@@ -58,7 +63,8 @@ const EmployeeFormModal = ({
       size="xl"
       onClose={onClose}
       title={`${isUpdating ? 'Update' : 'Add'} Employee`}
-      showCloseButton>
+      showCloseButton
+      style={style}>
       {isDetailsLoading ? (
         <Loading />
       ) : (

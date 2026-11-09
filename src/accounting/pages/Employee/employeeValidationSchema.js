@@ -7,6 +7,8 @@ import {
 
 const employeeValidationSchema = yup
   .object({
+    groupId: yup.string().trim().required('Group is mandatory'),
+
     employeeCode: yup
       .string()
       .trim()

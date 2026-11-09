@@ -465,6 +465,9 @@ const Supplier = () => {
 
   const onGroupCreateSuccess = (message, data) => {
     notifySuccess(message);
+    // The stored code was just used - get the next one for another create.
+    generatedGroupCodeRef.current = '';
+    loadGroupCode();
     refetchGroupsDropDown();
 
     if (pendingGroupActionRef.current === 'createAndEdit') {
@@ -485,16 +488,55 @@ const Supplier = () => {
     onGroupCreateSuccess
   );
 
+  // Every new group needs a backend-generated code (sent as `groupCode`).
+  // It is requested when the add form opens and held in a temp ref (not
+  // state - nothing renders it). A code is consumed by a successful create,
+  // so the ref is refilled after each one.
+  const generatedGroupCodeRef = useRef('');
+  const { refetch: refetchGeneratedGroupCode } = useGET(
+    API.PARTNER_GROUP_GENERATE_CODE,
+    null,
+    false
+  );
+
+  const loadGroupCode = async () => {
+    const { data: res } = await refetchGeneratedGroupCode();
+    generatedGroupCodeRef.current =
+      res?.data?.partnerGroupCode ?? res?.partnerGroupCode ?? '';
+    return generatedGroupCodeRef.current;
+  };
+
+  useEffect(() => {
+    if (!isAdd || isUpdating) return;
+    generatedGroupCodeRef.current = '';
+    loadGroupCode();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdd, isUpdating]);
+
+  const createPartnerGroup = async (name) => {
+    // Normally already loaded on open; fetch now only if that has not landed.
+    const groupCode = generatedGroupCodeRef.current || (await loadGroupCode());
+
+    if (!groupCode) {
+      pendingGroupActionRef.current = 'select';
+      notifyError('Could not generate a group code. Please try again.');
+      return;
+    }
+
+    addPartnerGroup({
+      name,
+      groupCode,
+      partnerType: postingKeyTypes.Vendor,
+      parentGroupId: null
+    });
+  };
+
   const handleCreateGroup = (inputValue) => {
     const name = inputValue?.trim();
     if (!name || addGroupInProgress) return;
 
     pendingGroupActionRef.current = 'select';
-    addPartnerGroup({
-      name,
-      partnerType: postingKeyTypes.Vendor,
-      parentGroupId: null
-    });
+    createPartnerGroup(name);
   };
 
   const handleCreateAndEditGroup = (inputValue) => {
@@ -513,11 +555,7 @@ const Supplier = () => {
   const confirmCreateAndEditGroup = () => {
     setShowCreateAndEditConfirm(false);
     pendingGroupActionRef.current = 'createAndEdit';
-    addPartnerGroup({
-      name: pendingGroupName,
-      partnerType: postingKeyTypes.Vendor,
-      parentGroupId: null
-    });
+    createPartnerGroup(pendingGroupName);
     setPendingGroupName('');
   };
   //----------------------------- payment terms -----------------------------
