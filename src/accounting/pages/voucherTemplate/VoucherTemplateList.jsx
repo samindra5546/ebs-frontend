@@ -187,7 +187,7 @@ const VoucherTemplateList = () => {
       render: (value, item) => {
         const schedule = formatSchedule({
           frequency: item?.notificationFrequency,
-          onceDate: item?.notificationOnceDate,
+          date: item?.notificationDate ?? item?.notificationOnceDate,
           month: item?.notificationMonth,
           dayOfMonth: value,
           timeOfDay: item?.notificationTimeOfDay

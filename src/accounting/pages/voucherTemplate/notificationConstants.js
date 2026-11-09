@@ -24,7 +24,6 @@ const ALLOWED_COMBINATIONS = [
   { types: [GROUP] },
   { types: [BRANCH, ROLE], multiBranch: true },
   { types: [BRANCH, USER], multiBranch: true },
-  { types: [BRANCH, GROUP], multiBranch: true },
   { types: [ROLE, USER] }
 ];
 
@@ -59,11 +58,31 @@ export const describeCombination = (types) =>
 export const NOTIFICATION_CHANNEL_EMAIL = 1;
 
 export const NOTIFICATION_FREQUENCY = {
-  ONCE: 1,
-  MONTHLY: 2,
-  YEARLY: 3,
-  DAILY: 4
+  MONTHLY: 1,
+  DAILY: 2,
+  ONCE: 4,
+  YEARLY: 5
 };
+
+export const NOTIFICATION_CHANNEL = {
+  EMAIL: 1,
+  SYSTEM: 2
+};
+
+export const NOTIFICATION_CHANNEL_OPTIONS = [
+  { id: NOTIFICATION_CHANNEL.SYSTEM, name: 'System' },
+  { id: NOTIFICATION_CHANNEL.EMAIL, name: 'Email' }
+];
+
+export const channelsToOptions = (channels) =>
+  NOTIFICATION_CHANNEL_OPTIONS.filter(
+    (option) => (Number(channels) & option.id) === option.id
+  );
+
+export const optionsToChannels = (options) =>
+  (options ?? []).reduce((flags, option) => flags | Number(option?.id), 0);
+
+export const MAX_MONTHLY_DAY = 28;
 
 export const DEFAULT_TIME_OF_DAY = '12:00';
 
@@ -82,7 +101,7 @@ export const MONTH_OPTIONS = [
   'December'
 ].map((name, index) => ({ id: index + 1, name }));
 
-const DAYS_IN_MONTH_ANY_YEAR = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+const DAYS_IN_MONTH_ANY_YEAR = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 export const maxDayOfMonth = (month) =>
   DAYS_IN_MONTH_ANY_YEAR[Number(month) - 1] ?? 31;
@@ -136,33 +155,43 @@ const formatOnceDate = (value) => {
   });
 };
 
-export const resolveFrequency = ({ frequency, onceDate, month }) => {
+export const resolveFrequency = ({
+  frequency,
+  repeat,
+  date,
+  onceDate,
+  month,
+  day,
+  dayOfMonth
+}) => {
+  const onceOn = date ?? onceDate;
+  const repeatDay = day ?? dayOfMonth;
   const value = Number(frequency);
   if (Object.values(NOTIFICATION_FREQUENCY).includes(value)) {
-    if (value === NOTIFICATION_FREQUENCY.ONCE && !onceDate) {
+    if (value === NOTIFICATION_FREQUENCY.ONCE && !onceOn) {
       return month
         ? NOTIFICATION_FREQUENCY.YEARLY
         : NOTIFICATION_FREQUENCY.MONTHLY;
     }
     return value;
   }
-  if (onceDate) return NOTIFICATION_FREQUENCY.ONCE;
+  if (repeat === false || onceOn) return NOTIFICATION_FREQUENCY.ONCE;
   if (month) return NOTIFICATION_FREQUENCY.YEARLY;
+  if (repeat === true && !repeatDay) return NOTIFICATION_FREQUENCY.DAILY;
   return NOTIFICATION_FREQUENCY.MONTHLY;
 };
 
-export const formatSchedule = ({
-  frequency,
-  onceDate,
-  month,
-  dayOfMonth,
-  timeOfDay
-} = {}) => {
-  const time = formatTimeOfDay(timeOfDay || DEFAULT_TIME_OF_DAY);
-  const resolved = resolveFrequency({ frequency, onceDate, month });
+export const formatSchedule = (schedule = {}) => {
+  const onceOn = schedule.date ?? schedule.onceDate;
+  const dayOfMonth = schedule.day ?? schedule.dayOfMonth;
+  const time = formatTimeOfDay(
+    schedule.time || schedule.timeOfDay || DEFAULT_TIME_OF_DAY
+  );
+  const { month } = schedule;
+  const resolved = resolveFrequency(schedule);
 
   if (resolved === NOTIFICATION_FREQUENCY.ONCE) {
-    const date = formatOnceDate(onceDate);
+    const date = formatOnceDate(onceOn);
     return date ? `${date} · ${time}` : '';
   }
   if (resolved === NOTIFICATION_FREQUENCY.DAILY) return `Daily · ${time}`;
