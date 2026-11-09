@@ -189,7 +189,10 @@ export const getSearchFields = ({
   hasAssetGroup = false,
   hasRegistration = false,
   selectedAssetName = '',
-  onCascadeSelect = () => {}
+  onCascadeSelect = () => {},
+  isConsolidated = false,
+  branchOptions = [],
+  currencyOptions = []
 }) => [
   // Backend free-text `Search`. Verified on dev 2026-10-07: it matches CODES
   // only - unit code, disposal code, asset code, voucher number - partial and
@@ -289,7 +292,29 @@ export const getSearchFields = ({
     label: 'Disposal Date To',
     name: 'DisposalDateTo',
     type: 'datePicker'
-  }
+  },
+  // Branches + currency only exist for a consolidated active branch - same
+  // fields as the Asset Details report.
+  ...(isConsolidated
+    ? [
+        {
+          label: 'Branches',
+          name: 'branchIds',
+          type: 'searchableMultiselectDropdown',
+          options: branchOptions,
+          defaultAllSelect: true
+        },
+        {
+          label: 'Currency',
+          name: 'currencyCode',
+          type: 'radioGroup',
+          options: currencyOptions,
+          dataLabel: 'label',
+          dataValue: 'value',
+          col: { xs: 12, md: 6, lg: 4, xl: 3 }
+        }
+      ]
+    : [])
 ];
 
 const excelAmount = (key, label, width = 16) => ({

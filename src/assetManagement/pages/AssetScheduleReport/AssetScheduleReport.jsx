@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import pdfMake from 'pdfmake/build/pdfmake.js';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Accordion,
   AccordionBody,
@@ -23,6 +23,8 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import useBranches from '@accounting/pages/reports/useBranches';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
@@ -72,6 +74,51 @@ const AssetScheduleReport = () => {
   );
   const [selectedFiscalYearId, setSelectedFiscalYearId] = useState('');
 
+  const { operationalBranchesOnly, isActiveBranchConsolidated } = useBranches();
+  const { currencyOptions, toPayloadCurrency, branchBaseCurrency } =
+    useDynamicCurrencyOptions({
+      watch: () => undefined,
+      setValue: () => {}
+    });
+
+  // Currency starts selected: the branch's own currency when offered, else the
+  // first option. Only consolidated branches have the currency field.
+  const defaultCurrency = useMemo(() => {
+    if (!isActiveBranchConsolidated || !currencyOptions?.length) return null;
+    const base = branchBaseCurrency?.toLowerCase();
+    return currencyOptions.some((o) => o?.value === base)
+      ? base
+      : currencyOptions[0]?.value;
+  }, [isActiveBranchConsolidated, currencyOptions, branchBaseCurrency]);
+
+  // Seed the form's currency; a search/auto-submit always carries one too.
+  useEffect(() => {
+    if (!defaultCurrency) return;
+    setSearchValues((prev) =>
+      prev?.currencyCode ? prev : { ...prev, currencyCode: defaultCurrency }
+    );
+  }, [defaultCurrency]);
+
+  // searchValues keeps the form's own shape (branchIds = option objects); the
+  // request gets PascalCase keys with branch ids as ONE comma-separated value.
+  const toApiParams = ({ branchIds, currencyCode, ...rest }) => {
+    if (!isActiveBranchConsolidated) return rest;
+    const branches = Array.isArray(branchIds)
+      ? branchIds.map((b) => b?.value).join(',')
+      : '';
+    const currency = currencyCode ? toPayloadCurrency(currencyCode) : null;
+    return {
+      ...rest,
+      ...(branches ? { BranchIds: branches } : {}),
+      ...(currency ? { CurrencyCode: currency } : {})
+    };
+  };
+
+  // CommonFilterFields submits once on mount (after it auto-selects branches).
+  // That only fills the form - nothing is fetched until the user searches.
+  const isInitialSubmitRef = useRef(true);
+  const [hasSearched, setHasSearched] = useState(false);
+
   const { data: periodRes } = useGET(
     `${ACCOUNTING_API.GetByFinancialYearId}/${selectedFiscalYearId}`,
     null,
@@ -82,13 +129,19 @@ const AssetScheduleReport = () => {
     financialYearOptions: financialYearRes?.data ?? [],
     periodOptions: selectedFiscalYearId ? (periodRes?.data ?? []) : [],
     hasFiscalYear: Boolean(selectedFiscalYearId),
-    onFiscalYearChange: (option) => setSelectedFiscalYearId(option?.id ?? '')
+    onFiscalYearChange: (option) => setSelectedFiscalYearId(option?.id ?? ''),
+    isConsolidated: isActiveBranchConsolidated,
+    branchOptions: operationalBranchesOnly,
+    currencyOptions
   });
+
+  // Only a real Search fills this - the form's auto-submit does not.
+  const [queryParams, setQueryParams] = useState({});
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_SCHEDULE_REPORT,
-    searchValues,
-    hasViewPermission && Boolean(searchValues?.FiscalYearId)
+    queryParams,
+    hasViewPermission && hasSearched && Boolean(queryParams?.FiscalYearId)
   );
 
   const report = data?.data;
@@ -156,8 +209,22 @@ const AssetScheduleReport = () => {
   };
 
   const handleSearchFieldsValue = (payload) => {
-    setSelectedFiscalYearId(payload?.FiscalYearId ?? '');
-    setSearchValues(payload);
+    const isInitialSubmit = isInitialSubmitRef.current;
+    isInitialSubmitRef.current = false;
+
+    const values = {
+      ...payload,
+      ...(defaultCurrency && !payload?.currencyCode
+        ? { currencyCode: defaultCurrency }
+        : {})
+    };
+
+    setSelectedFiscalYearId(values?.FiscalYearId ?? '');
+    setSearchValues(values);
+    if (isInitialSubmit) return;
+
+    setQueryParams(toApiParams(values));
+    setHasSearched(true);
     setIsFilterOpen(false);
     setIsPreviewOpen(true);
   };
@@ -196,14 +263,14 @@ const AssetScheduleReport = () => {
             </AccordionHeader>
             <AccordionBody>
               {!hasViewPermission && <UnauthorizedError />}
-              {hasViewPermission && !searchValues?.FiscalYearId && (
+              {hasViewPermission && !queryParams?.FiscalYearId && (
                 <div className="text-center fs-5 fw-semibold py-4">
                   Select a Fiscal Year to see the report.
                 </div>
               )}
               {hasViewPermission &&
                 hasDownloadPermission &&
-                searchValues?.FiscalYearId && (
+                queryParams?.FiscalYearId && (
                   <div className="d-flex justify-content-end align-items-center gap-2 mb-3">
                     <CommonTooltip text={'PDF'}>
                       <button
@@ -230,7 +297,7 @@ const AssetScheduleReport = () => {
               {hasViewPermission && report?.fiscalYearName && (
                 <h4 className="text-center fw-bold mb-3">{title}</h4>
               )}
-              {hasViewPermission && searchValues?.FiscalYearId && (
+              {hasViewPermission && queryParams?.FiscalYearId && (
                 <DataTable
                   isLoading={isLoading}
                   columns={columns}
