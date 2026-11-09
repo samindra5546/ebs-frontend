@@ -1,6 +1,11 @@
 // --- third-party packages ---
 import React, { useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams
+} from 'react-router-dom';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
@@ -11,6 +16,7 @@ import {
 } from '@accounting/components/GLmodule/Helpers365/postedVoucherGuard';
 import Journals from '@accounting/components/GLmodule/Journals/index.jsx';
 import useGET from '@accounting/hooks/use-get.hook';
+import { VOUCHER_TEMPLATE } from '@accounting/utilities/pathName';
 // import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { isEmptyObject } from '@accounting/utils/commonFunc';
 
@@ -58,6 +64,10 @@ const JVentry = () => {
   const handleBackNavigation = () => {
     navigate('/voucher-list', { state: { ...state } });
   };
+
+  const [searchParams] = useSearchParams();
+  const isTemplateEdit = !invoiceId && !!searchParams.get('templateId');
+  const handleTemplateBackNavigation = () => navigate(`/${VOUCHER_TEMPLATE}`);
 
   const [initialData, setInitialData] = useState({});
 
@@ -121,7 +131,13 @@ const JVentry = () => {
         motherMenu={motherMenu}
         // activeMenu={`${getMenuName({ pathname, MapToCheck: locationMenuMap })}  ${invoiceEditData?.data?.documentNumber ? ' / ' + invoiceEditData?.data?.documentNumber : ''}`}
         // motherMenu={getMenuName({ pathname, MapToCheck: titleMenuMap })}
-        isBackCallback={!isEmptyObject(state) ? handleBackNavigation : null}
+        isBackCallback={
+          isTemplateEdit
+            ? handleTemplateBackNavigation
+            : invoiceId || !isEmptyObject(state)
+              ? handleBackNavigation
+              : null
+        }
       />
       <div className="row">
         <div className="col-lg-12">
