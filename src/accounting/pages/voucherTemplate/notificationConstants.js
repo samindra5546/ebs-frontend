@@ -1,10 +1,60 @@
 export const NOTIFICATION_TARGET_TYPE = {
   USER: 1,
-  BRANCH: 2,
+  ALL: 2,
   GROUP: 3,
   ROLE: 4,
-  ALL: 5
+  BRANCH: 5
 };
+
+const { USER, ALL, GROUP, ROLE, BRANCH } = NOTIFICATION_TARGET_TYPE;
+
+export const TARGET_TYPE_LABEL = {
+  [ALL]: 'All',
+  [BRANCH]: 'Branch',
+  [ROLE]: 'Role',
+  [USER]: 'Users',
+  [GROUP]: 'Notification group'
+};
+
+const ALLOWED_COMBINATIONS = [
+  { types: [ALL] },
+  { types: [BRANCH], multiBranch: true },
+  { types: [ROLE] },
+  { types: [USER] },
+  { types: [GROUP] },
+  { types: [BRANCH, ROLE], multiBranch: true },
+  { types: [BRANCH, USER], multiBranch: true },
+  { types: [BRANCH, GROUP], multiBranch: true },
+  { types: [ROLE, USER] }
+];
+
+const availableCombinations = (isMultiBranch) =>
+  ALLOWED_COMBINATIONS.filter((rule) => isMultiBranch || !rule.multiBranch);
+
+export const isAllowedCombination = (types, isMultiBranch) => {
+  const selected = new Set(types);
+  if (selected.size === 0) return true;
+  return availableCombinations(isMultiBranch).some(
+    (rule) =>
+      rule.types.length === selected.size &&
+      rule.types.every((type) => selected.has(type))
+  );
+};
+
+export const disabledTargetTypes = (types, isMultiBranch) => {
+  const selected = new Set(types);
+  const reachable = availableCombinations(isMultiBranch).filter((rule) =>
+    [...selected].every((type) => rule.types.includes(type))
+  );
+  return Object.values(NOTIFICATION_TARGET_TYPE).filter(
+    (type) =>
+      !selected.has(type) &&
+      !reachable.some((rule) => rule.types.includes(type))
+  );
+};
+
+export const describeCombination = (types) =>
+  types.map((type) => TARGET_TYPE_LABEL[type]).join(' + ');
 
 export const NOTIFICATION_CHANNEL_EMAIL = 1;
 

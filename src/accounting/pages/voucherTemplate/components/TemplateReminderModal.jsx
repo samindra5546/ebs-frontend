@@ -27,8 +27,12 @@ import {
   NOTIFICATION_FREQUENCY,
   NOTIFICATION_STATUS,
   NOTIFICATION_TARGET_TYPE,
+  TARGET_TYPE_LABEL,
+  describeCombination,
+  disabledTargetTypes,
   formatDateTime,
   formatSchedule,
+  isAllowedCombination,
   maxDayOfMonth,
   resolveFrequency
 } from '../notificationConstants';
@@ -83,6 +87,35 @@ const fromDateOnlyString = (value) => {
   if (!y || !m || !d) return null;
   return new Date(y, m - 1, d);
 };
+
+const RECIPIENT_FIELDS = [
+  { type: NOTIFICATION_TARGET_TYPE.ALL, checkbox: 'allChecked' },
+  {
+    type: NOTIFICATION_TARGET_TYPE.BRANCH,
+    checkbox: 'branchChecked',
+    values: 'branchIds'
+  },
+  {
+    type: NOTIFICATION_TARGET_TYPE.ROLE,
+    checkbox: 'roleChecked',
+    values: 'roleIds'
+  },
+  {
+    type: NOTIFICATION_TARGET_TYPE.USER,
+    checkbox: 'usersChecked',
+    values: 'users'
+  },
+  {
+    type: NOTIFICATION_TARGET_TYPE.GROUP,
+    checkbox: 'groupsChecked',
+    values: 'groups'
+  }
+];
+
+const selectedTargetTypes = (values) =>
+  RECIPIENT_FIELDS.filter((field) => values?.[field.checkbox]).map(
+    (field) => field.type
+  );
 
 const startOfToday = () => {
   const today = new Date();
@@ -228,6 +261,15 @@ const reminderSchema = yup
       path: 'recipients',
       message: 'Select at least one recipient.'
     });
+  })
+  .test('combination', null, function (values) {
+    const types = selectedTargetTypes(values);
+    if (isAllowedCombination(types, !!this.options?.context?.isMultiBranch))
+      return true;
+    return this.createError({
+      path: 'recipients',
+      message: `These recipients cannot be combined: ${describeCombination(types)}.`
+    });
   });
 
 const toOption = (id, name, isActive = true) => ({
@@ -259,17 +301,13 @@ const joinIds = (options) =>
     .filter(Boolean)
     .join(',');
 
-const buildFormValues = (notification, activeBranch) => {
+const buildFormValues = (notification) => {
   const targets = notification?.notifyTo ?? notification?.targets ?? [];
   const branchTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.BRANCH);
   const roleTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ROLE);
   const userTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.USER);
   const groupTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.GROUP);
   const allTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ALL);
-
-  const activeBranchOption = activeBranch?.branchId
-    ? [toOption(activeBranch.branchId, activeBranch.branchName)]
-    : [];
 
   const frequency = resolveFrequency(notification ?? {});
 
@@ -287,16 +325,13 @@ const buildFormValues = (notification, activeBranch) => {
     timeOfDay: notification?.timeOfDay?.slice(0, 5) || DEFAULT_TIME_OF_DAY,
     allChecked: allTargets.length > 0,
     branchChecked: branchTargets.length > 0,
-    branchIds:
-      branchTargets.length > 0
-        ? branchTargets.map((target) =>
-            toOption(
-              targetId(target, 'branchId'),
-              target?.name ?? target?.branchName,
-              target?.isActive
-            )
-          )
-        : activeBranchOption,
+    branchIds: branchTargets.map((target) =>
+      toOption(
+        targetId(target, 'branchId'),
+        target?.name ?? target?.branchName,
+        target?.isActive
+      )
+    ),
     roleChecked: roleTargets.length > 0,
     roleIds: roleTargets.map((target) =>
       toOption(targetId(target, 'roleId'), target?.name, target?.isActive)
@@ -401,10 +436,11 @@ const CheckboxField = ({ control, name, label, disabled, onToggle }) => (
   />
 );
 
-const RecipientRow = ({ checkbox, children, error }) => (
+const RecipientRow = ({ checkbox, children, error, hint }) => (
   <Row className="align-items-start g-2 mb-2">
     <Col md={3} className="pt-2">
       {checkbox}
+      {hint && <Form.Text className="text-muted d-block">{hint}</Form.Text>}
     </Col>
     <Col md={9}>
       {children}
@@ -425,22 +461,28 @@ const ReminderForm = ({
   const activeBranch = useMemo(() => getActiveBranch(), []);
 
   const formValues = useMemo(
-    () => buildFormValues(notification, activeBranch),
-    [notification, activeBranch]
+    () => buildFormValues(notification),
+    [notification]
   );
 
   const {
     control,
     handleSubmit,
+    getValues,
     setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(reminderSchema),
+    context: { isMultiBranch },
     values: formValues
   });
 
   const [
     allChecked,
+    branchChecked,
+    roleChecked,
+    usersChecked,
+    groupsChecked,
     repeat,
     repeatEvery,
     branchIds,
@@ -451,6 +493,10 @@ const ReminderForm = ({
     control,
     name: [
       'allChecked',
+      'branchChecked',
+      'roleChecked',
+      'usersChecked',
+      'groupsChecked',
       'repeat',
       'repeatEvery',
       'branchIds',
@@ -459,8 +505,38 @@ const ReminderForm = ({
       'dayOfMonth'
     ]
   });
+
+  const selectedTypes = selectedTargetTypes({
+    allChecked,
+    branchChecked,
+    roleChecked,
+    usersChecked,
+    groupsChecked
+  });
+  const disabledTypes = disabledTargetTypes(selectedTypes, isMultiBranch);
+  const disabledKey = disabledTypes.join(',');
+
+  useEffect(() => {
+    RECIPIENT_FIELDS.forEach((field) => {
+      if (!disabledTypes.includes(field.type)) return;
+      if (getValues(field.checkbox)) setValue(field.checkbox, false);
+      if (field.values && getValues(field.values)?.length > 0)
+        setValue(field.values, []);
+    });
+  }, [disabledKey]);
+
   const branchFilter = joinIds(branchIds);
-  const roleFilter = joinIds(roleIds);
+  const roleFilter = roleChecked ? '' : joinIds(roleIds);
+  const roleDropdownUrl = useMemo(() => {
+    const params = new URLSearchParams();
+    (branchIds ?? []).forEach((branch) => {
+      if (branch?.id) params.append('branchIds', branch.id);
+    });
+    const query = params.toString();
+    return query
+      ? `${API.NotificationGroupRoleDropdown}?${query}`
+      : API.NotificationGroupRoleDropdown;
+  }, [branchIds]);
 
   const isYearly = !!repeat && repeatEvery === REPEAT_YEARLY;
   const isDaily = !!repeat && repeatEvery === REPEAT_DAILY;
@@ -478,7 +554,7 @@ const ReminderForm = ({
     isMultiBranch
   );
   const { data: rolesResponse, isFetching: rolesLoading } = useGET(
-    API.NotificationGroupRoleDropdown,
+    roleDropdownUrl,
     null,
     true
   );
@@ -503,10 +579,9 @@ const ReminderForm = ({
           notification,
           NOTIFICATION_TARGET_TYPE.BRANCH,
           'branchId'
-        ),
-        toOption(activeBranch?.branchId, activeBranch?.branchName)
+        )
       ]),
-    [branchesResponse?.data, notification, activeBranch]
+    [branchesResponse?.data, notification]
   );
   const roleOptions = useMemo(
     () =>
@@ -552,7 +627,17 @@ const ReminderForm = ({
 
   const lastStatus = NOTIFICATION_STATUS[notification?.lastNotificationStatus];
   const readOnly = !canEdit;
-  const recipientsLocked = readOnly || !!allChecked;
+  const isRowLocked = (type) => readOnly || disabledTypes.includes(type);
+
+  const recipientHint = (type) => {
+    if (readOnly || !disabledTypes.includes(type)) return null;
+    if (type === NOTIFICATION_TARGET_TYPE.BRANCH && !isMultiBranch)
+      return 'Only for multi-branch companies';
+    const others = selectedTypes.filter((selected) => selected !== type);
+    return others.length > 0
+      ? `Not with ${describeCombination(others)}`
+      : null;
+  };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -561,12 +646,13 @@ const ReminderForm = ({
           <h6 className="mb-2">Notify to</h6>
 
           <RecipientRow
+            hint={recipientHint(NOTIFICATION_TARGET_TYPE.ALL)}
             checkbox={
               <CheckboxField
                 control={control}
                 name="allChecked"
-                label="All"
-                disabled={readOnly}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.ALL]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.ALL)}
               />
             }>
             <Form.Text className="text-muted d-block pt-2">
@@ -575,12 +661,13 @@ const ReminderForm = ({
           </RecipientRow>
 
           <RecipientRow
+            hint={recipientHint(NOTIFICATION_TARGET_TYPE.BRANCH)}
             checkbox={
               <CheckboxField
                 control={control}
                 name="branchChecked"
-                label="Branch"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.BRANCH]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.BRANCH)}
               />
             }
             error={errors?.branchIds}>
@@ -590,7 +677,7 @@ const ReminderForm = ({
                 name="branchIds"
                 isMulti
                 isClearable
-                readOnly={recipientsLocked}
+                readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.BRANCH)}
                 isLoading={branchesLoading}
                 options={branchOptions}
                 optionMaxWidth="100%"
@@ -607,12 +694,13 @@ const ReminderForm = ({
           </RecipientRow>
 
           <RecipientRow
+            hint={recipientHint(NOTIFICATION_TARGET_TYPE.ROLE)}
             checkbox={
               <CheckboxField
                 control={control}
                 name="roleChecked"
-                label="Role"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.ROLE]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.ROLE)}
               />
             }
             error={errors?.roleIds}>
@@ -620,7 +708,7 @@ const ReminderForm = ({
               control={control}
               name="roleIds"
               isMulti
-              readOnly={recipientsLocked}
+              readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.ROLE)}
               isClearable
               isLoading={rolesLoading}
               options={roleOptions}
@@ -631,12 +719,13 @@ const ReminderForm = ({
           </RecipientRow>
 
           <RecipientRow
+            hint={recipientHint(NOTIFICATION_TARGET_TYPE.USER)}
             checkbox={
               <CheckboxField
                 control={control}
                 name="usersChecked"
-                label="Users"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.USER]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.USER)}
               />
             }
             error={errors?.users}>
@@ -645,7 +734,7 @@ const ReminderForm = ({
               name="users"
               isMulti
               isClearable
-              readOnly={recipientsLocked}
+              readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.USER)}
               isLoading={usersLoading}
               options={userOptions}
               optionMaxWidth="100%"
@@ -655,12 +744,13 @@ const ReminderForm = ({
           </RecipientRow>
 
           <RecipientRow
+            hint={recipientHint(NOTIFICATION_TARGET_TYPE.GROUP)}
             checkbox={
               <CheckboxField
                 control={control}
                 name="groupsChecked"
-                label="Notification group"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.GROUP]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.GROUP)}
               />
             }
             error={errors?.groups}>
@@ -669,7 +759,7 @@ const ReminderForm = ({
               name="groups"
               isMulti
               isClearable
-              readOnly={recipientsLocked}
+              readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.GROUP)}
               isLoading={groupsLoading}
               options={groupOptions}
               optionMaxWidth="100%"
