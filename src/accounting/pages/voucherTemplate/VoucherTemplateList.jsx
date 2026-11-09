@@ -266,13 +266,13 @@ const VoucherTemplateList = () => {
       tooltip: 'Edit template',
       componentCode: AccountingComponentCode.Update
     },
-    {
-      icon: <MdNotificationsActive color="white" size={16} />,
-      handler: setReminderTemplate,
-      bgColor: 'btn-warning',
-      tooltip: 'Reminder settings',
-      componentCode: AccountingComponentCode.Update
-    },
+    // {
+    //   icon: <MdNotificationsActive color="white" size={16} />,
+    //   handler: setReminderTemplate,
+    //   bgColor: 'btn-warning',
+    //   tooltip: 'Reminder settings',
+    //   componentCode: AccountingComponentCode.Update
+    // },
     {
       icon: <MdSend color="white" size={14} />,
       handler: handleSendNow,
