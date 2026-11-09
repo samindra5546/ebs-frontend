@@ -56,8 +56,26 @@ const resolveCurrencyCode = (dataArr) =>
 const hasText = (value) =>
   value !== undefined && value !== null && String(value).trim() !== '';
 
+const paymentStatusCells = (dataArr, valueColSpan) => [
+  {
+    text: `Payment Status`,
+    alignment: 'left',
+    colSpan: 2,
+    noWrap: true
+  },
+  {},
+  {
+    text: `${dataArr?.paymentStatusName ?? ''}`,
+    alignment: 'left',
+    colSpan: valueColSpan
+  },
+  ...Array.from({ length: valueColSpan - 1 }, () => ({}))
+];
+
 // Partner Type / Partner (Advance & Payment) and Purchase Reference only
-// appear when the requisition has them, same as the View screen. Shared by the
+// appear when the requisition has them, same as the View screen. Payment
+// Status always does (2026-11-08): beside Purchase Reference when there is
+// one, otherwise on its own full-width row in the same place. Shared by the
 // single and the multi-requisition PDF so the two cannot drift.
 const buildPartnerAndReferenceRows = (dataArr) => [
   ...(hasText(dataArr?.partnerTypeName) || hasText(dataArr?.partnerName)
@@ -95,33 +113,26 @@ const buildPartnerAndReferenceRows = (dataArr) => [
         ]
       ]
     : []),
-  ...(hasText(dataArr?.requisitionRefName)
+  hasText(dataArr?.requisitionRefName)
     ? [
-        [
-          {
-            text: `Purchase Reference`,
-            alignment: 'left',
-            colSpan: 2,
-            noWrap: true
-          },
-          {},
-          {
-            text: `${dataArr?.requisitionRefName}`,
-            alignment: 'left',
-            colSpan: 10
-          },
-          {},
-          {},
-          {},
-          {},
-          {},
-          {},
-          {},
-          {},
-          {}
-        ]
+        {
+          text: `Purchase Reference`,
+          alignment: 'left',
+          colSpan: 2,
+          noWrap: true
+        },
+        {},
+        {
+          text: `${dataArr?.requisitionRefName}`,
+          alignment: 'left',
+          colSpan: 4
+        },
+        {},
+        {},
+        {},
+        ...paymentStatusCells(dataArr, 4)
       ]
-    : []),
+    : paymentStatusCells(dataArr, 10),
   ...(hasText(dataArr?.advancePurposeName)
     ? [
         [

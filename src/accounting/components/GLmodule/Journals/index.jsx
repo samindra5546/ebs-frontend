@@ -1,6 +1,7 @@
 // --- third-party packages ---
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 // import { useLocation } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 
 // --- @accounting module ---
 // import SearchModal from '@accounting/components/common/SearchModal';
@@ -12,6 +13,7 @@ import PreviewInvoiceAttachments from '@accounting/components/invoice/PreviewInv
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { postingKeyTypesMap } from '@accounting/utils/constants';
+import { notifyError } from '@accounting/utils/customToast';
 import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
 
 // --- other modules ---
@@ -324,6 +326,32 @@ const Journals = ({
     setSaveTempModal,
     fetchAccountDetails
   });
+
+  const [searchParams] = useSearchParams();
+  const editTemplateId = hasInvoiceId ? null : searchParams.get('templateId');
+  const editTemplateName = searchParams.get('templateName') ?? '';
+  const editTemplateCategoryId = searchParams.get('voucherCategoryId');
+  const editTemplateLoadedRef = useRef(false);
+
+  useEffect(() => {
+    if (!editTemplateId || editTemplateLoadedRef.current) return;
+    if (!documentTypeList?.data) return;
+    editTemplateLoadedRef.current = true;
+
+    const category = documentTypeList.data.find(
+      (item) => String(item?.id) === String(editTemplateCategoryId)
+    );
+    if (category) {
+      setValue('voucherCategoryId', category.id, { shouldDirty: true });
+      setValue('voucherCategoryCode', category.code || '', {
+        shouldDirty: true
+      });
+    }
+
+    handleTemplateChange({ id: editTemplateId, name: editTemplateName }).catch(
+      () => notifyError('Could not load the template.')
+    );
+  }, [editTemplateId, editTemplateCategoryId, documentTypeList?.data]);
 
   const {
     requisitionOptions,

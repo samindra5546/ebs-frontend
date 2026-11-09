@@ -2,6 +2,7 @@
 import {
   Fragment,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -9,9 +10,16 @@ import {
 } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
+import Swal from 'sweetalert2';
 
 // --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
+import {
+  closeSubmitProgress,
+  showSubmitProgress,
+  updateSubmitProgress,
+  uploadPercent
+} from '@requisition/helpers/submitProgress';
 import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
@@ -31,7 +39,9 @@ import {
 import { getActiveBranch } from '@/utilities/localStorage';
 import CommonTable from '@accounting/components/common/CommonTable';
 import Loading from '@accounting/components/common/Loading';
-import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import errorMessageHandler, {
+  getErrorMessage
+} from '@accounting/hooks/errorMessageHandler';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
@@ -45,6 +55,9 @@ import { getRequisitionDetailHeadings } from './requisitionDetailHeadings';
 import RequisitionDetailsTotalRow from './RequisitionDetailsTotalRow';
 import RequisitionFormField from './RequisitionFormField';
 import RequisitionPartnerFields from './RequisitionPartnerFields';
+
+// Second step of the submit progress dialog (see onSubmit).
+const UPLOADING_TITLE = 'Uploading attachments...';
 
 const headings = [
   {
@@ -284,17 +297,27 @@ export default function RequisitionCreateOrUpdate({
     onError: () => {}
   });
 
+  // Attachment uploads move the progress dialog's bar.
+  const reportUploadProgress = (event) =>
+    updateSubmitProgress(UPLOADING_TITLE, uploadPercent(event));
+
   const { mutateAsync: updateAttachment } = usePost({
     endpoint: API.UPDATE_REQUISITION_ATTACHMENT__URL,
     isMultipart: true,
+    onUploadProgress: reportUploadProgress,
     onError: () => {}
   });
 
   const { mutateAsync: createAttachment } = usePost({
     endpoint: API.CREATE_REQUISITION_ATTACHMENT__URL,
     isMultipart: true,
+    onUploadProgress: reportUploadProgress,
     onError: () => {}
   });
+
+  // Leaving mid-save (browser Back) must not strand the blocking dialog over
+  // the next page. Closes only the progress dialog, never another Swal.
+  useEffect(() => () => closeSubmitProgress(), []);
 
   // submit form
   async function onSubmit(data) {
@@ -313,7 +336,6 @@ export default function RequisitionCreateOrUpdate({
     const priority = toPositiveIntOrNull(data?.priority) || 0;
     const departmentId = data?.departmentId ?? null;
     const totalAmount = sumDetailAmounts(data?.requisitionDetails);
-    const successful_approval_msg = 'Successfully send for Approval';
 
     // The table's "Specification" input is the form field `specification` and
     // goes out under the same name; `?? ''` keeps the key present even for a
@@ -357,11 +379,19 @@ export default function RequisitionCreateOrUpdate({
         }
       : {};
 
-    if (isEditing) {
-      setIsCreateLoading(true);
-      // Updating
-      try {
-        const requisitionInputDataUpdate = {
+    /*
+     * One process, one dialog, one result (2026-11-09). The requisition call
+     * and its attachment call are steps of the same save, so a blocking
+     * progress dialog covers both - "Saving..." then "Uploading attachments"
+     * with a live bar - and the user gets ONE toast at the end. Before, every
+     * request toasted on its own (create: "created" + an "Attachment: " toast
+     * that dropped the server message), the update path navigated to the
+     * dashboard twice, and a failed upload flashed an error while the page
+     * left as if all was well.
+     */
+    const files = Array.from(data?.files ?? []);
+    const requisitionPayload = isEditing
+      ? {
           id: requisitionId,
           requisitionCode: data?.requisitionCode,
           requisitionDate: getCurrentDateTime(data?.requisitionDate) || null,
@@ -379,62 +409,8 @@ export default function RequisitionCreateOrUpdate({
           ...(_requisitionDetails
             ? { requisitionDetails: _requisitionDetails }
             : {})
-        };
-
-        await (isSendForApproval ? sendForApproval : updateRequisition)(
-          requisitionInputDataUpdate
-        );
-
-        notifySuccess(
-          isSendForApproval
-            ? successful_approval_msg
-            : 'Requisition Updated Successfully: '
-        );
-
-        if (data?.id) {
-          // remove and create new attachment
-          const formData = new FormData();
-
-          //-- files
-          for (let i = 0; i < data?.files?.length; i++) {
-            formData.append('files', data?.files?.[i]);
-          }
-
-          //-- deleted id's
-          for (let i = 0; i < _deletedIds?.length; i++) {
-            formData.append('deletedId', String(_deletedIds[i]));
-          }
-          formData.append('requisitionId', data?.id);
-
-          if (_deletedIds?.length > 0 || data?.files?.length > 0) {
-            try {
-              await updateAttachment(formData);
-
-              notifySuccess('Requisition Attachment Updated Successfully');
-
-              // setIsCreateLoading(false);
-              handleReset();
-              gotoDashBoard();
-            } catch (error) {
-              errorMessageHandler(error);
-            }
-          } else {
-            handleReset();
-            gotoDashBoard();
-          }
         }
-
-        setIsCreateLoading(false);
-        handleReset();
-        gotoDashBoard();
-      } catch (error) {
-        setIsCreateLoading(false);
-        errorMessageHandler(error);
-      }
-    } else {
-      setIsCreateLoading(true);
-      try {
-        const requisitionInputData = {
+      : {
           requisitionDate: getCurrentDateTime(),
           requisitionType,
           subject: data?.subject,
@@ -452,57 +428,95 @@ export default function RequisitionCreateOrUpdate({
             : {})
         };
 
-        // send for approval --
-        let createRequisitionResponse;
+    setIsCreateLoading(true);
+    showSubmitProgress(
+      isSendForApproval
+        ? 'Sending for approval...'
+        : isEditing
+          ? 'Updating requisition...'
+          : 'Saving requisition...'
+    );
 
-        createRequisitionResponse = isSendForApproval
-          ? await sendForApproval(requisitionInputData)
-          : await createRequisition(requisitionInputData);
-
-        const requisitionData = createRequisitionResponse?.data?.data ?? {};
-
-        notifySuccess(
-          isSendForApproval
-            ? successful_approval_msg
-            : 'Requisition created successfully '
+    // Step 1 - the requisition. On failure nothing was saved: stay on the
+    // page with the entered data, buttons back on.
+    let savedRequisitionId;
+    try {
+      if (isEditing) {
+        await (isSendForApproval ? sendForApproval : updateRequisition)(
+          requisitionPayload
         );
+        savedRequisitionId = data?.id ?? requisitionId;
+      } else {
+        const response = isSendForApproval
+          ? await sendForApproval(requisitionPayload)
+          : await createRequisition(requisitionPayload);
+        savedRequisitionId = response?.data?.data?.id;
+      }
+    } catch (error) {
+      closeSubmitProgress();
+      setIsCreateLoading(false);
+      errorMessageHandler(error);
+      return;
+    }
 
-        if (data?.files?.length === 0) {
-          handleReset();
-          setIsCreateLoading(false);
-          gotoDashBoard();
+    // Step 2 - attachments, only when there is something to send: new files,
+    // and on update also removed ones. Same endpoints and form fields as
+    // before.
+    const removedIds = isEditing ? (_deletedIds ?? []) : [];
+
+    if (files.length > 0 || removedIds.length > 0) {
+      updateSubmitProgress(UPLOADING_TITLE, 0);
+      try {
+        // Before, a create response without an id skipped the upload in
+        // silence; now it is reported like any other failed upload.
+        if (!savedRequisitionId) {
+          throw new Error(
+            'The server did not return the requisition id, so the attachments could not be linked to it.'
+          );
         }
 
-        // attachment creations --
-        if (requisitionData?.id && data?.files?.length > 0) {
-          try {
-            const formData = new FormData();
-            for (let i = 0; i < data?.files?.length; i++) {
-              formData.append('files', data?.files[i]);
-            }
+        const formData = new FormData();
+        files.forEach((file) => formData.append('files', file));
+        removedIds.forEach((id) => formData.append('deletedId', String(id)));
+        formData.append('requisitionId', savedRequisitionId);
 
-            formData.append('requisitionId', requisitionData?.id);
-
-            const createAttachmentResponse = await createAttachment(formData);
-
-            notifySuccess(
-              'Attachment: ',
-              createAttachmentResponse?.data?.message
-            );
-            handleReset();
-
-            setIsCreateLoading(false);
-          } catch (error) {
-            setIsCreateLoading(false);
-            errorMessageHandler(error);
-          }
-        }
-        gotoDashBoard();
+        await (isEditing ? updateAttachment : createAttachment)(formData);
       } catch (error) {
-        setIsCreateLoading(false);
-        errorMessageHandler(error);
+        // The requisition IS saved, so staying here would invite a second,
+        // duplicate save. Say exactly what happened, wait for the user, then
+        // leave as before.
+        closeSubmitProgress();
+        await Swal.fire({
+          icon: 'warning',
+          title: isEditing
+            ? 'Requisition updated, attachments not saved'
+            : 'Requisition saved, attachments not uploaded',
+          text: `${getErrorMessage(error)} Open the requisition from the dashboard to add them again.`,
+          confirmButtonText: 'Go to dashboard',
+          allowOutsideClick: false,
+          allowEscapeKey: false
+        });
+        handleReset();
+        gotoDashBoard();
+        return;
       }
     }
+
+    closeSubmitProgress();
+
+    const savedWhat = isSendForApproval
+      ? 'Requisition sent for approval'
+      : isEditing
+        ? 'Requisition updated successfully'
+        : 'Requisition created successfully';
+    notifySuccess(
+      files.length > 0
+        ? `${savedWhat} with ${files.length} attachment${files.length === 1 ? '' : 's'}`
+        : savedWhat
+    );
+
+    handleReset();
+    gotoDashBoard();
   }
 
   // reset form

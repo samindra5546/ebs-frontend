@@ -1,12 +1,21 @@
-import React, { useState, useMemo } from 'react';
-import RequisitionReportModal from './RequisitionReportModal';
+// --- third-party packages ---
+import React, { useMemo, useState } from 'react';
 import { FaEye } from 'react-icons/fa';
-import { formatDateWithTime12H } from '../../utilities/dateFormatter';
-// import CommonTable from '../../accounting/components/common/CommonTable';
-import st from './common.module.css';
-import amountFormatter from '../../accounting/utils/other-text';
-import SortingCommonTable from '../../accounting/components/common/SortingCommonTable';
-import { convertToString } from '../helpers/pdfDocumentDefinition';
+
+// --- @requisition module ---
+import {
+  buildRequisitionColumns,
+  requisitionHiddenColumns
+} from '@requisition/components/common/requisitionListColumns';
+import { convertToString } from '@requisition/helpers/pdfDocumentDefinition';
+import { REQUISITION_MODE } from '@requisition/utils/requisitionMode';
+
+// --- other modules ---
+// import CommonTable from '@accounting/components/common/CommonTable';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+
+// --- local ---
+import RequisitionReportModal from './RequisitionReportModal';
 
 const RequisitionReportsTable = ({
   data,
@@ -18,7 +27,8 @@ const RequisitionReportsTable = ({
   allApprovers,
   allNotifyTo,
   approversLoading,
-  notifiersLoading
+  notifiersLoading,
+  mode = REQUISITION_MODE.APPROVER
 }) => {
   const [requisition, setRequisition] = useState('');
 
@@ -27,69 +37,15 @@ const RequisitionReportsTable = ({
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
 
+  // DataTable with the dashboard's own columns (2026-11-08, was
+  // SortingCommonTable with its own list). Changes from that list: "In Amount"
+  // is the requisition total (it showed the FIRST line's amount only), Subject
+  // uses DataTable's tooltip (the hand-made one was clipped), and the
+  // dashboard's extra columns are here too, the optional ones unchecked.
   const columns = useMemo(
-    () => [
-      {
-        header: 'SL',
-        accessorKey: 'slNo',
-        cell: ({ row }) => row.index + 1,
-        enableSorting: false
-      },
-      {
-        header: 'Requisition Date',
-        accessorKey: 'requisitionDate',
-        cell: ({ getValue }) => <>{formatDateWithTime12H(getValue())}</>
-      },
-      {
-        header: 'Requisition Code',
-        accessorKey: 'requisitionCode',
-        enableSorting: false
-      },
-      {
-        header: 'Subject',
-        accessorKey: 'subject',
-        cell: ({ getValue }) => {
-          const value = getValue();
-          return value?.length > 50 ? (
-            <div className={`${st['change-opacity']}`}>
-              {value?.substring(0, 45) + '...'}
-              <div className={`${st['subject-tooltip']}`}>
-                <span>{value}</span>
-              </div>
-            </div>
-          ) : (
-            value
-          );
-        }
-      },
-      { header: 'Department', accessorKey: 'department' },
-      {
-        header: 'In Amount',
-        accessorKey: 'requisitionDetails',
-        cell: ({ getValue }) => amountFormatter(getValue()[0]?.amount || ''),
-        enableSorting: false
-      },
-      { header: 'Priority', accessorKey: 'priorityName' },
-      {
-        header: 'Status',
-        accessorKey: 'statusName',
-        cell: ({ getValue }) => {
-          const statusName = getValue();
-          return (
-            <div className="px-2 py-1 d-flex justify-content-center bg-primary text-white rounded-1">
-              {statusName ?? 'N/A'}
-            </div>
-          );
-        },
-        enableSorting: false
-      }
-    ],
-    []
+    () => buildRequisitionColumns({ page, size }),
+    [page, size]
   );
-
-  const tableData = useMemo(() => data?.data, [data]);
-
-  // console.log(tableData)
 
   // const tableHeadings = [
   //   {
@@ -223,6 +179,8 @@ const RequisitionReportsTable = ({
       },
       bgColor: 'btn-primary',
       tooltip: 'View',
+      // DataTable renders an action only when isShow allows it.
+      isShow: () => true,
       disableHandler: () => {
         return (
           !allNotifyTo || !allApprovers || approversLoading || notifiersLoading
@@ -247,16 +205,20 @@ const RequisitionReportsTable = ({
       </div> */}
 
       <div className="table-container">
-        <SortingCommonTable
+        <DataTable
           columns={columns}
-          data={tableData}
+          data={data?.data ?? []}
           actionIcons={tableActionIcons}
           page={page}
           setPage={setPage}
           size={size}
           setSize={setSize}
           totalPages={data?.totalPages}
+          totalRecords={data?.totalRecords}
           isLoading={dataLoading}
+          defaultHiddenColumns={requisitionHiddenColumns(mode)}
+          isHeaderSticky={true}
+          testId="requisition-report-list"
         />
       </div>
 

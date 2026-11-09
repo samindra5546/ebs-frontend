@@ -1,16 +1,18 @@
+// --- third-party packages ---
 import React, { Fragment, useRef, useState } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake';
 import { Modal, Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 
-import { dateFormatter } from '../../utilities/dateFormatter';
-import CommonTooltip from '../../accounting/components/common/CommonTooltip';
+// --- @requisition module ---
+import getDefinition from '@requisition/helpers/pdfDocumentDefinition';
 
-import getDefinition from '../helpers/pdfDocumentDefinition';
-import amountFormatter from '../../accounting/utils/other-text';
-
-import pdfMake from 'pdfmake/build/pdfmake';
+// --- other modules ---
+import { dateFormatter } from '@/utilities/dateFormatter';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import { getFormattedFileName } from '../../accounting/utils/commonFunc';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
 
 pdfMake.vfs = vfs_fonts;
 // eslint-disable-next-line no-import-assign
@@ -123,6 +125,12 @@ const RequisitionReportModal = ({ show, handleClose, item, status }) => {
                 <td className="p-2">
                   <span className="fw-bolder">Status :</span>{' '}
                   {item.statusName ?? ''}
+                </td>
+              </tr>
+              <tr>
+                <td className="p-2" colSpan={3}>
+                  <span className="fw-bolder">Payment Status :</span>{' '}
+                  {item?.paymentStatusName || '-'}
                 </td>
               </tr>
               <tr>

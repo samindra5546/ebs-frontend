@@ -19,11 +19,20 @@ const toneForStatusName = (statusName) => {
 };
 
 /**
- * A requisition's status in the dashboard list, coloured like its status tile.
- * A button: clicking it opens the approvers list.
+ * A requisition's status in a list, coloured like its status tile. With
+ * `onClick` it is a button (the dashboard opens the approvers list); without
+ * one (Requisition Reports) it is plain text in the same chip.
  */
 export default function RequisitionStatusChip({ statusName, onClick }) {
   const tone = toneForStatusName(statusName);
+
+  if (!onClick) {
+    return (
+      <span className={`${styles.chip} ${styles[`chip_${tone}`]}`}>
+        {statusName ?? 'N/A'}
+      </span>
+    );
+  }
 
   return (
     <button
