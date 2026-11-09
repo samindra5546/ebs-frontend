@@ -161,6 +161,9 @@ function RequisitionDashboard() {
     notifySuccess(message);
     modalClose();
     refetch();
+    // A deleted draft also leaves the tile counts (Drafted, ...) - reload them
+    // too, not just the list (2026-11-09).
+    refetchStatusCount();
   };
 
   const modalClose = () => {
@@ -199,7 +202,10 @@ function RequisitionDashboard() {
    *   (Approver in Maker, Requested By in Approver) when it names someone else
    *   (withModeIdentity - the same rule Requisition Reports uses).
    * - Tile: its status. "Notified to me" is about the user as a NOTIFIER, so it
-   *   sends NotifyTo instead of ApprovedBy.
+   *   sends ONLY status + NotifyTo - no ApprovedBy and no IsApprover at all
+   *   (user, 2026-11-09): a notified user may or may not also be an approver,
+   *   and IsApprover=true narrowed the list to the ones they approve (the
+   *   tile counted 3, the list showed none).
    * - Neither: the mode's whole list.
    */
   const buildListParams = () => {
@@ -208,7 +214,7 @@ function RequisitionDashboard() {
     if (activeStatusKey !== ALL_STATUS_KEY) {
       const status = STATUS_CODE_REF[activeStatusKey];
       return STATUS_SCOPE_REF[activeStatusKey] === 'notified'
-        ? { status, NotifyTo: userEmail, IsApprover: isApproverMode }
+        ? { status, NotifyTo: userEmail }
         : { status, ...modeIdentity(mode, userId) };
     }
 
@@ -228,7 +234,7 @@ function RequisitionDashboard() {
   });
 
   // -- status count
-  const { data: dashboardStatusCount } = useGET({
+  const { data: dashboardStatusCount, refetch: refetchStatusCount } = useGET({
     apiEndpoint: API.GET_DASHBOARD_STATUS_COUNT,
     isEnable: hasViewPermission
   });
