@@ -40,6 +40,9 @@ import useBranches from '../useBranches';
 
 const { LEDGER_SUM_TXT } = BREADCRUMB_TEXT.report;
 
+const monthRowKey = (item) =>
+  Number(item?.year) ? `${item.year}-${item.month}` : null;
+
 const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
   const { rowIdentity: comeBackIdentity, navigateTo } = useReportNavigation(
     'glSummaryReportPageFilter'
@@ -82,7 +85,19 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
     Boolean(Object.values(queryParams).length)
   );
 
-  const dataArr = data?.data?.length > 0 ? data?.data : [];
+  // `rowKey` = "<year>-<month>": the row to highlight on return from a
+  // drill-down. `month` alone repeats across years (March 2025 and March 2026
+  // are both 3) and DataTable highlights the FIRST match, so it is keyed by
+  // both (2026-11-09). Rows without a year (Opening Balance) get none; neither
+  // drill-down button shows on them. Exports list their keys explicitly, so the
+  // extra key never reaches the Excel / PDF.
+  const dataArr = useMemo(
+    () =>
+      data?.data?.length > 0
+        ? data.data.map((row) => ({ ...row, rowKey: monthRowKey(row) }))
+        : [],
+    [data]
+  );
   const exportData = dataArr.filter((row) =>
     matchesGlobalFilter(row, globalFilter)
   );
@@ -571,7 +586,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
           voucherCategoryId: null
         },
         selfFilters: { ...queryParams, ...specialParams },
-        selfRowIdentity: item?.month
+        selfRowIdentity: item?.rowKey
       });
     }
   };
@@ -608,7 +623,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
       targetFilterKey: 'indicatorWiseReportFilter',
       targetFilters: indicatorWiseReportFilter,
       selfFilters: { ...queryParams, ...specialParams },
-      selfRowIdentity: item?.month
+      selfRowIdentity: item?.rowKey
     });
   };
 
@@ -743,7 +758,7 @@ const LedgerReportSummaryPreview = ({ params, specialParams = {} }) => {
               {...(comeBackIdentity
                 ? {
                     highlightValue: comeBackIdentity,
-                    highlightKey: 'month'
+                    highlightKey: 'rowKey'
                   }
                 : null)}
             />
