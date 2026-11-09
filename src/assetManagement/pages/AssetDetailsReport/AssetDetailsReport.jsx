@@ -82,25 +82,27 @@ const AssetDetailsReport = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const { operationalBranchesOnly, isActiveBranchConsolidated } = useBranches();
-  // The filter form lives inside CommonFilterFields, so there is no
-  // watch/setValue to hand over: reporting currencies only (the branch
-  // currency is not appended per selection).
-  const { currencyOptions, toPayloadCurrency, branchBaseCurrency } =
-    useDynamicCurrencyOptions({
-      watch: () => undefined,
-      setValue: () => {}
-    });
+  const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
+    useBranches();
+  // The filter form lives inside CommonFilterFields, so there is no live
+  // watch/setValue to hand over: the hook reads the branches from the last
+  // submitted panel values (the initial all-branches submit, then each Search).
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
+    watch: (name) => panelValues?.[name],
+    setValue: () => {}
+  });
 
-  // Currency starts selected: the branch's own currency when offered, else the
-  // first option. Only consolidated branches have the currency field.
+  // Same defaults as Trial Balance: a consolidated branch starts on BDT, any
+  // other branch on its own currency (falling back to the first option).
   const defaultCurrency = useMemo(() => {
-    if (!isActiveBranchConsolidated || !currencyOptions?.length) return null;
-    const base = branchBaseCurrency?.toLowerCase();
-    return currencyOptions.some((o) => o?.value === base)
-      ? base
+    if (!currencyOptions?.length) return null;
+    const preferred = isActiveBranchConsolidated
+      ? 'bdt'
+      : activeBranch?.currencyCode?.toLowerCase();
+    return currencyOptions.some((o) => o?.value === preferred)
+      ? preferred
       : currencyOptions[0]?.value;
-  }, [isActiveBranchConsolidated, currencyOptions, branchBaseCurrency]);
+  }, [isActiveBranchConsolidated, currencyOptions, activeBranch?.currencyCode]);
 
   useEffect(() => {
     if (!searchLayout) {
@@ -131,15 +133,18 @@ const AssetDetailsReport = () => {
   });
 
   // searchValues stays in the form's own shape (branchIds = option objects) so
-  // the filter panel can restore it. The request gets the API shape: PascalCase
-  // keys, branch ids as ONE comma-separated value (same as Trial Balance).
+  // the filter panel can restore it. The request gets the API shape, like
+  // Trial Balance: branch ids as ONE comma-separated value - the selection for
+  // a consolidated branch, otherwise the user's own (active) branch - and the
+  // currency through toPayloadCurrency (a branch's base currency => omitted,
+  // "as booked").
   const requestParams = useMemo(() => {
-    if (!isActiveBranchConsolidated) return searchValues;
-
     const { branchIds, currencyCode, ...rest } = searchValues ?? {};
-    const branches = Array.isArray(branchIds)
-      ? branchIds.map((b) => b?.value).join(',')
-      : '';
+    const branches = isActiveBranchConsolidated
+      ? Array.isArray(branchIds)
+        ? branchIds.map((b) => b?.value).join(',')
+        : ''
+      : (activeBranch?.branchId ?? '');
     const currency = currencyCode ? toPayloadCurrency(currencyCode) : null;
 
     return {
@@ -150,7 +155,12 @@ const AssetDetailsReport = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchValues, isActiveBranchConsolidated]);
 
-  const isSearching = useIsSearching({ ...searchValues, currencyCode: null });
+  // Branches / currency are always present - they are not a search.
+  const isSearching = useIsSearching({
+    ...searchValues,
+    branchIds: null,
+    currencyCode: null
+  });
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_DETAILS_REPORT_LIST +
@@ -167,7 +177,22 @@ const AssetDetailsReport = () => {
       skipInitialSubmitRef.current = false;
       return;
     }
+
+    // Searching with nothing changed leaves the request params identical, so
+    // React Query would answer from cache and never call the API. Search must
+    // always fetch, so refetch explicitly in that case.
+    const sortedJson = (value) =>
+      JSON.stringify(value, (_key, v) =>
+        v && typeof v === 'object' && !Array.isArray(v)
+          ? Object.fromEntries(
+              Object.entries(v).sort(([a], [b]) => a.localeCompare(b))
+            )
+          : v
+      );
+    const isUnchanged = sortedJson(payload) === sortedJson(searchValues);
+
     setSearchValues(payload);
+    if (isUnchanged) refetch();
   };
 
   const printPdf = () => {
