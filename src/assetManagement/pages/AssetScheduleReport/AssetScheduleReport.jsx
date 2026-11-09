@@ -80,10 +80,23 @@ const AssetScheduleReport = () => {
   // The filter form lives inside CommonFilterFields, so there is no live
   // watch/setValue to hand over: the hook reads the branches from the last
   // submitted form values (the initial all-branches submit, then each Search).
+  // Live branch selection (fed by the Branches field's onChangeCustom), so the
+  // currency list follows the ticks like Trial Balance: one selected branch
+  // whose currency is not a reporting currency adds that currency. Null until
+  // the user ticks something - then the last submitted selection applies.
+  const [liveBranchIds, setLiveBranchIds] = useState(null);
   const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
-    watch: (name) => searchValues?.[name],
+    watch: (name) =>
+      name === 'branchIds'
+        ? (liveBranchIds ?? searchValues?.branchIds)
+        : searchValues?.[name],
     setValue: () => {}
   });
+
+  // A submit/clear makes the submitted values the truth again.
+  useEffect(() => {
+    setLiveBranchIds(null);
+  }, [searchValues]);
 
   // Same defaults as Trial Balance: a consolidated branch starts on BDT, any
   // other branch on its own currency (falling back to the first option).
@@ -142,7 +155,8 @@ const AssetScheduleReport = () => {
     onFiscalYearChange: (option) => setSelectedFiscalYearId(option?.id ?? ''),
     isConsolidated: isActiveBranchConsolidated,
     branchOptions: operationalBranchesOnly,
-    currencyOptions
+    currencyOptions,
+    onBranchesChange: setLiveBranchIds
   });
 
   // Only a real Search fills this - the form's auto-submit does not.
@@ -218,13 +232,18 @@ const AssetScheduleReport = () => {
     });
   };
 
+  // A currency picked for a branch selection that has since changed may no
+  // longer be offered (the radio then shows none) - fall back to the default.
+  const isOfferedCurrency = (code) =>
+    Boolean(code) && currencyOptions.some((o) => o?.value === code);
+
   const handleSearchFieldsValue = (payload) => {
     const isInitialSubmit = isInitialSubmitRef.current;
     isInitialSubmitRef.current = false;
 
     const values = {
       ...payload,
-      ...(defaultCurrency && !payload?.currencyCode
+      ...(defaultCurrency && !isOfferedCurrency(payload?.currencyCode)
         ? { currencyCode: defaultCurrency }
         : {})
     };

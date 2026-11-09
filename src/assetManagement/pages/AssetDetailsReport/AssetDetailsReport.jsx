@@ -88,10 +88,23 @@ const AssetDetailsReport = () => {
   // The filter form lives inside CommonFilterFields, so there is no live
   // watch/setValue to hand over: the hook reads the branches from the last
   // submitted panel values (the initial all-branches submit, then each Search).
+  // Live branch selection (fed by the Branches field's onChangeCustom), so the
+  // currency list follows the ticks like Trial Balance: one selected branch
+  // whose currency is not a reporting currency adds that currency. Null until
+  // the user ticks something - then the last submitted selection applies.
+  const [liveBranchIds, setLiveBranchIds] = useState(null);
   const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
-    watch: (name) => panelValues?.[name],
+    watch: (name) =>
+      name === 'branchIds'
+        ? (liveBranchIds ?? panelValues?.branchIds)
+        : panelValues?.[name],
     setValue: () => {}
   });
+
+  // A submit/clear makes the submitted values the truth again.
+  useEffect(() => {
+    setLiveBranchIds(null);
+  }, [panelValues]);
 
   // Same defaults as Trial Balance: a consolidated branch starts on BDT, any
   // other branch on its own currency (falling back to the first option).
@@ -130,7 +143,8 @@ const AssetDetailsReport = () => {
   const searchFields = getSearchFields(assetGroupOptions, {
     isConsolidated: isActiveBranchConsolidated,
     branchOptions: operationalBranchesOnly,
-    currencyOptions
+    currencyOptions,
+    onBranchesChange: setLiveBranchIds
   });
 
   // searchValues stays in the form's own shape (branchIds = option objects) so
@@ -172,7 +186,15 @@ const AssetDetailsReport = () => {
 
   const columns = useMemo(() => getColumns(page, size), [page, size]);
 
-  const handleSearchFieldsValue = (payload) => {
+  const handleSearchFieldsValue = (rawPayload) => {
+    // A currency picked for a branch selection that has since changed may no
+    // longer be offered (the radio then shows none) - fall back to the default.
+    const payload =
+      defaultCurrency &&
+      rawPayload?.currencyCode &&
+      !currencyOptions.some((o) => o?.value === rawPayload.currencyCode)
+        ? { ...rawPayload, currencyCode: defaultCurrency }
+        : rawPayload;
     setPanelValues(payload);
     if (skipInitialSubmitRef.current) {
       skipInitialSubmitRef.current = false;

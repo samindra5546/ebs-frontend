@@ -130,7 +130,12 @@ export const getColumns = (page, size) => [
 // currencyCode).
 export const getSearchFields = (
   assetGroupOptions = [],
-  { isConsolidated = false, branchOptions = [], currencyOptions = [] } = {}
+  {
+    isConsolidated = false,
+    branchOptions = [],
+    currencyOptions = [],
+    onBranchesChange = () => {}
+  } = {}
 ) => [
   {
     label: 'Asset Group',
@@ -165,7 +170,9 @@ export const getSearchFields = (
           name: 'branchIds',
           type: 'searchableMultiselectDropdown',
           options: branchOptions,
-          defaultAllSelect: true
+          defaultAllSelect: true,
+          // Live selection, so the page can offer a lone branch's currency.
+          onChangeCustom: onBranchesChange
         }
       ]
     : []),

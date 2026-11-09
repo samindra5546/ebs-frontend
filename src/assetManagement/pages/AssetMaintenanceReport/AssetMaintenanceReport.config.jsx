@@ -191,7 +191,8 @@ export const getSearchFields = ({
   onCascadeSelect = () => {},
   isConsolidated = false,
   branchOptions = [],
-  currencyOptions = []
+  currencyOptions = [],
+  onBranchesChange = () => {}
 }) => [
   {
     label: 'Asset Group',
@@ -308,7 +309,9 @@ export const getSearchFields = ({
           name: 'branchIds',
           type: 'searchableMultiselectDropdown',
           options: branchOptions,
-          defaultAllSelect: true
+          defaultAllSelect: true,
+          // Live selection, so the page can offer a lone branch's currency.
+          onChangeCustom: onBranchesChange
         }
       ]
     : []),
