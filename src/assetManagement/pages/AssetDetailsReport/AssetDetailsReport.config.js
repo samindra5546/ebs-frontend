@@ -124,7 +124,13 @@ export const getColumns = (page, size) => [
   }
 ];
 
-export const getSearchFields = (assetGroupOptions = []) => [
+// Branches + currency only exist for a consolidated active branch - same rule
+// as the Trial Balance filter. Names match its payload keys (branchIds,
+// currencyCode). A non-consolidated branch gets neither field.
+export const getSearchFields = (
+  assetGroupOptions = [],
+  { isConsolidated = false, branchOptions = [], currencyOptions = [] } = {}
+) => [
   {
     label: 'Asset Group',
     name: 'AssetGroupId',
@@ -150,5 +156,25 @@ export const getSearchFields = (assetGroupOptions = []) => [
     dataValue: 'value',
     placeholder: 'Select Status',
     isSearchable: true
-  }
+  },
+  ...(isConsolidated
+    ? [
+        {
+          label: 'Branches',
+          name: 'branchIds',
+          type: 'searchableMultiselectDropdown',
+          options: branchOptions,
+          defaultAllSelect: true
+        },
+        {
+          label: 'Currency',
+          name: 'currencyCode',
+          type: 'radioGroup',
+          options: currencyOptions,
+          dataLabel: 'label',
+          dataValue: 'value',
+          col: { xs: 12, md: 6, lg: 4, xl: 3 }
+        }
+      ]
+    : [])
 ];

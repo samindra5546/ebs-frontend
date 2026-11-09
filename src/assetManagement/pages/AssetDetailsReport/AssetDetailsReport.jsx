@@ -17,6 +17,8 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
+import useBranches from '@accounting/pages/reports/useBranches';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
@@ -77,14 +79,47 @@ const AssetDetailsReport = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
-  const searchFields = getSearchFields(assetGroupOptions);
+  const { operationalBranchesOnly, isActiveBranchConsolidated } = useBranches();
+  // The filter form lives inside CommonFilterFields, so there is no
+  // watch/setValue to hand over: reporting currencies only (the branch
+  // currency is not appended per selection).
+  const { currencyOptions, toPayloadCurrency } = useDynamicCurrencyOptions({
+    watch: () => undefined,
+    setValue: () => {}
+  });
+
+  const searchFields = getSearchFields(assetGroupOptions, {
+    isConsolidated: isActiveBranchConsolidated,
+    branchOptions: operationalBranchesOnly,
+    currencyOptions
+  });
+
+  // searchValues stays in the form's own shape (branchIds = option objects) so
+  // the filter panel can restore it. The request gets the API shape: PascalCase
+  // keys, branch ids as ONE comma-separated value (same as Trial Balance).
+  const requestParams = useMemo(() => {
+    if (!isActiveBranchConsolidated) return searchValues;
+
+    const { branchIds, currencyCode, ...rest } = searchValues ?? {};
+    const branches = Array.isArray(branchIds)
+      ? branchIds.map((b) => b?.value).join(',')
+      : '';
+    const currency = currencyCode ? toPayloadCurrency(currencyCode) : null;
+
+    return {
+      ...rest,
+      ...(branches ? { BranchIds: branches } : {}),
+      ...(currency ? { CurrencyCode: currency } : {})
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchValues, isActiveBranchConsolidated]);
 
   const isSearching = useIsSearching(searchValues);
 
   const { data, isLoading, refetch } = useGET(
     API.ASSET_DETAILS_REPORT_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    requestParams,
     hasViewPermission
   );
 
