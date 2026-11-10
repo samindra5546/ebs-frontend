@@ -76,18 +76,7 @@ const NotificationGroupList = () => {
 
   const headings = [
     { label: 'Group Name', key: 'name' },
-    {
-      label: 'Description',
-      key: 'description',
-      style: { whiteSpace: 'normal', minWidth: '14rem' },
-      render: (value) => value || '-'
-    },
     { label: 'Members', key: 'memberCount', className: 'text-center' },
-    {
-      label: 'Used By Reminders',
-      key: 'usedByScheduleCount',
-      className: 'text-center'
-    },
     {
       label: 'Status',
       key: 'isActive',

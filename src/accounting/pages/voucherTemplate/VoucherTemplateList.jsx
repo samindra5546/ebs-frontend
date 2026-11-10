@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import React, { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Badge, Form } from 'react-bootstrap';
 import {
   MdDelete,
@@ -40,7 +40,6 @@ import TemplateReminderModal from './components/TemplateReminderModal';
 import {
   NOTIFICATION_STATUS,
   NOTIFICATION_STATUS_CODE,
-  REMINDER_FILTER_OPTIONS,
   formatDateTime,
   formatSchedule
 } from './notificationConstants';
@@ -179,76 +178,72 @@ const VoucherTemplateList = () => {
       key: 'currencyCode',
       render: (value) => value || '-'
     },
-    { label: 'Lines', key: 'lineCount', className: 'text-center' }
-    // {
-    //   label: 'Reminder',
-    //   key: 'notificationDayOfMonth',
-    //   style: { whiteSpace: 'normal', minWidth: '14rem' },
-    //   render: (value, item) => {
-    //     const schedule = formatSchedule({
-    //       frequency: item?.notificationFrequency,
-    //       onceDate: item?.notificationOnceDate,
-    //       month: item?.notificationMonth,
-    //       dayOfMonth: value,
-    //       timeOfDay: item?.notificationTimeOfDay
-    //     });
-    //     if (!schedule) return <span className="text-muted">Not set up</span>;
-    //     return (
-    //       <div>
-    //         <div>{schedule}</div>
-    //         <div className="d-flex flex-wrap gap-1 mt-1">
-    //           {(item?.notifyTo ?? []).map((target, index) => (
-    //             <Badge
-    //               key={`${target?.targetType}-${target?.id ?? index}`}
-    //               bg="light"
-    //               text="dark"
-    //               className="border fw-normal">
-    //               {target?.name}
-    //             </Badge>
-    //           ))}
-    //         </div>
-    //       </div>
-    //     );
-    //   }
-    // },
-    // {
-    //   label: 'Next Run',
-    //   key: 'nextRunAt',
-    //   render: (value) => formatDateTime(value)
-    // },
-    // {
-    //   label: 'Last Status',
-    //   key: 'lastNotificationStatus',
-    //   render: (value, item) => {
-    //     const status = NOTIFICATION_STATUS[value];
-    //     if (!status) return '-';
-    //     return (
-    //       <Badge
-    //         bg={status.tone}
-    //         title={item?.lastRunAt ? formatDateTime(item.lastRunAt) : ''}>
-    //         {value === NOTIFICATION_STATUS_CODE.FAILED
-    //           ? 'Last reminder failed'
-    //           : status.label}
-    //       </Badge>
-    //     );
-    //   }
-    // },
-    // {
-    //   label: 'Notification',
-    //   key: 'isNotificationEnabled',
-    //   className: 'text-center',
-    //   render: (value, item) => (
-    //     <Form.Check
-    //       type="switch"
-    //       id={`template-reminder-${item?.id}`}
-    //       className="d-inline-block"
-    //       aria-label="Reminder on or off"
-    //       checked={!!value}
-    //       disabled={!hasUpdatePermission || togglingId === item?.id}
-    //       onChange={(e) => handleToggle(item, e.target.checked)}
-    //     />
-    //   )
-    // }
+    { label: 'Lines', key: 'lineCount', className: 'text-center' },
+    {
+      label: 'Reminder',
+      key: 'notificationDayOfMonth',
+      render: (value, item) => {
+        const schedule = formatSchedule({
+          frequency: item?.notificationFrequency,
+          date: item?.notificationDate ?? item?.notificationOnceDate,
+          month: item?.notificationMonth,
+          dayOfMonth: value,
+          timeOfDay: item?.notificationTimeOfDay
+        });
+        if (!schedule) return <span className="text-muted">Not set up</span>;
+        const names = (item?.notifyTo ?? []).map(
+          (target) => target?.name ?? '(deleted)'
+        );
+        const recipients =
+          names.length > 1
+            ? `${names[0]} +${names.length - 1} more`
+            : (names[0] ?? '');
+        return (
+          <div title={names.join(', ')}>
+            <div>{schedule}</div>
+            {recipients && <div className="text-muted small">{recipients}</div>}
+          </div>
+        );
+      }
+    },
+    {
+      label: 'Next Run',
+      key: 'nextRunAt',
+      render: (value) => formatDateTime(value)
+    },
+    {
+      label: 'Last Status',
+      key: 'lastNotificationStatus',
+      render: (value, item) => {
+        const status = NOTIFICATION_STATUS[value];
+        if (!status) return '-';
+        return (
+          <Badge
+            bg={status.tone}
+            title={item?.lastRunAt ? formatDateTime(item.lastRunAt) : ''}>
+            {value === NOTIFICATION_STATUS_CODE.FAILED
+              ? 'Last reminder failed'
+              : status.label}
+          </Badge>
+        );
+      }
+    },
+    {
+      label: 'Notification',
+      key: 'isNotificationEnabled',
+      className: 'text-center',
+      render: (value, item) => (
+        <Form.Check
+          type="switch"
+          id={`template-reminder-${item?.id}`}
+          className="d-inline-block"
+          aria-label="Reminder on or off"
+          checked={!!value}
+          disabled={!hasUpdatePermission || togglingId === item?.id}
+          onChange={(e) => handleToggle(item, e.target.checked)}
+        />
+      )
+    }
   ];
 
   const actionIcons = [
@@ -266,21 +261,21 @@ const VoucherTemplateList = () => {
       tooltip: 'Edit template',
       componentCode: AccountingComponentCode.Update
     },
-    // {
-    //   icon: <MdNotificationsActive color="white" size={16} />,
-    //   handler: setReminderTemplate,
-    //   bgColor: 'btn-warning',
-    //   tooltip: 'Reminder settings',
-    //   componentCode: AccountingComponentCode.Update
-    // },
-    // {
-    //   icon: <MdSend color="white" size={14} />,
-    //   handler: handleSendNow,
-    //   bgColor: 'btn-primary',
-    //   tooltip: 'Send reminder now',
-    //   componentCode: AccountingComponentCode.Update,
-    //   disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
-    // },
+    {
+      icon: <MdNotificationsActive color="white" size={16} />,
+      handler: setReminderTemplate,
+      bgColor: 'btn-warning',
+      tooltip: 'Reminder settings',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdSend color="white" size={14} />,
+      handler: handleSendNow,
+      bgColor: 'btn-primary',
+      tooltip: 'Send reminder now',
+      componentCode: AccountingComponentCode.Update,
+      disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
+    },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
