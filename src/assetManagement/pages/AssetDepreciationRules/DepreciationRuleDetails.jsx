@@ -43,8 +43,8 @@ const PropRow = ({ label, value }) => (
   </div>
 );
 
-const InfoCard = ({ icon, title, children }) => (
-  <div className="border rounded p-3 h-100">
+const InfoCard = ({ icon, title, fill = true, children }) => (
+  <div className={`border rounded p-3${fill ? ' h-100' : ''}`}>
     <div className="d-flex align-items-center gap-2 mb-3">
       <span className="text-muted">{icon}</span>
       <h5 className="mb-0">{title}</h5>
@@ -173,7 +173,10 @@ const DepreciationRuleDetails = () => {
           </div>
         </div>
 
-        <InfoCard icon={<BsJournalText />} title="Accounting Settings">
+        <InfoCard
+          icon={<BsJournalText />}
+          title="Accounting Settings"
+          fill={false}>
           {assetGroupLoading ? (
             <div className="text-muted py-2">Loading GL accounts...</div>
           ) : (
