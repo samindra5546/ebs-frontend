@@ -35,7 +35,7 @@ Routes (`AssetManagementRoutes.jsx`), all `lazy()` via `@loadable/component`:
 - `actionIcons = [{ icon, handler, bgColor: 'btn-warning'|'btn-danger', tooltip, componentCode: AccountingComponentCode.Update|Delete }]`.
 - Delete: `useDelete(API.DEL_<X>, onSuccess)` → `deleteConfirmation().then(r => r.isConfirmed && mutate(id))` (from `flight/helpers/swalConfirmations`).
 - `onSuccess = (msg) => { notifySuccess(msg); refetch(); }`.
-- Layout: `<PageTitle motherMenu activeMenu />` + Bootstrap card + `<CommonCardHeader title handleAdd setSearchLayout searchlayout refetch disabledFilter={!hasView} disabledAdd={!hasAdd} />` + `(searchLayout && hasView) && <CommonFilterFields fields getSearchFieldsValue={setSearchValues} searchValues refetch />` + `hasViewPermission ? <CommonTable ... /> : <UnauthorizedError />`.
+- Layout: `<AccPageTitle motherMenu activeMenu />` + Bootstrap card + `<CommonCardHeader title handleAdd setSearchLayout searchlayout refetch disabledFilter={!hasView} disabledAdd={!hasAdd} />` + `(searchLayout && hasView) && <CommonFilterFields fields getSearchFieldsValue={setSearchValues} searchValues refetch />` + `hasViewPermission ? <CommonTable ... /> : <UnauthorizedError />`.
 - Navigation: `handleAddBtn` → `navigate('create', { state:{ data:{}, mode:'create' } })`; `handleEdit(row)` → `navigate('update', { state:{ data:<row+extra>, mode:'update' } })`. No IDs in the URL — the row object travels in router `state`.
 
 ## FORM component pattern (`<Entity>CreateOrModify.jsx`)
@@ -52,7 +52,7 @@ useForm({
 - `onSuccess = (msg) => { notifySuccess(msg); fnClear(); navigate(-1); }`.
 - `onSubmit(data)` branches on MODE: create → `AddX({...mapped})`; update → `UpdateX({ id: INFO.id, ...mapped })`. Rename fields via destructuring aliases (`categoryName: name`).
 - `fields = [{ label, name, type, placeholder, required, ...typeSpecific }]` mapped to `<CommonInputFields control errors {...field} />`.
-- Layout: `<PageTitle motherMenu activeMenu isBack subMenus={[MODE==='update'?UPDATE:CREATE]} />` + card + `<form onSubmit={handleSubmit(onSubmit)}>` with a Reset button (danger, calls `fnClear`) and a Save/Update button (success, submit); both disabled while `addInProgress || updateInProgress`.
+- Layout: `<AccPageTitle motherMenu activeMenu isBack subMenus={[MODE==='update'?UPDATE:CREATE]} />` + card (header = title only, NO back button - see "Back navigation" below) + `<form onSubmit={handleSubmit(onSubmit)}>` with a Reset button (danger, calls `fnClear`) and a Save/Update button (success, submit); both disabled while `addInProgress || updateInProgress`.
 
 ## CRUD hooks (all in `src/assetManagement/hooks`, all on ASSET base URL)
 - `useGET(endpoint, queryParams, condition)` → `{ data, isLoading, isError, error, refetch }`. Data shape: `data.data` = rows, `data.totalPages` = paging.
@@ -133,8 +133,27 @@ Props: `headings`, `data` (`data.data` rows, `data.totalPages`), `isLoading`, `a
 ### CommonFilterFields (`accounting/components/common/CommonFilterFields.jsx`)
 `fields`, `getSearchFieldsValue` (setter), `searchValues`, `refetch`. Filter field `type`s: `text` (default), `status`, `date`, `autocomplete`, `searchableMultiselectDropdown` (`defaultAllSelect`, `clearOnChange`). Submits `getSearchFieldsValue(payload)`; reset → `getSearchFieldsValue({})`.
 
-### PageTitle (`flight/components/SharedLayouts/PageTitle.jsx`)
-Breadcrumb + document title. `motherMenu`, `activeMenu`, `subMenus=[]`, `isBack` (back arrow → `navigate(-1)`), `isBackCallback`. Asset uses flight's `PageTitle`, NOT accounting's `AccPageTitle`.
+### AccPageTitle (`accounting/components/common/AccPageTitle.jsx`)
+Breadcrumb + document title, rendered through `OdooControlPanel`. `motherMenu`, `activeMenu`, `subMenus=[]`, `isBack` (back arrow → `navigate(-1)`), `isBackCallback` (fixed destination; the arrow shows when either is set). Every asset page uses this; flight's `PageTitle` is not used in the module (corrected 2026-11-10 - an older version of this guide said the opposite).
+
+### Back navigation — the control-panel arrow, never a card-header button (user rule, 2026-11-10)
+Every module (accounting, requisition, now asset) goes back the same way: the
+arrow (`data-testid="cp-back"`) at the left of the breadcrumb, switched on by
+`isBack` / `isBackCallback` on `AccPageTitle`. The card header carries the
+title plus real page actions only (Filters, Add Cost, Cost History, Asset
+Registration...). The asset module used to put a "Back to List" (`BsArrowLeft`)
+button at the right of the card header on every create / update / details /
+other-cost page; all 18 were removed and replaced by the arrow.
+- Plain `isBack` where the button did `navigate(-1)` (almost all).
+- `isBackCallback={() => navigate('/asset-registration')}` on
+  `AssetRegistrationOtherCost` - its only back button went to that route.
+- `AssetOtherCostHistory` had both "Back" (history) and "Back to List"
+  (route); now just `isBack`.
+- List pages and menu-entry pages get NO arrow (nothing to go back to).
+- Left alone on purpose: `navigate(-1)` after a save / in Cancel, and the
+  maintenance closed-work-order Swal's "Back to List" confirm button.
+**New asset pages: add `isBack` to `AccPageTitle`; don't put a back button in
+the card header.**
 
 ### SearchModal (`accounting/components/common/SearchModal.jsx`)
 GL/Chart-of-Account picker. `show`, `onClose`, `size`, `criteria` ('p' = parent GL), `getItemFromParentGlTable(obj)`, `status`. Used beside `accParent`/`subsidiaryGl` fields via a BiSearch button.
@@ -148,7 +167,7 @@ GL/Chart-of-Account picker. `show`, `onClose`, `size`, `criteria` ('p' = parent 
 1. Add endpoints to `api/endPoint.js` + labels to `Utils/breadcrumbText.js`.
 2. Create `<Entity>ManagementInfo.jsx` (list), `<Entity>CreateOrModify.jsx` (form), `<entity>ManagementAddSchema.js` (yup), and a thin `<Entity>List.jsx`.
 3. Register the 3 routes (`asset-x`, `/create`, `/update`) in `AssetManagementRoutes.jsx`.
-4. Reuse `CommonTable` / `CommonInputFields` / `CommonCardHeader` / `CommonFilterFields` / `PageTitle` + the asset CRUD hooks (already on the asset base URL).
+4. Reuse `CommonTable` / `CommonInputFields` / `CommonCardHeader` / `CommonFilterFields` / `AccPageTitle` (with `isBack` on sub-pages) + the asset CRUD hooks (already on the asset base URL).
 5. If the feature uploads files, first extend `use-post.hook.js` with `isMultipart` (see Hook drift).
 
 ## Asset Maintenance — business rules (rebuilt 2026-10-27)

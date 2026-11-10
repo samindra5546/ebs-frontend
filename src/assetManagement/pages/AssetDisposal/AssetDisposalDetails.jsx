@@ -2,7 +2,6 @@
 import React from 'react';
 import { Spinner } from 'react-bootstrap';
 import {
-  BsArrowLeft,
   BsBoxSeam,
   BsCalendar3,
   BsCashStack,
@@ -11,7 +10,7 @@ import {
   BsGraphUpArrow,
   BsLayers
 } from 'react-icons/bs';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -143,7 +142,6 @@ const unitHeadings = [
 ];
 
 const AssetDisposalDetails = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const rowInfo = location.state?.data ?? {};
   const id = rowInfo?.id;
@@ -217,9 +215,7 @@ const AssetDisposalDetails = () => {
                 <h4 className="mb-0">{info?.disposalCode || '-'}</h4>
                 {methodName && <Pill tone={NEUTRAL_TONE}>{methodName}</Pill>}
               </div>
-              <div className="text-muted">
-                {info?.assetGroupName || '-'}
-              </div>
+              <div className="text-muted">{info?.assetGroupName || '-'}</div>
             </div>
           </div>
 
@@ -337,20 +333,15 @@ const AssetDisposalDetails = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
+        isBack
         subMenus={[VIEW]}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between align-items-center">
+            <div className="card-header">
               <h4 className="card-title">Asset Disposal Details</h4>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
             </div>
 
             <div className="card-body">{renderBody()}</div>

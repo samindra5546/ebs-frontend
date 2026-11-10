@@ -2,7 +2,6 @@
 import React from 'react';
 import { Spinner } from 'react-bootstrap';
 import {
-  BsArrowLeft,
   BsCalendar3,
   BsCashStack,
   BsFileEarmarkText,
@@ -10,7 +9,7 @@ import {
   BsGraphUpArrow,
   BsLayers
 } from 'react-icons/bs';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -96,7 +95,6 @@ const InfoCard = ({ title, children }) => (
 );
 
 const AssetRevaluationDetails = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const rowInfo = location.state?.data ?? {};
   const id = rowInfo?.id;
@@ -271,14 +269,8 @@ const AssetRevaluationDetails = () => {
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between align-items-center">
+            <div className="card-header">
               <h4 className="card-title">Asset Revaluation Details</h4>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
             </div>
 
             <div className="card-body">{renderBody()}</div>

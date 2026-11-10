@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BsArrowLeft, BsBoxSeam, BsJournalText } from 'react-icons/bs';
+import { BsBoxSeam, BsJournalText } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
@@ -238,20 +238,15 @@ const AssetGroupUpdate = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
+        isBack
         subMenus={[UPDATE]}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between align-items-center">
+            <div className="card-header">
               <h4 className="card-title">Update Asset Group</h4>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
             </div>
 
             <div className="card-body">{renderBody()}</div>
