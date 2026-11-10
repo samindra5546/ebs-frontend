@@ -5,7 +5,6 @@ import get from 'lodash/get';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import {
-  BsArrowLeft,
   BsCheckLg,
   BsFileEarmarkText,
   BsListCheck,
@@ -529,20 +528,15 @@ const WIPRegistrationCreate = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
+        isBack
         subMenus={[CREATE]}
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between align-items-center">
+            <div className="card-header">
               <h4 className="card-title">Add Renovation</h4>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
             </div>
 
             <div className="card-body">

@@ -2,7 +2,6 @@
 import React, { useMemo, useState } from 'react';
 import { Accordion, Button, Spinner } from 'react-bootstrap';
 import {
-  BsArrowLeft,
   BsBoxSeam,
   BsBoxes,
   BsCalculator,
@@ -530,6 +529,7 @@ const AssetRegistrationDetails = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
+        isBack
         subMenus={[VIEW]}
       />
 
@@ -551,12 +551,6 @@ const AssetRegistrationDetails = () => {
                     <BsClockHistory size={16} /> Cost History
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                  onClick={() => navigate(-1)}>
-                  <BsArrowLeft size={18} /> Back to List
-                </button>
               </div>
             </div>
 
