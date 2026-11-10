@@ -620,6 +620,7 @@ export const API = {
   RECON_REPORT_COL_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForReconciliationReportColumn`,
   PERIODS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPeriods`,
   POSTING_KEYS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPostingKeys`,
+  NOTIFICATION_CHANNELS_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForNotificationChannels`,
   DOCUMENT_TYPES_DD: `${ApiPrefix}/Transaction/DropdownForVoucherCategories`,
   SERVICES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForServices`,
   DATA_SOURCES_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForDataSources`,

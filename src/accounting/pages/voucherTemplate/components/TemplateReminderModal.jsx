@@ -25,7 +25,6 @@ import {
   MAX_MONTHLY_DAY,
   MONTH_OPTIONS,
   NOTIFICATION_CHANNEL,
-  NOTIFICATION_CHANNEL_OPTIONS,
   NOTIFICATION_FREQUENCY,
   NOTIFICATION_STATUS,
   NOTIFICATION_TARGET_TYPE,
@@ -38,7 +37,8 @@ import {
   isAllowedCombination,
   maxDayOfMonth,
   optionsToChannels,
-  resolveFrequency
+  resolveFrequency,
+  toChannelOptions
 } from '../notificationConstants';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -131,7 +131,7 @@ const startOfToday = () => {
 const reminderSchema = yup
   .object({
     isEnabled: yup.boolean(),
-    channels: yup.array().min(1, 'Select at least one: System or Email'),
+    channels: yup.array().min(1, 'Select All, Email or System'),
     repeat: yup.boolean(),
     repeatEvery: yup.string().nullable(),
     onceDate: yup.date().nullable().typeError('Select a valid date'),
@@ -499,7 +499,8 @@ const ReminderForm = ({
     handleSubmit,
     getValues,
     setValue,
-    formState: { errors }
+    trigger,
+    formState: { errors, isSubmitted }
   } = useForm({
     resolver: yupResolver(reminderSchema),
     context: { isMultiBranch },
@@ -557,6 +558,18 @@ const ReminderForm = ({
     });
   }, [disabledKey]);
 
+  const checkedKey = selectedTypes.join(',');
+
+  useEffect(() => {
+    if (!isSubmitted) return;
+    trigger([
+      ...RECIPIENT_FIELDS.filter((field) => field.values).map(
+        (field) => field.values
+      ),
+      'recipients'
+    ]);
+  }, [checkedKey]);
+
   const branchFilter = joinIds(branchIds);
   const roleFilter = roleChecked ? '' : joinIds(roleIds);
 
@@ -597,6 +610,47 @@ const ReminderForm = ({
     null,
     true
   );
+  const { data: channelsResponse, isFetching: channelsLoading } = useGET(
+    API.NOTIFICATION_CHANNELS_DD
+  );
+
+  const channelOptions = useMemo(
+    () => toChannelOptions(channelsResponse?.data),
+    [channelsResponse?.data]
+  );
+
+  const normalizeChannels = (selected) =>
+    channelsToOptions(optionsToChannels(selected), channelOptions);
+
+  const sameChannels = (left, right) =>
+    (left ?? []).map((option) => option?.id).join(',') ===
+    (right ?? []).map((option) => option?.id).join(',');
+
+  useEffect(() => {
+    const current = getValues('channels');
+    if (!current?.length) return;
+    const normalized = normalizeChannels(current);
+    if (!sameChannels(normalized, current)) setValue('channels', normalized);
+  }, [channelOptions, formValues]);
+
+  const channels = useWatch({ control, name: 'channels' });
+  const isAllChannels =
+    optionsToChannels(channels) === NOTIFICATION_CHANNEL.ALL;
+
+  const channelSelectOptions = useMemo(
+    () =>
+      channelOptions.map((option) => ({
+        ...option,
+        disabled: isAllChannels && option.id !== NOTIFICATION_CHANNEL.ALL
+      })),
+    [channelOptions, isAllChannels]
+  );
+
+  const handleChannelsChange = (selected) => {
+    const normalized = normalizeChannels(selected);
+    if (!sameChannels(normalized, selected))
+      setValue('channels', normalized, { shouldValidate: isSubmitted });
+  };
 
   const branchOptions = useMemo(
     () =>
@@ -785,9 +839,11 @@ const ReminderForm = ({
             name="channels"
             isMulti
             readOnly={readOnly}
-            options={NOTIFICATION_CHANNEL_OPTIONS}
+            isLoading={channelsLoading}
+            options={channelSelectOptions}
+            onChangeHandler={handleChannelsChange}
             optionMaxWidth="100%"
-            placeholder="Select System and/or Email"
+            placeholder="Select All, Email or System"
             hideErrorMessage
           />
           <FieldError error={errors?.channels} />

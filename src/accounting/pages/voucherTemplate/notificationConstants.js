@@ -66,18 +66,49 @@ export const NOTIFICATION_FREQUENCY = {
 
 export const NOTIFICATION_CHANNEL = {
   EMAIL: 1,
-  SYSTEM: 2
+  SYSTEM: 2,
+  ALL: 3
+};
+
+const CHANNEL_BY_CODE = {
+  all: NOTIFICATION_CHANNEL.ALL,
+  email: NOTIFICATION_CHANNEL.EMAIL,
+  system: NOTIFICATION_CHANNEL.SYSTEM
 };
 
 export const NOTIFICATION_CHANNEL_OPTIONS = [
-  { id: NOTIFICATION_CHANNEL.SYSTEM, name: 'System' },
-  { id: NOTIFICATION_CHANNEL.EMAIL, name: 'Email' }
+  { id: NOTIFICATION_CHANNEL.ALL, name: 'All' },
+  { id: NOTIFICATION_CHANNEL.EMAIL, name: 'Email' },
+  { id: NOTIFICATION_CHANNEL.SYSTEM, name: 'System' }
 ];
 
-export const channelsToOptions = (channels) =>
-  NOTIFICATION_CHANNEL_OPTIONS.filter(
-    (option) => (Number(channels) & option.id) === option.id
+export const toChannelOptions = (items) => {
+  const options = (items ?? [])
+    .map((item) => ({
+      id: CHANNEL_BY_CODE[
+        String(item?.code ?? item?.name ?? '')
+          .trim()
+          .toLowerCase()
+      ],
+      name: item?.name ?? item?.code
+    }))
+    .filter((option) => option.id && option.name);
+  return options.length > 0 ? options : NOTIFICATION_CHANNEL_OPTIONS;
+};
+
+export const channelsToOptions = (
+  channels,
+  options = NOTIFICATION_CHANNEL_OPTIONS
+) => {
+  const flags = Number(channels);
+  const exact = options.find((option) => option.id === flags);
+  if (exact) return [exact];
+  return options.filter(
+    (option) =>
+      option.id !== NOTIFICATION_CHANNEL.ALL &&
+      (flags & option.id) === option.id
   );
+};
 
 export const optionsToChannels = (options) =>
   (options ?? []).reduce((flags, option) => flags | Number(option?.id), 0);

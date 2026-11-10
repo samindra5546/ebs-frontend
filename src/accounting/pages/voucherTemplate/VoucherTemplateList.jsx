@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import React, { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Badge, Form } from 'react-bootstrap';
 import {
   MdDelete,
@@ -40,7 +40,6 @@ import TemplateReminderModal from './components/TemplateReminderModal';
 import {
   NOTIFICATION_STATUS,
   NOTIFICATION_STATUS_CODE,
-  REMINDER_FILTER_OPTIONS,
   formatDateTime,
   formatSchedule
 } from './notificationConstants';
@@ -202,9 +201,7 @@ const VoucherTemplateList = () => {
         return (
           <div title={names.join(', ')}>
             <div>{schedule}</div>
-            {recipients && (
-              <div className="text-muted small">{recipients}</div>
-            )}
+            {recipients && <div className="text-muted small">{recipients}</div>}
           </div>
         );
       }
@@ -264,21 +261,21 @@ const VoucherTemplateList = () => {
       tooltip: 'Edit template',
       componentCode: AccountingComponentCode.Update
     },
-    // {
-    //   icon: <MdNotificationsActive color="white" size={16} />,
-    //   handler: setReminderTemplate,
-    //   bgColor: 'btn-warning',
-    //   tooltip: 'Reminder settings',
-    //   componentCode: AccountingComponentCode.Update
-    // },
-    // {
-    //   icon: <MdSend color="white" size={14} />,
-    //   handler: handleSendNow,
-    //   bgColor: 'btn-primary',
-    //   tooltip: 'Send reminder now',
-    //   componentCode: AccountingComponentCode.Update,
-    //   disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
-    // },
+    {
+      icon: <MdNotificationsActive color="white" size={16} />,
+      handler: setReminderTemplate,
+      bgColor: 'btn-warning',
+      tooltip: 'Reminder settings',
+      componentCode: AccountingComponentCode.Update
+    },
+    {
+      icon: <MdSend color="white" size={14} />,
+      handler: handleSendNow,
+      bgColor: 'btn-primary',
+      tooltip: 'Send reminder now',
+      componentCode: AccountingComponentCode.Update,
+      disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
+    },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
