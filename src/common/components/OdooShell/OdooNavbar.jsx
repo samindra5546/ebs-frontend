@@ -5,6 +5,7 @@ import { MdApps, MdClose, MdMenu, MdSearch } from 'react-icons/md';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 // --- other modules ---
+import NotificationBell from '@/common/notifications/NotificationBell';
 import { useMenuContext } from '@/context/MenuProvider';
 import { ThemeContext } from '@/context/ThemeContext';
 import { useUserContext } from '@/context/UserProvider';
@@ -14,8 +15,11 @@ import { useBranchContext } from '@accounting/context/BranchProvider';
 
 // --- local ---
 import ReactSelectInput from '../CustomInputComponents/ReactSelectInput';
-// Notification bell is intentionally left mounted-but-commented, exactly as it
-// was in the old Header.jsx — enabling it here would be a behaviour change.
+// 2026-11-10: the old FirstTrip/Firebase bell stays OFF. NotificationToggle
+// mounts PushNotificationListener, which asks for browser notification
+// permission on every load and, if refused, puts up a modal that cannot be
+// closed and blocks the whole app. Replaced by NotificationBell (SignalR) - see
+// src/common/notifications/notificationConfig.js.
 // import NotificationToggle from '../NavigationPanels/NotificationToggle';
 import ProfileMenu from '../NavigationPanels/ProfileMenu';
 import OdooAppGrid, { colorForIndex, iconForName } from './OdooAppGrid';
@@ -358,8 +362,9 @@ const OdooNavbar = () => {
             </button>
           </li>
 
-          {/* Notification — wired for future use, disabled exactly as before */}
-          {/* <NotificationToggle /> */}
+          {/* Renders nothing until notifications are enabled (or in dev, with
+              sample data) - see notificationConfig.js. */}
+          <NotificationBell />
 
           <ProfileMenu />
         </ul>
