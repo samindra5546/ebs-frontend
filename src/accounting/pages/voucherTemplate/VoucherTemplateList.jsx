@@ -263,6 +263,13 @@ const VoucherTemplateList = () => {
       componentCode: AccountingComponentCode.Update
     },
     {
+      icon: <MdDelete color="white" size={16} />,
+      handler: handleDelete,
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete
+    },
+    {
       icon: <MdNotificationsActive color="white" size={16} />,
       handler: setReminderTemplate,
       bgColor: 'btn-warning',
@@ -276,13 +283,6 @@ const VoucherTemplateList = () => {
       tooltip: 'Send reminder now',
       componentCode: AccountingComponentCode.Update,
       disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
-    },
-    {
-      icon: <MdDelete color="white" size={16} />,
-      handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete
     }
   ];
 
@@ -300,22 +300,6 @@ const VoucherTemplateList = () => {
       options: voucherTypes?.data,
       isSearchable: true
     }
-    // ,
-    // {
-    //   label: 'Currency',
-    //   name: 'currencyInformationId',
-    //   type: 'searchableDropdown',
-    //   options: currencies?.data,
-    //   isSearchable: true
-    // }
-    // ,
-    // {
-    //   label: 'Reminder',
-    //   name: 'isNotificationEnabled',
-    //   type: 'status',
-    //   options: REMINDER_FILTER_OPTIONS,
-    //   isClearable: true
-    // }
   ];
 
   return (
