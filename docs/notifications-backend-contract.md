@@ -5,7 +5,8 @@
 The frontend now runs on [`notification_hub.md`](notification_hub.md) as
 written: the hub, the four inbox endpoints, and `area` mapped to screens. It was
 tested against a mock that follows the document exactly, including the SignalR
-protocol itself. Items 1-4 below block it on our servers. Items 5-9 are what
+protocol itself. Items 1-4 below block it on our servers (2 and 4 are now
+settled; 1 is done on the local Docker stack only). Items 5-9 are what
 the same hub needs to serve every module, not only the Voucher Template
 reminder. The frontend side for all of them is already built.
 
@@ -24,30 +25,28 @@ reminder. The frontend side for all of them is already built.
 
 ## 1-4. Needed before it works on our servers
 
-1. **Deploy to the shared dev server.** Checked 2026-11-10 on
-   `http://10.70.57.91:2001`, the accounting server the frontend uses: swagger
-   lists no `/api/Notification/*`, and `POST /hubs/notifications/negotiate`
-   answers 400 like a nonexistent route (`/hubs/import` answers 401). `:8000`
-   does not answer; `:4002` is the auth service.
-2. **Path base.** The document puts the API under `/accounting`. Every
-   accounting call from the frontend today goes to `http://10.70.57.91:2001`
-   with no path base. The frontend builds the hub URL as
-   `<accounting base URL>/hubs/notifications` and the inbox as
-   `<accounting base URL>/api/Notification/...`, so an environment served
-   through the gateway needs its accounting base URL set to
-   `http://<host>:8000/accounting`. That affects every accounting call, not
-   just these. Please confirm what each environment will use.
+1. **Deploy to the shared dev server.** Running on the local Docker stack at
+   `http://10.70.33.153:8000/accounting` (checked 2026-11-10): the inbox
+   routes, `MarkAsRead`, `MarkAllAsRead` and `POST /hubs/notifications/negotiate`
+   all answer 401 without a token, and unknown routes answer 400, so they are
+   all there. Still missing on the shared dev server `http://10.70.57.91:2001`:
+   swagger lists no `/api/Notification/*` and the hub answers 400.
+2. **Path base.** Works as documented. With the frontend's accounting and
+   socket base URLs both set to `http://10.70.33.153:8000/accounting`, every
+   accounting call and the hub go through the gateway. Please confirm the base
+   URL for each environment (dev, QA, UAT, production), since changing it
+   affects every accounting call, not only notifications.
 3. **Route permission on the inbox endpoints.** The bell calls them from every
    page, and our axios interceptor sends `X-Active-Route` = the page the user is
    on (empty on the landing page, `user-profile` on the profile page). Exempt
    `/api/Notification/*` from the route/menu permission check, the same way
    `GloballyAllowedHttpPath.NotificationHubUrl` exempts the hub from
    `X-Branch-Id`.
-4. **`NotificationChannel` values.** The Voucher Template reminder modal now has
-   "Notify by: Email / In-app" and sends `channels` as flags: Email = 1,
-   System = 2, both = 3 (swagger lists 0, 1, 2). Please confirm the values and
-   that 3 is accepted. Until this change the frontend always sent 1, so no
-   reminder could reach the inbox.
+4. **`NotificationChannel` values.** Resolved 2026-11-10. Swagger lists 0-3,
+   and the Voucher Template reminder modal now offers the channels from
+   `GET /api/CommonDropdown/GetDropdownForNotificationChannels` (All = 3,
+   Email = 1, System = 2) and sends the matching value in
+   `SaveNotification.channels`.
 
 ## 5-9. Needed to use it for every module
 

@@ -9,6 +9,15 @@ Voucher Template reminder). Frontend review + requested changes:
 no `/api/Notification/*`; `POST /hubs/notifications/negotiate` answers 400 like
 an unknown route (`/hubs/import` answers 401). Re-probe before assuming.
 
+**Live on the backend's local Docker stack** (same day): the user points
+`VITE_ACCOUNTING_BASE_URL` and `VITE_SOCKET_ACCOUNTING_BASE_URL` at
+`http://10.70.33.153:8000/accounting` in `.env` and connects. Probe there:
+inbox, MarkAsRead/MarkAllAsRead and hub negotiate all 401 without a token
+(exists), unknown routes 400; swagger is open at `/accounting/swagger/v1/swagger.json`
+and matches the frontend (`NotificationMarkReadDto { ids: uuid[] }`,
+`NotificationChannel` 0-3, `NotificationScheduleSaveDto` keys = what the
+reminder modal sends). Response bodies have no schema there - still unverified.
+
 ## Files - `src/common/notifications/`
 | File | Role |
 |---|---|
@@ -22,16 +31,17 @@ an unknown route (`/hubs/import` answers 401). Re-probe before assuming.
 | `notificationDialog.js` (+ css) | interactive Swal for `display: ['dialog']` |
 | `sampleNotifications.js` | dev-only, in the BACKEND wire shape (goes through the adapter) |
 
-Also: Voucher Template reminder modal got "Notify by: Email / In-app"
-(`toChannelFlags`/`fromChannelFlags` in `voucherTemplate/notificationConstants.js`).
-**Assumed** flags Email=1, System=2, both=3 - unconfirmed. Before this the
-frontend always sent 1, so no reminder could reach the bell.
-**The reminder UI itself is commented out** on `VoucherTemplateList.jsx` (the
-on/off switch column, "Reminder settings" and "Send reminder now" actions;
-commits b7db9f618, bb378b6c2, 20ec23f50). The modal is reachable only from the
-(commented) switch's 400 path, so nobody can create a reminder from the app
-today. Left off on purpose - re-enabling is the user's call. The modal change
-is therefore NOT browser-tested.
+Reminder channels (merged 2026-11-10 from `feat/template-new-requirement`,
+which WON the conflict over this branch's own checkbox version - the
+`toChannelFlags`/`fromChannelFlags` helpers are gone): the reminder modal's
+"Notify by" is a multi-select fed by
+`CommonDropdown/GetDropdownForNotificationChannels` (`toChannelOptions`, with a
+static fallback), values All = 3 / Email = 1 / System = 2
+(`NOTIFICATION_CHANNEL`), sent as `channels`. Only System or All reaches the
+bell; a NEW reminder defaults to Email. The same merge re-enabled the reminder
+UI on `VoucherTemplateList.jsx` (on/off switch, "Reminder settings", "Send
+reminder now"), and changed the save payload to `repeat/date/day/time/targets`
+plus new `NOTIFICATION_FREQUENCY` / `NOTIFICATION_TARGET_TYPE` numbers.
 
 ## Rules / traps
 - **Do not re-enable the old `NotificationToggle`** (FirstTrip Firebase): its
