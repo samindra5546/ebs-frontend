@@ -214,6 +214,7 @@ const VoucherTemplateList = () => {
     {
       label: 'Last Status',
       key: 'lastNotificationStatus',
+      className: 'text-center',
       render: (value, item) => {
         const status = NOTIFICATION_STATUS[value];
         if (!status) return '-';
