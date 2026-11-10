@@ -7,40 +7,66 @@ import tokenInterceptorInjection from '@/utilities/tokenInterceptorInjection';
 // --- local ---
 import {
   NOTIFICATION_API,
-  NOTIFICATION_BASE_URL,
+  NOTIFICATION_API_BASE_URL,
   NOTIFICATION_PAGE_SIZE
 } from './notificationConfig';
 
 // Its own instance, not accounting's `useGET`: that hook opens a SweetAlert on
 // any 403, and this runs on every page for every user. The token interceptor
-// still adds the bearer token, X-Branch-Id, X-Active-Route and the refresh
-// flow. Note X-Active-Route carries whatever page the user is on, so the
-// backend must not route-check these endpoints.
-const notificationAxios = axios.create({ baseURL: NOTIFICATION_BASE_URL });
+// still adds the bearer token, X-Branch-Id (which the inbox requires),
+// X-Active-Route and the refresh flow. X-Active-Route carries whatever page the
+// user is on, so the backend must not route-check these endpoints.
+const notificationAxios = axios.create({ baseURL: NOTIFICATION_API_BASE_URL });
 tokenInterceptorInjection(notificationAxios);
 
-// The agreed body is the app's usual paged envelope plus `unreadCount`:
-// { data: [...], totalRecords, currentPageNumber, pageSize, totalPages,
-//   hasNextPage, hasPreviousPage, unreadCount }.
-// Also accepts it wrapped once more in `data`, which some services do.
-const toPage = (body) => {
-  const envelope = Array.isArray(body?.data) ? body : (body?.data ?? {});
-  return {
-    items: Array.isArray(envelope?.data) ? envelope.data : [],
-    unreadCount: Number(envelope?.unreadCount) || 0,
-    hasMore: Boolean(envelope?.hasNextPage)
-  };
+// Every response is `{ statusCode, message, data, details }`.
+const dataOf = (response) => response?.data?.data;
+
+const toCount = (value) => {
+  const count = Number(value?.unreadCount);
+  return Number.isFinite(count) ? Math.max(0, count) : undefined;
 };
 
-export const fetchNotificationPage = async (pageNumber) => {
-  const { data } = await notificationAxios.get(NOTIFICATION_API.list, {
-    params: { PageNumber: pageNumber, PageSize: NOTIFICATION_PAGE_SIZE }
-  });
-  return toPage(data);
+// GetMyNotifications' `data` is "a paged list of inbox items". The exact paged
+// shape is not documented, so accept the ones this backend uses elsewhere:
+// the rows as `data` (or `items`) beside the paging fields, or a bare array.
+const toPage = (data) => {
+  const rows = [data?.data, data?.items, data].find(Array.isArray) ?? [];
+  const pageNumber = Number(data?.currentPageNumber ?? data?.pageNumber);
+  const totalPages = Number(data?.totalPages);
+  const hasMore =
+    typeof data?.hasNextPage === 'boolean'
+      ? data.hasNextPage
+      : Number.isFinite(pageNumber) &&
+        Number.isFinite(totalPages) &&
+        pageNumber < totalPages;
+  return { rows, hasMore };
 };
 
-export const markNotificationsRead = (ids) =>
-  notificationAxios.put(NOTIFICATION_API.markAsRead, { ids });
+export const fetchNotificationPage = async (pageNumber) =>
+  toPage(
+    dataOf(
+      await notificationAxios.get(NOTIFICATION_API.list, {
+        params: { pageNumber, pageSize: NOTIFICATION_PAGE_SIZE }
+      })
+    )
+  );
 
-export const markAllNotificationsRead = () =>
-  notificationAxios.put(NOTIFICATION_API.markAllAsRead);
+export const fetchUnreadCount = async () =>
+  toCount(dataOf(await notificationAxios.get(NOTIFICATION_API.unreadCount)));
+
+// Takes the inbox item `id`, never `notificationId`. Returns the new count.
+export const markNotificationsRead = async (ids) =>
+  toCount(
+    dataOf(await notificationAxios.patch(NOTIFICATION_API.markAsRead, { ids }))
+  );
+
+export const markAllNotificationsRead = async () =>
+  toCount(
+    dataOf(await notificationAxios.patch(NOTIFICATION_API.markAllAsRead))
+  );
+
+// A server without the inbox at all: this backend answers an unknown route
+// with 400 (not 404), so both mean "not deployed here".
+export const isMissingEndpoint = (error) =>
+  [400, 404, 405, 501].includes(error?.response?.status);

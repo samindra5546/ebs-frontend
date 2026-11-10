@@ -8,7 +8,13 @@ import {
 } from 'react-icons/md';
 
 // --- other modules ---
-import { general_list_path } from '@accounting/utilities/pathName';
+import { API } from '@accounting/api/endpoints';
+import {
+  general_entry_path,
+  general_list_path,
+  VOUCHER_TEMPLATE
+} from '@accounting/utilities/pathName';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
 import { ActionTypeNames } from '@accounting/utils/constants';
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
@@ -32,6 +38,25 @@ export const NOTIFICATION_MODULES = {
   system: { label: 'System', icon: MdInfoOutline, tone: 'red' }
 };
 
+/**
+ * The backend's `NotificationAreas` enum (docs/notification_hub.md, section 4),
+ * number -> name. The payload carries only the number; this mirror is the one
+ * place that knows the numbers. If the backend starts sending the name
+ * (`areaName`, requested), the adapter uses that and this table is only a
+ * fallback. A number missing here still shows in the bell, as "Area <n>".
+ */
+export const NOTIFICATION_AREA_NAMES = {
+  1: 'AdminSignUp',
+  2: 'AdminSignIn',
+  3: 'AdminForgotPassword',
+  4: 'WebsiteSignUp',
+  5: 'WebsiteSignIn',
+  6: 'WebsiteForgotPassword',
+  7: 'UserDefaultPassword',
+  8: 'LockDateNotify',
+  9: 'AccountingTemplateReminder'
+};
+
 // The voucher list reads this once on mount (InvoiceList.jsx); same mechanism
 // as the dashboard's UnpostedVoucherAlert. It picks the landing tab/mode and
 // does not lock the switcher.
@@ -43,28 +68,88 @@ const voucherList = (preset) => ({
 const withId = (base) => (n) =>
   n?.referenceId ? { pathname: `${base}/${n.referenceId}` } : null;
 
+const systemType = { module: 'system', priority: PRIORITY.NORMAL };
+
+// The single voucher RESETS the rows and the template when its voucher type
+// changes, so a link carrying only `templateId` would load the template and
+// lose it on the user's first click. The template list's own "post" action
+// passes the voucher type too; this does the same, looking the template up
+// on click. Without a type it falls back to the template list.
+// A failed lookup (e.g. the template belongs to another branch, or was
+// deleted) also lands on the list rather than on a half-loaded voucher.
+const templateList = { pathname: `/${VOUCHER_TEMPLATE}` };
+
+const openTemplateInVoucher = async (n) => {
+  try {
+    const response = await accountingAxiosInstance.get(
+      `${API.GetAccountingTemplate}/${n.referenceId}`
+    );
+    const template = response?.data?.data;
+    if (!template?.voucherCategoryId) return templateList;
+    const params = new URLSearchParams({
+      templateId: n.referenceId,
+      templateName: template?.templateName ?? '',
+      voucherCategoryId: template.voucherCategoryId
+    });
+    return { pathname: general_entry_path, search: `?${params.toString()}` };
+  } catch {
+    return templateList;
+  }
+};
+
 /**
- * type -> { module, target(notification) -> { pathname, state? } | null }.
+ * type (the area NAME) -> {
+ *   module,
+ *   priority  - the default until the backend sends `priority` itself,
+ *   target(n) -> { pathname, search?, state? } | null   (sync: decides whether
+ *               the row is openable, and is checked against the user's menus),
+ *   resolve?(n) -> Promise<same shape>   (optional, run on click, may refine
+ *               the target with a lookup; failure falls back to target)
+ * }
  *
- * The backend sends a TYPE plus the record it is about (referenceId), never a
- * frontend URL: routes are this app's to change, and a URL baked into rows
- * already sitting in the database would break on the first rename. Adding a
- * notification = one entry here + the backend starts sending the type.
+ * The backend sends WHAT the notification is about (area + referenceId), never
+ * a frontend URL: routes are this app's to change, and a URL stored in old
+ * inbox rows would break on the first rename. A new kind of notification =
+ * the backend adds an area, and one entry here.
  *
- * A type missing here still shows in the bell (title, message, details); it
- * just has nothing to open.
+ * Entries below the "proposed" line are for areas the backend has not added
+ * yet (requested in docs/notifications-backend-contract.md); they are ready
+ * for when it does, under these names.
  */
 export const NOTIFICATION_TYPES = {
-  // --- accounting ---
-  // Reminder, not an event: a scheduled job counts each branch's unposted
-  // vouchers and sends ONE notification per user per branch (same groupKey),
-  // updated in place rather than stacked.
-  'voucher.unposted_threshold': {
+  // --- live today ---
+  AccountingTemplateReminder: {
     module: 'accounting',
+    priority: PRIORITY.NORMAL,
+    target: (n) =>
+      n?.referenceId
+        ? {
+            pathname: general_entry_path,
+            search: `?${new URLSearchParams({ templateId: n.referenceId })}`
+          }
+        : null,
+    resolve: openTemplateInVoucher
+  },
+  LockDateNotify: { module: 'accounting', priority: PRIORITY.NORMAL },
+  AdminSignUp: systemType,
+  AdminSignIn: systemType,
+  AdminForgotPassword: systemType,
+  WebsiteSignUp: systemType,
+  WebsiteSignIn: systemType,
+  WebsiteForgotPassword: systemType,
+  UserDefaultPassword: systemType,
+
+  // --- proposed: accounting ---
+  // Reminder, not an event: a scheduled job counts each branch's unposted
+  // vouchers and sends ONE notification per user per branch, updated in place.
+  VoucherUnpostedThreshold: {
+    module: 'accounting',
+    priority: PRIORITY.NORMAL,
     target: () => voucherList({ isPosted: false })
   },
-  'voucher.approval_requested': {
+  VoucherApprovalRequested: {
     module: 'accounting',
+    priority: PRIORITY.NORMAL,
     target: () =>
       voucherList({
         isChecker: true,
@@ -72,50 +157,59 @@ export const NOTIFICATION_TYPES = {
         status: ActionTypeNames.Pending
       })
   },
-  'voucher.rejected': {
+  VoucherRejected: {
     module: 'accounting',
+    priority: PRIORITY.HIGH,
     target: () =>
       voucherList({ isPosted: false, status: ActionTypeNames.Rejected })
   },
 
-  // --- requisition ---
-  'requisition.approval_requested': {
+  // --- proposed: requisition ---
+  RequisitionApprovalRequested: {
     module: 'requisition',
+    priority: PRIORITY.HIGH,
     target: withId(REQUISITION_APPROVAL__ROUTE_PATH)
   },
-  'requisition.approved': {
+  RequisitionApproved: {
     module: 'requisition',
+    priority: PRIORITY.NORMAL,
     target: withId(REQUISITION_VIEW__ROUTE_PATH)
   },
-  'requisition.rejected': {
+  RequisitionRejected: {
     module: 'requisition',
+    priority: PRIORITY.NORMAL,
     target: withId(REQUISITION_VIEW__ROUTE_PATH)
   },
-  'requisition.sent_back': {
+  RequisitionSentBack: {
     module: 'requisition',
+    priority: PRIORITY.HIGH,
     target: withId(REQUISITION_VIEW__ROUTE_PATH)
   },
-  'requisition.notified': {
+  RequisitionNotified: {
     module: 'requisition',
+    priority: PRIORITY.LOW,
     target: withId(REQUISITION_VIEW__ROUTE_PATH)
   },
 
-  // --- asset ---
+  // --- proposed: asset ---
   // Allocation pages carry the row in router state, not the URL, so there is
   // no per-record route to open. The list is the best target; an employee who
   // does not have that menu just sees the details in the bell.
-  'asset.assigned': {
+  AssetAssigned: {
     module: 'asset',
+    priority: PRIORITY.NORMAL,
     target: () => ({ pathname: '/asset-allocation' })
   },
-  'asset.unassigned': {
+  AssetUnassigned: {
     module: 'asset',
+    priority: PRIORITY.NORMAL,
     target: () => ({ pathname: '/asset-allocation' })
   },
 
-  // --- bank reconciliation ---
-  'bank_reconciliation.unresolved_items': {
+  // --- proposed: bank reconciliation ---
+  BankReconciliationUnresolved: {
     module: 'reconciliation',
+    priority: PRIORITY.NORMAL,
     target: (n) =>
       n?.referenceId
         ? { pathname: `/bank-run-history/${n.referenceId}/details` }
@@ -123,14 +217,18 @@ export const NOTIFICATION_TYPES = {
   }
 };
 
+export const typeInfoOf = (type) => NOTIFICATION_TYPES[type] ?? null;
+
 export const moduleOf = (notification) => {
-  const key =
-    NOTIFICATION_TYPES[notification?.type]?.module ?? notification?.module;
+  const key = typeInfoOf(notification?.type)?.module ?? notification?.module;
   return NOTIFICATION_MODULES[key] ?? NOTIFICATION_MODULES.system;
 };
 
 export const resolveNotificationTarget = (notification) =>
-  NOTIFICATION_TYPES[notification?.type]?.target?.(notification) ?? null;
+  typeInfoOf(notification?.type)?.target?.(notification) ?? null;
+
+export const resolverOf = (notification) =>
+  typeInfoOf(notification?.type)?.resolve ?? null;
 
 // react-toastify types
 export const toastTypeOf = (severity) =>

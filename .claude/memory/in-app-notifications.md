@@ -1,77 +1,82 @@
-# In-app notifications (navbar bell, SignalR) - built 2026-11-10, backend pending
+# In-app notifications (navbar bell, SignalR) - built 2026-11-10
 
-Branch `notification-config`. Frontend built ahead of the backend; the
-contract handed to the backend team is `docs/notifications-backend-contract.md`.
+Branch `notification-config`. Backend contract: `docs/notification_hub.md`
+(written by the backend team; live in their local Docker stack with the
+Voucher Template reminder). Frontend review + requested changes:
+`docs/notifications-backend-contract.md`.
+
+**Not on the shared dev server yet (checked 2026-11-10):** `:2001` swagger has
+no `/api/Notification/*`; `POST /hubs/notifications/negotiate` answers 400 like
+an unknown route (`/hubs/import` answers 401). Re-probe before assuming.
 
 ## Files - `src/common/notifications/`
 | File | Role |
 |---|---|
-| `notificationConfig.js` | ON/OFF switch (`NOTIFICATION_SERVICE_ENABLED`, false), dev sample mode, hub path, method names, endpoint paths. A backend rename = one line here |
-| `notificationApi.js` | own axios instance + `tokenInterceptorInjection` (NOT accounting `useGET`: it Swals on 403, and this runs on every page) |
-| `useNotificationHub.js` | ONE SignalR connection; retries forever (SignalR's default gives up after ~42s); also retries a failed FIRST `start()`, which automatic reconnect does not cover |
-| `notificationReducer.js` | dedupe by `id`, `groupKey` replaces the older row, server `unreadCount` wins |
-| `NotificationProvider.jsx` | mounted in `AuthorizedOutlet` OUTSIDE `key={pathname}` (one connection per session); toasts bottom-right |
-| `notificationTypes.js` | `type` -> module (icon/tone) + target route. Backend sends type + `referenceId`, never a URL |
-| `NotificationBell.jsx` (+ `.module.css`) | systray bell in `OdooNavbar.jsx`; returns null unless enabled or dev sample mode |
-| `sampleNotifications.js` | dev-only; dynamic import behind `import.meta.env.DEV` (verified: compiled away with DEV=false) |
-| `notificationDialog.js` (+ `.css`) | interactive SweetAlert for `display: ['dialog']` (high priority by default): queue, gates, summary, once-per-browser |
+| `notificationConfig.js` | kill switch `NOTIFICATION_SERVICE_ENABLED` (true), hub URL = `SOCKET_ACCOUNTING_BASE_URL + /hubs/notifications`, inbox paths, `SERVER_UTC_OFFSET` (+06:00), priority -> display fallback, dialog/broadcast constants |
+| `notificationAdapter.js` | THE ONLY file that knows the backend wire shape: `area` -> type name, `deliveredAt` (UTC+6, no offset) -> ISO, `isRead` -> `readAt`, branchId -> branchName (user's branches). Backend fields added later pass through and win |
+| `notificationApi.js` | own axios instance + token interceptor (NOT `useGET`: Swal on 403). `GetMyNotifications` + `GetUnreadCount`, `PATCH MarkAsRead {ids}` / `MarkAllAsRead` (return the new count). Envelope `{statusCode,message,data,details}` |
+| `notificationTypes.js` | registry keyed by `NotificationAreas` NAME: module, default priority, `target()` (sync, permission-checked), optional `resolve()` (async on click). `NOTIFICATION_AREA_NAMES` mirrors the backend numbers 1-9. Proposed areas already present |
+| `useNotificationHub.js` | one connection, retries forever, also retries a failed FIRST start |
+| `NotificationProvider.jsx` | in `AuthorizedOutlet` outside `key={pathname}`; service detection, toasts, dialog queue, BroadcastChannel, refresh on every (re)connect |
+| `NotificationBell.jsx` (+ css) | systray bell in `OdooNavbar.jsx` |
+| `notificationDialog.js` (+ css) | interactive Swal for `display: ['dialog']` |
+| `sampleNotifications.js` | dev-only, in the BACKEND wire shape (goes through the adapter) |
 
-## Priority and where it shows (added 2026-11-10, user request)
-- Payload carries `priority` (`low`/`normal`/`high`) and `display` (`toast`,
-  `dialog`; bell always). The BACKEND resolves `display` (type default ->
-  producer -> company TypeSettings -> user Preferences unless locked);
-  `resolveDisplay` only falls back to `DEFAULT_DISPLAY_BY_PRIORITY` when
-  `display` is absent. Preferences/TypeSettings screens NOT built (wait for
-  endpoints; contract has them).
-- Dialog rules, all load-bearing:
-  - **Never `Swal.fire` over another Swal.** It REPLACES the open one and
-    resolves that one's promise as dismissed, silently cancelling e.g. a
-    delete confirm. The queue waits on `Swal.isVisible()`.
-  - Never over `.modal.show`: react-bootstrap's focus enforcement steals focus
-    back from the Swal.
-  - Waits while `document.visibilityState === 'hidden'`.
-  - 2+ waiting = one summary; its button opens the bell, which is why the
-    panel's open state lives in the provider (`isPanelOpen`).
-  - Seen-once per browser in localStorage `usb.notifications.dialogSeen.<userId>`,
-    keyed by id (`id:createdAt` for a `groupKey` reminder, so an update may
-    re-pop). An unread dialog item from `GetAll` pops once at next login.
-  - Title/message are backend text: `titleText` + escaped `html`, never raw.
-  - The app paints every `.swal2-cancel` red with `!important` (0-1-0 light,
-    0-3-0 dark). "Later" is overridden at 0-4-0 in `notificationDialog.css`,
-    imported by the dialog module so it loads in either shell.
+Also: Voucher Template reminder modal got "Notify by: Email / In-app"
+(`toChannelFlags`/`fromChannelFlags` in `voucherTemplate/notificationConstants.js`).
+**Assumed** flags Email=1, System=2, both=3 - unconfirmed. Before this the
+frontend always sent 1, so no reminder could reach the bell.
+**The reminder UI itself is commented out** on `VoucherTemplateList.jsx` (the
+on/off switch column, "Reminder settings" and "Send reminder now" actions;
+commits b7db9f618, bb378b6c2, 20ec23f50). The modal is reachable only from the
+(commented) switch's 400 path, so nobody can create a reminder from the app
+today. Left off on purpose - re-enabling is the user's call. The modal change
+is therefore NOT browser-tested.
 
-## Rules
-- **Do not re-enable the old `NotificationToggle`** (FirstTrip Firebase). Its
-  `PushNotificationListener` requests browser notification permission on every
-  load and, if refused, shows a modal that cannot be closed and blocks the
-  whole app. It also registers FirstTrip's Firebase project and posts to the
-  admin-panel backend. Still commented out in `OdooNavbar.jsx` / `Header.jsx`.
-- No client-side channels or groups: the backend addresses users with
-  `Clients.User`. A client-invoked `joinGroup` (as `/hubs/import` uses for
-  upload sessions) would let any user join any group.
-- SignalR does not replay: the provider re-reads `GetAll` page 1 on every
-  (re)connect, plus once at mount.
-- A target route the user lacks (`isActionValidForUser`) = no link; the row
-  shows details instead of landing on Unauthorized.
-- Voucher targets reuse `voucherListPreset` (as `UnpostedVoucherAlert` does).
-  The preset applies once per mount, so opening one while already on
-  `/voucher-list` does not re-apply it.
-- Escape/focus trap: a control that unmounts or becomes `disabled` while
-  focused drops focus to `<body>`, and react-bootstrap only honours Escape from
-  inside the dropdown. The tick refocuses the row first; Mark all uses
-  `aria-disabled`.
-- Only the Odoo shell renders the bell; the sidebar `Header.jsx` does not.
+## Rules / traps
+- **Do not re-enable the old `NotificationToggle`** (FirstTrip Firebase): its
+  listener asks for browser notification permission on every load and, if
+  refused, shows an undismissable modal blocking the app.
+- **Service detection:** the first inbox call answering 400/404/405/501 = this
+  server has no inbox -> bell hidden, no hub (dev: sample data instead).
+  Remembered in sessionStorage `usb.notifications.serviceMissing` (= API base
+  URL) so reloads don't re-probe. Only the FIRST answer can say "missing";
+  later 400s are ordinary errors. Other errors -> bell shows its error, hub
+  keeps trying.
+- **Template reminder target:** the single voucher RESETS rows + template when
+  the voucher type changes, so `?templateId=` alone is a trap. `resolve()`
+  GETs `AccountingTemplate/Get/{id}` for `voucherCategoryId`; missing or failed
+  -> `/voucher-template` list.
+- **Read state:** backend does not push it; same-browser tabs sync via
+  BroadcastChannel (`usb-notifications-<userId>`), other devices on refresh,
+  a tab returning after >60s re-reads. `NotificationsRead` hub event handled
+  if the backend adds it.
+- **Mount twice at login:** with no saved active branch (every fresh login)
+  `AppOutlet` swaps the authorized area for its loader while menus load, so the
+  provider mounts, unmounts, mounts. Pre-existing, app-wide; the first hub
+  connection is closed by cleanup. Dev StrictMode doubles it again.
+- **ESLint does not see a missing named export** (a stale
+  `NOTIFICATION_BASE_URL` import passed lint). Verify with an esbuild bundle:
+  `--packages=external` + the five `--alias` flags.
+- Dialog rules: never `Swal.fire` over another Swal (it REPLACES it and
+  silently cancels its promise); never over `.modal.show`; wait while the tab
+  is hidden; 2+ waiting = one summary; seen-once per browser
+  (`usb.notifications.dialogSeen.<userId>`); `titleText` + escaped `html`.
+  "Later" overridden at 0-4-0 because the app paints `.swal2-cancel` red.
+- Escape/focus: a control that unmounts or becomes `disabled` while focused
+  drops focus to `<body>` and Escape stops closing the dropdown. Tick
+  refocuses the row; Mark all uses `aria-disabled`.
 
 ## Verified (2026-11-10)
-Reducer 11/11 in node. Real Chromium against the user's own `vite --host` on
-:3000, backend fully mocked: badge, 6 rows, details + no-access note,
-mark read keeps the panel open, Escape after mark/mark-all, live sample arrival
-toast + badge, open -> `/requisition/approval/<id>`, dark mode, 390px (8px
-gutter, no x-scroll), no console errors. eslint clean. Dialogs, same setup:
-pops at load, Later keeps it unread, no re-pop after reload, normal arrival =
-toast only, waits behind a Swal and behind `.modal.show`, Open navigates,
-2 waiting -> summary -> opens bell, Later neutral in both themes.
-**Not verified:** a real hub (none exists yet), `npm run build`,
-`npm run e2e`. e2e's `confirmDialog()` clicks the first `.swal2-confirm` on
-screen, so once the service is ON in a test env, a notification dialog could
-be clicked by a spec.
+Node: reducer 11/11, adapter 15/15 (UTC+6 handling, area mapping, read state,
+unknown areas), channel flags 10/10. Real Chromium, user's own `vite --host`
+on :3000, backend mocked per `notification_hub.md` incl. the SignalR JSON
+protocol over a mocked WebSocket: negotiate with Bearer, WS with
+`access_token`, push -> toast + badge, PATCH bodies with inbox ids, badge from
+the response, template reminder -> `/single-voucher?templateId&templateName&voucherCategoryId`,
+other-branch note, cross-tab via BroadcastChannel (0 extra requests),
+"5 minutes ago" correct with the browser in America/New_York, server error ->
+error state + hub retries, no inbox -> no hub + samples, no re-probe after
+reload. Dialog/sample regression passed. eslint clean; esbuild bundle resolves;
+samples absent with DEV=false. **Not verified:** the real backend (not
+reachable), `npm run build`, `npm run e2e`, the reminder modal in a browser.

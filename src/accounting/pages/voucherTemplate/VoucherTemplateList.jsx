@@ -137,7 +137,7 @@ const VoucherTemplateList = () => {
     if (!item?.id || isSending) return;
     const confirmed = await checkForConfirmation({
       title: 'Send reminder now?',
-      msg: `The reminder for "${item?.templateName}" will be e-mailed to its recipients now. The next scheduled run is not changed.`,
+      msg: `The reminder for "${item?.templateName}" will be sent to its recipients now (by email and/or in the app, as the reminder is set up). The next scheduled run is not changed.`,
       confirmButtonText: 'Yes, send'
     });
     if (confirmed) sendNow(item.id);

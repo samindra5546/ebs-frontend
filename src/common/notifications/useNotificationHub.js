@@ -8,8 +8,7 @@ import { getAccessToken } from '@/utilities/localStorage';
 // --- local ---
 import {
   HUB_EVENTS,
-  NOTIFICATION_BASE_URL,
-  NOTIFICATION_HUB_PATH,
+  NOTIFICATION_HUB_URL,
   RECONNECT_DELAYS_MS
 } from './notificationConfig';
 
@@ -63,7 +62,7 @@ const useNotificationHub = ({
     let retryTimer = null;
 
     const connection = new signalR.HubConnectionBuilder()
-      .withUrl(`${NOTIFICATION_BASE_URL}${NOTIFICATION_HUB_PATH}`, {
+      .withUrl(NOTIFICATION_HUB_URL, {
         // Called on every (re)connect, so a reconnect uses the CURRENT token,
         // not the one from when the page loaded.
         accessTokenFactory: () => getAccessToken()

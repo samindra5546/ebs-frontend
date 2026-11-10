@@ -6,7 +6,30 @@ export const NOTIFICATION_TARGET_TYPE = {
   ALL: 5
 };
 
-export const NOTIFICATION_CHANNEL_EMAIL = 1;
+// `channels` on the reminder schedule (backend enum NotificationChannel).
+// Treated as a FLAGS value: Email = 1, System = 2 (the in-app inbox + the live
+// push to the notification bell), both = 3. That is what swagger's values
+// (0, 1, 2) and docs/notification_hub.md ("recipients who asked for the System
+// channel") point to. UNCONFIRMED (2026-11-10): ask the backend whether 3 is
+// accepted. Until 2026-11-10 the frontend always sent 1 (Email only), so no
+// reminder could reach the bell.
+export const NOTIFICATION_CHANNEL = { EMAIL: 1, SYSTEM: 2 };
+
+export const toChannelFlags = ({ email, system }) =>
+  (email ? NOTIFICATION_CHANNEL.EMAIL : 0) +
+  (system ? NOTIFICATION_CHANNEL.SYSTEM : 0);
+
+// A saved schedule's channels -> the two checkboxes. No saved value (a new
+// reminder) = both, which is what the bell is for.
+export const fromChannelFlags = (channels) => {
+  const flags = Number(channels);
+  if (!Number.isInteger(flags) || flags <= 0)
+    return { email: true, system: true };
+  return {
+    email: flags % 2 === 1,
+    system: Math.floor(flags / NOTIFICATION_CHANNEL.SYSTEM) % 2 === 1
+  };
+};
 
 export const NOTIFICATION_FREQUENCY = {
   ONCE: 1,

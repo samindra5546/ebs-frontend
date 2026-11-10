@@ -12,6 +12,9 @@ import {
   MdNotificationsNone
 } from 'react-icons/md';
 
+// --- other modules ---
+import { getActiveBranch } from '@/utilities/localStorage';
+
 // --- local ---
 import styles from './NotificationBell.module.css';
 import { useNotifications } from './NotificationProvider';
@@ -51,7 +54,13 @@ const DetailRow = ({ label, value }) =>
     </>
   ) : null;
 
-const NotificationRow = ({ notification, openTarget, onOpen, onMarkRead }) => {
+const NotificationRow = ({
+  notification,
+  openTarget,
+  activeBranchId,
+  onOpen,
+  onMarkRead
+}) => {
   const [expanded, setExpanded] = useState(false);
   const mainRef = useRef(null);
   const moduleInfo = moduleOf(notification);
@@ -59,6 +68,12 @@ const NotificationRow = ({ notification, openTarget, onOpen, onMarkRead }) => {
   const isUnread = !notification.readAt;
   const canOpen = Boolean(openTarget);
   const hasTarget = Boolean(resolveNotificationTarget(notification));
+  // The inbox spans every branch, but record pages load for the ACTIVE one.
+  const isOtherBranch = Boolean(
+    notification.branchId &&
+    activeBranchId &&
+    String(notification.branchId) !== String(activeBranchId)
+  );
 
   // Opens the screen when there is one the user may open; otherwise the row
   // itself is the details toggle.
@@ -173,6 +188,12 @@ const NotificationRow = ({ notification, openTarget, onOpen, onMarkRead }) => {
               value={exactTime(notification.createdAt)}
             />
           </dl>
+          {isOtherBranch && (
+            <p className={styles.note} data-testid="notification-other-branch">
+              This belongs to {notification.branchName || 'another branch'}.
+              Switch to that branch if the record does not open.
+            </p>
+          )}
           {canOpen ? (
             <button
               type="button"
@@ -198,6 +219,9 @@ const NotificationBell = () => {
   const notifications = useNotifications();
 
   if (!notifications?.isAvailable) return null;
+
+  // Switching branch reloads the page, so reading it per render is current.
+  const activeBranchId = getActiveBranch()?.branchId;
 
   const {
     items,
@@ -227,8 +251,11 @@ const NotificationBell = () => {
       refresh();
   };
 
+  // Rows only offer this when getOpenTarget() said yes. Close first: the
+  // template reminder looks its link up before navigating.
   const handleOpen = (notification) => {
-    if (openNotification(notification)) setShow(false);
+    setShow(false);
+    void openNotification(notification);
   };
 
   const renderContent = () => {
@@ -277,6 +304,7 @@ const NotificationBell = () => {
             key={notification.id}
             notification={notification}
             openTarget={getOpenTarget(notification)}
+            activeBranchId={activeBranchId}
             onOpen={handleOpen}
             onMarkRead={markAsRead}
           />

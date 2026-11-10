@@ -23,14 +23,15 @@ import { getActiveBranch } from '@/utilities/localStorage';
 import {
   DEFAULT_TIME_OF_DAY,
   MONTH_OPTIONS,
-  NOTIFICATION_CHANNEL_EMAIL,
   NOTIFICATION_FREQUENCY,
   NOTIFICATION_STATUS,
   NOTIFICATION_TARGET_TYPE,
   formatDateTime,
   formatSchedule,
+  fromChannelFlags,
   maxDayOfMonth,
-  resolveFrequency
+  resolveFrequency,
+  toChannelFlags
 } from '../notificationConstants';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -118,7 +119,16 @@ const reminderSchema = yup
     usersChecked: yup.boolean(),
     users: yup.array(),
     groupsChecked: yup.boolean(),
-    groups: yup.array()
+    groups: yup.array(),
+    notifyByEmail: yup.boolean(),
+    notifyInApp: yup.boolean()
+  })
+  .test('has-channel', null, function (values) {
+    if (values?.notifyByEmail || values?.notifyInApp) return true;
+    return this.createError({
+      path: 'channels',
+      message: 'Choose at least one way to notify.'
+    });
   })
   .test('once-date', null, function (values) {
     if (toFrequency(values) !== NOTIFICATION_FREQUENCY.ONCE) return true;
@@ -272,9 +282,12 @@ const buildFormValues = (notification, activeBranch) => {
     : [];
 
   const frequency = resolveFrequency(notification ?? {});
+  const channels = fromChannelFlags(notification?.channels);
 
   return {
     isEnabled: !!notification?.isEnabled,
+    notifyByEmail: channels.email,
+    notifyInApp: channels.system,
     repeat: frequency !== NOTIFICATION_FREQUENCY.ONCE,
     repeatEvery:
       {
@@ -360,7 +373,10 @@ const buildPayload = (templateId, values) => {
   return {
     referenceId: templateId,
     isEnabled: !!values?.isEnabled,
-    channels: NOTIFICATION_CHANNEL_EMAIL,
+    channels: toChannelFlags({
+      email: values?.notifyByEmail,
+      system: values?.notifyInApp
+    }),
     frequency,
     onceDate: isOnce ? toDateOnlyString(values?.onceDate) : null,
     month:
@@ -679,6 +695,25 @@ const ReminderForm = ({
           </RecipientRow>
 
           <FieldError error={errors?.recipients} />
+        </Col>
+
+        <Col xs={12}>
+          <h6 className="mb-2">Notify by</h6>
+          <div className="d-flex flex-wrap align-items-center gap-4">
+            <CheckboxField
+              control={control}
+              name="notifyByEmail"
+              label="Email"
+              disabled={readOnly}
+            />
+            <CheckboxField
+              control={control}
+              name="notifyInApp"
+              label="In-app (notification bell)"
+              disabled={readOnly}
+            />
+          </div>
+          <FieldError error={errors?.channels} />
         </Col>
 
         <Col xs={12}>
