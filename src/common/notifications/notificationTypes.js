@@ -79,19 +79,36 @@ const systemType = { module: 'system', priority: PRIORITY.NORMAL };
 // deleted) also lands on the list rather than on a half-loaded voucher.
 const templateList = { pathname: `/${VOUCHER_TEMPLATE}` };
 
+const templateInVoucher = (templateId, templateName, voucherCategoryId) => ({
+  pathname: general_entry_path,
+  search: `?${new URLSearchParams({
+    templateId,
+    templateName: templateName ?? '',
+    voucherCategoryId
+  }).toString()}`
+});
+
+// `data.voucherCategoryId` (requested in docs/notification-payload-spec.md)
+// saves the lookup; without it the template is fetched on click.
 const openTemplateInVoucher = async (n) => {
+  if (n?.data?.voucherCategoryId) {
+    return templateInVoucher(
+      n.referenceId,
+      n.data.templateName,
+      n.data.voucherCategoryId
+    );
+  }
   try {
     const response = await accountingAxiosInstance.get(
       `${API.GetAccountingTemplate}/${n.referenceId}`
     );
     const template = response?.data?.data;
     if (!template?.voucherCategoryId) return templateList;
-    const params = new URLSearchParams({
-      templateId: n.referenceId,
-      templateName: template?.templateName ?? '',
-      voucherCategoryId: template.voucherCategoryId
-    });
-    return { pathname: general_entry_path, search: `?${params.toString()}` };
+    return templateInVoucher(
+      n.referenceId,
+      template?.templateName,
+      template.voucherCategoryId
+    );
   } catch {
     return templateList;
   }
@@ -219,8 +236,10 @@ export const NOTIFICATION_TYPES = {
 
 export const typeInfoOf = (type) => NOTIFICATION_TYPES[type] ?? null;
 
+// The backend's `module` wins (the adapter falls back to the type's entry), so
+// an area this file does not know yet still shows under the right module.
 export const moduleOf = (notification) => {
-  const key = typeInfoOf(notification?.type)?.module ?? notification?.module;
+  const key = notification?.module ?? typeInfoOf(notification?.type)?.module;
   return NOTIFICATION_MODULES[key] ?? NOTIFICATION_MODULES.system;
 };
 

@@ -2,6 +2,12 @@
 
 2026-11-10 · Samindra Saha (frontend)
 
+> **The payload and the all-module requirements are now in
+> [`notification-payload-spec.md`](notification-payload-spec.md)**, written
+> after the first live push. Share that one. This file stays as the record of
+> the deployment checks (items 1-4). Item 10 is resolved: pushes now carry
+> `deliveredAt` in UTC with `Z`.
+
 The frontend now runs on [`notification_hub.md`](notification_hub.md) as
 written: the hub, the four inbox endpoints, and `area` mapped to screens. It was
 tested against a mock that follows the document exactly, including the SignalR

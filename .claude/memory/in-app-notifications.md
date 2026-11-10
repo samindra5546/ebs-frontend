@@ -2,8 +2,20 @@
 
 Branch `notification-config`. Backend contract: `docs/notification_hub.md`
 (written by the backend team; live in their local Docker stack with the
-Voucher Template reminder). Frontend review + requested changes:
-`docs/notifications-backend-contract.md`.
+Voucher Template reminder). **What the backend must send for every module:
+`docs/notification-payload-spec.md`** (the doc to share; written after the
+first live push, 2026-11-10). `docs/notifications-backend-contract.md` is the
+older review, kept for the deployment checks.
+
+**First live push (2026-11-10)** had no `priority`/`areaName`/`module`, and
+`deliveredAt` in UTC with `Z` and 7 fractional digits (`...02.0374866Z`) - not
+the UTC+6-without-offset the hub doc describes. Both forms parse. The adapter
+accepts every enum as a number or a name in any case (`priority` 1-3 /
+`"High"`, `display` flags 0-3 / `"Toast, Dialog"` / `["toast"]`, `severity`
+1-4, `area` 9 / `"accountingTemplateReminder"`), parses `data` given as a JSON
+string, and lets a payload `module` beat the type registry (`moduleOf`). The
+template reminder skips its `AccountingTemplate/Get` lookup when
+`data.voucherCategoryId` is sent. Node test: 49/49 on the real push + variants.
 
 **Not on the shared dev server yet (checked 2026-11-10):** `:2001` swagger has
 no `/api/Notification/*`; `POST /hubs/notifications/negotiate` answers 400 like
