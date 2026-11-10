@@ -62,9 +62,20 @@ navigateTo(route, {
   targetFilterKey: '...',
   targetFilters: { ... },
   selfFilters: { ...queryParams, ...specialParams },  // merge extra state
-  selfRowIdentity: item?.month
+  selfRowIdentity: item?.rowKey   // "<year>-<month>", see below
 });
 ```
+
+## selfRowIdentity must be UNIQUE among the table's rows
+DataTable's return highlight (`highlightValue` + `highlightKey`) picks the
+FIRST row whose `original[highlightKey]` equals the identity, and also uses
+that value as the row's DOM id (`row-<value>`). A value that repeats picks the
+wrong row. Ledger Summary used `item?.month`: on a range spanning two years,
+coming back from March 2026 highlighted March 2025, because both are month 3.
+Fixed 2026-11-09: each row gets `rowKey: "<year>-<month>"` (memoized
+`dataArr`), used as both `selfRowIdentity` and `highlightKey`. Don't use a
+display label (`monthName` is `"March    -2026"`, with padding spaces) as the
+key either: an id containing spaces is invalid HTML.
 Then restore in the parent (`LedgerReportSummary.jsx`) `useEffect`:
 ```js
 useEffect(() => {

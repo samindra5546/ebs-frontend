@@ -1,15 +1,18 @@
 // --- third-party packages ---
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
 // import useExcelDownload from '@accounting/hooks/use-download-excel';
@@ -23,8 +26,8 @@ import useListExcelExport from '@accounting/hooks/useListExcelExport';
 import useSuggestedCode from '@accounting/hooks/useSuggestedCode';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
-import { reconGlTypes } from '@accounting/utils/constants';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { postingKeyTypes, reconGlTypes } from '@accounting/utils/constants';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -46,6 +49,9 @@ import employeeValidationSchema from './employeeValidationSchema';
 import EmployeeViewModal from './EmployeeViewModal';
 
 const Employee = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const {
     hasViewPermission,
     hasAddPermission,
@@ -99,6 +105,23 @@ const Employee = () => {
         value: item?.id
       })) ?? [],
     [reconGLList]
+  );
+
+  const { data: groupDropDown, refetch: refetchGroupsDropDown } = useGET(
+    API.PARTNER_GROUP_DROPDOWN,
+    { partnerType: postingKeyTypes.Employee },
+    isAdd
+  );
+
+  const groupOptions = useMemo(
+    () =>
+      groupDropDown?.data?.map((group) => ({
+        value: group?.id,
+        label: group?.groupCode
+          ? `${group?.name} (${group?.groupCode})`
+          : group?.name
+      })) ?? [],
+    [groupDropDown]
   );
 
   // ------------------------------ form ------------------------------
@@ -164,6 +187,112 @@ const Employee = () => {
   //     toEmployeeExportFilter(searchValues, { pageNumber, pageSize: size }),
   //     'Employee'
   //   );
+
+  // ------------------------------ group create ------------------------------
+  // "Create" on the Group field persists a new Partner Group (employee type)
+  // and selects it. "Create and Edit" persists it too but instead opens the
+  // Partner Group page for it, after a confirmation (this form is discarded).
+  const pendingGroupActionRef = useRef('select');
+  const [showCreateAndEditConfirm, setShowCreateAndEditConfirm] =
+    useState(false);
+  const [pendingGroupName, setPendingGroupName] = useState('');
+
+  const onGroupCreateSuccess = (message, data) => {
+    notifySuccess(message);
+    // The stored code was just used - get the next one for another create.
+    generatedGroupCodeRef.current = '';
+    loadGroupCode();
+    refetchGroupsDropDown();
+
+    if (pendingGroupActionRef.current === 'createAndEdit') {
+      pendingGroupActionRef.current = 'select';
+      if (data?.id) {
+        navigate('/partner-group', {
+          state: { openEditForGroupId: data.id, from: location.pathname }
+        });
+      }
+      return;
+    }
+
+    if (data?.id)
+      setValue('groupId', data.id, { shouldDirty: true, shouldValidate: true });
+  };
+
+  const { mutate: addPartnerGroup, isLoading: addGroupInProgress } = usePost(
+    API.ADD_PARTNER_GROUP,
+    onGroupCreateSuccess
+  );
+
+  // Every new group needs a backend-generated code (sent as `groupCode`).
+  // It is requested when the add form opens and held in a temp ref (not
+  // state - nothing renders it). A code is consumed by a successful create,
+  // so the ref is refilled after each one.
+  const generatedGroupCodeRef = useRef('');
+  const { refetch: refetchGeneratedGroupCode } = useGET(
+    API.PARTNER_GROUP_GENERATE_CODE,
+    null,
+    false
+  );
+
+  const loadGroupCode = async () => {
+    const { data: res } = await refetchGeneratedGroupCode();
+    generatedGroupCodeRef.current =
+      res?.data?.partnerGroupCode ?? res?.partnerGroupCode ?? '';
+    return generatedGroupCodeRef.current;
+  };
+
+  useEffect(() => {
+    if (!isAdd || isUpdating) return;
+    generatedGroupCodeRef.current = '';
+    loadGroupCode();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdd, isUpdating]);
+
+  const createPartnerGroup = async (name) => {
+    // Normally already loaded on open; fetch now only if that has not landed.
+    const groupCode = generatedGroupCodeRef.current || (await loadGroupCode());
+
+    if (!groupCode) {
+      pendingGroupActionRef.current = 'select';
+      notifyError('Could not generate a group code. Please try again.');
+      return;
+    }
+
+    addPartnerGroup({
+      name,
+      groupCode,
+      partnerType: postingKeyTypes.Employee,
+      parentGroupId: null
+    });
+  };
+
+  const handleCreateGroup = (inputValue) => {
+    const name = inputValue?.trim();
+    if (!name || addGroupInProgress) return;
+
+    pendingGroupActionRef.current = 'select';
+    createPartnerGroup(name);
+  };
+
+  const handleCreateAndEditGroup = (inputValue) => {
+    const name = inputValue?.trim();
+    if (!name || addGroupInProgress) return;
+
+    setPendingGroupName(name);
+    setShowCreateAndEditConfirm(true);
+  };
+
+  const cancelCreateAndEditGroup = () => {
+    setShowCreateAndEditConfirm(false);
+    setPendingGroupName('');
+  };
+
+  const confirmCreateAndEditGroup = () => {
+    setShowCreateAndEditConfirm(false);
+    pendingGroupActionRef.current = 'createAndEdit';
+    createPartnerGroup(pendingGroupName);
+    setPendingGroupName('');
+  };
 
   // ------------------------------ handlers ------------------------------
   function closeModals() {
@@ -235,8 +364,15 @@ const Employee = () => {
     });
 
   const sections = useMemo(
-    () => buildEmployeeFormSections({ reconGlOptions }),
-    [reconGlOptions]
+    () =>
+      buildEmployeeFormSections({
+        reconGlOptions,
+        groupOptions,
+        onCreateGroup: handleCreateGroup,
+        onCreateAndEditGroup: handleCreateAndEditGroup
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [reconGlOptions, groupOptions, addGroupInProgress]
   );
 
   const searchFields = useMemo(() => buildEmployeeSearchFields(), []);
@@ -292,19 +428,54 @@ const Employee = () => {
 
             {/*...................... Add / Update ......................*/}
             {isAdd && (hasAddPermission || hasUpdatePermission) && (
-              <EmployeeFormModal
-                isUpdating={isUpdating}
-                sections={sections}
-                control={control}
-                errors={errors}
-                isDirty={isDirty}
-                isSubmitting={addInProgress || updateInProgress}
-                isDetailsLoading={isUpdating && isDetailsLoading}
-                trigger={trigger}
-                onSubmit={handleSubmit(onSubmit)}
-                onReset={clearCurrentStep}
-                onClose={closeModals}
-              />
+              <>
+                <EmployeeFormModal
+                  style={
+                    showCreateAndEditConfirm
+                      ? { filter: 'blur(4px)', pointerEvents: 'none' }
+                      : undefined
+                  }
+                  isUpdating={isUpdating}
+                  sections={sections}
+                  control={control}
+                  errors={errors}
+                  isDirty={isDirty}
+                  isSubmitting={addInProgress || updateInProgress}
+                  isDetailsLoading={isUpdating && isDetailsLoading}
+                  trigger={trigger}
+                  onSubmit={handleSubmit(onSubmit)}
+                  onReset={clearCurrentStep}
+                  onClose={closeModals}
+                />
+
+                <CommonModal
+                  show={showCreateAndEditConfirm}
+                  onClose={cancelCreateAndEditGroup}
+                  showCloseButton
+                  title="Create and Edit Group">
+                  <p className="mb-4">
+                    This Employee will not be created. You will be redirected to
+                    Partner Group to edit the new group. Do you want to
+                    continue?
+                  </p>
+
+                  <div className="d-flex justify-content-end gap-3">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      onClick={cancelCreateAndEditGroup}>
+                      No, cancel
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="success"
+                      onClick={confirmCreateAndEditGroup}>
+                      Yes, continue
+                    </Button>
+                  </div>
+                </CommonModal>
+              </>
             )}
 
             {/*...................... View ......................*/}

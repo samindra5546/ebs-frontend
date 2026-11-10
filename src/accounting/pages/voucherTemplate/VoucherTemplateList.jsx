@@ -264,21 +264,21 @@ const VoucherTemplateList = () => {
       tooltip: 'Edit template',
       componentCode: AccountingComponentCode.Update
     },
-    {
-      icon: <MdNotificationsActive color="white" size={16} />,
-      handler: setReminderTemplate,
-      bgColor: 'btn-warning',
-      tooltip: 'Reminder settings',
-      componentCode: AccountingComponentCode.Update
-    },
-    {
-      icon: <MdSend color="white" size={14} />,
-      handler: handleSendNow,
-      bgColor: 'btn-primary',
-      tooltip: 'Send reminder now',
-      componentCode: AccountingComponentCode.Update,
-      disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
-    },
+    // {
+    //   icon: <MdNotificationsActive color="white" size={16} />,
+    //   handler: setReminderTemplate,
+    //   bgColor: 'btn-warning',
+    //   tooltip: 'Reminder settings',
+    //   componentCode: AccountingComponentCode.Update
+    // },
+    // {
+    //   icon: <MdSend color="white" size={14} />,
+    //   handler: handleSendNow,
+    //   bgColor: 'btn-primary',
+    //   tooltip: 'Send reminder now',
+    //   componentCode: AccountingComponentCode.Update,
+    //   disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
+    // },
     {
       icon: <MdDelete color="white" size={16} />,
       handler: handleDelete,
@@ -301,21 +301,23 @@ const VoucherTemplateList = () => {
       type: 'searchableDropdown',
       options: voucherTypes?.data,
       isSearchable: true
-    },
-    {
-      label: 'Currency',
-      name: 'currencyInformationId',
-      type: 'searchableDropdown',
-      options: currencies?.data,
-      isSearchable: true
-    },
-    {
-      label: 'Reminder',
-      name: 'isNotificationEnabled',
-      type: 'status',
-      options: REMINDER_FILTER_OPTIONS,
-      isClearable: true
     }
+    // ,
+    // {
+    //   label: 'Currency',
+    //   name: 'currencyInformationId',
+    //   type: 'searchableDropdown',
+    //   options: currencies?.data,
+    //   isSearchable: true
+    // }
+    // ,
+    // {
+    //   label: 'Reminder',
+    //   name: 'isNotificationEnabled',
+    //   type: 'status',
+    //   options: REMINDER_FILTER_OPTIONS,
+    //   isClearable: true
+    // }
   ];
 
   return (

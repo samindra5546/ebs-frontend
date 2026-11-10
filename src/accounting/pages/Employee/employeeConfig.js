@@ -22,6 +22,7 @@ const parseDateOnly = (value) => {
 
 /** Blank form state — also the shape submitted to the Add endpoint. */
 export const employeeInitialValues = {
+  groupId: '',
   employeeCode: '',
   employeeName: '',
   designation: '',
@@ -55,6 +56,7 @@ export const mapReconGlsToRows = (employee = {}) =>
 
 /** API record -> RHF values. */
 export const toEmployeeFormValues = (employee = {}) => ({
+  groupId: employee?.groupId?.toString() ?? '',
   employeeCode: employee?.employeeCode ?? '',
   employeeName: employee?.employeeName ?? '',
   designation: employee?.designation ?? '',
@@ -70,6 +72,7 @@ export const toEmployeeFormValues = (employee = {}) => ({
 
 export const toEmployeePayload = (data = {}) =>
   withoutEmptyValues({
+    groupId: data?.groupId || null,
     employeeCode: data?.employeeCode?.trim(),
     employeeName: data?.employeeName?.trim(),
     designation: data?.designation?.trim(),
@@ -144,12 +147,28 @@ export const buildEmployeeColumns = ({ page, size }) => [
 
 const THIRD = 'col-12 col-sm-6 col-lg-4';
 
-export const buildEmployeeFormSections = ({ reconGlOptions = [] }) => [
+export const buildEmployeeFormSections = ({
+  reconGlOptions = [],
+  groupOptions = [],
+  onCreateGroup,
+  onCreateAndEditGroup
+}) => [
   {
     id: 1,
     name: 'employeeInfo',
     title: 'Employee Information',
     fields: [
+      {
+        label: 'Group',
+        name: 'groupId',
+        type: 'creatableSearchableDropdown',
+        placeholder: 'Select or create a Group',
+        options: groupOptions,
+        onCreateOption: onCreateGroup,
+        onCreateAndEdit: onCreateAndEditGroup,
+        required: true,
+        col: THIRD
+      },
       {
         label: 'Employee Code',
         name: 'employeeCode',

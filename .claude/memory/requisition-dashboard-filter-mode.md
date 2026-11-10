@@ -32,9 +32,16 @@ behaviour-identical. Reports work is uncommitted when written.
 - Default **Maker** (`DEFAULT_DASHBOARD_MODE` in the hook). Toggle under the card
   header, outside the Filters panel.
 - Tiles show only the mode's group (Maker "Raised by you", Approver "For your
-  review"). "Notified to me" sends `NotifyTo=<email>` (+ `IsApprover=true`), not
-  `ApprovedBy`. Tile and Filters search never combine (a tile click clears the
+  review"). "Notified to me" sends ONLY `status` + `NotifyTo=<email>` - no
+  `ApprovedBy`, and **no `IsApprover` key at all** (user, 2026-11-09: a notified
+  user may or may not also approve; `IsApprover=true` narrowed the list to the
+  ones they approve, so the tile counted 3 and the list showed none). It is the
+  one request without IsApprover. Tile and Filters search never combine (a tile click clears the
   filters; a filter search with any value clears the tile).
+- Deleting a draft refetches `GetRequistionStatusCount` as well as the list
+  (2026-11-09), so the tile counts drop at once. Every other count change comes
+  back through navigation, and the requisition query client has
+  `refetchOnMount: true`.
 - Requisition Code is a typed, trimmed text input (the old dropdown listed only
   codes the user created; commented out with a dated note).
 - **Everything is in the URL** so it survives View / Approval / Edit and back,
