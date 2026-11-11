@@ -69,6 +69,19 @@ UI on `VoucherTemplateList.jsx` (on/off switch, "Reminder settings", "Send
 reminder now"), and changed the save payload to `repeat/date/day/time/targets`
 plus new `NOTIFICATION_FREQUENCY` / `NOTIFICATION_TARGET_TYPE` numbers.
 
+**Reminder `priority` (2026-11-11):** `SaveNotification` now sends
+`priority` (swagger `NotificationScheduleSaveDto.priority`, enum 1-3; the DTO is
+`additionalProperties: false`, and every key the modal sends is in it). A
+Priority select beside "Notify by", options from
+`CommonDropdown/GetDropdownForNotificationPriorities` (`API.NOTIFICATION_PRIORITIES_DD`)
+via `toPriorityOptions` (the item's id when it is 1-3, else its code or name; a
+static Low/Normal/High list as the fallback). A new reminder defaults to
+**Normal (2)** (`DEFAULT_NOTIFICATION_PRIORITY`), which matches what the backend
+pushed for a reminder saved without one. A saved reminder is hydrated from
+`notification.priority`, read as a number or a name. **Unverified:** the
+dropdown's response shape (no schema in swagger, and it needs a token), and
+whether `GetNotification` returns `priority`.
+
 **Dev sample data REMOVED 2026-11-11** (user: tested against the real backend).
 `sampleNotifications.js`, `SAMPLE_MODE_IN_DEV`, `isSampleMode` and the
 "Sample data (dev only)" banner are gone; a server without the inbox now

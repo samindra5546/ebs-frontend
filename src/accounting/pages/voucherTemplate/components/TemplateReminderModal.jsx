@@ -21,6 +21,7 @@ import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
 import {
+  DEFAULT_NOTIFICATION_PRIORITY,
   DEFAULT_TIME_OF_DAY,
   MAX_MONTHLY_DAY,
   MONTH_OPTIONS,
@@ -38,7 +39,9 @@ import {
   maxDayOfMonth,
   optionsToChannels,
   resolveFrequency,
-  toChannelOptions
+  toChannelOptions,
+  toPriorityId,
+  toPriorityOptions
 } from '../notificationConstants';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -132,6 +135,11 @@ const reminderSchema = yup
   .object({
     isEnabled: yup.boolean(),
     channels: yup.array().min(1, 'Select All, Email or System'),
+    priority: yup
+      .number()
+      .nullable()
+      .typeError('Select a priority')
+      .required('Select a priority'),
     repeat: yup.boolean(),
     repeatEvery: yup.string().nullable(),
     onceDate: yup.date().nullable().typeError('Select a valid date'),
@@ -336,6 +344,8 @@ const buildFormValues = (notification) => {
     channels: channelsToOptions(
       Number(notification?.channels) || NOTIFICATION_CHANNEL.EMAIL
     ),
+    priority:
+      toPriorityId(notification?.priority) ?? DEFAULT_NOTIFICATION_PRIORITY,
     repeat: frequency !== NOTIFICATION_FREQUENCY.ONCE,
     repeatEvery:
       {
@@ -429,6 +439,7 @@ const buildPayload = (templateId, values, scope) => {
     referenceId: templateId,
     isEnabled: !!values?.isEnabled,
     channels: optionsToChannels(values?.channels),
+    priority: toPriorityId(values?.priority) ?? DEFAULT_NOTIFICATION_PRIORITY,
     repeat: !isOnce,
     date: isOnce ? toDateOnlyString(values?.onceDate) : null,
     month:
@@ -614,9 +625,17 @@ const ReminderForm = ({
     API.NOTIFICATION_CHANNELS_DD
   );
 
+  const { data: prioritiesResponse, isFetching: prioritiesLoading } = useGET(
+    API.NOTIFICATION_PRIORITIES_DD
+  );
+
   const channelOptions = useMemo(
     () => toChannelOptions(channelsResponse?.data),
     [channelsResponse?.data]
+  );
+  const priorityOptions = useMemo(
+    () => toPriorityOptions(prioritiesResponse?.data),
+    [prioritiesResponse?.data]
   );
 
   const normalizeChannels = (selected) =>
@@ -832,7 +851,7 @@ const ReminderForm = ({
           <FieldError error={errors?.recipients} />
         </Col>
 
-        <Col xs={12}>
+        <Col md={8}>
           <h6 className="mb-2">Notify by</h6>
           <AccReactSelectInputController
             control={control}
@@ -847,6 +866,21 @@ const ReminderForm = ({
             hideErrorMessage
           />
           <FieldError error={errors?.channels} />
+        </Col>
+
+        <Col md={4}>
+          <h6 className="mb-2">Priority</h6>
+          <AccReactSelectInputController
+            control={control}
+            name="priority"
+            readOnly={readOnly}
+            isLoading={prioritiesLoading}
+            options={priorityOptions}
+            optionMaxWidth="100%"
+            placeholder="Select priority"
+            hideErrorMessage
+          />
+          <FieldError error={errors?.priority} />
         </Col>
 
         <Col xs={12}>

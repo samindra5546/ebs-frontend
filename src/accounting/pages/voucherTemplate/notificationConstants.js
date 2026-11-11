@@ -113,6 +113,58 @@ export const channelsToOptions = (
 export const optionsToChannels = (options) =>
   (options ?? []).reduce((flags, option) => flags | Number(option?.id), 0);
 
+// SaveNotification's `priority` (swagger: NotificationPriority 1-3). The
+// options come from CommonDropdown/GetDropdownForNotificationPriorities; this
+// list is only the fallback while it loads or if it fails.
+export const NOTIFICATION_PRIORITY = {
+  LOW: 1,
+  NORMAL: 2,
+  HIGH: 3
+};
+
+// What the backend already sends for a template reminder saved without one.
+export const DEFAULT_NOTIFICATION_PRIORITY = NOTIFICATION_PRIORITY.NORMAL;
+
+export const NOTIFICATION_PRIORITY_OPTIONS = [
+  { id: NOTIFICATION_PRIORITY.LOW, name: 'Low' },
+  { id: NOTIFICATION_PRIORITY.NORMAL, name: 'Normal' },
+  { id: NOTIFICATION_PRIORITY.HIGH, name: 'High' }
+];
+
+const PRIORITY_BY_NAME = {
+  low: NOTIFICATION_PRIORITY.LOW,
+  normal: NOTIFICATION_PRIORITY.NORMAL,
+  medium: NOTIFICATION_PRIORITY.NORMAL,
+  high: NOTIFICATION_PRIORITY.HIGH
+};
+
+const PRIORITY_VALUES = Object.values(NOTIFICATION_PRIORITY);
+
+// A number 1-3 is taken as the enum value; otherwise a name ("High", any
+// case). Anything else is null.
+export const toPriorityId = (value) => {
+  if (value === undefined || value === null || String(value).trim() === '')
+    return null;
+  const number = Number(value);
+  if (PRIORITY_VALUES.includes(number)) return number;
+  return PRIORITY_BY_NAME[String(value).trim().toLowerCase()] ?? null;
+};
+
+// The dropdown's own id wins; its code or name is the fallback, in case the
+// ids turn out not to be the enum numbers.
+export const toPriorityOptions = (items) => {
+  const options = (items ?? [])
+    .map((item) => ({
+      id:
+        toPriorityId(item?.id) ??
+        toPriorityId(item?.code) ??
+        toPriorityId(item?.name),
+      name: item?.name ?? item?.code
+    }))
+    .filter((option) => option.id && option.name);
+  return options.length > 0 ? options : NOTIFICATION_PRIORITY_OPTIONS;
+};
+
 export const MAX_MONTHLY_DAY = 28;
 
 export const DEFAULT_TIME_OF_DAY = '12:00';
