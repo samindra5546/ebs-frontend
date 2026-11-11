@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import React, { useEffect, useMemo, useState } from 'react';
-import { BsArrowLeft, BsEye, BsPlusLg } from 'react-icons/bs';
+import { BsEye, BsPlusLg } from 'react-icons/bs';
 import { MdFilterList } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -213,6 +213,7 @@ const AssetOtherCostHistory = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
+        isBack
         subMenus={['Cost History']}
       />
 
@@ -240,18 +241,6 @@ const AssetOtherCostHistory = () => {
                     <BsPlusLg size={14} /> Add Cost
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="btn btn-info btn-sm d-inline-flex align-items-center gap-2"
-                  onClick={() => navigate(-1)}>
-                  <BsArrowLeft size={18} /> Back
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                  onClick={() => navigate('/asset-registration')}>
-                  <BsArrowLeft size={18} /> Back to List
-                </button>
               </div>
             </div>
 

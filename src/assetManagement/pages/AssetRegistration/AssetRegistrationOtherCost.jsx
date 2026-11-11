@@ -3,7 +3,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Form } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import { BsArrowLeft, BsClockHistory, BsLockFill } from 'react-icons/bs';
+import { BsClockHistory, BsLockFill } from 'react-icons/bs';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
@@ -393,6 +393,7 @@ const AssetRegistrationOtherCost = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
+        isBackCallback={() => navigate('/asset-registration')}
         subMenus={['Other Cost']}
       />
 
@@ -412,12 +413,6 @@ const AssetRegistrationOtherCost = () => {
                   className="btn btn-info btn-sm d-inline-flex align-items-center gap-2"
                   onClick={handleHistory}>
                   <BsClockHistory size={16} /> Cost History
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                  onClick={() => navigate('/asset-registration')}>
-                  <BsArrowLeft size={18} /> Back to List
                 </button>
               </div>
             </div>

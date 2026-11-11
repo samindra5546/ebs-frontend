@@ -1,8 +1,8 @@
 // --- third-party packages ---
 import React, { useState } from 'react';
 import { Spinner } from 'react-bootstrap';
-import { BsArrowLeft, BsBoxSeam } from 'react-icons/bs';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { BsBoxSeam } from 'react-icons/bs';
+import { useLocation } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -24,7 +24,6 @@ import {
 import WIPToAssetModal from './components/WIPToAssetModal';
 
 const WIPRegistrationDetails = () => {
-  const navigate = useNavigate();
   const location = useLocation();
   const rowInfo = location.state?.data ?? {};
   const id = rowInfo?.id;
@@ -84,6 +83,7 @@ const WIPRegistrationDetails = () => {
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
+        isBack
         subMenus={[VIEW]}
       />
 
@@ -101,12 +101,6 @@ const WIPRegistrationDetails = () => {
                     <BsBoxSeam size={16} /> Asset Registration
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                  onClick={() => navigate(-1)}>
-                  <BsArrowLeft size={18} /> Back to List
-                </button>
               </div>
             </div>
 

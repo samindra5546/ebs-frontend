@@ -22,14 +22,8 @@ const assetRegistrationAddSchema = yup
       .trim()
       .required('Asset Name is required')
       .max(200, 'Asset Name must be at most 200 characters'),
-    assetCodePrefix: yup
-      .string()
-      .trim()
-      .required('Asset Code is required')
-      .matches(/^[A-Za-z]{3}$/, {
-        message: 'Asset Code must be exactly 3 letters',
-        excludeEmptyString: true
-      }),
+    // The "exactly 3 letters" rule was removed on request; still required.
+    assetCodePrefix: yup.string().trim().required('Asset Code is required'),
     numberOfAsset: yup
       .number()
       .transform(emptyToUndefined)
