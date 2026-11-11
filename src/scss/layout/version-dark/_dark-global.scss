@@ -1111,6 +1111,16 @@
     border-color: $d-border;
     background-color: $d-bg;
   }
+  // An OFF switch vanished in dark mode (2026-11-10, Voucher Template list's
+  // Notification column): Bootstrap's knob is a black circle at 25% opacity,
+  // and the $d-border outline above is ~1.3:1 against the dark card. A light
+  // knob + an outline at ~3.6:1 on --card-bg. ON is untouched: --accent fill
+  // with Bootstrap's white knob already reads. Placed after the rule above so
+  // it also wins the border colour.
+  .form-switch .form-check-input:not(:checked) {
+    border-color: rgba(255, 255, 255, 0.4);
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='rgba(255, 255, 255, 0.7)'/%3e%3c/svg%3e");
+  }
   .menu-toggle {
     .logo-color {
       display: none !important;

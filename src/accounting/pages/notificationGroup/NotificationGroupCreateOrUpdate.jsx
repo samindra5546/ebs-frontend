@@ -2,7 +2,7 @@
 import React, { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Form, Row, Spinner } from 'react-bootstrap';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
 
@@ -120,6 +120,9 @@ const NotificationGroupCreateOrUpdate = () => {
 
   const isSaving = adding || updating;
 
+  const selectedMemberCount =
+    useWatch({ control, name: 'members' })?.length ?? 0;
+
   const onSubmit = (values) => {
     const payload = {
       name: values?.name?.trim(),
@@ -158,31 +161,44 @@ const NotificationGroupCreateOrUpdate = () => {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit(onSubmit)}>
-                  <Row>
-                    <Col xl={6}>
+                  <Row className="g-3">
+                    <Col md={8}>
                       <CommonInputFields
                         label="Group Name"
                         name="name"
                         type="text"
-                        placeholder="Enter group name"
+                        placeholder="e.g. Month-end team"
                         required
+                        floatingLabel
+                        noBottomMargin
                         control={control}
                         errors={errors}
                       />
                     </Col>
 
-                    <Col xl={6} className="d-flex align-items-center">
+                    <Col md={4}>
+                      <label
+                        className="form-label common-field-label"
+                        htmlFor="notification-group-active">
+                        Status
+                      </label>
                       <Controller
                         control={control}
                         name="isActive"
                         render={({ field: { value, onChange } }) => (
-                          <Form.Check
-                            type="switch"
-                            id="notification-group-active"
-                            label={value ? 'Active' : 'Inactive'}
-                            checked={!!value}
-                            onChange={(e) => onChange(e.target.checked)}
-                          />
+                          <div
+                            className="d-flex align-items-center"
+                            style={{ minHeight: '2.5rem' }}>
+                            <Form.Check
+                              type="switch"
+                              id="notification-group-active"
+                              data-testid="field-isActive"
+                              className="mb-0"
+                              label={value ? 'Active' : 'Inactive'}
+                              checked={!!value}
+                              onChange={(e) => onChange(e.target.checked)}
+                            />
+                          </div>
                         )}
                       />
                     </Col>
@@ -192,18 +208,26 @@ const NotificationGroupCreateOrUpdate = () => {
                         label="Description"
                         name="description"
                         type="textarea"
-                        placeholder="Enter description"
+                        rows={2}
+                        placeholder="What is this group for? (optional)"
+                        floatingLabel
+                        noBottomMargin
                         control={control}
                         errors={errors}
                       />
                     </Col>
 
-                    <Col xs={12} className="mb-3">
-                      <label
-                        className="form-label common-field-label"
-                        htmlFor="members">
-                        Members <span className="text-danger">*</span>
-                      </label>
+                    <Col xs={12}>
+                      <div className="d-flex justify-content-between align-items-baseline">
+                        <label
+                          className="form-label common-field-label"
+                          htmlFor="members">
+                          Members <span className="text-danger">*</span>
+                        </label>
+                        <small className="text-muted">
+                          {selectedMemberCount} / {MAX_MEMBERS} selected
+                        </small>
+                      </div>
                       <AccReactSelectInputController
                         control={control}
                         name="members"
@@ -212,6 +236,7 @@ const NotificationGroupCreateOrUpdate = () => {
                         isLoading={usersLoading}
                         options={userOptions}
                         optionMaxWidth="100%"
+                        placeholder="Search and select users"
                         hideErrorMessage
                       />
                       {errors?.members?.message && (
@@ -220,23 +245,20 @@ const NotificationGroupCreateOrUpdate = () => {
                         </Form.Text>
                       )}
                     </Col>
-
-                    <div className="d-flex align-items-center justify-content-center gap-3">
-                      <Button
-                        type="button"
-                        variant="danger"
-                        disabled={isSaving}
-                        onClick={() => reset(formValues)}>
-                        Reset
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="success"
-                        disabled={isSaving}>
-                        {isUpdate ? 'Update' : 'Save'}
-                      </Button>
-                    </div>
                   </Row>
+
+                  <div className="d-flex justify-content-end gap-2 border-top pt-3 mt-4">
+                    <Button
+                      type="button"
+                      variant="danger"
+                      disabled={isSaving}
+                      onClick={() => reset(formValues)}>
+                      Reset
+                    </Button>
+                    <Button type="submit" variant="success" disabled={isSaving}>
+                      {isSaving ? 'Saving...' : isUpdate ? 'Update' : 'Save'}
+                    </Button>
+                  </div>
                 </form>
               )}
             </div>

@@ -1,0 +1,36 @@
+/* Notification dialogs (notificationDialog.js). SweetAlert renders outside
+   React, so these are global on purpose, scoped to the popup class
+   `notification-dialog` that only these dialogs carry.
+
+   The app themes every Swal's cancel button red with !important
+   (_reset.scss `.swal2-cancel`, and the dark-mode rule at 0-3-0 in
+   _dark-global.scss). Here cancel is "Later", a harmless choice, so it gets
+   the neutral secondary look. 0-4-0 + !important beats both regardless of
+   stylesheet order. */
+.swal2-container .swal2-popup.notification-dialog .swal2-cancel {
+  background-color: var(--btn-secondary-bg) !important;
+  color: var(--btn-secondary-text) !important;
+}
+
+.swal2-container .swal2-popup.notification-dialog .swal2-deny {
+  background-color: transparent !important;
+  color: var(--text-main) !important;
+  border: 1px solid var(--border-color) !important;
+}
+
+.notification-dialog-message {
+  margin: 0 0 0.5rem;
+}
+
+.notification-dialog-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.notification-dialog-list {
+  display: inline-block;
+  margin: 0;
+  padding-left: 1.2rem;
+  text-align: left;
+}

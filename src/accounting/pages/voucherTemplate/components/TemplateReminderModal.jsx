@@ -21,21 +21,33 @@ import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
 import {
+  DEFAULT_NOTIFICATION_PRIORITY,
   DEFAULT_TIME_OF_DAY,
+  MAX_MONTHLY_DAY,
   MONTH_OPTIONS,
-  NOTIFICATION_CHANNEL_EMAIL,
+  NOTIFICATION_CHANNEL,
   NOTIFICATION_FREQUENCY,
   NOTIFICATION_STATUS,
   NOTIFICATION_TARGET_TYPE,
+  TARGET_TYPE_LABEL,
+  channelsToOptions,
+  describeCombination,
+  disabledTargetTypes,
   formatDateTime,
   formatSchedule,
+  isAllowedCombination,
   maxDayOfMonth,
-  resolveFrequency
+  optionsToChannels,
+  resolveFrequency,
+  toChannelOptions,
+  toPriorityId,
+  toPriorityOptions
 } from '../notificationConstants';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const REPEAT_DAILY = 'daily';
 const MAX_DAY = 31;
+const BRANCH_RULES_MULTI_BRANCH = true;
 const BLOCKED_NUMBER_KEYS = ['e', 'E', '+', '-', '.', ','];
 
 const toDayValue = (raw, limit) => {
@@ -84,6 +96,35 @@ const fromDateOnlyString = (value) => {
   return new Date(y, m - 1, d);
 };
 
+const RECIPIENT_FIELDS = [
+  { type: NOTIFICATION_TARGET_TYPE.ALL, checkbox: 'allChecked' },
+  {
+    type: NOTIFICATION_TARGET_TYPE.BRANCH,
+    checkbox: 'branchChecked',
+    values: 'branchIds'
+  },
+  {
+    type: NOTIFICATION_TARGET_TYPE.ROLE,
+    checkbox: 'roleChecked',
+    values: 'roleIds'
+  },
+  {
+    type: NOTIFICATION_TARGET_TYPE.USER,
+    checkbox: 'usersChecked',
+    values: 'users'
+  },
+  {
+    type: NOTIFICATION_TARGET_TYPE.GROUP,
+    checkbox: 'groupsChecked',
+    values: 'groups'
+  }
+];
+
+const selectedTargetTypes = (values) =>
+  RECIPIENT_FIELDS.filter((field) => values?.[field.checkbox]).map(
+    (field) => field.type
+  );
+
 const startOfToday = () => {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -93,6 +134,12 @@ const startOfToday = () => {
 const reminderSchema = yup
   .object({
     isEnabled: yup.boolean(),
+    channels: yup.array().min(1, 'Select All, Email or System'),
+    priority: yup
+      .number()
+      .nullable()
+      .typeError('Select a priority')
+      .required('Select a priority'),
     repeat: yup.boolean(),
     repeatEvery: yup.string().nullable(),
     onceDate: yup.date().nullable().typeError('Select a valid date'),
@@ -156,6 +203,15 @@ const reminderSchema = yup
       });
     }
     if (
+      frequency === NOTIFICATION_FREQUENCY.MONTHLY &&
+      values.dayOfMonth > MAX_MONTHLY_DAY
+    ) {
+      return this.createError({
+        path: 'dayOfMonth',
+        message: `Day must be between 1 and ${MAX_MONTHLY_DAY} for a monthly reminder`
+      });
+    }
+    if (
       frequency === NOTIFICATION_FREQUENCY.YEARLY &&
       values?.month &&
       values.dayOfMonth > maxDayOfMonth(values.month)
@@ -169,6 +225,7 @@ const reminderSchema = yup
   })
   .test('branch-value', null, function (values) {
     if (
+      !this.options?.context?.isMultiBranch ||
       values?.allChecked ||
       !values?.branchChecked ||
       values?.branchIds?.length > 0
@@ -228,6 +285,14 @@ const reminderSchema = yup
       path: 'recipients',
       message: 'Select at least one recipient.'
     });
+  })
+  .test('combination', null, function (values) {
+    const types = selectedTargetTypes(values);
+    if (isAllowedCombination(types, BRANCH_RULES_MULTI_BRANCH)) return true;
+    return this.createError({
+      path: 'recipients',
+      message: `These recipients cannot be combined: ${describeCombination(types)}.`
+    });
   });
 
 const toOption = (id, name, isActive = true) => ({
@@ -259,7 +324,7 @@ const joinIds = (options) =>
     .filter(Boolean)
     .join(',');
 
-const buildFormValues = (notification, activeBranch) => {
+const buildFormValues = (notification) => {
   const targets = notification?.notifyTo ?? notification?.targets ?? [];
   const branchTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.BRANCH);
   const roleTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ROLE);
@@ -267,36 +332,39 @@ const buildFormValues = (notification, activeBranch) => {
   const groupTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.GROUP);
   const allTargets = targetsOfType(targets, NOTIFICATION_TARGET_TYPE.ALL);
 
-  const activeBranchOption = activeBranch?.branchId
-    ? [toOption(activeBranch.branchId, activeBranch.branchName)]
-    : [];
-
   const frequency = resolveFrequency(notification ?? {});
+  const date = notification?.date ?? notification?.onceDate;
+  const day = notification?.day ?? notification?.dayOfMonth;
+  const time = notification?.id
+    ? (notification?.time ?? notification?.timeOfDay)
+    : null;
 
   return {
     isEnabled: !!notification?.isEnabled,
+    channels: channelsToOptions(
+      Number(notification?.channels) || NOTIFICATION_CHANNEL.EMAIL
+    ),
+    priority:
+      toPriorityId(notification?.priority) ?? DEFAULT_NOTIFICATION_PRIORITY,
     repeat: frequency !== NOTIFICATION_FREQUENCY.ONCE,
     repeatEvery:
       {
         [NOTIFICATION_FREQUENCY.DAILY]: REPEAT_DAILY,
         [NOTIFICATION_FREQUENCY.YEARLY]: REPEAT_YEARLY
       }[frequency] ?? REPEAT_MONTHLY,
-    onceDate: fromDateOnlyString(notification?.onceDate),
+    onceDate: fromDateOnlyString(date),
     month: notification?.month ?? null,
-    dayOfMonth: notification?.dayOfMonth ?? null,
-    timeOfDay: notification?.timeOfDay?.slice(0, 5) || DEFAULT_TIME_OF_DAY,
+    dayOfMonth: day ?? null,
+    timeOfDay: String(time ?? '').slice(0, 5) || DEFAULT_TIME_OF_DAY,
     allChecked: allTargets.length > 0,
     branchChecked: branchTargets.length > 0,
-    branchIds:
-      branchTargets.length > 0
-        ? branchTargets.map((target) =>
-            toOption(
-              targetId(target, 'branchId'),
-              target?.name ?? target?.branchName,
-              target?.isActive
-            )
-          )
-        : activeBranchOption,
+    branchIds: branchTargets.map((target) =>
+      toOption(
+        targetId(target, 'branchId'),
+        target?.name ?? target?.branchName,
+        target?.isActive
+      )
+    ),
     roleChecked: roleTargets.length > 0,
     roleIds: roleTargets.map((target) =>
       toOption(targetId(target, 'roleId'), target?.name, target?.isActive)
@@ -324,12 +392,19 @@ const savedScopeOptions = (notification, type, idKey) =>
     toOption(targetId(target, idKey), target?.name, target?.isActive)
   );
 
-const buildTargets = (values) =>
+const branchTargetOptions = (values, { isMultiBranch, activeBranch }) =>
+  isMultiBranch
+    ? (values?.branchIds ?? [])
+    : activeBranch?.branchId
+      ? [{ id: activeBranch.branchId }]
+      : [];
+
+const buildTargets = (values, scope) =>
   values?.allChecked
     ? [{ targetType: NOTIFICATION_TARGET_TYPE.ALL }]
     : [
         ...(values?.branchChecked
-          ? (values?.branchIds ?? []).map((branch) => ({
+          ? branchTargetOptions(values, scope).map((branch) => ({
               targetType: NOTIFICATION_TARGET_TYPE.BRANCH,
               branchId: branch?.id
             }))
@@ -354,25 +429,26 @@ const buildTargets = (values) =>
           : [])
       ];
 
-const buildPayload = (templateId, values) => {
+const buildPayload = (templateId, values, scope) => {
   const frequency = toFrequency(values);
   const isOnce = frequency === NOTIFICATION_FREQUENCY.ONCE;
+  const needsDay =
+    frequency === NOTIFICATION_FREQUENCY.MONTHLY ||
+    frequency === NOTIFICATION_FREQUENCY.YEARLY;
   return {
     referenceId: templateId,
     isEnabled: !!values?.isEnabled,
-    channels: NOTIFICATION_CHANNEL_EMAIL,
-    frequency,
-    onceDate: isOnce ? toDateOnlyString(values?.onceDate) : null,
+    channels: optionsToChannels(values?.channels),
+    priority: toPriorityId(values?.priority) ?? DEFAULT_NOTIFICATION_PRIORITY,
+    repeat: !isOnce,
+    date: isOnce ? toDateOnlyString(values?.onceDate) : null,
     month:
       frequency === NOTIFICATION_FREQUENCY.YEARLY
         ? Number(values?.month)
         : null,
-    dayOfMonth:
-      isOnce || frequency === NOTIFICATION_FREQUENCY.DAILY
-        ? null
-        : Number(values?.dayOfMonth),
-    timeOfDay: values?.timeOfDay || null,
-    targets: buildTargets(values)
+    day: needsDay ? Number(values?.dayOfMonth) : null,
+    time: values?.timeOfDay || null,
+    targets: buildTargets(values, scope)
   };
 };
 
@@ -425,22 +501,29 @@ const ReminderForm = ({
   const activeBranch = useMemo(() => getActiveBranch(), []);
 
   const formValues = useMemo(
-    () => buildFormValues(notification, activeBranch),
-    [notification, activeBranch]
+    () => buildFormValues(notification),
+    [notification]
   );
 
   const {
     control,
     handleSubmit,
+    getValues,
     setValue,
-    formState: { errors }
+    trigger,
+    formState: { errors, isSubmitted }
   } = useForm({
     resolver: yupResolver(reminderSchema),
+    context: { isMultiBranch },
     values: formValues
   });
 
   const [
     allChecked,
+    branchChecked,
+    roleChecked,
+    usersChecked,
+    groupsChecked,
     repeat,
     repeatEvery,
     branchIds,
@@ -451,6 +534,10 @@ const ReminderForm = ({
     control,
     name: [
       'allChecked',
+      'branchChecked',
+      'roleChecked',
+      'usersChecked',
+      'groupsChecked',
       'repeat',
       'repeatEvery',
       'branchIds',
@@ -459,14 +546,53 @@ const ReminderForm = ({
       'dayOfMonth'
     ]
   });
+
+  const selectedTypes = selectedTargetTypes({
+    allChecked,
+    branchChecked,
+    roleChecked,
+    usersChecked,
+    groupsChecked
+  });
+  const disabledTypes = disabledTargetTypes(
+    selectedTypes,
+    BRANCH_RULES_MULTI_BRANCH
+  );
+  const disabledKey = disabledTypes.join(',');
+
+  useEffect(() => {
+    RECIPIENT_FIELDS.forEach((field) => {
+      if (!disabledTypes.includes(field.type)) return;
+      if (getValues(field.checkbox)) setValue(field.checkbox, false);
+      if (field.values && getValues(field.values)?.length > 0)
+        setValue(field.values, []);
+    });
+  }, [disabledKey]);
+
+  const checkedKey = selectedTypes.join(',');
+
+  useEffect(() => {
+    if (!isSubmitted) return;
+    trigger([
+      ...RECIPIENT_FIELDS.filter((field) => field.values).map(
+        (field) => field.values
+      ),
+      'recipients'
+    ]);
+  }, [checkedKey]);
+
   const branchFilter = joinIds(branchIds);
-  const roleFilter = joinIds(roleIds);
+  const roleFilter = roleChecked ? '' : joinIds(roleIds);
 
   const isYearly = !!repeat && repeatEvery === REPEAT_YEARLY;
   const isDaily = !!repeat && repeatEvery === REPEAT_DAILY;
   const isMonthly = !!repeat && !isYearly && !isDaily;
   const needsDay = isMonthly || isYearly;
-  const dayLimit = isYearly && month ? maxDayOfMonth(month) : MAX_DAY;
+  const dayLimit = isYearly
+    ? month
+      ? maxDayOfMonth(month)
+      : MAX_DAY
+    : MAX_MONTHLY_DAY;
 
   useEffect(() => {
     if (Number(dayOfMonth) > dayLimit) setValue('dayOfMonth', dayLimit);
@@ -479,7 +605,7 @@ const ReminderForm = ({
   );
   const { data: rolesResponse, isFetching: rolesLoading } = useGET(
     API.NotificationGroupRoleDropdown,
-    null,
+    branchFilter ? { branchIds: branchFilter } : null,
     true
   );
   const { data: usersResponse, isFetching: usersLoading } = useGET(
@@ -495,6 +621,55 @@ const ReminderForm = ({
     null,
     true
   );
+  const { data: channelsResponse, isFetching: channelsLoading } = useGET(
+    API.NOTIFICATION_CHANNELS_DD
+  );
+
+  const { data: prioritiesResponse, isFetching: prioritiesLoading } = useGET(
+    API.NOTIFICATION_PRIORITIES_DD
+  );
+
+  const channelOptions = useMemo(
+    () => toChannelOptions(channelsResponse?.data),
+    [channelsResponse?.data]
+  );
+  const priorityOptions = useMemo(
+    () => toPriorityOptions(prioritiesResponse?.data),
+    [prioritiesResponse?.data]
+  );
+
+  const normalizeChannels = (selected) =>
+    channelsToOptions(optionsToChannels(selected), channelOptions);
+
+  const sameChannels = (left, right) =>
+    (left ?? []).map((option) => option?.id).join(',') ===
+    (right ?? []).map((option) => option?.id).join(',');
+
+  useEffect(() => {
+    const current = getValues('channels');
+    if (!current?.length) return;
+    const normalized = normalizeChannels(current);
+    if (!sameChannels(normalized, current)) setValue('channels', normalized);
+  }, [channelOptions, formValues]);
+
+  const channels = useWatch({ control, name: 'channels' });
+  const isAllChannels =
+    optionsToChannels(channels) === NOTIFICATION_CHANNEL.ALL;
+
+  const channelSelectOptions = useMemo(
+    () =>
+      channelOptions.map((option) => ({
+        ...option,
+        disabled: isAllChannels && option.id !== NOTIFICATION_CHANNEL.ALL
+      })),
+    [channelOptions, isAllChannels]
+  );
+
+  const handleChannelsChange = (selected) => {
+    const normalized = normalizeChannels(selected);
+    if (!sameChannels(normalized, selected))
+      setValue('channels', normalized, { shouldValidate: isSubmitted });
+  };
 
   const branchOptions = useMemo(
     () =>
@@ -503,10 +678,9 @@ const ReminderForm = ({
           notification,
           NOTIFICATION_TARGET_TYPE.BRANCH,
           'branchId'
-        ),
-        toOption(activeBranch?.branchId, activeBranch?.branchName)
+        )
       ]),
-    [branchesResponse?.data, notification, activeBranch]
+    [branchesResponse?.data, notification]
   );
   const roleOptions = useMemo(
     () =>
@@ -548,11 +722,13 @@ const ReminderForm = ({
   );
 
   const onSubmit = (values) =>
-    saveNotification(buildPayload(template?.id, values));
+    saveNotification(
+      buildPayload(template?.id, values, { isMultiBranch, activeBranch })
+    );
 
   const lastStatus = NOTIFICATION_STATUS[notification?.lastNotificationStatus];
   const readOnly = !canEdit;
-  const recipientsLocked = readOnly || !!allChecked;
+  const isRowLocked = (type) => readOnly || disabledTypes.includes(type);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -565,8 +741,8 @@ const ReminderForm = ({
               <CheckboxField
                 control={control}
                 name="allChecked"
-                label="All"
-                disabled={readOnly}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.ALL]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.ALL)}
               />
             }>
             <Form.Text className="text-muted d-block pt-2">
@@ -579,29 +755,23 @@ const ReminderForm = ({
               <CheckboxField
                 control={control}
                 name="branchChecked"
-                label="Branch"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.BRANCH]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.BRANCH)}
               />
             }
             error={errors?.branchIds}>
-            {isMultiBranch ? (
+            {isMultiBranch && (
               <AccReactSelectInputController
                 control={control}
                 name="branchIds"
                 isMulti
                 isClearable
-                readOnly={recipientsLocked}
+                readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.BRANCH)}
                 isLoading={branchesLoading}
                 options={branchOptions}
                 optionMaxWidth="100%"
                 placeholder="Select branches"
                 hideErrorMessage
-              />
-            ) : (
-              <Form.Control
-                value={activeBranch?.branchName ?? ''}
-                disabled
-                readOnly
               />
             )}
           </RecipientRow>
@@ -611,8 +781,8 @@ const ReminderForm = ({
               <CheckboxField
                 control={control}
                 name="roleChecked"
-                label="Role"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.ROLE]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.ROLE)}
               />
             }
             error={errors?.roleIds}>
@@ -620,7 +790,7 @@ const ReminderForm = ({
               control={control}
               name="roleIds"
               isMulti
-              readOnly={recipientsLocked}
+              readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.ROLE)}
               isClearable
               isLoading={rolesLoading}
               options={roleOptions}
@@ -635,8 +805,8 @@ const ReminderForm = ({
               <CheckboxField
                 control={control}
                 name="usersChecked"
-                label="Users"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.USER]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.USER)}
               />
             }
             error={errors?.users}>
@@ -645,7 +815,7 @@ const ReminderForm = ({
               name="users"
               isMulti
               isClearable
-              readOnly={recipientsLocked}
+              readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.USER)}
               isLoading={usersLoading}
               options={userOptions}
               optionMaxWidth="100%"
@@ -659,8 +829,8 @@ const ReminderForm = ({
               <CheckboxField
                 control={control}
                 name="groupsChecked"
-                label="Notification group"
-                disabled={recipientsLocked}
+                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.GROUP]}
+                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.GROUP)}
               />
             }
             error={errors?.groups}>
@@ -669,7 +839,7 @@ const ReminderForm = ({
               name="groups"
               isMulti
               isClearable
-              readOnly={recipientsLocked}
+              readOnly={isRowLocked(NOTIFICATION_TARGET_TYPE.GROUP)}
               isLoading={groupsLoading}
               options={groupOptions}
               optionMaxWidth="100%"
@@ -679,6 +849,38 @@ const ReminderForm = ({
           </RecipientRow>
 
           <FieldError error={errors?.recipients} />
+        </Col>
+
+        <Col md={8}>
+          <h6 className="mb-2">Notify by</h6>
+          <AccReactSelectInputController
+            control={control}
+            name="channels"
+            isMulti
+            readOnly={readOnly}
+            isLoading={channelsLoading}
+            options={channelSelectOptions}
+            onChangeHandler={handleChannelsChange}
+            optionMaxWidth="100%"
+            placeholder="Select All, Email or System"
+            hideErrorMessage
+          />
+          <FieldError error={errors?.channels} />
+        </Col>
+
+        <Col md={4}>
+          <h6 className="mb-2">Priority</h6>
+          <AccReactSelectInputController
+            control={control}
+            name="priority"
+            readOnly={readOnly}
+            isLoading={prioritiesLoading}
+            options={priorityOptions}
+            optionMaxWidth="100%"
+            placeholder="Select priority"
+            hideErrorMessage
+          />
+          <FieldError error={errors?.priority} />
         </Col>
 
         <Col xs={12}>
@@ -792,14 +994,6 @@ const ReminderForm = ({
           />
           <FieldError error={errors?.timeOfDay} />
         </Col>
-
-        {isMonthly && (
-          <Col xs={12}>
-            <Form.Text className="text-muted">
-              Days 29–31 run on the last day of shorter months.
-            </Form.Text>
-          </Col>
-        )}
 
         <Col xs={12}>
           <div className="d-flex flex-wrap align-items-center gap-4 border rounded p-2 small">

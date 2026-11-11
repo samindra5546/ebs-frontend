@@ -242,6 +242,21 @@
       // Time columns (2026-11-09): only the day grid above was themed, so the
       // hour / minute / AM-PM cells kept rsuite's dark-grey text on the dark
       // card. Same treatment as the day cells.
+      //
+      // The list itself (2026-11-10): rsuite paints .rs-calendar-time-dropdown
+      // with its OWN background, var(--rs-bg-overlay) - white, since the app
+      // only loads rsuite's light variables. The calendar's dark background
+      // never showed through, so the white cells below were white on white:
+      // only the selected hour / minute / AM-PM were visible.
+      .rs-calendar-time-dropdown {
+        background-color: var(--card-bg);
+        color: $white;
+      }
+
+      .rs-calendar-time-dropdown-cell.rs-calendar-time-dropdown-cell-disabled {
+        color: rgba(255, 255, 255, 0.35);
+      }
+
       .rs-calendar-time-dropdown-column-title {
         background-color: rgba(255, 255, 255, 0.06);
         color: rgba(255, 255, 255, 0.6);

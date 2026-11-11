@@ -9,6 +9,7 @@ import SystemSetupStatusProvider from '@accounting/systemSetup/SystemSetupStatus
 import NavigationPanels from '@/common/components/NavigationPanels';
 import Footer from '@/common/components/NavigationPanels/Footer';
 import OdooShell from '@/common/components/OdooShell';
+import NotificationProvider from '@/common/notifications/NotificationProvider';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { isOdooShell } from '@/constants/shellVariant';
 import ConfigurationProvider from '@/context/ConfigurationProvider';
@@ -50,27 +51,35 @@ const AuthorizedOutlet = () => {
   // System setup status lives here, OUTSIDE the `key={pathname}` wrapper below
   // (which remounts on every navigation), so it is fetched once per session
   // and the notifier can see each route change. See src/accounting/systemSetup.
+  // Notifications sit here for the same reason: one hub connection per
+  // session, not one per page.
   return (
     <SystemSetupStatusProvider>
       <SystemSetupNotifier />
-      <div id="main-wrapper" className={wrapperClass}>
-        <Helmet>
-          <title>USB-Matrix - Admin</title>
-        </Helmet>
-        {useOdooShell ? <OdooShell /> : <NavigationPanels />}
-        <div className="content-body">
-          <div className="container-fluid">
-            <div key={pathname} className="outlet-container">
-              <ConfigurationProvider>
-                <Suspense fallback={<CustomLoading />}>
-                  {isPathAuthorizedForUser ? <Outlet /> : <UnauthorizedError />}
-                </Suspense>
-              </ConfigurationProvider>
+      <NotificationProvider>
+        <div id="main-wrapper" className={wrapperClass}>
+          <Helmet>
+            <title>USB-Matrix - Admin</title>
+          </Helmet>
+          {useOdooShell ? <OdooShell /> : <NavigationPanels />}
+          <div className="content-body">
+            <div className="container-fluid">
+              <div key={pathname} className="outlet-container">
+                <ConfigurationProvider>
+                  <Suspense fallback={<CustomLoading />}>
+                    {isPathAuthorizedForUser ? (
+                      <Outlet />
+                    ) : (
+                      <UnauthorizedError />
+                    )}
+                  </Suspense>
+                </ConfigurationProvider>
+              </div>
+              <Footer />
             </div>
-            <Footer />
           </div>
         </div>
-      </div>
+      </NotificationProvider>
     </SystemSetupStatusProvider>
   );
 };
