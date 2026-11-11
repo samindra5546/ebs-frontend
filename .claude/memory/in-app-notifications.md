@@ -17,6 +17,21 @@ string, and lets a payload `module` beat the type registry (`moduleOf`). The
 template reminder skips its `AccountingTemplate/Get` lookup when
 `data.voucherCategoryId` is sent. Node test: 49/49 on the real push + variants.
 
+**Second live push (2026-11-11), after the spec:** every spec field present -
+`areaName`, `module: "accounting"`, `priority: 2`, `display: 1`, `severity: 1`,
+`referenceCode`, `branchName`, `actorName`, `data { voucherCategoryId,
+templateName }`, `groupKey: null`, `deliveredAt` UTC `Z`. Checked 15/15 through
+the adapter: toast only, no template lookup on click. `GetMyNotifications`
+(same day) carries the same fields, paged as `{ data: { totalRecords,
+currentPageNumber, pageSize, totalPages, hasNextPage, hasPreviousPage, data:
+[...] } }` - parsed OK by `toPage`. Rows from before the change come back with
+`display: 0` and `data`/`referenceCode`/`actorName` null (harmless: read rows,
+click falls back to the template lookup). **Suspect ordering:** the first row
+returned was the OLDEST of 3 (10 Nov, while an 11 Nov push existed); the bell
+does not sort and paging assumes newest-first, so the backend must
+`ORDER BY deliveredAt DESC`. Still open: a live `priority 3 / display 2` push
+to see the dialog.
+
 **Not on the shared dev server yet (checked 2026-11-10):** `:2001` swagger has
 no `/api/Notification/*`; `POST /hubs/notifications/negotiate` answers 400 like
 an unknown route (`/hubs/import` answers 401). Re-probe before assuming.
@@ -41,7 +56,6 @@ reminder modal sends). Response bodies have no schema there - still unverified.
 | `NotificationProvider.jsx` | in `AuthorizedOutlet` outside `key={pathname}`; service detection, toasts, dialog queue, BroadcastChannel, refresh on every (re)connect |
 | `NotificationBell.jsx` (+ css) | systray bell in `OdooNavbar.jsx` |
 | `notificationDialog.js` (+ css) | interactive Swal for `display: ['dialog']` |
-| `sampleNotifications.js` | dev-only, in the BACKEND wire shape (goes through the adapter) |
 
 Reminder channels (merged 2026-11-10 from `feat/template-new-requirement`,
 which WON the conflict over this branch's own checkbox version - the
@@ -55,12 +69,17 @@ UI on `VoucherTemplateList.jsx` (on/off switch, "Reminder settings", "Send
 reminder now"), and changed the save payload to `repeat/date/day/time/targets`
 plus new `NOTIFICATION_FREQUENCY` / `NOTIFICATION_TARGET_TYPE` numbers.
 
+**Dev sample data REMOVED 2026-11-11** (user: tested against the real backend).
+`sampleNotifications.js`, `SAMPLE_MODE_IN_DEV`, `isSampleMode` and the
+"Sample data (dev only)" banner are gone; a server without the inbox now
+shows no bell in dev too.
+
 ## Rules / traps
 - **Do not re-enable the old `NotificationToggle`** (FirstTrip Firebase): its
   listener asks for browser notification permission on every load and, if
   refused, shows an undismissable modal blocking the app.
 - **Service detection:** the first inbox call answering 400/404/405/501 = this
-  server has no inbox -> bell hidden, no hub (dev: sample data instead).
+  server has no inbox -> bell hidden, no hub.
   Remembered in sessionStorage `usb.notifications.serviceMissing` (= API base
   URL) so reloads don't re-probe. Only the FIRST answer can say "missing";
   later 400s are ordinary errors. Other errors -> bell shows its error, hub
@@ -98,7 +117,6 @@ protocol over a mocked WebSocket: negotiate with Bearer, WS with
 the response, template reminder -> `/single-voucher?templateId&templateName&voucherCategoryId`,
 other-branch note, cross-tab via BroadcastChannel (0 extra requests),
 "5 minutes ago" correct with the browser in America/New_York, server error ->
-error state + hub retries, no inbox -> no hub + samples, no re-probe after
-reload. Dialog/sample regression passed. eslint clean; esbuild bundle resolves;
-samples absent with DEV=false. **Not verified:** the real backend (not
+error state + hub retries, no inbox -> no hub, no re-probe after reload.
+Dialog regression passed. eslint clean; esbuild bundle resolves. **Not verified:** the real backend (not
 reachable), `npm run build`, `npm run e2e`, the reminder modal in a browser.

@@ -230,7 +230,6 @@ const NotificationBell = () => {
     isError,
     hasMore,
     isLoadingMore,
-    isSampleMode,
     hubStatus,
     // In the provider so a summary dialog's "Show notifications" can open it.
     isPanelOpen: show,
@@ -247,8 +246,7 @@ const NotificationBell = () => {
   // opening the panel is the moment to catch up.
   const handleToggle = (nextShow) => {
     setShow(nextShow);
-    if (nextShow && !isSampleMode && hubStatus !== HUB_STATUS.CONNECTED)
-      refresh();
+    if (nextShow && hubStatus !== HUB_STATUS.CONNECTED) refresh();
   };
 
   // Rows only offer this when getOpenTarget() said yes. Close first: the
@@ -369,15 +367,7 @@ const NotificationBell = () => {
           </button>
         </div>
 
-        {isSampleMode && (
-          <div
-            className={styles.banner}
-            data-testid="notification-sample-banner">
-            Sample data (dev only). The notification service is not connected
-            yet.
-          </div>
-        )}
-        {!isSampleMode && hubStatus === HUB_STATUS.RECONNECTING && (
+        {hubStatus === HUB_STATUS.RECONNECTING && (
           <div className={styles.banner}>
             Live updates paused, reconnecting. The list refreshes when the
             connection is back.

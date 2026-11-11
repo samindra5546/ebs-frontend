@@ -22,13 +22,8 @@ import {
  *   endpoints (404/400 - this backend answers an unknown route with 400) hides
  *   the bell for the session and opens no hub connection. So a deployment that
  *   does not have the backend yet shows nothing, instead of a broken bell.
- * - `npm run dev` against such a server shows sample data instead
- *   (SAMPLE_MODE_IN_DEV), so the UI can still be reviewed. Samples are a
- *   dynamic import behind `import.meta.env.DEV` and never ship.
  */
 export const NOTIFICATION_SERVICE_ENABLED = true;
-
-export const SAMPLE_MODE_IN_DEV = true;
 
 // The inbox lives in the Accounting API, the hub on the same server. Both base
 // URLs already include the API's path base when a deployment has one (the

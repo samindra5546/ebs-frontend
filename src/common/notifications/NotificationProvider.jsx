@@ -28,7 +28,6 @@ import {
   BROADCAST_CHANNEL_PREFIX,
   NOTIFICATION_API_BASE_URL,
   NOTIFICATION_SERVICE_ENABLED,
-  SAMPLE_MODE_IN_DEV,
   SERVICE_MISSING_SESSION_KEY,
   STALE_AFTER_MS,
   TOAST_POSITION
@@ -134,13 +133,7 @@ const NotificationProvider = ({ children }) => {
     Boolean(userId) &&
     serviceStatus !== SERVICE_STATUS.MISSING;
   const isLive = serviceStatus === SERVICE_STATUS.LIVE && Boolean(userId);
-  // Samples only in `npm run dev`, and only when there is no real inbox.
-  const isSampleMode =
-    import.meta.env.DEV &&
-    SAMPLE_MODE_IN_DEV &&
-    (serviceStatus === SERVICE_STATUS.OFF ||
-      serviceStatus === SERVICE_STATUS.MISSING);
-  const isAvailable = isLive || isSampleMode;
+  const isAvailable = isLive;
 
   const stateRef = useRef(state);
   const serviceStatusRef = useRef(serviceStatus);
@@ -473,44 +466,10 @@ const NotificationProvider = ({ children }) => {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [isLive, refresh]);
 
-  // DEV-only sample data, in the backend's own wire shape so it goes through
-  // the adapter like real rows. `import.meta.env.DEV` is checked here, in this
-  // module, so a production build drops the dynamic import entirely.
-  useEffect(() => {
-    if (!import.meta.env.DEV || !isSampleMode) return undefined;
-    let cancelled = false;
-    const arrivalTimers = [];
-
-    import('./sampleNotifications')
-      .then(({ buildSampleNotifications, SAMPLE_ARRIVALS }) => {
-        if (cancelled) return;
-        const items = buildSampleNotifications().map(adapt);
-        dispatch({
-          type: ACTIONS.LOAD_SUCCESS,
-          page: {
-            items,
-            unreadCount: items.filter(isUnreadItem).length,
-            hasMore: false
-          }
-        });
-        enqueueDialogs(items);
-        SAMPLE_ARRIVALS.forEach(({ afterMs, build }) =>
-          arrivalTimers.push(setTimeout(() => receive(build()), afterMs))
-        );
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-      arrivalTimers.forEach(clearTimeout);
-    };
-  }, [isSampleMode, adapt, receive, enqueueDialogs]);
-
   const value = useMemo(
     () => ({
       ...state,
       isAvailable,
-      isSampleMode,
       serviceStatus,
       hubStatus,
       isPanelOpen,
@@ -525,7 +484,6 @@ const NotificationProvider = ({ children }) => {
     [
       state,
       isAvailable,
-      isSampleMode,
       serviceStatus,
       hubStatus,
       isPanelOpen,

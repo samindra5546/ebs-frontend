@@ -362,8 +362,8 @@ const OdooNavbar = () => {
             </button>
           </li>
 
-          {/* Renders nothing until notifications are enabled (or in dev, with
-              sample data) - see notificationConfig.js. */}
+          {/* Renders nothing until the notification service answers - see
+              notificationConfig.js. */}
           <NotificationBell />
 
           <ProfileMenu />
