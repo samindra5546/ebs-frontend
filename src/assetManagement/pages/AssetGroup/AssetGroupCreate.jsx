@@ -106,7 +106,7 @@ const AssetGroupCreate = () => {
     getOptions: getGlColumnOptions,
     isLoading: isGlLoading,
     isError: isGlError
-  } = useFilteredGlOptions(GL_COLUMN_FILTERS);
+  } = useFilteredGlOptions(GL_COLUMN_FILTERS, { consolidateBranchOnly: true });
 
   const isPageLoading = isTreeLoading || isGlLoading;
   const hasRows = flatRows.length > 0;
