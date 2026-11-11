@@ -98,6 +98,7 @@ export const API = {
 
   //Asset Details Report
   ASSET_DETAILS_REPORT_LIST: `${ApiPrefix}/AssetReport/Details`,
+  ASSET_STATUS_DROPDOWN: `${ApiPrefix}/AssetRegistration/AssetStatusDropdown`,
 
   //Asset Maintenance Report
   ASSET_MAINTENANCE_REPORT: `${ApiPrefix}/AssetReport/Maintenance`,

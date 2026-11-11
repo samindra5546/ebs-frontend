@@ -13,17 +13,23 @@ import { SiMicrosoftexcel } from 'react-icons/si';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
-import { stableStringify } from '@assetManagement/Utils/assetCommon';
 import useGET from '@assetManagement/hooks/use-get.hook';
 import useIsSearching from '@assetManagement/hooks/useIsSearching';
+import { toSupplierOptions } from '@assetManagement/pages/AssetMaintenance/AssetMaintenance.config';
+import {
+  stableStringify,
+  toIsoOrNull
+} from '@assetManagement/Utils/assetCommon';
 import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useDynamicCurrencyOptions from '@accounting/hooks/useDynamicCurrencyOptions';
 import useBranches from '@accounting/pages/reports/useBranches';
@@ -83,6 +89,24 @@ const AssetDetailsReport = () => {
   );
   const assetGroupOptions = assetGroupRes?.data ?? [];
 
+  const { data: statusRes } = useGET(
+    API.ASSET_STATUS_DROPDOWN,
+    null,
+    hasViewPermission
+  );
+  const statusOptions = statusRes?.data ?? [];
+
+  // Supplier list comes from the accounting service, active suppliers only.
+  const { data: supplierRes } = useAccountingGET(
+    `${ACCOUNTING_API.SUPPLIER_DD}?active=true`,
+    null,
+    hasViewPermission
+  );
+  const supplierOptions = useMemo(
+    () => toSupplierOptions(supplierRes?.data),
+    [supplierRes]
+  );
+
   const { operationalBranchesOnly, activeBranch, isActiveBranchConsolidated } =
     useBranches();
   // The filter form lives inside CommonFilterFields, so there is no live
@@ -141,6 +165,8 @@ const AssetDetailsReport = () => {
   }, [searchLayout]);
 
   const searchFields = getSearchFields(assetGroupOptions, {
+    supplierOptions,
+    statusOptions,
     isConsolidated: isActiveBranchConsolidated,
     branchOptions: operationalBranchesOnly,
     currencyOptions,
@@ -154,7 +180,13 @@ const AssetDetailsReport = () => {
   // currency through toPayloadCurrency (a branch's base currency => omitted,
   // "as booked").
   const requestParams = useMemo(() => {
-    const { branchIds, currencyCode, ...rest } = searchValues ?? {};
+    const {
+      branchIds,
+      currencyCode,
+      AcquisitionDateFrom,
+      AcquisitionDateTo,
+      ...rest
+    } = searchValues ?? {};
     const branches = isActiveBranchConsolidated
       ? Array.isArray(branchIds)
         ? branchIds.map((b) => b?.value).join(',')
@@ -164,6 +196,12 @@ const AssetDetailsReport = () => {
 
     return {
       ...rest,
+      ...(AcquisitionDateFrom
+        ? { AcquisitionDateFrom: toIsoOrNull(AcquisitionDateFrom) }
+        : {}),
+      ...(AcquisitionDateTo
+        ? { AcquisitionDateTo: toIsoOrNull(AcquisitionDateTo) }
+        : {}),
       ...(branches ? { BranchIds: branches } : {}),
       ...(currency ? { CurrencyCode: currency } : {})
     };

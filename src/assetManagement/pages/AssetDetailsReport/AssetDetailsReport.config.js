@@ -1,11 +1,9 @@
+// --- @assetManagement module ---
+import ASSET_TYPE_OPTIONS from '@assetManagement/Utils/asset_type';
+
 // --- other modules ---
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter from '@accounting/utils/other-text';
-
-export const STATUS_FILTER_OPTIONS = [
-  { label: 'Active', value: 1 },
-  { label: 'Inactive', value: 2 }
-];
 
 export const PDF_HEADER = [
   'Asset Name',
@@ -131,12 +129,21 @@ export const getColumns = (page, size) => [
 export const getSearchFields = (
   assetGroupOptions = [],
   {
+    supplierOptions = [],
+    statusOptions = [],
     isConsolidated = false,
     branchOptions = [],
     currencyOptions = [],
     onBranchesChange = () => {}
   } = {}
 ) => [
+  // Search-everything filter hidden for now (kept for when it is needed again).
+  // {
+  //   label: 'Search',
+  //   name: 'Search',
+  //   type: 'text',
+  //   placeholder: 'Search everything'
+  // },
   {
     label: 'Asset Group',
     name: 'AssetGroupId',
@@ -148,17 +155,54 @@ export const getSearchFields = (
     isSearchable: true
   },
   {
+    label: 'Asset Type',
+    name: 'AssetType',
+    type: 'dropdown',
+    options: ASSET_TYPE_OPTIONS,
+    dataLabel: 'label',
+    dataValue: 'value',
+    placeholder: 'Select Asset Type',
+    isSearchable: true
+  },
+  {
     label: 'Asset Name',
     name: 'AssetName',
     type: 'text',
     placeholder: 'Search'
   },
   {
+    label: 'Supplier',
+    name: 'SupplierId',
+    type: 'dropdown',
+    options: supplierOptions,
+    dataLabel: 'displayLabel',
+    dataValue: 'id',
+    placeholder: 'Select Supplier',
+    isSearchable: true
+  },
+  {
+    label: 'Acquisition Date From',
+    name: 'AcquisitionDateFrom',
+    type: 'datePicker'
+  },
+  {
+    label: 'Acquisition Date To',
+    name: 'AcquisitionDateTo',
+    type: 'datePicker'
+  },
+  // Location filter hidden for now (kept for when it is needed again).
+  // {
+  //   label: 'Location',
+  //   name: 'Location',
+  //   type: 'text',
+  //   placeholder: 'Location'
+  // },
+  {
     label: 'Status',
     name: 'Status',
     type: 'dropdown',
-    options: STATUS_FILTER_OPTIONS,
-    dataLabel: 'label',
+    options: statusOptions,
+    dataLabel: 'name',
     dataValue: 'value',
     placeholder: 'Select Status',
     isSearchable: true
