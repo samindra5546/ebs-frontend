@@ -33,6 +33,7 @@ export const API = {
   ASSET_OTHER_COST_GET: `${ApiPrefix}/AssetOtherCost/Get`,
   ASSET_OTHER_COST_GET_BY_UNIT: `${ApiPrefix}/AssetOtherCost/GetByUnit`,
   ASSET_REGISTRATION_WIP_TO_ASSET: `${ApiPrefix}/AssetRegistration/WIPToAssetRegister`,
+  ASSET_REGISTRATION_WIP_TO_ASSET_PREVIEW: `${ApiPrefix}/AssetRegistration/WIPToAssetRegisterPreview`,
 
   //Asset Registration dropdown sources / cascades
   ASSET_REGISTRATION_ASSET_GROUP_DROPDOWN: `${ApiPrefix}/AssetGroup/DropdownByType`,
