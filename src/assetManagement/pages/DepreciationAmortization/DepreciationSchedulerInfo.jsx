@@ -2,7 +2,9 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
+import { BsEye } from 'react-icons/bs';
 import { FaPlay } from 'react-icons/fa';
+import { useNavigate } from 'react-router-dom';
 
 // --- @assetManagement module ---
 import { API } from '@assetManagement/api/endPoint';
@@ -13,6 +15,7 @@ import { BREADCRUMB_TEXT } from '@assetManagement/Utils/breadcrumbText';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { useUserContext } from '@/context/UserProvider';
 import { getActiveBranch } from '@/utilities/localStorage';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -46,6 +49,7 @@ const DepreciationSchedulerInfo = () => {
 
   const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
     useAccessPermission();
+  const navigate = useNavigate();
   const { userData } = useUserContext();
   const activeBranch = getActiveBranch();
 
@@ -157,6 +161,23 @@ const DepreciationSchedulerInfo = () => {
     setFilteredHistory(rows);
   }, []);
 
+  const handleView = (row) => {
+    navigate('details', { state: { data: row, mode: 'view' } });
+  };
+
+  // DataTable does not hide an action by componentCode (it only builds the
+  // test id from it), so the permission goes in isShow.
+  const actionIcons = [
+    {
+      icon: <BsEye color="white" size={16} />,
+      handler: handleView,
+      bgColor: 'btn-success',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => hasViewPermission
+    }
+  ];
+
   const runSchedulerFields = getRunSchedulerFields(assetGroupOptions);
   const searchFields = getRunHistorySearchFields();
 
@@ -244,6 +265,7 @@ const DepreciationSchedulerInfo = () => {
             <DataTable
               isLoading={historyLoading}
               columns={runHistoryColumns}
+              actionIcons={actionIcons}
               data={historyRows}
               page={page}
               setPage={setPage}

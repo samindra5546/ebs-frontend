@@ -2,11 +2,6 @@
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter from '@accounting/utils/other-text';
 
-export const STATUS_FILTER_OPTIONS = [
-  { label: 'Active', value: 1 },
-  { label: 'Inactive', value: 2 }
-];
-
 export const PDF_HEADER = [
   'Asset Name',
   'GL Name',
@@ -121,68 +116,5 @@ export const getColumns = (page, size) => [
     accessorKey: 'writtenDownValue',
     cell: ({ getValue }) => amountFormatter(getValue()),
     meta: { align: 'right' }
-  }
-];
-
-// Same rule as the Trial Balance filter: Currency is ALWAYS offered; Branches
-// only for a consolidated active branch (any other branch searches its own
-// branch id, passed by the page). Names match TB's keys (branchIds,
-// currencyCode).
-export const getSearchFields = (
-  assetGroupOptions = [],
-  {
-    isConsolidated = false,
-    branchOptions = [],
-    currencyOptions = [],
-    onBranchesChange = () => {}
-  } = {}
-) => [
-  {
-    label: 'Asset Group',
-    name: 'AssetGroupId',
-    type: 'dropdown',
-    options: assetGroupOptions,
-    dataLabel: 'assetGroupName',
-    dataValue: 'id',
-    placeholder: 'Select Asset Group',
-    isSearchable: true
-  },
-  {
-    label: 'Asset Name',
-    name: 'AssetName',
-    type: 'text',
-    placeholder: 'Search'
-  },
-  {
-    label: 'Status',
-    name: 'Status',
-    type: 'dropdown',
-    options: STATUS_FILTER_OPTIONS,
-    dataLabel: 'label',
-    dataValue: 'value',
-    placeholder: 'Select Status',
-    isSearchable: true
-  },
-  ...(isConsolidated
-    ? [
-        {
-          label: 'Branches',
-          name: 'branchIds',
-          type: 'searchableMultiselectDropdown',
-          options: branchOptions,
-          defaultAllSelect: true,
-          // Live selection, so the page can offer a lone branch's currency.
-          onChangeCustom: onBranchesChange
-        }
-      ]
-    : []),
-  {
-    label: 'Currency',
-    name: 'currencyCode',
-    type: 'radioGroup',
-    options: currencyOptions,
-    dataLabel: 'label',
-    dataValue: 'value',
-    col: { xs: 12, md: 6, lg: 4, xl: 3 }
   }
 ];

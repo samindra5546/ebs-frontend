@@ -296,16 +296,17 @@ const AssetGroupList = () => {
       componentCode: AccountingComponentCode.Update,
       isShow: ({ original: item = {} }) =>
         hasUpdatePermission && !item?.isParentGroup
-    },
-    {
-      icon: <MdDelete color="white" size={16} />,
-      handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete,
-      isShow: ({ original: item = {} }) =>
-        hasDeletePermission && !item?.isParentGroup
     }
+    // Delete hidden for now (kept for when it is needed again).
+    // {
+    //   icon: <MdDelete color="white" size={16} />,
+    //   handler: handleDelete,
+    //   bgColor: 'btn-danger',
+    //   tooltip: 'Delete',
+    //   componentCode: AccountingComponentCode.Delete,
+    //   isShow: ({ original: item = {} }) =>
+    //     hasDeletePermission && !item?.isParentGroup
+    // }
   ];
 
   const glExportColumns = (item) => ({
