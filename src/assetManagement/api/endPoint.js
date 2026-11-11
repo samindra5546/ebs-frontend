@@ -118,6 +118,7 @@ export const API = {
   DEPRECIATION_SCHEDULER_RUN: `${ApiPrefix}/DepreciationScheduler/Run`,
   DEPRECIATION_SCHEDULER_SUBMIT: `${ApiPrefix}/DepreciationScheduler/Submit`,
   DEPRECIATION_SCHEDULER_RUN_HISTORY_LIST: `${ApiPrefix}/DepreciationScheduler/GetAll`,
+  DEPRECIATION_SCHEDULER_GET_BY_ID: `${ApiPrefix}/DepreciationScheduler/GetById`,
 
   //Asset Data Upload
   ASSET_DATA_UPLOAD_DROPDOWN: `${ApiPrefix}/AssetDataUpload/GetDropdownForExcel`,

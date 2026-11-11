@@ -36,7 +36,8 @@ export const BREADCRUMB_TEXT = {
   depreciationAmortization: {
     MOTHER_MENU: ASSET_CONFIGURATION,
     ACTIVE_MENU: 'Depreciation & Amortization',
-    LIST: 'Depreciation & Amortization'
+    LIST: 'Depreciation & Amortization',
+    VIEW: VIEW
   },
 
   //Asset Allocation
@@ -122,4 +123,3 @@ export const BREADCRUMB_TEXT = {
     ACTIVE_MENU: 'Data Upload'
   }
 };
-

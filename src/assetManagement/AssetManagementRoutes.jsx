@@ -37,6 +37,9 @@ const AssetRegistrationOtherCost = lazy(
 const AssetOtherCostHistory = lazy(
   () => import('./pages/AssetRegistration/AssetOtherCostHistory')
 );
+const DepreciationRunDetails = lazy(
+  () => import('./pages/DepreciationAmortization/DepreciationRunDetails')
+);
 const DepreciationAmortizationScheduler = lazy(
   () =>
     import('./pages/DepreciationAmortization/DepreciationAmortizationScheduler')
@@ -158,6 +161,10 @@ const AssetManagementRoutes = [
   {
     path: 'depreciation-amortization',
     element: <DepreciationAmortizationScheduler />
+  },
+  {
+    path: 'depreciation-amortization/details',
+    element: <DepreciationRunDetails />
   },
   {
     path: 'asset-allocation',
