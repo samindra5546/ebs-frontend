@@ -108,6 +108,11 @@ const Supplier = () => {
         filterFn: 'customFilter'
       },
       {
+        header: 'Contact Person',
+        accessorKey: 'contactPerson',
+        filterFn: 'customFilter'
+      },
+      {
         header: 'Cheque Name',
         accessorKey: 'chequeName',
         filterFn: 'customFilter'
