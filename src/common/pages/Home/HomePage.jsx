@@ -23,7 +23,7 @@ import QuickAccessPicker from './components/QuickAccessPicker';
 import RecentlyVisited from './components/RecentlyVisited';
 import { loadRecentPages } from './recentPagesStore';
 import usePageDirectory from './usePageDirectory';
-import useQuickAccess from './useQuickAccess';
+import useQuickAccess, { QUICK_ACCESS_LIMIT } from './useQuickAccess';
 import styles from './HomePage.module.css';
 
 /**
@@ -155,7 +155,14 @@ const HomePage = () => {
       />
 
       <div className={styles.columns}>
-        <RecentlyVisited pages={recentPages} isLoading={isLoading} />
+        <RecentlyVisited
+          pages={recentPages}
+          isLoading={isLoading}
+          pinnedRoutes={pinnedRoutes}
+          canPin={pinnedPages.length < QUICK_ACCESS_LIMIT}
+          isSaving={isSaving}
+          onPin={pinPage}
+        />
         <NeedHelp />
       </div>
 

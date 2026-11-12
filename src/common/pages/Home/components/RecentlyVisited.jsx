@@ -1,5 +1,6 @@
 // --- third-party packages ---
 import { FiClock } from 'react-icons/fi';
+import { MdStarBorder } from 'react-icons/md';
 import { Link } from 'react-router-dom';
 
 // --- local ---
@@ -8,7 +9,14 @@ import styles from '../HomePage.module.css';
 
 const SKELETON_WIDTHS = ['55%', '40%', '62%', '48%'];
 
-const RecentlyVisited = ({ pages, isLoading }) => (
+const RecentlyVisited = ({
+  pages,
+  isLoading,
+  pinnedRoutes = [],
+  canPin = false,
+  isSaving = false,
+  onPin
+}) => (
   <section
     className={`${styles.card} ${styles.panel}`}
     aria-labelledby="landing-recent-title"
@@ -30,7 +38,7 @@ const RecentlyVisited = ({ pages, isLoading }) => (
     ) : pages.length ? (
       <ul className={styles.plainList}>
         {pages.slice(0, RECENT_PAGES_LIMIT).map((page) => (
-          <li key={page.route}>
+          <li key={page.route} className={styles.recentItem}>
             <Link
               to={`/${page.route}`}
               className={styles.recentRow}
@@ -45,6 +53,19 @@ const RecentlyVisited = ({ pages, isLoading }) => (
                 </span>
               )}
             </Link>
+            {/* Only for pages not pinned yet, and only while a slot is free. */}
+            {canPin && onPin && !pinnedRoutes.includes(page.route) && (
+              <button
+                type="button"
+                className={styles.recentPin}
+                disabled={isSaving}
+                title="Add to Quick access"
+                aria-label={`Add ${page.label} to Quick access`}
+                data-testid={`recent-pin-${page.route}`}
+                onClick={() => onPin(page.route)}>
+                <MdStarBorder aria-hidden="true" />
+              </button>
+            )}
           </li>
         ))}
       </ul>
