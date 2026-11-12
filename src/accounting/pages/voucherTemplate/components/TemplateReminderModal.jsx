@@ -17,6 +17,7 @@ import { notifySuccess } from '@accounting/utils/customToast';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
 import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
@@ -33,7 +34,6 @@ import {
   channelsToOptions,
   describeCombination,
   disabledTargetTypes,
-  formatDateTime,
   formatSchedule,
   isAllowedCombination,
   maxDayOfMonth,
@@ -1006,11 +1006,11 @@ const ReminderForm = ({
             </span>
             <span>
               <span className="text-muted">Next run: </span>
-              {formatDateTime(notification?.nextRunAt)}
+              {formatDateWithTime12H(notification?.nextRunAt) || '-'}
             </span>
             <span>
               <span className="text-muted">Last run: </span>
-              {formatDateTime(notification?.lastRunAt)}
+              {formatDateWithTime12H(notification?.lastRunAt) || '-'}
             </span>
             {lastStatus && (
               <Badge bg={lastStatus.tone}>{lastStatus.label}</Badge>
