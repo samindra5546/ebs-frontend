@@ -48,7 +48,14 @@ const { VOUCHER_TITLE_TXT, VOUCHER_TEMPLATE, VOUCHER_TEMPLATE_LIST } =
   BREADCRUMB_TEXT.voucher;
 
 const VoucherTemplateList = () => {
-  const { hasViewPermission, hasUpdatePermission } = useAccessPermission();
+  const { hasViewPermission } = useAccessPermission();
+  // One code (2400) gates every reminder column, the switch and both reminder
+  // actions, so an admin can remove the whole feature from a role at once.
+  // Same allow-by-default fallback as CommonTable's PermissionWrapper while
+  // the menu has no componentCodes, so columns and buttons stay in step.
+  const { hasPermission: hasReminderPermission } = useAccessPermission(
+    AccountingComponentCode.TemplateReminder
+  );
   const navigate = useNavigate();
 
   const [searchLayout, setSearchLayout] = useState(false);
@@ -161,7 +168,7 @@ const VoucherTemplateList = () => {
     });
   };
 
-  const headings = [
+  const templateHeadings = [
     { label: 'Template Name', key: 'templateName' },
     {
       label: 'Particular',
@@ -178,7 +185,10 @@ const VoucherTemplateList = () => {
       key: 'currencyCode',
       render: (value) => value || '-'
     },
-    { label: 'Lines', key: 'lineCount', className: 'text-center' },
+    { label: 'Lines', key: 'lineCount', className: 'text-center' }
+  ];
+
+  const reminderHeadings = [
     {
       label: 'Reminder',
       key: 'notificationDayOfMonth',
@@ -240,12 +250,16 @@ const VoucherTemplateList = () => {
           className="d-inline-block"
           aria-label="Reminder on or off"
           checked={!!value}
-          disabled={!hasUpdatePermission || togglingId === item?.id}
+          disabled={togglingId === item?.id}
           onChange={(e) => handleToggle(item, e.target.checked)}
         />
       )
     }
   ];
+
+  const headings = hasReminderPermission
+    ? [...templateHeadings, ...reminderHeadings]
+    : templateHeadings;
 
   const actionIcons = [
     {
@@ -274,14 +288,16 @@ const VoucherTemplateList = () => {
       handler: setReminderTemplate,
       bgColor: 'btn-warning',
       tooltip: 'Reminder settings',
-      componentCode: AccountingComponentCode.Update
+      componentCode: AccountingComponentCode.TemplateReminder,
+      testId: 'reminder-settings'
     },
     {
       icon: <MdSend color="white" size={14} />,
       handler: handleSendNow,
       bgColor: 'btn-primary',
       tooltip: 'Send reminder now',
-      componentCode: AccountingComponentCode.Update,
+      componentCode: AccountingComponentCode.TemplateReminder,
+      testId: 'reminder-send-now',
       disableHandler: (item) => isSending || !(item?.notifyTo?.length > 0)
     }
   ];
@@ -353,13 +369,15 @@ const VoucherTemplateList = () => {
         </div>
       </div>
 
-      <TemplateReminderModal
-        show={!!reminderTemplate}
-        template={reminderTemplate}
-        canEdit={hasUpdatePermission}
-        onClose={() => setReminderTemplate(null)}
-        onSaved={refetch}
-      />
+      {hasReminderPermission && (
+        <TemplateReminderModal
+          show={!!reminderTemplate}
+          template={reminderTemplate}
+          canEdit={hasReminderPermission}
+          onClose={() => setReminderTemplate(null)}
+          onSaved={refetch}
+        />
+      )}
 
       <TemplateLinesModal
         show={!!linesTemplate}

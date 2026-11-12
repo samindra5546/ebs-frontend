@@ -191,6 +191,12 @@ export class AccountingComponentCode extends CommonComponentCode {
   // Checker Mode: approve / reject, row, bulk and details popup.
   static ApproveRejectVoucher = '2300';
 
+  //GL Module -> voucher template list (2026-11-12): everything reminder -
+  //the Reminder / Next Run / Last Status / Notification columns, the on/off
+  //switch, "Reminder settings" and "Send reminder now". Revoke it and the
+  //page is a plain template list.
+  static TemplateReminder = '2400';
+
   static ExportAllTransactions = '5100';
   static ExportPostedTransactions = '5200';
 
