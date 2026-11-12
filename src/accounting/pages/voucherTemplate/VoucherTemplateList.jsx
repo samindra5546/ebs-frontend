@@ -171,6 +171,18 @@ const VoucherTemplateList = () => {
   const templateHeadings = [
     { label: 'Template Name', key: 'templateName' },
     {
+      label: 'Created Date',
+      key: 'createdDate',
+      style: { whiteSpace: 'nowrap' },
+      render: (value) => formatDateTime(value)
+    },
+    {
+      label: 'Last Updated Date',
+      key: 'modifiedDate',
+      style: { whiteSpace: 'nowrap' },
+      render: (value) => formatDateTime(value)
+    },
+    {
       label: 'Particular',
       key: 'genParticular',
       style: { whiteSpace: 'normal', minWidth: '12rem' }
