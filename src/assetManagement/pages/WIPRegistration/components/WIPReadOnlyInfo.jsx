@@ -4,7 +4,7 @@ import { Table } from 'react-bootstrap';
 import { BsChevronDown, BsChevronRight } from 'react-icons/bs';
 
 // --- other modules ---
-import { format, isValid } from '@/shared/utils/dateFns';
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
 import formatDate from '@accounting/utils/formatDate';
 
 // --- local ---
@@ -24,11 +24,6 @@ const COMPLETED_TONE = { rgb: '31, 157, 99', text: '#1f9d63' };
 const IN_PROGRESS_TONE = { rgb: '47, 125, 225', text: '#2f7de1' };
 
 const hasValue = (value) => value === 0 || Boolean(value);
-
-const formatDateTime = (value) => {
-  const date = value ? new Date(value) : null;
-  return date && isValid(date) ? format(date, 'yyyy-MM-dd hh:mm a') : '';
-};
 
 export const getCostAdditions = (info = {}) => {
   if (Array.isArray(info?.costAdditions)) return info.costAdditions;
@@ -141,7 +136,7 @@ const CostAdditionRows = ({ addition, index, isCollapsed, onToggle }) => {
         </td>
         <td className="text-center align-middle">{index + 1}</td>
         <td className="align-middle text-nowrap">
-          {formatDateTime(addition?.entryDate) || '-'}
+          {formatDateWithTime12H(addition?.entryDate) || '-'}
         </td>
         <td className="align-middle">
           <div className="text-nowrap">{voucherNo || '-'}</div>

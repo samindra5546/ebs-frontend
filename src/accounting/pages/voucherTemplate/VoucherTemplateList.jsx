@@ -1,6 +1,6 @@
 // --- third-party packages ---
-import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 import { Badge, Form } from 'react-bootstrap';
 import {
   MdDelete,
@@ -33,6 +33,7 @@ import { checkForConfirmation } from '@accounting/utils/other-text';
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
 
 // --- local ---
 import TemplateLinesModal from './components/TemplateLinesModal';
@@ -40,7 +41,6 @@ import TemplateReminderModal from './components/TemplateReminderModal';
 import {
   NOTIFICATION_STATUS,
   NOTIFICATION_STATUS_CODE,
-  formatDateTime,
   formatSchedule
 } from './notificationConstants';
 
@@ -171,6 +171,18 @@ const VoucherTemplateList = () => {
   const templateHeadings = [
     { label: 'Template Name', key: 'templateName' },
     {
+      label: 'Created Date',
+      key: 'createdDate',
+      style: { whiteSpace: 'nowrap' },
+      render: (value) => formatDateWithTime12H(value) || '-'
+    },
+    {
+      label: 'Last Updated Date',
+      key: 'modifiedDate',
+      style: { whiteSpace: 'nowrap' },
+      render: (value) => formatDateWithTime12H(value) || '-'
+    },
+    {
       label: 'Particular',
       key: 'genParticular',
       style: { whiteSpace: 'normal', minWidth: '12rem' }
@@ -219,7 +231,7 @@ const VoucherTemplateList = () => {
     {
       label: 'Next Run',
       key: 'nextRunAt',
-      render: (value) => formatDateTime(value)
+      render: (value) => formatDateWithTime12H(value) || '-'
     },
     {
       label: 'Last Status',
@@ -231,7 +243,7 @@ const VoucherTemplateList = () => {
         return (
           <Badge
             bg={status.tone}
-            title={item?.lastRunAt ? formatDateTime(item.lastRunAt) : ''}>
+            title={item?.lastRunAt ? formatDateWithTime12H(item.lastRunAt) : ''}>
             {value === NOTIFICATION_STATUS_CODE.FAILED
               ? 'Last reminder failed'
               : status.label}

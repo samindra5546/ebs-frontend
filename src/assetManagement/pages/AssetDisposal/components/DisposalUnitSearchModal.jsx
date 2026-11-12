@@ -4,7 +4,7 @@ import { Button } from 'react-bootstrap';
 import { BsChevronLeft, BsChevronRight, BsSearch } from 'react-icons/bs';
 
 // --- other modules ---
-import { format, isValid } from '@/shared/utils/dateFns';
+import { formatDateWithTime12H } from '@/utilities/dateFormatter';
 import CommonModal from '@accounting/components/common/CommonModal';
 import amountFormatter from '@accounting/utils/other-text';
 
@@ -16,11 +16,6 @@ import {
 } from '../AssetDisposal.config';
 
 const PAGE_SIZE = 10;
-
-const formatDateTime = (value) => {
-  const date = new Date(value);
-  return isValid(date) ? format(date, 'dd MMM yyyy hh:mm a') : '';
-};
 
 const SEARCH_COLUMNS = [
   {
@@ -49,7 +44,7 @@ const SEARCH_COLUMNS = [
     label: 'Last Depreciated',
     optional: true,
     className: 'text-nowrap',
-    format: formatDateTime
+    format: formatDateWithTime12H
   }
 ];
 
