@@ -175,24 +175,20 @@ const GenericEntry = () => {
     if (enableUpdateForm && editableItem?.id) updateMutate(nonEmptyData);
   };
 
+  // DELETE api/GenericEntity/Delete/{entityName}/{primaryKey} - the entity
+  // name is a path segment, same as Add / Update (was a ?entityName= query).
+  const deleteEndPoint = `${API.DELETE_TAB}/${tableName}`;
   const { mutate: deleteMutate } = useDelete(
-    API.DELETE_TAB,
+    deleteEndPoint,
     onSuccess,
     onError
   );
 
   const handleDelete = (item) => {
-    let itemId = item?.id;
-    if (itemId) {
+    const itemId = item?.id;
+    if (itemId && tableName) {
       deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          deleteMutate({
-            id: itemId,
-            params: {
-              entityName: tableName
-            }
-          });
-        }
+        if (result.isConfirmed) deleteMutate(itemId);
       });
     }
   };
