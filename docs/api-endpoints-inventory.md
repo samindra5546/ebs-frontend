@@ -138,7 +138,7 @@ Every axios/react-query call site in `src/`, cross-referenced against its axios 
 | 105 | `GetAllTransaction` | `api/Transaction/GetAll?` |
 | 106 | `GetTransactionLog` | `api/Transaction/GetAuditTransactionLogs` |
 | 107 | `GetAllReviewTransaction` | `api/Transaction/GetAllReviewList?` |
-| 108 | `PostTransaction` | `api/Transaction/VoucherPosting` |
+| 108 | `PostTransaction` | `api/VoucherEntry/SingleVoucherPosting` |
 | 109 | `RejectVoucher` | `api/Transaction/RejectVoucher` |
 | 110 | `RejectVoucherComment` | `api/Transaction/RejectVoucherComment` |
 | 111 | `ApproveVoucher` | `api/Transaction/ApproveVoucher` |
@@ -150,9 +150,9 @@ Every axios/react-query call site in `src/`, cross-referenced against its axios 
 | 117 | `GetPostedList` | `api/Transaction/GetAllPostedVoucher?` |
 | 118 | `GetTransactionNo` | `api/Transaction/GetVoucherByTransactionNo` |
 | 119 | `get_requisition_dropdown__url` | `api/Requisition/DropdownForApprovedRequisition` |
-| 120 | `PostSingleOrMultipleBatch` | `api/Transaction/BatchWiseVoucherPosting` |
+| 120 | `PostSingleOrMultipleBatch` | `api/VoucherEntry/BatchVoucherPosting` |
 | 121 | `GetBatchList` | `api/Transaction/GetAllBatchCode` |
-| 122 | `PostMultipleVouchers` | `api/Transaction/ModuleWiseTransactionMultipleAdd` |
+| 122 | `PostMultipleVouchers` | `api/VoucherEntry/Save` |
 | 123 | `DeleteSingleOrMultipleBatches` | `api/Transaction/DeleteBatchWiseUnpostedTransactions` |
 | 124 | `DropDownListAccountingTemplate` | `api/AccountingTemplate/DropdownForAccTemplate` |
 | 125 | `GetAccountingTemplateById` | `api/AccountingTemplate/GetByAccTemplateId?` |
@@ -164,7 +164,7 @@ Every axios/react-query call site in `src/`, cross-referenced against its axios 
 | 131 | `DeleteUnPostedVoucherById` | `api/Transaction/DeleteUnPostedVoucher` |
 | 132 | `GetModuleWiseTransactionById` | `api/Transaction/GetModuleWiseTransactionById` |
 | 133 | `GetModuleWiseTransactionByIds` | `api/Transaction/GetModuleWiseTransactionByIds` |
-| 134 | `ModuleWiseTransactionUpdate` | `api/Transaction/ModuleWiseTransactionUpdate` |
+| 134 | `ModuleWiseTransactionUpdate` | `api/VoucherEntry/UpdateVoucher` |
 | 135 | `ModuleWiseTransactionReport` | `api/Transaction/GetModuleWiseTransaction` |
 | 136 | `BranchExport` | `api/Branch/ExportExcel` |
 | 137 | `CurrencyExport` | `api/CurrencyInformation/ExportExcel` |
