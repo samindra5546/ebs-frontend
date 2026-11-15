@@ -33,6 +33,8 @@ import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { getActiveBranch } from '@/utilities/localStorage';
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
+import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- local ---
 import {
@@ -122,6 +124,22 @@ const Employee = () => {
           : group?.name
       })) ?? [],
     [groupDropDown]
+  );
+
+  // Department dropdown. Lives on the requisition service (not accounting), so
+  // it goes through the requisition hook / axios instance.
+  const { data: departmentDropDown } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.DROPDOWN_FOR_DEP,
+    isEnable: isAdd
+  });
+
+  const departmentOptions = useMemo(
+    () =>
+      departmentDropDown?.data?.map((dept) => ({
+        id: dept?.id,
+        name: dept?.name
+      })) ?? [],
+    [departmentDropDown]
   );
 
   // ------------------------------ form ------------------------------
@@ -368,11 +386,12 @@ const Employee = () => {
       buildEmployeeFormSections({
         reconGlOptions,
         groupOptions,
+        departmentOptions,
         onCreateGroup: handleCreateGroup,
         onCreateAndEditGroup: handleCreateAndEditGroup
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [reconGlOptions, groupOptions, addGroupInProgress]
+    [reconGlOptions, groupOptions, departmentOptions, addGroupInProgress]
   );
 
   const searchFields = useMemo(() => buildEmployeeSearchFields(), []);

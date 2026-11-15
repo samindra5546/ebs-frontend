@@ -26,7 +26,8 @@ export const employeeInitialValues = {
   employeeCode: '',
   employeeName: '',
   designation: '',
-  department: '',
+  // department: '', // free text - replaced by the departmentId dropdown
+  departmentId: '',
   mobileNumber: '',
   emailAddress: '',
   address: '',
@@ -60,7 +61,8 @@ export const toEmployeeFormValues = (employee = {}) => ({
   employeeCode: employee?.employeeCode ?? '',
   employeeName: employee?.employeeName ?? '',
   designation: employee?.designation ?? '',
-  department: employee?.department ?? '',
+  // department: employee?.department ?? '',
+  departmentId: employee?.departmentId ?? '',
   mobileNumber: employee?.mobileNumber ?? '',
   emailAddress: employee?.emailAddress ?? '',
   address: employee?.address ?? '',
@@ -76,7 +78,8 @@ export const toEmployeePayload = (data = {}) =>
     employeeCode: data?.employeeCode?.trim(),
     employeeName: data?.employeeName?.trim(),
     designation: data?.designation?.trim(),
-    department: data?.department?.trim(),
+    // department: data?.department?.trim(),
+    departmentId: data?.departmentId || null,
     mobileNumber: data?.mobileNumber?.trim(),
     emailAddress: data?.emailAddress?.trim(),
     address: data?.address?.trim(),
@@ -150,6 +153,7 @@ const THIRD = 'col-12 col-sm-6 col-lg-4';
 export const buildEmployeeFormSections = ({
   reconGlOptions = [],
   groupOptions = [],
+  departmentOptions = [],
   onCreateGroup,
   onCreateAndEditGroup
 }) => [
@@ -202,11 +206,20 @@ export const buildEmployeeFormSections = ({
         placeholder: 'Enter Designation',
         col: THIRD
       },
+      // {
+      //   label: 'Department',
+      //   name: 'department',
+      //   type: 'text',
+      //   placeholder: 'Enter Department',
+      //   col: THIRD
+      // },
       {
         label: 'Department',
-        name: 'department',
-        type: 'text',
-        placeholder: 'Enter Department',
+        name: 'departmentId',
+        type: 'searchableDropdown',
+        placeholder: 'Select Department',
+        options: departmentOptions,
+        isClearable: true,
         col: THIRD
       },
       {
