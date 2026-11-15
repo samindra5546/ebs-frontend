@@ -27,7 +27,7 @@ import useGET from '@requisition/hooks/useGet';
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { notifyError, notifyWarning } from '@accounting/utils/customToast';
+import { notifyError } from '@accounting/utils/customToast';
 
 // --- local ---
 import styles from './approverConfig.module.css';
@@ -218,15 +218,13 @@ const SortableRow = ({
 };
 
 // `initialData` = a saved list row, which switches the builder to edit mode:
-// type and department are fixed, and saved users cannot be removed here (there
-// is no delete endpoint for a single user yet).
+// users can be removed, and type and department can be changed.
 const ApproverConfigBuilder = ({
   onCancel,
   onSave,
   isSaving = false,
   initialData = null
 }) => {
-  const isEdit = !!initialData;
   const [configType, setConfigType] = useState(
     configTypeOf(initialData?.userType)
   );
@@ -305,11 +303,7 @@ const ApproverConfigBuilder = ({
   };
 
   const handleRemove = () => {
-    const removable = (s) => !checkedRight.includes(s.userId) || !!s.id;
-    if (selected.some((s) => !!s.id && checkedRight.includes(s.userId))) {
-      notifyWarning('Saved users cannot be removed yet');
-    }
-    setSelected((prev) => prev.filter(removable));
+    setSelected((prev) => prev.filter((s) => !checkedRight.includes(s.userId)));
     setCheckedRight([]);
   };
 
@@ -409,7 +403,6 @@ const ApproverConfigBuilder = ({
                   type="button"
                   className={`odoo-submodule-toggle-btn${configType === option.type ? ' is-selected' : ''}`}
                   aria-pressed={configType === option.type}
-                  disabled={isEdit}
                   onClick={() => handleTypeChange(option.type)}>
                   {option.label}
                 </button>
@@ -426,7 +419,6 @@ const ApproverConfigBuilder = ({
               value={department}
               onChange={setDepartment}
               placeholder="Select Department"
-              isDisabled={isEdit}
               menuPortalTarget={document.body}
             />
           </div>
