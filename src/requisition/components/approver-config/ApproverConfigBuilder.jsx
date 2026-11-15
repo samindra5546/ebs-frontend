@@ -23,6 +23,10 @@ import Select from 'react-select';
 import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
 
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import { notifyError } from '@accounting/utils/customToast';
+
 // --- local ---
 import styles from './approverConfig.module.css';
 
@@ -39,6 +43,20 @@ const THRESHOLD_OPTIONS = [
   { value: THRESHOLD_TYPE.ABOVE, label: 'Above' },
   { value: THRESHOLD_TYPE.BETWEEN, label: 'Between' }
 ];
+
+// Backend `userType` of RequisitionConfiguration/Add.
+export const USER_TYPE_CODE = {
+  [CONFIG_TYPE.APPROVER]: 1,
+  [CONFIG_TYPE.NOTIFIER]: 2
+};
+
+// Backend `threshold` enum. ASSUMED 1/2/3 - the sample payload only showed 1;
+// confirm the real numbers with the backend and change them here only.
+export const THRESHOLD_CODE = {
+  [THRESHOLD_TYPE.ALWAYS]: 1,
+  [THRESHOLD_TYPE.ABOVE]: 2,
+  [THRESHOLD_TYPE.BETWEEN]: 3
+};
 
 const HINT_TEXT = {
   [CONFIG_TYPE.APPROVER]:
@@ -166,6 +184,7 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
   const [checkedRight, setCheckedRight] = useState([]);
 
   const isApprover = configType === CONFIG_TYPE.APPROVER;
+  const { userData } = useUserContext();
 
   const { data: userDropdown } = useGET({
     apiEndpoint: API.GET_USER_DROPDOWN__URL
@@ -174,7 +193,11 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
     apiEndpoint: API.DROPDOWN_FOR_DEP
   });
 
-  const users = useMemo(() => userDropdown?.data ?? [], [userDropdown]);
+  // The signed-in user can't be their own approver / notifier.
+  const users = useMemo(
+    () => (userDropdown?.data ?? []).filter((u) => u.id !== userData?.id),
+    [userDropdown, userData?.id]
+  );
   const departments = useMemo(
     () =>
       (deptDropdown?.data ?? []).map((d) => ({
@@ -244,18 +267,44 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
     setCheckedRight([]);
   };
 
+  // One payload row per user (RequisitionConfiguration/Add takes an array).
+  // Notifiers have no threshold: always 1 / 0 / 0.
   const handleSave = () => {
-    onSave?.({
-      configType,
-      departmentId: department?.value ?? null,
-      users: selected.map((s, i) => ({
-        userId: s.userId,
-        sequence: i + 1,
-        thresholdType: s.thresholdType,
-        amountFrom: s.amountFrom === '' ? null : Number(s.amountFrom),
-        amountTo: s.amountTo === '' ? null : Number(s.amountTo)
-      }))
-    });
+    if (isApprover) {
+      const invalid = selected.find((s) => {
+        const from = Number(s.amountFrom);
+        const to = Number(s.amountTo);
+        if (s.thresholdType === THRESHOLD_TYPE.ABOVE) return !(from > 0);
+        if (s.thresholdType === THRESHOLD_TYPE.BETWEEN)
+          return !(from >= 0 && to > from) || s.amountFrom === '';
+        return false;
+      });
+      if (invalid) {
+        notifyError(
+          `Enter a valid ${
+            invalid.thresholdType === THRESHOLD_TYPE.BETWEEN
+              ? 'amount range (To must be greater than From)'
+              : 'amount'
+          } for ${invalid.name}`
+        );
+        return;
+      }
+    }
+
+    onSave?.(
+      selected.map((s, i) => {
+        const type = isApprover ? s.thresholdType : THRESHOLD_TYPE.ALWAYS;
+        return {
+          userType: USER_TYPE_CODE[configType],
+          departmentId: department?.value ?? null,
+          userId: s.userId,
+          sequence: i + 1,
+          minValue: type === THRESHOLD_TYPE.ALWAYS ? 0 : Number(s.amountFrom),
+          maxValue: type === THRESHOLD_TYPE.BETWEEN ? Number(s.amountTo) : 0,
+          threshold: THRESHOLD_CODE[type]
+        };
+      })
+    );
   };
 
   const leftIds = availableUsers.map((u) => u.id);

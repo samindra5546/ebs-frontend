@@ -19,6 +19,8 @@ export const API = {
   UPDATE_MAP: `${ApiPrefix}/ApproverUser/Update`,
   DELETE_MAP: `${ApiPrefix}/ApproverUser/Delete`,
 
+  ADD_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Add`,
+
   // -- requisition --
   GET_REQUISITION_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForRequisitionTypes`,
   GET_PARTNER_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForPartnerTypes`,

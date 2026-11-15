@@ -3,14 +3,25 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // --- @requisition module ---
+import { API } from '@requisition/api/endpoints';
 import ApproverConfigBuilder from '@requisition/components/approver-config/ApproverConfigBuilder';
+import usePost from '@requisition/hooks/usePost';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 const ApproverConfigCreate = () => {
   const navigate = useNavigate();
+
+  const { mutate: addConfig, isLoading: isSaving } = usePost({
+    endpoint: API.ADD_REQUISITION_CONFIG,
+    onSuccess: (message) => {
+      notifySuccess(message);
+      navigate(-1);
+    }
+  });
   const {
     REQUISITION_TITLE__TXT,
     REQUISITION_CONFIG,
@@ -34,8 +45,8 @@ const ApproverConfigCreate = () => {
             </div>
             <ApproverConfigBuilder
               onCancel={() => navigate(-1)}
-              // TODO: wire the submit API once the payload is provided.
-              onSave={(payload) => console.log('approver config:', payload)}
+              onSave={addConfig}
+              isSaving={isSaving}
             />
           </div>
         </div>
