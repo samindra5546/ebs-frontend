@@ -8,6 +8,10 @@ import { focusNextAfter } from '@accounting/utils/focusUtils';
 // --- local ---
 import OverlayContainer, { CLOSE_REASON } from './OverlayContainer';
 
+// Name of the Account Number subfield (`accNumber` / `offset_accNumber` once
+// prefixed). The clear button's row-level reset is keyed off it.
+const ACCOUNT_FIELD_KEY = 'accNumber';
+
 const OverlayInput = ({
   control,
   errors,
@@ -207,8 +211,20 @@ const OverlayInput = ({
                   field?.type === 'searchableDropdown' ||
                   field?.type === 'autocomplete'
                 ) {
-                  if (clearReset) {
-                    const formIndex = `${field?.name?.split('accNumber')[0]}`;
+                  // Row-level reset for the ACCOUNT field only (2026-11-15).
+                  // formIndex is the row prefix in front of `accNumber`; for
+                  // any other dropdown in the popup (Sub Ledger, every
+                  // dimension) split('accNumber') found nothing and returned
+                  // the field's whole name, and since batch voucher passes
+                  // setValue as resetField these writes CREATED keys such as
+                  // `dimension_<guid>budgetAmount` = '0.00'. buildDimensionItem
+                  // then sent that as a fake dimension
+                  // `"<guid>budgetAmount": { "id": "0.00" }`.
+                  if (clearReset && field?.name?.endsWith(ACCOUNT_FIELD_KEY)) {
+                    const formIndex = field.name.slice(
+                      0,
+                      -ACCOUNT_FIELD_KEY.length
+                    );
                     resetField(`${formIndex}chartofAccountId`, null);
                     resetField(`${formIndex}reconGLType`, null);
                     resetField(`${formIndex}reconAccountName`, '');
