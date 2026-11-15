@@ -143,12 +143,6 @@ export const enumLabel = (options, value, name) =>
   name || getEnumName(options, value) || '-';
 
 export const getHeadings = () => [
-  {
-    label: 'Asset',
-    key: 'assetName',
-    render: (value, item) =>
-      nameWithCode(value, item?.assetRegistrationCode) || '-'
-  },
   { label: 'Asset Group', key: 'assetGroupName' },
   {
     label: 'Revaluation Date',
