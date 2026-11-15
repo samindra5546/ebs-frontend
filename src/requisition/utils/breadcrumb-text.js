@@ -9,5 +9,6 @@ export const BREADCRUMB_TEXT = {
   REQUISITION_UNIT: 'Unit',
   REQUISITION_CONFIG: 'Notifier Approver Configuration',
   REQUISITION_CONFIG_CREATE: 'New Configuration',
+  REQUISITION_CONFIG_UPDATE: 'Update Configuration',
   REQUISITION_DEPARTMENT: 'Department'
 };

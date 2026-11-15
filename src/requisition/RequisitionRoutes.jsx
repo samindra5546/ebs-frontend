@@ -8,6 +8,7 @@ import {
   REQUISITION_REPORTS,
   REQUISITION_CONFIG,
   REQUISITION_CONFIG_CREATE,
+  REQUISITION_CONFIG_UPDATE,
   REQUISITION_DEPARTMENT,
   REQUISITION_UNIT
 } from './utils/routePathName';
@@ -56,6 +57,10 @@ const RequisitionRoutes = [
   },
   {
     path: REQUISITION_CONFIG_CREATE,
+    element: <ApproverConfigCreate />
+  },
+  {
+    path: REQUISITION_CONFIG_UPDATE,
     element: <ApproverConfigCreate />
   },
   {

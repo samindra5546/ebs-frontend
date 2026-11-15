@@ -20,6 +20,7 @@ export const API = {
   DELETE_MAP: `${ApiPrefix}/ApproverUser/Delete`,
 
   GET_ALL_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/GetAll`,
+  UPDATE_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Update`,
   ADD_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Add`,
 
   // -- requisition --

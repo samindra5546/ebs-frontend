@@ -27,7 +27,7 @@ import useGET from '@requisition/hooks/useGet';
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { notifyError } from '@accounting/utils/customToast';
+import { notifyError, notifyWarning } from '@accounting/utils/customToast';
 
 // --- local ---
 import styles from './approverConfig.module.css';
@@ -66,16 +66,55 @@ const HINT_TEXT = {
   [CONFIG_TYPE.NOTIFIER]: 'Choose the users who should be notified.'
 };
 
+// RHF field names of a row's threshold amounts (suffixed with the user id).
+const AMOUNT_FROM = 'amountFrom_';
+const AMOUNT_TO = 'amountTo_';
+
+const thresholdTypeOf = (code) =>
+  Object.keys(THRESHOLD_CODE).find((k) => THRESHOLD_CODE[k] === code) ??
+  THRESHOLD_TYPE.ALWAYS;
+
+const configTypeOf = (userType) =>
+  userType === USER_TYPE_CODE[CONFIG_TYPE.NOTIFIER]
+    ? CONFIG_TYPE.NOTIFIER
+    : CONFIG_TYPE.APPROVER;
+
+// A saved row of the list (one department + type, many users) -> builder state.
+// `id` is the saved record's id: it is what marks an entry as already saved.
+const entriesFromSaved = (saved) =>
+  [...(saved?.users ?? [])]
+    .sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0))
+    .map((u) => ({
+      id: u.id,
+      userId: u.userId,
+      name: u.userName,
+      designation: u.designation,
+      thresholdType: thresholdTypeOf(u.threshold)
+    }));
+
+const amountDefaultsFromSaved = (saved) =>
+  Object.fromEntries(
+    (saved?.users ?? []).flatMap((u) => {
+      const type = thresholdTypeOf(u.threshold);
+      return [
+        [
+          `${AMOUNT_FROM}${u.userId}`,
+          type === THRESHOLD_TYPE.ALWAYS ? '' : (u.minValue ?? '')
+        ],
+        [
+          `${AMOUNT_TO}${u.userId}`,
+          type === THRESHOLD_TYPE.BETWEEN ? (u.maxValue ?? '') : ''
+        ]
+      ];
+    })
+  );
+
 const newEntry = (user) => ({
   userId: user.id,
   name: user.name,
   designation: user.designation,
   thresholdType: THRESHOLD_TYPE.ALWAYS
 });
-
-// RHF field names of a row's threshold amounts (suffixed with the user id).
-const AMOUNT_FROM = 'amountFrom_';
-const AMOUNT_TO = 'amountTo_';
 
 const SortableRow = ({
   entry,
@@ -178,18 +217,35 @@ const SortableRow = ({
   );
 };
 
-const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
-  const [configType, setConfigType] = useState(CONFIG_TYPE.APPROVER);
-  const [department, setDepartment] = useState(null);
+// `initialData` = a saved list row, which switches the builder to edit mode:
+// type and department are fixed, and saved users cannot be removed here (there
+// is no delete endpoint for a single user yet).
+const ApproverConfigBuilder = ({
+  onCancel,
+  onSave,
+  isSaving = false,
+  initialData = null
+}) => {
+  const isEdit = !!initialData;
+  const [configType, setConfigType] = useState(
+    configTypeOf(initialData?.userType)
+  );
+  const [department, setDepartment] = useState(
+    initialData
+      ? { value: initialData.departmentId, label: initialData.departmentName }
+      : null
+  );
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState([]);
+  const [selected, setSelected] = useState(() => entriesFromSaved(initialData));
   const [checkedLeft, setCheckedLeft] = useState([]);
   const [checkedRight, setCheckedRight] = useState([]);
 
   const isApprover = configType === CONFIG_TYPE.APPROVER;
   const { userData } = useUserContext();
   // Holds only the threshold amounts; everything else stays in state.
-  const { control, getValues } = useForm({ defaultValues: {} });
+  const { control, getValues } = useForm({
+    defaultValues: amountDefaultsFromSaved(initialData)
+  });
 
   const { data: userDropdown } = useGET({
     apiEndpoint: API.GET_USER_DROPDOWN__URL
@@ -249,7 +305,11 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
   };
 
   const handleRemove = () => {
-    setSelected((prev) => prev.filter((s) => !checkedRight.includes(s.userId)));
+    const removable = (s) => !checkedRight.includes(s.userId) || !!s.id;
+    if (selected.some((s) => !!s.id && checkedRight.includes(s.userId))) {
+      notifyWarning('Saved users cannot be removed yet');
+    }
+    setSelected((prev) => prev.filter(removable));
     setCheckedRight([]);
   };
 
@@ -310,6 +370,7 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
         const type = isApprover ? s.thresholdType : THRESHOLD_TYPE.ALWAYS;
         const { from, to } = amountsOf(s.userId);
         return {
+          ...(s.id && { id: s.id }),
           userType: USER_TYPE_CODE[configType],
           departmentId: department.value,
           userId: s.userId,
@@ -348,6 +409,7 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
                   type="button"
                   className={`odoo-submodule-toggle-btn${configType === option.type ? ' is-selected' : ''}`}
                   aria-pressed={configType === option.type}
+                  disabled={isEdit}
                   onClick={() => handleTypeChange(option.type)}>
                   {option.label}
                 </button>
@@ -364,6 +426,7 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
               value={department}
               onChange={setDepartment}
               placeholder="Select Department"
+              isDisabled={isEdit}
               menuPortalTarget={document.body}
             />
           </div>

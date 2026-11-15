@@ -12,7 +12,10 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
-import { REQUISITION_CONFIG_CREATE } from '@requisition/utils/routePathName';
+import {
+  REQUISITION_CONFIG_CREATE,
+  REQUISITION_CONFIG_UPDATE
+} from '@requisition/utils/routePathName';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -159,11 +162,12 @@ const Configuration = () => {
     [page, size]
   );
 
-  // TODO: wire Edit / Delete once their endpoints are provided.
+  // TODO: wire Delete once its endpoint is provided.
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
-      handler: () => notifyWarning('Edit is not available yet'),
+      handler: (row) =>
+        navigate(`/${REQUISITION_CONFIG_UPDATE}`, { state: { data: row } }),
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       isShow: () => true,
