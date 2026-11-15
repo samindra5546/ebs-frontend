@@ -1,5 +1,6 @@
 // --- third-party packages ---
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Controller, useForm } from 'react-hook-form';
 import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
@@ -13,6 +14,7 @@ import useGET from '@requisition/hooks/useGet';
 import usePost from '@requisition/hooks/usePost';
 import usePut from '@requisition/hooks/usePut';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
+import { REQUISITION_CONFIG_CREATE } from '@requisition/utils/routePathName';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -42,6 +44,7 @@ const Configuration = () => {
 
   const { REQUISITION_TITLE__TXT, REQUISITION_CONFIG } = BREADCRUMB_TEXT;
   const { userData } = useUserContext();
+  const navigate = useNavigate();
 
   const [isAdd, setIsAdd] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -59,7 +62,7 @@ const Configuration = () => {
   };
 
   const handleAddBtn = () => {
-    setIsAdd(true);
+    navigate(`/${REQUISITION_CONFIG_CREATE}`);
   };
 
   // CRUD via the module hooks - see DepartmentInfo.jsx for why the hand-rolled
@@ -145,12 +148,7 @@ const Configuration = () => {
     })
     .required();
 
-  const {
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors }
-  } = useForm({
+  const { reset } = useForm({
     resolver: yupResolver(UserBranchMapSchema)
   });
 
@@ -288,10 +286,8 @@ const Configuration = () => {
             <CommonCardHeader
               title={REQUISITION_CONFIG}
               handleAdd={handleAddBtn}
-              handleClose={modalClose}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              addbtn={isAdd}
               refetch={refetch}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
@@ -299,128 +295,6 @@ const Configuration = () => {
               handleExport={handleExport}
               excelIsLoading={isExporting}
             />
-
-            {/*...................... Modal for Create Form ......................*/}
-            {isAdd && hasAddPermission && (
-              <CommonModal show={true} size={'lg'}>
-                <div>
-                  <div className="d-flex justify-content-between">
-                    <h3>Add Map for Approver / Notification Receiver</h3>
-                    <div
-                      onClick={modalClose}
-                      className={styles.hoverEffectPointer}>
-                      <MdClose size={16} />
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleSubmit(onSubmit)}>
-                    <div className="row p-0 m-0">
-                      <div className="col-xs-12">
-                        <div className="">
-                          <div className="form-group mb-2 row">
-                            <label
-                              className="col-lg-12 col-form-label"
-                              htmlFor="val-userType">
-                              Select Category
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-                            <div className="col-lg-12">
-                              <Controller
-                                control={control}
-                                name="userType"
-                                defaultValue={null}
-                                render={({
-                                  field: { onChange, value, ref }
-                                }) => {
-                                  const selectedCategory = allCategories?.find(
-                                    (e) => value === e?.id
-                                  );
-
-                                  return (
-                                    <Select
-                                      inputRef={ref}
-                                      inputId="val-userType"
-                                      options={allCategories}
-                                      getOptionLabel={(option) => option?.name}
-                                      getOptionValue={(option) => option?.id}
-                                      onChange={(e) => onChange(e.id)}
-                                      value={selectedCategory ?? null}
-                                      classNamePrefix="select"
-                                      placeholder="Select a Category"
-                                      style={{
-                                        lineHeight: '35px',
-                                        color: '#7e7e7e',
-                                        paddingLeft: ' 15px'
-                                      }}
-                                    />
-                                  );
-                                }}
-                              />
-                              {errors && (
-                                <p className="text-danger m-0">
-                                  {errors.userType?.message}
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="form-group row mb-3">
-                            <label
-                              className="col-lg-12 col-form-label"
-                              htmlFor="val-userId">
-                              Select Users
-                              <span className="text-danger">&nbsp;*</span>
-                            </label>
-
-                            <div className="col-lg-12">
-                              <Controller
-                                className="form-control"
-                                style={{
-                                  border: '1px solid #FFFFFF'
-                                }}
-                                name="userId"
-                                control={control}
-                                render={({ field }) => (
-                                  <Select
-                                    className="fs-5"
-                                    placeholder={`Select Users`}
-                                    closeMenuOnSelect={false}
-                                    isMulti={true}
-                                    options={users}
-                                    {...field}
-                                  />
-                                )}
-                              />
-                              {errors?.['userId'] && (
-                                <p className="text-danger m-0">
-                                  Please Select At Least One User
-                                </p>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="d-flex justify-content-end gap-3 mt-4">
-                            <button
-                              type="button"
-                              className="btn btn-danger"
-                              onClick={handleReset}>
-                              Reset
-                            </button>
-
-                            <button
-                              type="submit"
-                              className="btn btn-success"
-                              disabled={isSaving}>
-                              Save
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </form>
-                </div>
-              </CommonModal>
-            )}
 
             {/*...................... Modal for Update Form ......................*/}
             {isUpdating && hasViewPermission && (
@@ -587,4 +461,3 @@ const Configuration = () => {
 };
 
 export default Configuration;
-
