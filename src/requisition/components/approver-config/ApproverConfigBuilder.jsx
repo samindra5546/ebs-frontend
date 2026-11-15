@@ -15,6 +15,7 @@ import {
   verticalListSortingStrategy
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { Form, Table as BTable } from 'react-bootstrap';
 import { MdChevronLeft, MdChevronRight, MdDragIndicator } from 'react-icons/md';
 import Select from 'react-select';
 
@@ -93,11 +94,7 @@ const SortableRow = ({
         <span className={styles.seq}>{index + 1}</span>
       </td>
       <td>
-        <input
-          type="checkbox"
-          checked={checked}
-          onChange={() => onToggle(entry.userId)}
-        />
+        <Form.Check checked={checked} onChange={() => onToggle(entry.userId)} />
       </td>
       <td>
         {entry.name}
@@ -108,25 +105,26 @@ const SortableRow = ({
       {isApprover && (
         <td>
           <div className={styles.thresholdCell}>
-            <select
-              className="form-select form-select-sm"
-              value={entry.thresholdType}
-              onChange={(e) =>
-                onThresholdChange(entry.userId, {
-                  thresholdType: e.target.value
-                })
-              }>
-              {THRESHOLD_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+            <div style={{ minWidth: '8rem' }}>
+              <Select
+                classNamePrefix="select"
+                options={THRESHOLD_OPTIONS}
+                value={THRESHOLD_OPTIONS.find(
+                  (o) => o.value === entry.thresholdType
+                )}
+                onChange={(o) =>
+                  onThresholdChange(entry.userId, { thresholdType: o.value })
+                }
+                isSearchable={false}
+                menuPortalTarget={document.body}
+                menuPosition="fixed"
+              />
+            </div>
             {entry.thresholdType !== THRESHOLD_TYPE.ALWAYS && (
               <input
                 type="number"
                 min="0"
-                className="form-control form-control-sm"
+                className="form-control"
                 placeholder={
                   entry.thresholdType === THRESHOLD_TYPE.BETWEEN
                     ? 'From'
@@ -144,7 +142,7 @@ const SortableRow = ({
               <input
                 type="number"
                 min="0"
-                className="form-control form-control-sm"
+                className="form-control"
                 placeholder="To"
                 value={entry.amountTo}
                 onChange={(e) =>
@@ -273,19 +271,23 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
             <span className={styles.controlLabel}>
               Configuration Type <span className="text-danger">*</span>
             </span>
-            <div className={styles.segment}>
-              <button
-                type="button"
-                className={isApprover ? styles.active : undefined}
-                onClick={() => handleTypeChange(CONFIG_TYPE.APPROVER)}>
-                Approver
-              </button>
-              <button
-                type="button"
-                className={!isApprover ? styles.active : undefined}
-                onClick={() => handleTypeChange(CONFIG_TYPE.NOTIFIER)}>
-                Notifier
-              </button>
+            <div
+              className="odoo-submodule-toggle"
+              role="group"
+              aria-label="Configuration type">
+              {[
+                { type: CONFIG_TYPE.APPROVER, label: 'Approver' },
+                { type: CONFIG_TYPE.NOTIFIER, label: 'Notifier' }
+              ].map((option) => (
+                <button
+                  key={option.type}
+                  type="button"
+                  className={`odoo-submodule-toggle-btn${configType === option.type ? ' is-selected' : ''}`}
+                  aria-pressed={configType === option.type}
+                  onClick={() => handleTypeChange(option.type)}>
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
           <div className={styles.deptSelect}>
@@ -310,57 +312,61 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
             <span className={styles.panelTitle}>All Users</span>
             <input
               type="text"
-              className={`form-control form-control-sm ${styles.search}`}
+              className={`form-control ${styles.search}`}
               placeholder="Search users"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <table className={styles.table}>
-            <thead>
-              <tr>
-                <th>SL</th>
-                <th>
-                  <input
-                    type="checkbox"
-                    checked={
-                      leftIds.length > 0 &&
-                      checkedLeft.length === leftIds.length
-                    }
-                    onChange={() =>
-                      toggleAll(setCheckedLeft, leftIds, checkedLeft)
-                    }
-                  />{' '}
-                  All
-                </th>
-                <th>User Name</th>
-                <th>Designation</th>
-              </tr>
-            </thead>
-            <tbody>
-              {availableUsers.length === 0 && (
+          <div className="odoo-table-wrap">
+            <BTable hover size="sm" style={{ width: '100%' }}>
+              <thead className="thead-primary">
                 <tr>
-                  <td colSpan={4} className={styles.empty}>
-                    No users
-                  </td>
+                  <th>SL</th>
+                  <th>
+                    <label className="d-flex align-items-center gap-2">
+                      <input
+                        type="checkbox"
+                        className="form-check-input"
+                        checked={
+                          leftIds.length > 0 &&
+                          checkedLeft.length === leftIds.length
+                        }
+                        onChange={() =>
+                          toggleAll(setCheckedLeft, leftIds, checkedLeft)
+                        }
+                      />
+                      All
+                    </label>
+                  </th>
+                  <th>User Name</th>
+                  <th>Designation</th>
                 </tr>
-              )}
-              {availableUsers.map((u, i) => (
-                <tr key={u.id}>
-                  <td>{i + 1}</td>
-                  <td>
-                    <input
-                      type="checkbox"
-                      checked={checkedLeft.includes(u.id)}
-                      onChange={() => toggle(setCheckedLeft)(u.id)}
-                    />
-                  </td>
-                  <td>{u.name}</td>
-                  <td>{u.designation}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {availableUsers.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className={styles.empty}>
+                      No users
+                    </td>
+                  </tr>
+                )}
+                {availableUsers.map((u, i) => (
+                  <tr key={u.id}>
+                    <td>{i + 1}</td>
+                    <td>
+                      <Form.Check
+                        checked={checkedLeft.includes(u.id)}
+                        onChange={() => toggle(setCheckedLeft)(u.id)}
+                      />
+                    </td>
+                    <td>{u.name}</td>
+                    <td>{u.designation}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </BTable>
+          </div>
         </div>
 
         {/* ---- Transfer buttons ---- */}
@@ -399,52 +405,57 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
             sensors={sensors}
             collisionDetection={closestCenter}
             onDragEnd={handleDragEnd}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th>Sequence</th>
-                  <th>
-                    <input
-                      type="checkbox"
-                      checked={
-                        rightIds.length > 0 &&
-                        checkedRight.length === rightIds.length
-                      }
-                      onChange={() =>
-                        toggleAll(setCheckedRight, rightIds, checkedRight)
-                      }
-                    />{' '}
-                    All
-                  </th>
-                  <th>User Name</th>
-                  {isApprover && <th>Approval Threshold</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {selected.length === 0 && (
+            <div className="odoo-table-wrap">
+              <BTable hover size="sm" style={{ width: '100%' }}>
+                <thead className="thead-primary">
                   <tr>
-                    <td colSpan={isApprover ? 4 : 3} className={styles.empty}>
-                      Select users from the left and move them here
-                    </td>
+                    <th>Sequence</th>
+                    <th>
+                      <label className="d-flex align-items-center gap-2">
+                        <input
+                          type="checkbox"
+                          className="form-check-input"
+                          checked={
+                            rightIds.length > 0 &&
+                            checkedRight.length === rightIds.length
+                          }
+                          onChange={() =>
+                            toggleAll(setCheckedRight, rightIds, checkedRight)
+                          }
+                        />
+                        All
+                      </label>
+                    </th>
+                    <th>User Name</th>
+                    {isApprover && <th>Approval Threshold</th>}
                   </tr>
-                )}
-                <SortableContext
-                  items={rightIds}
-                  strategy={verticalListSortingStrategy}>
-                  {selected.map((entry, index) => (
-                    <SortableRow
-                      key={entry.userId}
-                      entry={entry}
-                      index={index}
-                      isApprover={isApprover}
-                      checked={checkedRight.includes(entry.userId)}
-                      onToggle={toggle(setCheckedRight)}
-                      onThresholdChange={handleThresholdChange}
-                    />
-                  ))}
-                </SortableContext>
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {selected.length === 0 && (
+                    <tr>
+                      <td colSpan={isApprover ? 4 : 3} className={styles.empty}>
+                        Select users from the left and move them here
+                      </td>
+                    </tr>
+                  )}
+                  <SortableContext
+                    items={rightIds}
+                    strategy={verticalListSortingStrategy}>
+                    {selected.map((entry, index) => (
+                      <SortableRow
+                        key={entry.userId}
+                        entry={entry}
+                        index={index}
+                        isApprover={isApprover}
+                        checked={checkedRight.includes(entry.userId)}
+                        onToggle={toggle(setCheckedRight)}
+                        onThresholdChange={handleThresholdChange}
+                      />
+                    ))}
+                  </SortableContext>
+                </tbody>
+              </BTable>
+            </div>
           </DndContext>
         </div>
       </div>
@@ -458,7 +469,7 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
         </button>
         <button
           type="button"
-          className="btn btn-primary"
+          className="btn btn-success"
           disabled={isSaving || selected.length === 0}
           onClick={handleSave}>
           Save
