@@ -19,7 +19,10 @@ export const BREADCRUMB_TEXT = {
     GEN_MENU_FUNC_LIST: 'Function List',
 
     INBOX_LOG_MENU: 'Inbox Log',
-    INBOX_LOG_LIST: 'Inbox Log List'
+    INBOX_LOG_LIST: 'Inbox Log List',
+
+    CACHE_MENU: 'Cache Master',
+    CACHE_LIST: 'Cache Keys'
   },
 
   // configuration pages

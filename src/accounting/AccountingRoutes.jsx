@@ -62,6 +62,7 @@ const AccTransactionLogs = lazy(
   () => import('./pages/audit/AccTransactionLogs')
 );
 const InboxLog = lazy(() => import('./pages/audit/InboxLog'));
+const CacheMaster = lazy(() => import('./pages/audit/CacheMaster'));
 //#endregion
 
 //--------------------  central configuration --------------------
@@ -489,6 +490,11 @@ const AccountingRoutes = [
   {
     path: 'inbox-log',
     element: <InboxLog />
+  },
+  {
+    // Gated by its backend menu entry (frontendRoute 'cache-master').
+    path: 'cache-master',
+    element: <CacheMaster />
   },
   //#endregion
 

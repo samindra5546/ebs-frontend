@@ -359,8 +359,13 @@ h6,
 
     @include custommq($max: 35.9375rem) {
       padding-top: 0.9375rem;
-      padding-right: 0.9375rem;
-      padding-left: 0.9375rem;
+      // Half the grid gutter, in the gutter's own unit (px): a page's
+      // top-level `.row` pulls out exactly this much on each side
+      // (-$grid-gutter-width / 2). It was 0.9375rem, which is 15px only at a
+      // 16px root; at this app's 12px root it is 11.25px, so every page that
+      // starts with a `.row` scrolled sideways by 3.75px on phones (2026-11-15).
+      padding-right: $grid-gutter-width * 0.5;
+      padding-left: $grid-gutter-width * 0.5;
     }
 
     @keyframes fadeInAnimation {

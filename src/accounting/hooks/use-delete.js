@@ -1,8 +1,12 @@
-// hook/usePut.js
-import { useMutation } from '@tanstack/react-query';
+// hook/useDelete.js
+// --- third-party packages ---
 import { useState } from 'react';
+import { useMutation } from '@tanstack/react-query';
 
+// --- @accounting module ---
 import { notifyError } from '@accounting/utils/customToast';
+
+// --- local ---
 import accountingAxiosInstance from '../utils/accountingAxiosInstance';
 
 const useDelete = (apiEndpoint, onSuccessCallback, onErrorCallback) => {
@@ -15,6 +19,18 @@ const useDelete = (apiEndpoint, onSuccessCallback, onErrorCallback) => {
       // If input is an object with `id` and `params`, handle accordingly
       if (typeof input === 'object' && input?.id) {
         return accountingAxiosInstance.delete(`${apiEndpoint}/${input.id}`, {
+          params: input.params || {}
+        });
+      }
+
+      // An object with NO `id` key at all: nothing goes in the path, only the
+      // query - `{ params: { key, isPrefix } }`, or `{}` for a bare DELETE
+      // (e.g. Cache/RemoveAll). Added 2026-11-15; such input used to build
+      // `${apiEndpoint}/[object Object]`, so no existing caller relied on it.
+      // `{ id: undefined }` still takes the fallback below on purpose, so a
+      // missing id never turns into a delete against the bare endpoint.
+      if (input && typeof input === 'object' && !('id' in input)) {
+        return accountingAxiosInstance.delete(apiEndpoint, {
           params: input.params || {}
         });
       }
@@ -41,4 +57,3 @@ const useDelete = (apiEndpoint, onSuccessCallback, onErrorCallback) => {
 };
 
 export default useDelete;
-

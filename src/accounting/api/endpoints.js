@@ -663,6 +663,11 @@ export const API = {
   INSERT_INTO_TAB: `${ApiPrefix}/GenericEntity/Add`,
   UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`,
 
+  //-------------------------------- Cache Master --------------------------------
+  CACHE_KEYS: `${ApiPrefix}/Cache/GetKeys`, // get, optional ?search=
+  CACHE_REMOVE_BY_KEY: `${ApiPrefix}/Cache/RemoveByKey`, // delete ?key=&isPrefix=
+  CACHE_REMOVE_ALL: `${ApiPrefix}/Cache/RemoveAll`, // delete
+
   //-------------------------------- Profit Center --------------------------------
   getallProfitCenter: `${ApiPrefix}/ProfitCenter/GetAll`,
   AddProfitCenter: `${ApiPrefix}/ProfitCenter/Add`,
