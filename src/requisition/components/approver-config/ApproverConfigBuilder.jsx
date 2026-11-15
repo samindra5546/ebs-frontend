@@ -16,6 +16,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { Form, Table as BTable } from 'react-bootstrap';
+import { useForm } from 'react-hook-form';
 import { MdChevronLeft, MdChevronRight, MdDragIndicator } from 'react-icons/md';
 import Select from 'react-select';
 
@@ -25,6 +26,7 @@ import useGET from '@requisition/hooks/useGet';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import { notifyError } from '@accounting/utils/customToast';
 
 // --- local ---
@@ -68,10 +70,12 @@ const newEntry = (user) => ({
   userId: user.id,
   name: user.name,
   designation: user.designation,
-  thresholdType: THRESHOLD_TYPE.ALWAYS,
-  amountFrom: '',
-  amountTo: ''
+  thresholdType: THRESHOLD_TYPE.ALWAYS
 });
+
+// RHF field names of a row's threshold amounts (suffixed with the user id).
+const AMOUNT_FROM = 'amountFrom_';
+const AMOUNT_TO = 'amountTo_';
 
 const SortableRow = ({
   entry,
@@ -79,7 +83,8 @@ const SortableRow = ({
   isApprover,
   checked,
   onToggle,
-  onThresholdChange
+  onThresholdChange,
+  control
 }) => {
   const {
     attributes,
@@ -139,34 +144,32 @@ const SortableRow = ({
               />
             </div>
             {entry.thresholdType !== THRESHOLD_TYPE.ALWAYS && (
-              <input
-                type="number"
-                min="0"
-                className="form-control"
-                placeholder={
-                  entry.thresholdType === THRESHOLD_TYPE.BETWEEN
-                    ? 'From'
-                    : 'Amount'
-                }
-                value={entry.amountFrom}
-                onChange={(e) =>
-                  onThresholdChange(entry.userId, {
-                    amountFrom: e.target.value
-                  })
-                }
-              />
+              <div style={{ width: '8rem' }}>
+                <CommonInputFields
+                  type="number"
+                  name={`${AMOUNT_FROM}${entry.userId}`}
+                  control={control}
+                  noBottomMargin
+                  min="0"
+                  placeholder={
+                    entry.thresholdType === THRESHOLD_TYPE.BETWEEN
+                      ? 'From'
+                      : 'Amount'
+                  }
+                />
+              </div>
             )}
             {entry.thresholdType === THRESHOLD_TYPE.BETWEEN && (
-              <input
-                type="number"
-                min="0"
-                className="form-control"
-                placeholder="To"
-                value={entry.amountTo}
-                onChange={(e) =>
-                  onThresholdChange(entry.userId, { amountTo: e.target.value })
-                }
-              />
+              <div style={{ width: '8rem' }}>
+                <CommonInputFields
+                  type="number"
+                  name={`${AMOUNT_TO}${entry.userId}`}
+                  control={control}
+                  noBottomMargin
+                  min="0"
+                  placeholder="To"
+                />
+              </div>
             )}
           </div>
         </td>
@@ -185,6 +188,8 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
 
   const isApprover = configType === CONFIG_TYPE.APPROVER;
   const { userData } = useUserContext();
+  // Holds only the threshold amounts; everything else stays in state.
+  const { control, getValues } = useForm({ defaultValues: {} });
 
   const { data: userDropdown } = useGET({
     apiEndpoint: API.GET_USER_DROPDOWN__URL
@@ -270,13 +275,22 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
   // One payload row per user (RequisitionConfiguration/Add takes an array).
   // Notifiers have no threshold: always 1 / 0 / 0.
   const handleSave = () => {
+    if (!department?.value) {
+      notifyError('Department is required');
+      return;
+    }
+    const amountsOf = (userId) => ({
+      from: getValues(`${AMOUNT_FROM}${userId}`) ?? '',
+      to: getValues(`${AMOUNT_TO}${userId}`) ?? ''
+    });
     if (isApprover) {
       const invalid = selected.find((s) => {
-        const from = Number(s.amountFrom);
-        const to = Number(s.amountTo);
+        const { from: rawFrom, to: rawTo } = amountsOf(s.userId);
+        const from = Number(rawFrom);
+        const to = Number(rawTo);
         if (s.thresholdType === THRESHOLD_TYPE.ABOVE) return !(from > 0);
         if (s.thresholdType === THRESHOLD_TYPE.BETWEEN)
-          return !(from >= 0 && to > from) || s.amountFrom === '';
+          return !(from >= 0 && to > from) || rawFrom === '';
         return false;
       });
       if (invalid) {
@@ -294,13 +308,14 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
     onSave?.(
       selected.map((s, i) => {
         const type = isApprover ? s.thresholdType : THRESHOLD_TYPE.ALWAYS;
+        const { from, to } = amountsOf(s.userId);
         return {
           userType: USER_TYPE_CODE[configType],
-          departmentId: department?.value ?? null,
+          departmentId: department.value,
           userId: s.userId,
           sequence: i + 1,
-          minValue: type === THRESHOLD_TYPE.ALWAYS ? 0 : Number(s.amountFrom),
-          maxValue: type === THRESHOLD_TYPE.BETWEEN ? Number(s.amountTo) : 0,
+          minValue: type === THRESHOLD_TYPE.ALWAYS ? 0 : Number(from),
+          maxValue: type === THRESHOLD_TYPE.BETWEEN ? Number(to) : 0,
           threshold: THRESHOLD_CODE[type]
         };
       })
@@ -340,14 +355,15 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
             </div>
           </div>
           <div className={styles.deptSelect}>
-            <span className={styles.controlLabel}>Department</span>
+            <span className={styles.controlLabel}>
+              Department <span className="text-danger">*</span>
+            </span>
             <Select
               classNamePrefix="select"
               options={departments}
               value={department}
               onChange={setDepartment}
               placeholder="Select Department"
-              isClearable
               menuPortalTarget={document.body}
             />
           </div>
@@ -499,6 +515,7 @@ const ApproverConfigBuilder = ({ onCancel, onSave, isSaving = false }) => {
                         checked={checkedRight.includes(entry.userId)}
                         onToggle={toggle(setCheckedRight)}
                         onThresholdChange={handleThresholdChange}
+                        control={control}
                       />
                     ))}
                   </SortableContext>
