@@ -1,7 +1,6 @@
 // --- third-party packages ---
 import React, { useMemo, useState } from 'react';
 import {
-  MdAdd,
   MdArrowForward,
   MdDelete,
   MdModeEditOutline
@@ -21,18 +20,24 @@ import {
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
 
 const USER_TYPE = { APPROVER: 1, NOTIFIER: 2 };
 
+// `{ id, name }` - the shape CommonFilterFields' dropdowns read.
 const TYPE_FILTER_OPTIONS = [
-  { value: '', label: 'All Types' },
-  { value: String(USER_TYPE.APPROVER), label: 'Approver' },
-  { value: String(USER_TYPE.NOTIFIER), label: 'Notifier' }
+  { id: USER_TYPE.APPROVER, name: 'Approver' },
+  { id: USER_TYPE.NOTIFIER, name: 'Notifier' }
 ];
 
 const chipStyle = {
@@ -88,19 +93,95 @@ const UsersCell = ({ row }) => {
 };
 
 const Configuration = () => {
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
+    useAccessPermission();
   const navigate = useNavigate();
 
   const { REQUISITION_TITLE__TXT, REQUISITION_CONFIG } = BREADCRUMB_TEXT;
 
-  const [typeFilter, setTypeFilter] = useState('');
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
+  // Server-side filters of RequisitionConfiguration/GetAll. The field names
+  // ARE the query parameter names (UserType, DepartmentId, UserId).
+  const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const isSearching = useIsSearching(searchValues);
+
+  const { data: deptDropdown } = useAccountingGET(
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN,
+    null,
+    searchLayout
+  );
+  const { data: userDropdown } = useGET({
+    apiEndpoint: API.GET_USER_DROPDOWN__URL,
+    isEnable: searchLayout
+  });
+
+  const searchFields = useMemo(
+    () => [
+      {
+        label: 'Configuration Type',
+        name: 'UserType',
+        isSearchable: true,
+        placeholder: 'Select Type',
+        options: TYPE_FILTER_OPTIONS
+      },
+      {
+        label: 'Department',
+        name: 'DepartmentId',
+        isSearchable: true,
+        placeholder: 'Select Department',
+        options: deptDropdown?.data ?? []
+      },
+      {
+        label: 'User',
+        name: 'UserId',
+        isSearchable: true,
+        placeholder: 'Select User',
+        options: (userDropdown?.data ?? []).map((u) => ({
+          id: u.id,
+          name: u.designation ? `${u.name} · ${u.designation}` : u.name
+        }))
+      }
+    ],
+    [deptDropdown, userDropdown]
+  );
 
   const { data, isLoading, refetch } = useGET({
-    apiEndpoint: `${API.GET_ALL_REQUISITION_CONFIG}?PageNumber=${page}&PageSize=${size}`,
+    apiEndpoint: `${API.GET_ALL_REQUISITION_CONFIG}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    queryParams: searchValues,
     isEnable: hasViewPermission
   });
+
+  // Excel of the rows on screen (the page being shown, with its filters):
+  // one line per user, in sequence order.
+  const handleExport = () => {
+    const exportRows = (data?.data?.data ?? []).flatMap((row) =>
+      [...(row.users ?? [])]
+        .sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0))
+        .map((user) => ({ ...user, config: row }))
+    );
+    if (!exportRows.length) {
+      notifyError('No data to download');
+      return;
+    }
+    const transformProperties = (user) => ({
+      'Configuration Type': user.config?.userTypeName ?? '',
+      Department: user.config?.departmentName ?? '',
+      Sequence: user.sequence ?? '',
+      'User Name': user.userName ?? '',
+      Designation: user.designation ?? '',
+      Threshold: user.thresholdLabel ?? ''
+    });
+    exportToExcel(
+      exportRows,
+      'Notifier Approver Configuration',
+      setIsExporting,
+      transformProperties,
+      true
+    );
+  };
 
   const { mutate: deleteConfig } = useDelete({
     endpoint: API.DELETE_REQUISITION_CONFIG,
@@ -122,13 +203,7 @@ const Configuration = () => {
         })
     );
 
-  const rows = useMemo(
-    () =>
-      (data?.data?.data ?? []).filter(
-        (row) => !typeFilter || String(row.userType) === typeFilter
-      ),
-    [data, typeFilter]
-  );
+  const rows = useMemo(() => data?.data?.data ?? [], [data]);
 
   const columns = useMemo(
     () => [
@@ -212,35 +287,27 @@ const Configuration = () => {
       />
 
       <div className="card">
-        <div className="odoo-card-header" data-testid="card-header">
-          <h4 className="odoo-card-title" data-testid="card-header-title">
-            {REQUISITION_CONFIG}
-          </h4>
-          <div className="odoo-card-header-actions">
-            <select
-              className="form-select"
-              style={{ width: 'auto' }}
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value)}
-              aria-label="Filter by type">
-              {TYPE_FILTER_OPTIONS.map((o) => (
-                <option key={o.value} value={o.value}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
-            {hasAddPermission && (
-              <button
-                type="button"
-                className="btn btn-primary odoo-btn"
-                data-testid="card-header-add"
-                onClick={() => navigate(`/${REQUISITION_CONFIG_CREATE}`)}>
-                <MdAdd size={18} aria-hidden="true" />
-                <span>New</span>
-              </button>
-            )}
-          </div>
-        </div>
+        <CommonCardHeader
+          title={REQUISITION_CONFIG}
+          handleAdd={() => navigate(`/${REQUISITION_CONFIG_CREATE}`)}
+          setSearchLayout={setSearchLayout}
+          searchlayout={searchLayout}
+          refetch={refetch}
+          disabledFilter={!hasViewPermission}
+          disabledAdd={!hasAddPermission}
+          enableExport={hasDownloadPermission}
+          handleExport={handleExport}
+          excelIsLoading={isExporting}
+        />
+
+        {searchLayout && hasViewPermission && (
+          <CommonFilterFields
+            fields={searchFields}
+            getSearchFieldsValue={setSearchValues}
+            searchValues={searchValues}
+            refetch={refetch}
+          />
+        )}
 
         <div className="card-body">
           {hasViewPermission ? (
