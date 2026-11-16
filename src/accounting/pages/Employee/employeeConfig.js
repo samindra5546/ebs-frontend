@@ -233,6 +233,7 @@ export const buildEmployeeFormSections = ({
         placeholder: 'Select User',
         options: userOptions,
         isClearable: true,
+        optionMaxWidth: '100%',
         col: THIRD
       },
       {

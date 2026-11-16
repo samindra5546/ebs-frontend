@@ -16,7 +16,10 @@
 }
 .controls {
   display: flex;
-  align-items: flex-end;
+  /* Top-aligned so both labels sit on one line; the two controls below them
+     share one height (see --control-height) so their edges line up too. */
+  align-items: flex-start;
+  --control-height: 2.4rem;
   gap: 1rem;
   flex-wrap: wrap;
   margin-left: auto;
@@ -29,6 +32,20 @@
 }
 .deptSelect {
   min-width: 14rem;
+}
+.controls :global(.odoo-submodule-toggle) {
+  height: var(--control-height);
+  box-sizing: border-box;
+  align-items: stretch;
+}
+.controls :global(.odoo-submodule-toggle-btn) {
+  height: 100%;
+  display: inline-flex;
+  align-items: center;
+}
+.deptSelect :global(.select__control) {
+  min-height: var(--control-height);
+  height: var(--control-height);
 }
 .layout {
   display: flex;
