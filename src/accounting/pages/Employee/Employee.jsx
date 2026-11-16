@@ -33,8 +33,6 @@ import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { getActiveBranch } from '@/utilities/localStorage';
-import { API as REQUISITION_API } from '@requisition/api/endpoints';
-import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- local ---
 import {
@@ -128,12 +126,13 @@ const Employee = () => {
     [groupDropDown]
   );
 
-  // Department dropdown. Lives on the requisition service (not accounting), so
-  // it goes through the requisition hook / axios instance.
-  const { data: departmentDropDown } = useRequisitionGET({
-    apiEndpoint: REQUISITION_API.DROPDOWN_FOR_DEP,
-    isEnable: isAdd || searchLayout
-  });
+  // Department dropdown (accounting service; moved from requisition 2026-11-16).
+  // Needed by the create form and the filter panel.
+  const { data: departmentDropDown } = useGET(
+    API.DEPARTMENT_INFO_DROPDOWN,
+    null,
+    isAdd || searchLayout
+  );
 
   const departmentOptions = useMemo(
     () =>
