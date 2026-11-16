@@ -107,10 +107,12 @@ const Employee = () => {
     [reconGLList]
   );
 
+  // One request feeds both the Add/Edit form's Group field and the filter
+  // panel's Group filter, so it runs while either of them is open.
   const { data: groupDropDown, refetch: refetchGroupsDropDown } = useGET(
     API.PARTNER_GROUP_DROPDOWN,
     { partnerType: postingKeyTypes.Employee },
-    isAdd
+    isAdd || searchLayout
   );
 
   const groupOptions = useMemo(
@@ -375,7 +377,15 @@ const Employee = () => {
     [reconGlOptions, groupOptions, addGroupInProgress]
   );
 
-  const searchFields = useMemo(() => buildEmployeeSearchFields(), []);
+  const groupFilterOptions = useMemo(
+    () => groupOptions.map(({ value, label }) => ({ id: value, name: label })),
+    [groupOptions]
+  );
+
+  const searchFields = useMemo(
+    () => buildEmployeeSearchFields({ groupOptions: groupFilterOptions }),
+    [groupFilterOptions]
+  );
 
   // `isShow` is mandatory — DataTable renders nothing for an action without it.
   const actionIcons = [

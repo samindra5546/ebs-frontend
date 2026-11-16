@@ -291,7 +291,8 @@ const EXPORT_FILTER_KEYS = {
   EmailAddress: 'emailAddress',
   MobileNumber: 'mobileNumber',
   NID: 'nid',
-  Status: 'status'
+  Status: 'status',
+  GroupId: 'groupId'
 };
 
 /**
@@ -313,8 +314,21 @@ export const toEmployeeExportFilter = (
   )
 });
 
-/** Filter panel fields — names match the GetAll query parameters. */
-export const buildEmployeeSearchFields = () => [
+/**
+ * Filter panel fields — names match the GetAll query parameters.
+ * `groupOptions`: Employee partner groups as `{ id, name }` (the filter's
+ * searchable dropdown reads those two keys), same list Supplier / Customer
+ * filter on.
+ */
+export const buildEmployeeSearchFields = ({ groupOptions = [] } = {}) => [
+  {
+    label: 'Group',
+    name: 'GroupId',
+    type: 'searchableDropdown',
+    isSearchable: true,
+    placeholder: 'Select Group',
+    options: groupOptions
+  },
   {
     label: 'Employee Code',
     name: 'EmployeeCode',
