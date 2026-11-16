@@ -16,6 +16,10 @@ import { postingKeyTypesMap } from '@accounting/utils/constants';
 import { notifyError } from '@accounting/utils/customToast';
 import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
 import formatDate from '@accounting/utils/formatDate';
+import {
+  isIdempotencyKeyRetired,
+  useIdempotencyKey
+} from '@accounting/utils/idempotencyKey';
 import amountFormatter, {
   checkForConfirmation,
   escapeHtml,
@@ -211,6 +215,12 @@ const MultiVoucher365 = () => {
   // carry up to MAX_BATCH_ATTACHMENT_SIZE_MB of files, so this upload can
   // genuinely take a while - track real progress instead of a bare spinner.
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  // One key per batch: made when the page opens, re-sent on every retry of
+  // the same batch (a failed submit never renews it), renewed by
+  // cleanEverything() after a successful save or a Clear.
+  const { getIdempotencyKey, renewIdempotencyKey } = useIdempotencyKey();
+
   const { mutate: journalSubmitMutation, isLoading: journalSubmitLoading } =
     usePost(
       API.PostMultipleVouchers,
@@ -233,7 +243,10 @@ const MultiVoucher365 = () => {
 
         cleanEverything();
       },
-      errorMessageHandler,
+      (err) => {
+        if (isIdempotencyKeyRetired(err)) renewIdempotencyKey();
+        errorMessageHandler(err);
+      },
       true,
       (progressEvent) => {
         const percent = progressEvent.total
@@ -283,6 +296,8 @@ const MultiVoucher365 = () => {
     if (confirmation) {
       const formattedPayload = {
         ...data,
+        // Required by VoucherEntry/Save - see useIdempotencyKey above.
+        idempotencyKey: getIdempotencyKey(),
         batchDate: formatDate(data?.batchDate),
         // usdToBranchCurrencyRate: resolveBranchCurrencyRate(
         //   batchConversionRates,
@@ -387,10 +402,10 @@ const MultiVoucher365 = () => {
         )
       };
 
-      // ModuleWiseTransactionMultipleAdd now takes the whole submission as
-      // multipart: the JSON payload under `payload`, plus each row's actual
-      // files appended under that same row's fileKey (see
-      // mapTransactionsForApi - `voucher-<n>-row-<m>`, 1-based). No more
+      // VoucherEntry/Save (was ModuleWiseTransactionMultipleAdd) takes the
+      // whole submission as multipart: the JSON payload under `payload`,
+      // plus each row's actual files appended under that same row's fileKey
+      // (see mapTransactionsForApi - `voucher-<n>-row-<m>`, 1-based). No more
       // follow-up upload call keyed off the backend's response.
       const form = new FormData();
       form.append('payload', JSON.stringify(formattedPayload));
@@ -429,6 +444,8 @@ const MultiVoucher365 = () => {
     // effect on it. Left alone, values picked in this batch would still be
     // offered as S/C/E options in the next one.
     setScePool([]);
+    // The next batch is a new save, so it gets its own idempotency key.
+    renewIdempotencyKey();
     // Explicit values rather than a bare reset() - reset() restores the
     // defaultValues captured at mount, which would re-seed the page-load date
     // instead of today's after a long-running session.

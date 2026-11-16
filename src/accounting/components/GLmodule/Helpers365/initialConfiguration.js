@@ -155,6 +155,11 @@ export const buildDimensionNamesOrdered = (
  * dimensions are left out, as before. A row with nothing selected is `{}`
  * either way.
  */
+// Company dimension ids are GUIDs. Anything else after `dimension_` is not a
+// dimension - see buildDimensionItem.
+const DIMENSION_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export const buildDimensionItem = (
   item,
   prefix = '',
@@ -175,6 +180,14 @@ export const buildDimensionItem = (
     if (!value) return;
 
     const dimensionId = key.replace(dimensionPrefix, '');
+
+    // Only a real dimension id becomes a payload key (2026-11-15). The batch
+    // Account Details clear button used to write stray row keys such as
+    // `dimension_<guid>budgetAmount` (fixed in OverlayInput.jsx), and vouchers
+    // saved meanwhile carry `"<guid>budgetAmount"` in their dimensionItem.
+    // Edit mode hydrates those back into the form (reverseDimensionItem), so
+    // without this check every re-save would send them again.
+    if (!DIMENSION_ID_PATTERN.test(dimensionId)) return;
 
     dimensionItem[dimensionId] = {
       id: value,

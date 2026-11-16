@@ -176,7 +176,8 @@ export const API = {
   GetAllTransaction: `${ApiPrefix}/Transaction/GetAll?`,
   GetTransactionLog: `${ApiPrefix}/Transaction/GetAuditTransactionLogs`,
   GetAllReviewTransaction: `${ApiPrefix}/Transaction/GetAllReviewList?`,
-  PostTransaction: `${ApiPrefix}/Transaction/VoucherPosting`,
+  // Was Transaction/VoucherPosting (moved to VoucherEntry 2026-11-15).
+  PostTransaction: `${ApiPrefix}/VoucherEntry/SingleVoucherPosting`,
   RejectVoucher: `${ApiPrefix}/Transaction/RejectVoucher`,
   RejectVoucherComment: `${ApiPrefix}/Transaction/RejectVoucherComment`,
   ApproveVoucher: `${ApiPrefix}/Transaction/ApproveVoucher`,
@@ -190,9 +191,15 @@ export const API = {
   get_requisition_dropdown__url: `${ApiPrefix}/Requisition/DropdownForApprovedRequisition`,
 
   //voucher batch
-  PostSingleOrMultipleBatch: `${ApiPrefix}/Transaction/BatchWiseVoucherPosting`,
+  // Was Transaction/BatchWiseVoucherPosting (moved to VoucherEntry 2026-11-15).
+  PostSingleOrMultipleBatch: `${ApiPrefix}/VoucherEntry/BatchVoucherPosting`,
   GetBatchList: `${ApiPrefix}/Transaction/GetAllBatchCode`,
-  PostMultipleVouchers: `${ApiPrefix}/Transaction/ModuleWiseTransactionMultipleAdd`,
+  // Was Transaction/ModuleWiseTransactionMultipleAdd (and, for the old
+  // single voucher, Transaction/ModuleWiseTransactionAdd) - moved to
+  // VoucherEntry 2026-11-15. Same multipart `payload`, which now needs a root
+  // `idempotencyKey` (see utils/idempotencyKey.js). Used by batch AND single
+  // voucher create.
+  PostMultipleVouchers: `${ApiPrefix}/VoucherEntry/Save`,
   DeleteSingleOrMultipleBatches: `${ApiPrefix}/Transaction/DeleteBatchWiseUnpostedTransactions`,
 
   //template of transaction
@@ -222,7 +229,10 @@ export const API = {
   DeleteUnPostedVoucherById: `${ApiPrefix}/Transaction/DeleteUnPostedVoucher`,
   GetModuleWiseTransactionById: `${ApiPrefix}/Transaction/GetModuleWiseTransactionById`,
   GetModuleWiseTransactionByIds: `${ApiPrefix}/Transaction/GetModuleWiseTransactionByIds`,
-  ModuleWiseTransactionUpdate: `${ApiPrefix}/Transaction/ModuleWiseTransactionUpdate`,
+  // Was Transaction/ModuleWiseTransactionUpdate (moved to VoucherEntry
+  // 2026-11-15). Same multipart `payload` (the bare voucher), which now needs
+  // a root `idempotencyKey` too.
+  ModuleWiseTransactionUpdate: `${ApiPrefix}/VoucherEntry/UpdateVoucher`,
   ModuleWiseTransactionReport: `${ApiPrefix}/Transaction/GetModuleWiseTransaction`,
   // All Export API - POST
 
@@ -652,6 +662,11 @@ export const API = {
   DELETE_TAB: `${ApiPrefix}/GenericEntity/Delete`,
   INSERT_INTO_TAB: `${ApiPrefix}/GenericEntity/Add`,
   UPDATE_TAB: `${ApiPrefix}/GenericEntity/Update`,
+
+  //-------------------------------- Cache Master --------------------------------
+  CACHE_KEYS: `${ApiPrefix}/Cache/GetKeys`, // get, optional ?search=
+  CACHE_REMOVE_BY_KEY: `${ApiPrefix}/Cache/RemoveByKey`, // delete ?key=&isPrefix=
+  CACHE_REMOVE_ALL: `${ApiPrefix}/Cache/RemoveAll`, // delete
 
   //-------------------------------- Profit Center --------------------------------
   getallProfitCenter: `${ApiPrefix}/ProfitCenter/GetAll`,

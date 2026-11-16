@@ -20,6 +20,10 @@ import { reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import {
+  isIdempotencyKeyRetired,
+  useIdempotencyKey
+} from '@accounting/utils/idempotencyKey';
+import {
   checkForConfirmation,
   escapeHtml,
   toPositiveIntOrNull
@@ -49,18 +53,20 @@ const VOUCHER_INDEX = 0;
 
 /**
  * A NEW single voucher is created through the batch endpoint
- * (ModuleWiseTransactionMultipleAdd) as a batch of one, so creation has one
- * backend path for both entry forms. Editing still goes to
- * ModuleWiseTransactionUpdate with the bare voucher.
+ * (VoucherEntry/Save, was ModuleWiseTransactionMultipleAdd) as a batch of one,
+ * so creation has one backend path for both entry forms. Editing still sends
+ * the bare voucher (plus a root idempotencyKey), to VoucherEntry/UpdateVoucher
+ * (was ModuleWiseTransactionUpdate).
  *
- * Root shape mirrors MultiVoucher365.jsx's submit. A single voucher has no
- * batch date of its own, so its Voucher Date is the batchDate (unlike the
- * batch form, where batchDate is a separate field seeded to today). It reuses
- * the already-formatted transDate, so the two cannot disagree. voucherId is
- * the batch endpoint's per-voucher correlation key, `voucherIndex + 1` exactly
- * as batch sends it.
+ * Root shape mirrors MultiVoucher365.jsx's submit, idempotencyKey included. A
+ * single voucher has no batch date of its own, so its Voucher Date is the
+ * batchDate (unlike the batch form, where batchDate is a separate field seeded
+ * to today). It reuses the already-formatted transDate, so the two cannot
+ * disagree. voucherId is the batch endpoint's per-voucher correlation key,
+ * `voucherIndex + 1` exactly as batch sends it.
  */
-const toBatchOfOne = (voucher) => ({
+const toBatchOfOne = (voucher, idempotencyKey) => ({
+  idempotencyKey,
   batchDate: voucher.transDate,
   batchReference: '',
   moduleWiseTransactions: [{ ...voucher, voucherId: VOUCHER_INDEX + 1 }]
@@ -91,6 +97,12 @@ export default function useVoucherSubmit({
   const [deletedIds, setDeletedIds] = useState(['']);
   const isResettingRef = useRef(false);
 
+  // Sent on create (VoucherEntry/Save) AND update (VoucherEntry/UpdateVoucher).
+  // One key per save: made when the form opens, re-sent on every retry of the
+  // same save (a failed submit never renews it), renewed after a successful
+  // save (cleanForm) or a Clear (resetForm).
+  const { getIdempotencyKey, renewIdempotencyKey } = useIdempotencyKey();
+
   // companyInfo.reportingCurrencies is
   // [{ id, code, initialBankRate, initialIATARate }] - the currency list behind
   // exchangeRateInfo on a NEW voucher, and the only place a saved currency's id
@@ -114,6 +126,7 @@ export default function useVoucherSubmit({
     setTempName('');
 
     isResettingRef.current = true;
+    renewIdempotencyKey();
 
     if (hasInvoiceId) {
       // reset() restores the edit payload, and useVoucherRateFields.js re-seeds
@@ -130,6 +143,8 @@ export default function useVoucherSubmit({
   };
 
   const cleanForm = async (isEdit = false) => {
+    // The next voucher is a new save, so it gets its own idempotency key.
+    renewIdempotencyKey();
     await resetInvoiceEditData(isEdit);
     setReqAttachments([]);
     setTempName('');
@@ -239,7 +254,10 @@ export default function useVoucherSubmit({
 
         cleanForm();
       },
-      errorMessageHandler,
+      (err) => {
+        if (isIdempotencyKeyRetired(err)) renewIdempotencyKey();
+        errorMessageHandler(err);
+      },
       true
     );
 
@@ -278,7 +296,10 @@ export default function useVoucherSubmit({
 
         cleanForm(true);
       },
-      errorMessageHandler,
+      (err) => {
+        if (isIdempotencyKeyRetired(err)) renewIdempotencyKey();
+        errorMessageHandler(err);
+      },
       true
     );
 
@@ -479,11 +500,16 @@ export default function useVoucherSubmit({
       const { bankCheque, ...rest } = payload;
       const formattedPayload = hasCheque ? payload : rest;
 
+      // Update: the bare voucher with the key at its root. Create: the batch
+      // of one, key at the batch root.
+      const idempotencyKey = getIdempotencyKey();
       const form = new FormData();
       form.append(
         'payload',
         JSON.stringify(
-          hasInvoiceId ? formattedPayload : toBatchOfOne(formattedPayload)
+          hasInvoiceId
+            ? { idempotencyKey, ...formattedPayload }
+            : toBatchOfOne(formattedPayload, idempotencyKey)
         )
       );
       data?.transactionDetailsGlobals?.forEach((row, index) => {
