@@ -96,6 +96,9 @@ const LedgerSummaryReportFilter = ({
         filtering?.isWithRectifyingEntries || false,
         { shouldDirty: true }
       );
+      setValue('isWithUnposted', filtering?.isWithUnposted || false, {
+        shouldDirty: true
+      });
       // Only restore a currency that actually arrived. The branch base currency
       // now leaves as `null` (see toReportPayloadCurrency) and withoutEmptyValues
       // strips it from the navigation envelope, so an incoming filter legitimately
@@ -135,6 +138,7 @@ const LedgerSummaryReportFilter = ({
       isIgnoreZero: true,
       isIgnoreClosingYear: false,
       isWithRectifyingEntries: false,
+      isWithUnposted: false,
       fromDate: '',
       toDate: '',
       currencyCode: isActiveBranchConsolidated
@@ -230,6 +234,7 @@ const LedgerSummaryReportFilter = ({
       isIgnoreClosingYear: data?.isIgnoreClosingYear,
       isIgnoreZero: data?.isIgnoreZero,
       isWithRectifyingEntries: data?.isWithRectifyingEntries,
+      isWithUnposted: data?.isWithUnposted,
       // Branch base currency => null ("as booked"); see toReportPayloadCurrency.
       currencyCode: toPayloadCurrency(data?.currencyCode),
       fromDate: formatDate(data?.fromDate),
@@ -397,6 +402,7 @@ const LedgerSummaryReportFilter = ({
             options: field?.options,
             disabled: !isActiveBranchConsolidated
           })}
+          {...(field?.type === 'checkbox' && { text: field?.text })}
           {...(field?.type === 'booleanRadio' && {
             trueLabel: field?.trueLabel,
             falseLabel: field?.falseLabel
