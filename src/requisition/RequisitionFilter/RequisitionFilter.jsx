@@ -15,7 +15,9 @@ import { STATUS_CODE_REF } from '@requisition/utils/statusNameCode';
 
 // --- other modules ---
 import { getCurrentDate } from '@/utilities/dateFormatter';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 
 /**
  * What Requisition Reports opens with, and what Clear goes back to
@@ -106,9 +108,11 @@ const RequisitionFilter = ({
   const { data: requisitionTypeDropdownData } = useGET({
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL
   });
-  const { data: requisitionDeptData } = useGET({
-    apiEndpoint: API.DROPDOWN_FOR_DEP
-  });
+  // Departments live on the ACCOUNTING service since 2026-11-16 (the
+  // requisition service no longer has a Department controller).
+  const { data: requisitionDeptData } = useAccountingGET(
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN
+  );
 
   const createdDateFrom = watch('CreatedDateFrom');
   const requiredDateFrom = watch('RequiredDateFrom');

@@ -10,6 +10,11 @@ export const group_wise_supplier_code_range_route__path =
   '/group-wise-supplier-code-range';
 // Opened to every signed-in user - see statusPage in systemSetupConfig.js.
 export const SYSTEM_HEALTH_PATH = 'system-health';
+// Departments (api/Department), shared by every module. Moved from the
+// requisition module 2026-11-16 (was 'requisition-department-info'); must
+// equal the backend menu's frontendRoute. Not '/department' - that is the
+// DepartmentSetup page.
+export const DEPARTMENT_INFO_PATH = 'department-info';
 
 // The accounting dashboard. Was the app root (`/`) until 2026-10-27; now a
 // regular menu route, gated by its own backend menu entry.

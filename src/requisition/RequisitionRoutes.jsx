@@ -1,4 +1,7 @@
+// --- third-party packages ---
 import { lazy } from '@loadable/component';
+
+// --- local ---
 import {
   REQUISITION_APPROVAL__ROUTE_PATH,
   REQUISITION_CREATION__ROUTE_PATH,
@@ -7,7 +10,6 @@ import {
   REQUISITION_VIEW__ROUTE_PATH,
   REQUISITION_REPORTS,
   REQUISITION_CONFIG,
-  REQUISITION_DEPARTMENT,
   REQUISITION_UNIT
 } from './utils/routePathName';
 
@@ -17,8 +19,8 @@ const RequisitionApproval = lazy(() => import('./pages/RequisitionApproval'));
 const RequisitionView = lazy(() => import('./pages/RequisitionView'));
 const RequisitionReports = lazy(() => import('./pages/RequisitionReports'));
 const Configuration = lazy(() => import('./pages/Configuration'));
-const DepartmentInfo = lazy(() => import('./pages/DepartmentInfo'));
 const RequisitionUnit = lazy(() => import('./pages/RequisitionUnit'));
+
 const RequisitionRoutes = [
   {
     path: REQUISITION_DASHBOARD__ROUTE_PATH,
@@ -53,14 +55,9 @@ const RequisitionRoutes = [
     element: <Configuration />
   },
   {
-    path: `${REQUISITION_DEPARTMENT}`,
-    element: <DepartmentInfo />
-  },
-  {
     path: `${REQUISITION_UNIT}`,
     element: <RequisitionUnit />
   }
 ];
 
 export default RequisitionRoutes;
-

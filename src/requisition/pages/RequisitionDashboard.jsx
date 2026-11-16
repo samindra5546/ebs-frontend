@@ -52,6 +52,7 @@ import {
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { RequisitionComponentCode } from '@/constants/PermissionComponentCode';
 import { useUserContext } from '@/context/UserProvider';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
@@ -59,6 +60,7 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import CommonTable from '@accounting/components/common/CommonTable';
 // import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import {
@@ -239,9 +241,11 @@ function RequisitionDashboard() {
     isEnable: hasViewPermission
   });
 
-  const { data: requisitionDeptData } = useGET({
-    apiEndpoint: API.DROPDOWN_FOR_DEP
-  });
+  // Departments live on the ACCOUNTING service since 2026-11-16 (the
+  // requisition service no longer has a Department controller).
+  const { data: requisitionDeptData } = useAccountingGET(
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN
+  );
 
   // -- requisition dropdown
   // 2026-11-08: Requisition Code is a plain text input now (user decision).

@@ -1,29 +1,43 @@
+// --- third-party packages ---
 import React, { useState } from 'react';
-import { MdModeEditOutline, MdClose, MdDelete } from 'react-icons/md';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
+import { MdClose, MdDelete, MdModeEditOutline } from 'react-icons/md';
 
-import styles from './common.module.css';
+// --- @accounting module ---
+import { API } from '@accounting/api/endpoints';
+import departmentInfoSchema from '@accounting/components/centralconfiguration/validation/departmentInfoSchema';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import { BREADCRUMB_TEXT } from '../utils/breadcrumb-text';
-import CommonTable from '../../accounting/components/common/CommonTable';
-import CommonModal from '../../accounting/components/common/CommonModal';
-import CommonCardHeader from '../../accounting/components/common/CommonCardHeader';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonModal from '@accounting/components/common/CommonModal';
+import CommonTable from '@accounting/components/common/CommonTable';
+import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useDelete from '@accounting/hooks/use-delete';
+import useExcelDownload from '@accounting/hooks/use-download-excel';
+import useGET from '@accounting/hooks/use-get.hook';
+import usePost from '@accounting/hooks/use-post.hook';
+import usePut from '@accounting/hooks/use-put.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
-import CommonFilterFields from '../../accounting/components/common/CommonFilterFields';
 import { notifySuccess } from '@accounting/utils/customToast';
-import { API } from '../api/endpoints';
-import useExcelDownload from '../hooks/useExcelDownload';
-import useIsSearching from '../../accounting/hooks/useIsSearching';
-import useDelete from '../hooks/useDelete';
-import useGET from '../hooks/useGet';
-import usePost from '../hooks/usePost';
-import usePut from '../hooks/usePut';
-import departmentInfoSchema from '../../accounting/components/centralconfiguration/validation/departmentInfoSchema';
-import useAccessPermission from '../../accounting/hooks/useAccessPermission';
-import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
-import UnauthorizedError from '../../common/pages/Error/UnauthorizedError';
+import styles from '@accounting/pages/chequeManagement/common.module.css';
 
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+/**
+ * Department (`api/Department`) - moved here from the requisition module
+ * 2026-11-16, when the Department controller moved from the requisition
+ * service to the accounting service. Every call now goes through accounting's
+ * hooks (accountingAxiosInstance -> ACCOUNTING_BASE_URL).
+ *
+ * Not the same thing as the older `DepartmentSetup` page
+ * (centerSetup/department.jsx, route /department).
+ */
 const DepartmentInfo = () => {
   const {
     hasViewPermission,
@@ -32,7 +46,7 @@ const DepartmentInfo = () => {
     hasDownloadPermission
   } = useAccessPermission();
 
-  const { REQUISITION_DEPARTMENT, REQUISITION_TITLE__TXT } = BREADCRUMB_TEXT;
+  const { CONFIG_TITLE_TXT, DEPT_INFO_TXT } = BREADCRUMB_TEXT.config;
 
   const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
 
@@ -43,6 +57,10 @@ const DepartmentInfo = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+
+  // A new search starts from page 1. Shared by the list and the export.
+  const isSearching = useIsSearching(searchValues);
+  const pageNumber = isSearching ? 1 : page;
 
   const headings = [
     { label: 'Department Name', className: '', key: 'name' }
@@ -65,9 +83,14 @@ const DepartmentInfo = () => {
     setEditableItem({});
   };
 
+  // DepartmentFilterDto requires pageNumber + pageSize (and rejects unknown
+  // keys), so the file is the page the table is showing, with its filter.
   const handleExport = () => {
-    const fileName = 'Departments';
-    downloadExcel(API.DEPARTMENT_DOWNLOAD, searchValues, fileName);
+    downloadExcel(
+      API.DEPARTMENT_INFO_EXPORT,
+      { ...searchValues, pageNumber, pageSize: size },
+      'Departments'
+    );
   };
 
   const searchFields = [
@@ -105,27 +128,24 @@ const DepartmentInfo = () => {
   };
 
   /**
-   * CRUD via the module hooks instead of hand-rolled axios + try/catch.
-   *
-   * These three calls were already sitting here commented out, waiting for
-   * hooks that did not exist yet (usePut/useDelete were missing and usePost's
-   * body had been commented out, so it issued no request). Each manual version
-   * repeated the same try/catch and reported errors with
-   * `notifyError(error?.response?.data?.message)`, which shows an empty toast
-   * when the response carries no message; the hooks default to accounting's
+   * CRUD via the hooks rather than hand-rolled axios + try/catch (the manual
+   * versions reported errors with `notifyError(error?.response?.data?.message)`,
+   * an empty toast when the response carries no message). Errors go through
    * `errorMessageHandler`, which falls back through the response's `data`
-   * array and then `error.message`.
+   * array and then `error.message` - passed explicitly to usePost/useDelete,
+   * whose own default is a bare notifyError; usePut always uses it.
    */
-  const { mutate: AddDepartment, isLoading: addDepartmentInProgress } = usePost({
-    endpoint: API.CREATE_DEPARTMENT_URL,
-    onSuccess
-  });
+  const { mutate: AddDepartment, isLoading: addDepartmentInProgress } = usePost(
+    API.DEPARTMENT_INFO_ADD,
+    onSuccess,
+    errorMessageHandler
+  );
 
   const { mutate: updateDepartment, isLoading: updateDepartmentInProgress } =
-    usePut({ endpoint: API.UPDATE_DEPARTMENT_URL, onSuccess });
+    usePut(API.DEPARTMENT_INFO_UPDATE, onSuccess);
 
   const { mutate: deleteDepartment, isLoading: deleteDepartmentInProgress } =
-    useDelete({ endpoint: API.DELETE_DEPARTMENT_URL, onSuccess });
+    useDelete(API.DEPARTMENT_INFO_DELETE, onSuccess, errorMessageHandler);
 
   // Guards the modal's Save/Update button against a double submission.
   const isSaving =
@@ -192,30 +212,22 @@ const DepartmentInfo = () => {
     }
   ];
 
-  // check is in searching mode or not
-  const isSearching = useIsSearching(searchValues);
-
-  // Get all bank list
-  const { data, isLoading, refetch } = useGET({
-    apiEndpoint:
-      API.DEPARTMENT_LIST +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    queryParams: searchValues,
-    isEnable: hasViewPermission
-  });
+  // Department list
+  const { data, isLoading, refetch } = useGET(
+    `${API.DEPARTMENT_INFO_LIST}?PageNumber=${pageNumber}&PageSize=${size}`,
+    searchValues,
+    hasViewPermission
+  );
 
   return (
     <>
-      <AccPageTitle
-        motherMenu={REQUISITION_TITLE__TXT}
-        activeMenu={REQUISITION_DEPARTMENT}
-      />
+      <AccPageTitle motherMenu={CONFIG_TITLE_TXT} activeMenu={DEPT_INFO_TXT} />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <CommonCardHeader
-              title={REQUISITION_DEPARTMENT}
+              title={DEPT_INFO_TXT}
               handleAdd={handleAddBtn}
               handleClose={modalClose}
               setSearchLayout={setSearchLayout}
