@@ -300,7 +300,7 @@ const EXPORT_FILTER_KEYS = {
   EmployeeCode: 'employeeCode',
   EmployeeName: 'employeeName',
   Designation: 'designation',
-  Department: 'department',
+  DepartmentId: 'departmentId',
   EmailAddress: 'emailAddress',
   MobileNumber: 'mobileNumber',
   NID: 'nid',
@@ -333,7 +333,10 @@ export const toEmployeeExportFilter = (
  * searchable dropdown reads those two keys), same list Supplier / Customer
  * filter on.
  */
-export const buildEmployeeSearchFields = ({ groupOptions = [] } = {}) => [
+export const buildEmployeeSearchFields = ({
+  groupOptions = [],
+  departmentOptions = []
+} = {}) => [
   {
     label: 'Group',
     name: 'GroupId',
@@ -362,9 +365,11 @@ export const buildEmployeeSearchFields = ({ groupOptions = [] } = {}) => [
   },
   {
     label: 'Department',
-    name: 'Department',
-    type: 'text',
-    placeholder: 'Enter Department'
+    name: 'DepartmentId',
+    type: 'searchableDropdown',
+    isSearchable: true,
+    placeholder: 'Select Department',
+    options: departmentOptions
   },
   {
     label: 'Email Address',

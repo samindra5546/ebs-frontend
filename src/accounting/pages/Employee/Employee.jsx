@@ -132,7 +132,7 @@ const Employee = () => {
   // it goes through the requisition hook / axios instance.
   const { data: departmentDropDown } = useRequisitionGET({
     apiEndpoint: REQUISITION_API.DROPDOWN_FOR_DEP,
-    isEnable: isAdd
+    isEnable: isAdd || searchLayout
   });
 
   const departmentOptions = useMemo(
@@ -402,8 +402,12 @@ const Employee = () => {
   );
 
   const searchFields = useMemo(
-    () => buildEmployeeSearchFields({ groupOptions: groupFilterOptions }),
-    [groupFilterOptions]
+    () =>
+      buildEmployeeSearchFields({
+        groupOptions: groupFilterOptions,
+        departmentOptions
+      }),
+    [groupFilterOptions, departmentOptions]
   );
 
   // `isShow` is mandatory — DataTable renders nothing for an action without it.
