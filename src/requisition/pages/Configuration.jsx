@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 
 // --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
+import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 import {
@@ -23,7 +24,8 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { notifyWarning } from '@accounting/utils/customToast';
+import { deleteConfirmation } from '@accounting/utils/confirmations';
+import { notifySuccess } from '@accounting/utils/customToast';
 
 const USER_TYPE = { APPROVER: 1, NOTIFIER: 2 };
 
@@ -95,10 +97,30 @@ const Configuration = () => {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
 
-  const { data, isLoading } = useGET({
+  const { data, isLoading, refetch } = useGET({
     apiEndpoint: `${API.GET_ALL_REQUISITION_CONFIG}?PageNumber=${page}&PageSize=${size}`,
     isEnable: hasViewPermission
   });
+
+  const { mutate: deleteConfig } = useDelete({
+    endpoint: API.DELETE_REQUISITION_CONFIG,
+    onSuccess: (message) => {
+      notifySuccess(message || 'Configuration deleted successfully');
+      refetch();
+    }
+  });
+
+  // Removes every user of that department + type, so the dialog says so.
+  const handleDelete = (row) =>
+    deleteConfirmation({
+      text: `Are you sure you want to delete the ${row.userTypeName ?? ''} configuration of ${row.departmentName ?? 'this department'}? All ${row.userCount ?? ''} users in it will be removed.`
+    }).then(
+      (result) =>
+        result.isConfirmed &&
+        deleteConfig({
+          params: { departmentId: row.departmentId, userType: row.userType }
+        })
+    );
 
   const rows = useMemo(
     () =>
@@ -162,7 +184,6 @@ const Configuration = () => {
     [page, size]
   );
 
-  // TODO: wire Delete once its endpoint is provided.
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
@@ -175,7 +196,7 @@ const Configuration = () => {
     },
     {
       icon: <MdDelete color="white" size={16} />,
-      handler: () => notifyWarning('Delete is not available yet'),
+      handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       isShow: () => true,

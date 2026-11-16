@@ -23,6 +23,9 @@ export const API = {
   ADD_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Add`,
   // Add + remove in ONE call: { addItems: [...], deleteIds: [...] }. Used by
   // both the create and the update screen (replaces Add / Update above).
+  // Removes a whole config (every user of one department + type):
+  // DELETE ?departmentId=&userType=
+  DELETE_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Delete`,
   REQUISITION_CONFIG_MAPPING: `${ApiPrefix}/RequisitionConfiguration/RequisitionConfigurationMapping`,
 
   // -- requisition --
