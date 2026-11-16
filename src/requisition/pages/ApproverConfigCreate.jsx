@@ -6,14 +6,13 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { API } from '@requisition/api/endpoints';
 import ApproverConfigBuilder from '@requisition/components/approver-config/ApproverConfigBuilder';
 import usePost from '@requisition/hooks/usePost';
-import usePut from '@requisition/hooks/usePut';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
 import { REQUISITION_CONFIG } from '@requisition/utils/routePathName';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 
 // Serves both /notify-approver-config/create and /update. The update route
 // gets the saved list row through router state (no ids in the URL).
@@ -25,13 +24,9 @@ const ApproverConfigCreate = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { mutateAsync: addConfig } = usePost({
-    endpoint: API.ADD_REQUISITION_CONFIG,
-    onSuccess: () => null,
-    onError: () => null
-  });
-  const { mutateAsync: updateConfig } = usePut({
-    endpoint: API.UPDATE_REQUISITION_CONFIG,
+  // ONE endpoint for create and update: { addItems, deleteIds }.
+  const { mutateAsync: saveMapping } = usePost({
+    endpoint: API.REQUISITION_CONFIG_MAPPING,
     onSuccess: () => null,
     onError: () => null
   });
@@ -51,34 +46,24 @@ const ApproverConfigCreate = () => {
     return <Navigate to={`/${REQUISITION_CONFIG}`} replace />;
   }
 
-  // Rows with an `id` are saved records -> one PUT each (the Update schema is a
-  // single user). Rows without are new users -> one POST with all of them.
-  const handleSave = async (rows) => {
-    const existing = rows.filter((r) => r.id);
-    const added = rows.filter((r) => !r.id);
+  const handleSave = async (payload) => {
+    if (!payload.addItems.length && !payload.deleteIds.length) {
+      notifyWarning('No changes to save');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const results = await Promise.allSettled([
-        ...existing.map((r) => updateConfig(r)),
-        ...(added.length > 0 ? [addConfig(added)] : [])
-      ]);
-
-      const failed = results.filter((r) => r.status === 'rejected');
-      if (failed.length > 0) {
-        // Same dialog the hooks use; show the first failure only.
-        errorMessageHandler(failed[0].reason);
-        if (failed.length === results.length) return;
-      }
-
+      await saveMapping(payload);
       notifySuccess(
-        failed.length > 0
-          ? 'Some changes were saved, others failed'
-          : isUpdate
-            ? 'Configuration updated successfully'
-            : 'Configuration saved successfully'
+        isUpdate
+          ? 'Configuration updated successfully'
+          : 'Configuration saved successfully'
       );
-      if (failed.length === 0) navigate(-1);
+      navigate(-1);
+    } catch (err) {
+      // Same dialog the hooks use.
+      errorMessageHandler(err);
     } finally {
       setIsSubmitting(false);
     }

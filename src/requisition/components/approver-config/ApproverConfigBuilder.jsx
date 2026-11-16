@@ -26,7 +26,9 @@ import useGET from '@requisition/hooks/useGet';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { notifyError } from '@accounting/utils/customToast';
 
 // --- local ---
@@ -248,9 +250,10 @@ const ApproverConfigBuilder = ({
   const { data: userDropdown } = useGET({
     apiEndpoint: API.GET_USER_DROPDOWN__URL
   });
-  const { data: deptDropdown } = useGET({
-    apiEndpoint: API.DROPDOWN_FOR_DEP
-  });
+  // Departments live on the accounting service (moved from requisition).
+  const { data: deptDropdown } = useAccountingGET(
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN
+  );
 
   // The signed-in user can't be their own approver / notifier.
   const users = useMemo(
@@ -326,8 +329,7 @@ const ApproverConfigBuilder = ({
     setCheckedRight([]);
   };
 
-  // One payload row per user (RequisitionConfiguration/Add takes an array).
-  // Notifiers have no threshold: always 1 / 0 / 0.
+  // One row per user. Notifiers have no threshold: always 1 / 0 / 0.
   const handleSave = () => {
     if (!department?.value) {
       notifyError('Department is required');
@@ -359,22 +361,53 @@ const ApproverConfigBuilder = ({
       }
     }
 
-    onSave?.(
-      selected.map((s, i) => {
-        const type = isApprover ? s.thresholdType : THRESHOLD_TYPE.ALWAYS;
-        const { from, to } = amountsOf(s.userId);
-        return {
-          ...(s.id && { id: s.id }),
-          userType: USER_TYPE_CODE[configType],
-          departmentId: department.value,
-          userId: s.userId,
-          sequence: i + 1,
-          minValue: type === THRESHOLD_TYPE.ALWAYS ? 0 : Number(from),
-          maxValue: type === THRESHOLD_TYPE.BETWEEN ? Number(to) : 0,
-          threshold: THRESHOLD_CODE[type]
-        };
-      })
+    const rows = selected.map((s, i) => {
+      const type = isApprover ? s.thresholdType : THRESHOLD_TYPE.ALWAYS;
+      const { from, to } = amountsOf(s.userId);
+      return {
+        id: s.id,
+        userType: USER_TYPE_CODE[configType],
+        departmentId: department.value,
+        userId: s.userId,
+        sequence: i + 1,
+        minValue: type === THRESHOLD_TYPE.ALWAYS ? 0 : Number(from),
+        maxValue: type === THRESHOLD_TYPE.BETWEEN ? Number(to) : 0,
+        threshold: THRESHOLD_CODE[type]
+      };
+    });
+
+    // RequisitionConfigurationMapping takes { addItems, deleteIds }:
+    //  - a saved row that is untouched is left alone;
+    //  - a saved row that changed (sequence, threshold, amounts, or the
+    //    department / type of the whole config) is deleted and added again;
+    //  - a saved row that was removed is deleted;
+    //  - a new row is added.
+    const savedUsers = initialData?.users ?? [];
+    const savedById = new Map(savedUsers.map((u) => [u.id, u]));
+    const isUnchanged = (row) => {
+      const saved = savedById.get(row.id);
+      return (
+        !!saved &&
+        initialData.userType === row.userType &&
+        initialData.departmentId === row.departmentId &&
+        saved.userId === row.userId &&
+        saved.sequence === row.sequence &&
+        saved.threshold === row.threshold &&
+        Number(saved.minValue ?? 0) === row.minValue &&
+        Number(saved.maxValue ?? 0) === row.maxValue
+      );
+    };
+    const keptIds = new Set(
+      rows.filter((r) => r.id && isUnchanged(r)).map((r) => r.id)
     );
+
+    onSave?.({
+      addItems: rows
+        .filter((r) => !keptIds.has(r.id))
+        // eslint-disable-next-line no-unused-vars
+        .map(({ id, ...item }) => item),
+      deleteIds: savedUsers.map((u) => u.id).filter((id) => !keptIds.has(id))
+    });
   };
 
   const leftIds = availableUsers.map((u) => u.id);

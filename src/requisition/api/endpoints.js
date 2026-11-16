@@ -21,6 +21,9 @@ export const API = {
   GET_ALL_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/GetAll`,
   UPDATE_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Update`,
   ADD_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Add`,
+  // Add + remove in ONE call: { addItems: [...], deleteIds: [...] }. Used by
+  // both the create and the update screen (replaces Add / Update above).
+  REQUISITION_CONFIG_MAPPING: `${ApiPrefix}/RequisitionConfiguration/RequisitionConfigurationMapping`,
 
   // -- requisition --
   GET_REQUISITION_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForRequisitionTypes`,
