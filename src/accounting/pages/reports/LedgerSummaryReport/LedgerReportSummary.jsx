@@ -77,7 +77,14 @@ const LedgerReportSummary = () => {
           label: 'Rectifying Entries',
           falseLabel: 'Without Rectifying Entries',
           trueLabel: 'With Rectifying Entries',
-          col: { xs: 12 }
+          col: { xs: 12, md: true }
+        },
+        {
+          type: 'checkbox',
+          name: 'isWithUnposted',
+          text: 'With Unposted Entries',
+          // Same row as the radio, pushed to its far right edge.
+          col: { xs: 12, md: 'auto', className: 'ms-md-auto mt-4' }
         }
       ]
     },
