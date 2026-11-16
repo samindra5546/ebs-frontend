@@ -571,6 +571,8 @@ export const API = {
   UPDATE_EMPLOYEE: `${ApiPrefix}/Employee/Update`,
   DELETE_EMPLOYEE: `${ApiPrefix}/Employee/Delete`,
   EMPLOYEE_DD: `${ApiPrefix}/Employee/DropdownForEmployee`,
+  // GET ?departmentId= -> [{ employeeId, employeeUserId, employeeName, mobileNumber, emailAddress }]
+  EMPLOYEES_BY_DEPARTMENT: `${ApiPrefix}/Employee/EmployeesByDepartMentId`,
   // Suggested next code for the Add form -> data.employeeCode
   GENERATE_EMPLOYEE_CODE: `${ApiPrefix}/Employee/GenerateEmployeeCode`,
   // POST, body = EmployeeFilterDto (see toEmployeeExportFilter)

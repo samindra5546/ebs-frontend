@@ -20,12 +20,7 @@ import { useForm } from 'react-hook-form';
 import { MdChevronLeft, MdChevronRight, MdDragIndicator } from 'react-icons/md';
 import Select from 'react-select';
 
-// --- @requisition module ---
-import { API } from '@requisition/api/endpoints';
-import useGET from '@requisition/hooks/useGet';
-
 // --- other modules ---
-import { useUserContext } from '@/context/UserProvider';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
@@ -241,24 +236,43 @@ const ApproverConfigBuilder = ({
   const [checkedRight, setCheckedRight] = useState([]);
 
   const isApprover = configType === CONFIG_TYPE.APPROVER;
-  const { userData } = useUserContext();
   // Holds only the threshold amounts; everything else stays in state.
   const { control, getValues } = useForm({
     defaultValues: amountDefaultsFromSaved(initialData)
   });
 
-  const { data: userDropdown } = useGET({
-    apiEndpoint: API.GET_USER_DROPDOWN__URL
-  });
   // Departments live on the accounting service (moved from requisition).
   const { data: deptDropdown } = useAccountingGET(
     ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN
   );
 
-  // The signed-in user can't be their own approver / notifier.
+  // The selectable people are the department's employees, so nothing is listed
+  // until a department is picked.
+  const { data: employeesResponse } = useAccountingGET(
+    ACCOUNTING_API.EMPLOYEES_BY_DEPARTMENT,
+    { departmentId: department?.value },
+    !!department?.value
+  );
+
+  // Employee -> the shape the rest of the builder uses (`id` is the USER id,
+  // which is what the save payload's `userId` needs). Every employee of the
+  // department is listed. One with no linked user (`employeeUserId: null`) has
+  // no id to send, so it is shown but cannot be ticked (`hasUser`).
+  // `designation` is shown only when the response carries one. The response is
+  // read as an envelope ({ data: [...] }) or a bare array.
+  const employees = Array.isArray(employeesResponse)
+    ? employeesResponse
+    : employeesResponse?.data;
   const users = useMemo(
-    () => (userDropdown?.data ?? []).filter((u) => u.id !== userData?.id),
-    [userDropdown, userData?.id]
+    () =>
+      (department?.value ? (employees ?? []) : []).map((e) => ({
+        key: e.employeeId ?? e.employeeUserId,
+        id: e.employeeUserId,
+        hasUser: !!e.employeeUserId,
+        name: e.employeeName,
+        designation: e.designation ?? ''
+      })),
+    [employees, department?.value]
   );
   const departments = useMemo(
     () =>
@@ -278,7 +292,7 @@ const ApproverConfigBuilder = ({
   const availableUsers = useMemo(() => {
     const term = search.trim().toLowerCase();
     return users
-      .filter((u) => !selectedIds.has(u.id))
+      .filter((u) => !u.hasUser || !selectedIds.has(u.id))
       .filter(
         (u) =>
           !term ||
@@ -410,7 +424,8 @@ const ApproverConfigBuilder = ({
     });
   };
 
-  const leftIds = availableUsers.map((u) => u.id);
+  // Only linked users can be ticked / moved.
+  const leftIds = availableUsers.filter((u) => u.hasUser).map((u) => u.id);
   const rightIds = selected.map((s) => s.userId);
 
   return (
@@ -500,20 +515,28 @@ const ApproverConfigBuilder = ({
                 {availableUsers.length === 0 && (
                   <tr>
                     <td colSpan={4} className={styles.empty}>
-                      No users
+                      {department?.value
+                        ? 'No users'
+                        : 'Select a department first'}
                     </td>
                   </tr>
                 )}
                 {availableUsers.map((u, i) => (
-                  <tr key={u.id}>
+                  <tr key={u.key}>
                     <td>{i + 1}</td>
                     <td>
                       <Form.Check
-                        checked={checkedLeft.includes(u.id)}
+                        checked={u.hasUser && checkedLeft.includes(u.id)}
+                        disabled={!u.hasUser}
                         onChange={() => toggle(setCheckedLeft)(u.id)}
                       />
                     </td>
-                    <td>{u.name}</td>
+                    <td>
+                      {u.name}
+                      {!u.hasUser && (
+                        <span className={styles.muted}> · No user linked</span>
+                      )}
+                    </td>
                     <td>{u.designation}</td>
                   </tr>
                 ))}
