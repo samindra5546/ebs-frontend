@@ -26,7 +26,9 @@ export const employeeInitialValues = {
   employeeCode: '',
   employeeName: '',
   designation: '',
-  department: '',
+  // department: '', // free text - replaced by the departmentId dropdown
+  departmentId: '',
+  userId: '',
   mobileNumber: '',
   emailAddress: '',
   address: '',
@@ -60,7 +62,9 @@ export const toEmployeeFormValues = (employee = {}) => ({
   employeeCode: employee?.employeeCode ?? '',
   employeeName: employee?.employeeName ?? '',
   designation: employee?.designation ?? '',
-  department: employee?.department ?? '',
+  // department: employee?.department ?? '',
+  departmentId: employee?.departmentId ?? '',
+  userId: employee?.userId ?? '',
   mobileNumber: employee?.mobileNumber ?? '',
   emailAddress: employee?.emailAddress ?? '',
   address: employee?.address ?? '',
@@ -76,7 +80,9 @@ export const toEmployeePayload = (data = {}) =>
     employeeCode: data?.employeeCode?.trim(),
     employeeName: data?.employeeName?.trim(),
     designation: data?.designation?.trim(),
-    department: data?.department?.trim(),
+    // department: data?.department?.trim(),
+    departmentId: data?.departmentId || null,
+    userId: data?.userId || null,
     mobileNumber: data?.mobileNumber?.trim(),
     emailAddress: data?.emailAddress?.trim(),
     address: data?.address?.trim(),
@@ -150,6 +156,8 @@ const THIRD = 'col-12 col-sm-6 col-lg-4';
 export const buildEmployeeFormSections = ({
   reconGlOptions = [],
   groupOptions = [],
+  departmentOptions = [],
+  userOptions = [],
   onCreateGroup,
   onCreateAndEditGroup
 }) => [
@@ -202,11 +210,29 @@ export const buildEmployeeFormSections = ({
         placeholder: 'Enter Designation',
         col: THIRD
       },
+      // {
+      //   label: 'Department',
+      //   name: 'department',
+      //   type: 'text',
+      //   placeholder: 'Enter Department',
+      //   col: THIRD
+      // },
       {
         label: 'Department',
-        name: 'department',
-        type: 'text',
-        placeholder: 'Enter Department',
+        name: 'departmentId',
+        type: 'searchableDropdown',
+        placeholder: 'Select Department',
+        options: departmentOptions,
+        isClearable: true,
+        col: THIRD
+      },
+      {
+        label: 'User',
+        name: 'userId',
+        type: 'searchableDropdown',
+        placeholder: 'Select User',
+        options: userOptions,
+        isClearable: true,
         col: THIRD
       },
       {
@@ -287,7 +313,7 @@ const EXPORT_FILTER_KEYS = {
   EmployeeCode: 'employeeCode',
   EmployeeName: 'employeeName',
   Designation: 'designation',
-  Department: 'department',
+  DepartmentId: 'departmentId',
   EmailAddress: 'emailAddress',
   MobileNumber: 'mobileNumber',
   NID: 'nid',
@@ -320,7 +346,10 @@ export const toEmployeeExportFilter = (
  * searchable dropdown reads those two keys), same list Supplier / Customer
  * filter on.
  */
-export const buildEmployeeSearchFields = ({ groupOptions = [] } = {}) => [
+export const buildEmployeeSearchFields = ({
+  groupOptions = [],
+  departmentOptions = []
+} = {}) => [
   {
     label: 'Group',
     name: 'GroupId',
@@ -349,9 +378,11 @@ export const buildEmployeeSearchFields = ({ groupOptions = [] } = {}) => [
   },
   {
     label: 'Department',
-    name: 'Department',
-    type: 'text',
-    placeholder: 'Enter Department'
+    name: 'DepartmentId',
+    type: 'searchableDropdown',
+    isSearchable: true,
+    placeholder: 'Select Department',
+    options: departmentOptions
   },
   {
     label: 'Email Address',

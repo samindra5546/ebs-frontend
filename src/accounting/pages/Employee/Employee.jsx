@@ -126,6 +126,35 @@ const Employee = () => {
     [groupDropDown]
   );
 
+  // Department dropdown (accounting service; moved from requisition 2026-11-16).
+  // Needed by the create form and the filter panel.
+  const { data: departmentDropDown } = useGET(
+    API.DEPARTMENT_INFO_DROPDOWN,
+    null,
+    isAdd || searchLayout
+  );
+
+  const departmentOptions = useMemo(
+    () =>
+      departmentDropDown?.data?.map((dept) => ({
+        id: dept?.id,
+        name: dept?.name
+      })) ?? [],
+    [departmentDropDown]
+  );
+
+  // Users dropdown - links the employee to a system user (`userId`).
+  const { data: userDropDown } = useGET(API.GetDropdownForUsers, null, isAdd);
+
+  const userOptions = useMemo(
+    () =>
+      userDropDown?.data?.map((user) => ({
+        id: user?.id,
+        name: user?.code ? `${user?.name} <${user?.code}>` : user?.name
+      })) ?? [],
+    [userDropDown]
+  );
+
   // ------------------------------ form ------------------------------
   const formValues = useMemo(
     () =>
@@ -370,11 +399,19 @@ const Employee = () => {
       buildEmployeeFormSections({
         reconGlOptions,
         groupOptions,
+        departmentOptions,
+        userOptions,
         onCreateGroup: handleCreateGroup,
         onCreateAndEditGroup: handleCreateAndEditGroup
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [reconGlOptions, groupOptions, addGroupInProgress]
+    [
+      reconGlOptions,
+      groupOptions,
+      departmentOptions,
+      userOptions,
+      addGroupInProgress
+    ]
   );
 
   const groupFilterOptions = useMemo(
@@ -383,8 +420,12 @@ const Employee = () => {
   );
 
   const searchFields = useMemo(
-    () => buildEmployeeSearchFields({ groupOptions: groupFilterOptions }),
-    [groupFilterOptions]
+    () =>
+      buildEmployeeSearchFields({
+        groupOptions: groupFilterOptions,
+        departmentOptions
+      }),
+    [groupFilterOptions, departmentOptions]
   );
 
   // `isShow` is mandatory — DataTable renders nothing for an action without it.

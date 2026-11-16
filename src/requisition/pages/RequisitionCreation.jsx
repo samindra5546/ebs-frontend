@@ -175,28 +175,30 @@ function RequisitionCreation() {
       required: true,
       type: 'searchableDropdown'
     },
-    // ApprovedBy
-    {
-      label: 'Approver',
-      name: 'approvedBy',
-      type: 'dropdown',
-      options: allApprovers,
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Enter Email',
-      required: true
-    },
-    // NotifyTo
-    {
-      label: 'Notify To',
-      name: 'notifyTo',
-      type: 'dropdown',
-      options: allNotifyTo,
-      dataLabel: 'name',
-      dataValue: 'id',
-      placeholder: 'Enter Email',
-      required: true
-    },
+    // Approver / Notify To dropdowns - commented out for now (not deleted).
+    // The validation rules are commented out in validation/requisition-schema.js.
+    // // ApprovedBy
+    // {
+    //   label: 'Approver',
+    //   name: 'approvedBy',
+    //   type: 'dropdown',
+    //   options: allApprovers,
+    //   dataLabel: 'name',
+    //   dataValue: 'id',
+    //   placeholder: 'Enter Email',
+    //   required: true
+    // },
+    // // NotifyTo
+    // {
+    //   label: 'Notify To',
+    //   name: 'notifyTo',
+    //   type: 'dropdown',
+    //   options: allNotifyTo,
+    //   dataLabel: 'name',
+    //   dataValue: 'id',
+    //   placeholder: 'Enter Email',
+    //   required: true
+    // },
     // Remarks
     {
       type: 'text',

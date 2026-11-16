@@ -12,6 +12,9 @@ import requisitionAPI from '../helpers/requisitionAPI';
  * but the object form is there so a query string does not force a call site
  * back to a manual axios call.
  *
+ * `{ params }` with no id deletes `endpoint` itself with that query string
+ * (RequisitionConfiguration/Delete is keyed by departmentId + userType).
+ *
  * Deliberately does NOT carry accounting's `showDeleteModal` state: nothing
  * consumes it there either, and confirmation in this codebase goes through
  * `deleteConfirmation()` / `checkForConfirmation()` at the call site.
@@ -24,6 +27,11 @@ const useDelete = ({
 }) => {
   const { mutate, mutateAsync, isLoading } = useMutation(
     (input) => {
+      // Query-string-only delete (no id segment): `{ params: { ... } }`.
+      if (input && typeof input === 'object' && !input?.id && input?.params) {
+        return requisitionAPI.delete(endpoint, { params: input.params });
+      }
+
       if (input && typeof input === 'object' && input?.id) {
         return requisitionAPI.delete(`${endpoint}/${input.id}`, {
           params: input.params ?? {}

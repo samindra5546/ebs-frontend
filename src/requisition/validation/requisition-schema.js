@@ -8,13 +8,14 @@ import {
   isPartnerRequisitionType
 } from '@requisition/utils/requisitionPartner';
 
-const notifySchema = yup.object().shape({
-  value: yup.string().required('Notify email is required')
-});
-
-const approvedBySchema = yup.object().shape({
-  value: yup.string().required('Approved email is required')
-});
+// Used only by the commented-out approvedBy / notifyTo rules below.
+// const notifySchema = yup.object().shape({
+//   value: yup.string().required('Notify email is required')
+// });
+//
+// const approvedBySchema = yup.object().shape({
+//   value: yup.string().required('Approved email is required')
+// });
 
 // The four starred columns of the Requisition Details table. `amount` is
 // derived (quantity x unit price) and has no rule of its own: a valid row can
@@ -57,17 +58,19 @@ const RequisitionSchema = yup.object({
     .string()
     .required('Subject is required')
     .max(250, 'Maximum 250 Characters allowed'),
-  requiredDate: yup.date().required('Required Date is required'),
-  approvedBy: yup
-    .array()
-    .of(approvedBySchema)
-    .min(1, 'At least one Approver mail is required')
-    .required('Approver mail is required'),
-  notifyTo: yup
-    .array()
-    .of(notifySchema)
-    .min(1, 'At least one notify mail is required')
-    .required('Notify mail is required')
+  requiredDate: yup.date().required('Required Date is required')
+  // Approver / Notify To are commented out together with their dropdowns on
+  // the requisition creation form (RequisitionCreation.jsx).
+  // approvedBy: yup
+  //   .array()
+  //   .of(approvedBySchema)
+  //   .min(1, 'At least one Approver mail is required')
+  //   .required('Approver mail is required'),
+  // notifyTo: yup
+  //   .array()
+  //   .of(notifySchema)
+  //   .min(1, 'At least one notify mail is required')
+  //   .required('Notify mail is required')
   // requisitionDetails: yup.array().of(requisitionDetailsSchema)
 });
 

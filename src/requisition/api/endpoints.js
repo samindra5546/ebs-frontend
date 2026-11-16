@@ -18,6 +18,16 @@ export const API = {
   UPDATE_MAP: `${ApiPrefix}/ApproverUser/Update`,
   DELETE_MAP: `${ApiPrefix}/ApproverUser/Delete`,
 
+  GET_ALL_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/GetAll`,
+  UPDATE_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Update`,
+  ADD_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Add`,
+  // Add + remove in ONE call: { addItems: [...], deleteIds: [...] }. Used by
+  // both the create and the update screen (replaces Add / Update above).
+  // Removes a whole config (every user of one department + type):
+  // DELETE ?departmentId=&userType=
+  DELETE_REQUISITION_CONFIG: `${ApiPrefix}/RequisitionConfiguration/Delete`,
+  REQUISITION_CONFIG_MAPPING: `${ApiPrefix}/RequisitionConfiguration/RequisitionConfigurationMapping`,
+
   // -- requisition --
   GET_REQUISITION_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForRequisitionTypes`,
   GET_PARTNER_TYPE_DROPDOWN__URL: `${REQUISITION__BASE_API_URL}/DropdownForPartnerTypes`,
