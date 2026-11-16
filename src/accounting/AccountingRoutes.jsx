@@ -15,6 +15,7 @@ import {
   CHEQUE_QUEUE,
   CUSTOMER_MASTER,
   CUSTOMER_RECON_CONFIG,
+  DEPARTMENT_INFO_PATH,
   EMPLOYEE_MASTER,
   EMPLOYEE_RECON_CONFIG,
   FEEDER_MASTER,
@@ -143,6 +144,9 @@ const POSsetup = lazy(
 );
 const Department = lazy(
   () => import('./pages/centralconfiguration/centerSetup/department')
+);
+const DepartmentInfo = lazy(
+  () => import('./pages/centralconfiguration/DepartmentInfo')
 );
 const CurrencyRate = lazy(
   () => import('./pages/centralconfiguration/CurrencyRate')
@@ -645,6 +649,11 @@ const AccountingRoutes = [
   {
     path: 'department',
     element: <Department />
+  },
+  {
+    // api/Department, moved from RequisitionRoutes 2026-11-16.
+    path: DEPARTMENT_INFO_PATH,
+    element: <DepartmentInfo />
   },
   {
     path: 'policy',
