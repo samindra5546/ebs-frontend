@@ -124,6 +124,10 @@ export const BREADCRUMB_TEXT = {
     DEPARTMENT_CREATE_TXT: 'Department / Create',
     DEPARTMENT_UPDATE_TXT: 'Department / Update',
 
+    // api/Department page (/department-info), moved from the requisition
+    // module 2026-11-16 - not the DepartmentSetup page above.
+    DEPT_INFO_TXT: 'Department Info',
+
     BUDGET_HEAD_TXT: 'Budget Management',
     BUDGET_HEAD_LIST_TXT: 'Budget Head List',
     BUDGET_HEAD_GL_MAPPINGS: 'Budget Head GL Mappings',

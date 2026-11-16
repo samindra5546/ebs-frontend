@@ -12,8 +12,10 @@ import { REQUISITION_CREATION__ROUTE_PATH } from '@requisition/utils/routePathNa
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 
 const {
   REQUISITION_TITLE__TXT,
@@ -67,9 +69,11 @@ function RequisitionCreation() {
     apiEndpoint: API.GET_REQUISITION_PRIORITY_DROPDOWN__URL
   });
 
-  const { data: requisitionDeptData } = useGET({
-    apiEndpoint: API.DROPDOWN_FOR_DEP
-  });
+  // Departments live on the ACCOUNTING service since 2026-11-16 (the
+  // requisition service no longer has a Department controller).
+  const { data: requisitionDeptData } = useAccountingGET(
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN
+  );
 
   const { data: requisitionTypeData } = useGET({
     apiEndpoint: API.GET_REQUISITION_TYPE_DROPDOWN__URL

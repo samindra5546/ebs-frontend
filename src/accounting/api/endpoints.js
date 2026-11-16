@@ -689,6 +689,16 @@ export const API = {
   DeleteBusinessCenter: `${ApiPrefix}/BusinessCenter/Delete`,
   GetDropdownForBusinessCenters: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinessCenters`,
 
+  //-------------------------------- Department Info (api/Department) --------------------------------
+  // Moved from the requisition service 2026-11-16 (requisition API.DEPARTMENT_*
+  // / DROPDOWN_FOR_DEP). A different controller from DepartmentSetup below.
+  DEPARTMENT_INFO_LIST: `${ApiPrefix}/Department/GetAll`, // get
+  DEPARTMENT_INFO_ADD: `${ApiPrefix}/Department/Add`, // post { name }
+  DEPARTMENT_INFO_UPDATE: `${ApiPrefix}/Department/Update`, // put { id, name }
+  DEPARTMENT_INFO_DELETE: `${ApiPrefix}/Department/Delete`, // delete /{id}
+  DEPARTMENT_INFO_DROPDOWN: `${ApiPrefix}/Department/DropdownForDepartments`, // get
+  DEPARTMENT_INFO_EXPORT: `${ApiPrefix}/Department/DepartmentExportExcel`, // post DepartmentFilterDto
+
   //-------------------------------- Department --------------------------------
   getallDepartment: `${ApiPrefix}/DepartmentSetup/GetAll`,
   AddDepartment: `${ApiPrefix}/DepartmentSetup/Add`,
