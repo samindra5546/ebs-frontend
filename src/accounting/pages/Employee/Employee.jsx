@@ -144,6 +144,18 @@ const Employee = () => {
     [departmentDropDown]
   );
 
+  // Users dropdown - links the employee to a system user (`userId`).
+  const { data: userDropDown } = useGET(API.GetDropdownForUsers, null, isAdd);
+
+  const userOptions = useMemo(
+    () =>
+      userDropDown?.data?.map((user) => ({
+        id: user?.id,
+        name: user?.code ? `${user?.name} <${user?.code}>` : user?.name
+      })) ?? [],
+    [userDropDown]
+  );
+
   // ------------------------------ form ------------------------------
   const formValues = useMemo(
     () =>
@@ -389,11 +401,18 @@ const Employee = () => {
         reconGlOptions,
         groupOptions,
         departmentOptions,
+        userOptions,
         onCreateGroup: handleCreateGroup,
         onCreateAndEditGroup: handleCreateAndEditGroup
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [reconGlOptions, groupOptions, departmentOptions, addGroupInProgress]
+    [
+      reconGlOptions,
+      groupOptions,
+      departmentOptions,
+      userOptions,
+      addGroupInProgress
+    ]
   );
 
   const groupFilterOptions = useMemo(

@@ -28,6 +28,7 @@ export const employeeInitialValues = {
   designation: '',
   // department: '', // free text - replaced by the departmentId dropdown
   departmentId: '',
+  userId: '',
   mobileNumber: '',
   emailAddress: '',
   address: '',
@@ -63,6 +64,7 @@ export const toEmployeeFormValues = (employee = {}) => ({
   designation: employee?.designation ?? '',
   // department: employee?.department ?? '',
   departmentId: employee?.departmentId ?? '',
+  userId: employee?.userId ?? '',
   mobileNumber: employee?.mobileNumber ?? '',
   emailAddress: employee?.emailAddress ?? '',
   address: employee?.address ?? '',
@@ -80,6 +82,7 @@ export const toEmployeePayload = (data = {}) =>
     designation: data?.designation?.trim(),
     // department: data?.department?.trim(),
     departmentId: data?.departmentId || null,
+    userId: data?.userId || null,
     mobileNumber: data?.mobileNumber?.trim(),
     emailAddress: data?.emailAddress?.trim(),
     address: data?.address?.trim(),
@@ -154,6 +157,7 @@ export const buildEmployeeFormSections = ({
   reconGlOptions = [],
   groupOptions = [],
   departmentOptions = [],
+  userOptions = [],
   onCreateGroup,
   onCreateAndEditGroup
 }) => [
@@ -219,6 +223,15 @@ export const buildEmployeeFormSections = ({
         type: 'searchableDropdown',
         placeholder: 'Select Department',
         options: departmentOptions,
+        isClearable: true,
+        col: THIRD
+      },
+      {
+        label: 'User',
+        name: 'userId',
+        type: 'searchableDropdown',
+        placeholder: 'Select User',
+        options: userOptions,
         isClearable: true,
         col: THIRD
       },

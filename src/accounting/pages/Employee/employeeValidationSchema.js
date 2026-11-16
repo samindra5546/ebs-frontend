@@ -33,6 +33,7 @@ const employeeValidationSchema = yup
 
     // department: yup.string().trim().max(100, 'Maximum 100 characters allowed'),
     departmentId: yup.string().nullable(),
+    userId: yup.string().nullable(),
 
     mobileNumber: yup
       .string()
