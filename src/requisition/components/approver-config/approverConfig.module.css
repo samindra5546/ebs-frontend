@@ -1,0 +1,157 @@
+.topBar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.75rem 1rem;
+  background: var(--card-bg);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+.hint {
+  color: var(--table-body-text);
+  font-size: 0.85rem;
+  flex: 1 1 18rem;
+}
+.controls {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.controlLabel {
+  display: block;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+.deptSelect {
+  min-width: 14rem;
+}
+.layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.panel {
+  background: var(--card-bg);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem 1rem;
+  min-width: 0;
+}
+.panelLeft {
+  flex: 0 0 42%;
+}
+.panelRight {
+  flex: 1 1 0;
+}
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.panelTitle {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.panelMeta {
+  font-size: 0.8rem;
+  color: var(--table-body-text);
+  opacity: 0.8;
+}
+.search {
+  width: 14rem;
+  max-width: 100%;
+}
+.muted {
+  opacity: 0.7;
+  font-size: 0.8rem;
+}
+.empty {
+  text-align: center;
+  padding: 1.5rem 0;
+  opacity: 0.7;
+}
+.transfer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-self: center;
+}
+.transfer button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border-color, #e5e7eb);
+  background: var(--card-bg);
+  border-radius: 0.375rem;
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.transfer button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.handle {
+  cursor: grab;
+  color: var(--table-body-text);
+  opacity: 0.6;
+  touch-action: none;
+  display: inline-flex;
+  vertical-align: middle;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+.seq {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  margin-left: 0.4rem;
+  border-radius: 999px;
+  background: var(--rgba-primary-2, #dbe6fb);
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.thresholdCell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.thresholdCell input {
+  width: 6.5rem;
+}
+.dragging {
+  background: var(--card-bg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 2;
+}
+.footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+@media (max-width: 991px) {
+  .layout {
+    flex-direction: column;
+  }
+  .panelLeft,
+  .panelRight {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+  .transfer {
+    flex-direction: row;
+    align-self: center;
+  }
+}
