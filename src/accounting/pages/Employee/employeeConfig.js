@@ -158,6 +158,7 @@ export const buildEmployeeFormSections = ({
   groupOptions = [],
   departmentOptions = [],
   userOptions = [],
+  onUserChange,
   onCreateGroup,
   onCreateAndEditGroup
 }) => [
@@ -234,6 +235,7 @@ export const buildEmployeeFormSections = ({
         options: userOptions,
         isClearable: true,
         optionMaxWidth: '100%',
+        onChangeHandler: onUserChange,
         col: THIRD
       },
       {

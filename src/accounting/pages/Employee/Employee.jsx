@@ -150,7 +150,9 @@ const Employee = () => {
     () =>
       userDropDown?.data?.map((user) => ({
         id: user?.id,
-        name: user?.code ? `${user?.name} <${user?.code}>` : user?.name
+        name: user?.code ? `${user?.name} <${user?.code}>` : user?.name,
+        // Plain name, for pre-filling Employee Name (the label carries the code).
+        userName: user?.name
       })) ?? [],
     [userDropDown]
   );
@@ -179,6 +181,17 @@ const Employee = () => {
     defaultValues: employeeInitialValues,
     values: formValues
   });
+
+  // Picking a user copies its name into Employee Name (replacing anything
+  // already typed). Clearing the user leaves the name as it is, and the field
+  // stays editable.
+  const handleUserChange = (option) => {
+    if (!option?.userName) return;
+    setValue('employeeName', option.userName, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+  };
 
   // Add mode only: pre-fill Employee Code with the backend's suggestion. It
   // stays editable - see useSuggestedCode.
@@ -401,6 +414,7 @@ const Employee = () => {
         groupOptions,
         departmentOptions,
         userOptions,
+        onUserChange: handleUserChange,
         onCreateGroup: handleCreateGroup,
         onCreateAndEditGroup: handleCreateAndEditGroup
       }),
