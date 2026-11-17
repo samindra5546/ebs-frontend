@@ -250,22 +250,6 @@ export const getSearchFields = ({ assetGroupOptions = [] }) => [
     isClearable: true
   },
   {
-    label: 'WIP Type',
-    name: 'WIPType',
-    isSearchable: true,
-    options: ASSET_TYPE_OPTIONS,
-    dataLabel: 'label',
-    dataValue: 'value',
-    isClearable: true
-  },
-  {
-    label: 'Status',
-    name: 'IsCompleted',
-    type: 'status',
-    options: COMPLETION_OPTIONS,
-    isClearable: true
-  },
-  {
     label: 'Start Date From',
     name: 'StartDateFrom',
     type: 'datePicker'

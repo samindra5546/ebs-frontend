@@ -26,9 +26,10 @@ import {
 } from '../WIPRegistration.config';
 import { wipToAssetSchema } from '../wipRegistrationSchema';
 
-const buildDefaultValues = () => {
+const buildDefaultValues = (info) => {
   const today = new Date();
   return {
+    assetName: info?.wipName ?? '',
     totalAssetUnit: '1',
     usefulLife: '',
     salvageValue: '',
@@ -46,7 +47,7 @@ const WIPToAssetModal = ({ show, onClose, onSuccess, info = {} }) => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(wipToAssetSchema),
-    defaultValues: buildDefaultValues()
+    defaultValues: buildDefaultValues(info)
   });
 
   const { userData } = useUserContext();
@@ -56,7 +57,7 @@ const WIPToAssetModal = ({ show, onClose, onSuccess, info = {} }) => {
 
   useEffect(() => {
     if (show) {
-      reset(buildDefaultValues());
+      reset(buildDefaultValues(info));
       setShowPreview(false);
       setPreviewVoucher(null);
       setPendingPayload(null);
@@ -88,6 +89,7 @@ const WIPToAssetModal = ({ show, onClose, onSuccess, info = {} }) => {
   const onSubmit = (data) => {
     const payload = {
       wipRegistrationId: info?.id,
+      assetName: data.assetName.trim(),
       totalAssetUnit: Number(data.totalAssetUnit),
       usefulLife: Number(data.usefulLife),
       salvageValue: toAmount(data.salvageValue),
@@ -99,6 +101,13 @@ const WIPToAssetModal = ({ show, onClose, onSuccess, info = {} }) => {
   };
 
   const fields = [
+    {
+      label: 'Asset Name',
+      name: 'assetName',
+      type: 'text',
+      placeholder: 'Enter Asset Name',
+      required: true
+    },
     {
       label: 'Number of Asset',
       name: 'totalAssetUnit',
@@ -148,10 +157,7 @@ const WIPToAssetModal = ({ show, onClose, onSuccess, info = {} }) => {
         <div
           className="rounded border p-3 mb-3 d-flex flex-wrap justify-content-between align-items-center gap-3"
           style={{ background: 'var(--table-row-muted-bg)' }}>
-          <div>
-            <div className="fw-semibold">{info?.wipName || '-'}</div>
-            <small className="text-muted">{info?.wipaCode || '-'}</small>
-          </div>
+          <div className="fw-semibold">{info?.wipaCode || '-'}</div>
           <div className="text-end">
             <div className="text-muted small">Total Cost</div>
             <div className="fw-bold">{formatAmount(info?.totalCost)}</div>

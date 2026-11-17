@@ -115,12 +115,13 @@ export const getHeadings = ({
   maintenanceTypeOptions = [],
   workOrderStatusOptions = []
 }) => [
-  {
-    label: 'Asset',
-    key: 'assetName',
-    render: (value, item) =>
-      nameWithCode(value, assetRegistrationCodeOf(item)) || '-'
-  },
+  // Asset column commented out (not deleted).
+  // {
+  //   label: 'Asset',
+  //   key: 'assetName',
+  //   render: (value, item) =>
+  //     nameWithCode(value, assetRegistrationCodeOf(item)) || '-'
+  // },
   {
     label: 'Units',
     key: 'unitCount',

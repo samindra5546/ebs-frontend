@@ -172,7 +172,8 @@ export const getRunHistoryColumns = ({ page, size }) => [
     accessorKey: 'runStartedAt',
     cell: ({ getValue }) => formatDateWithTime12H(getValue())
   },
-  { header: 'Method', accessorKey: 'methodLabel' },
+  // Method column commented out (not deleted).
+  // { header: 'Method', accessorKey: 'methodLabel' },
   {
     header: 'Depreciation Rate',
     id: 'depreciationRate',
