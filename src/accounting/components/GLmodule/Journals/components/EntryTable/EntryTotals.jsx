@@ -202,7 +202,7 @@ export default function EntryTotals({
       */}
 
       {/*------------- amount in words -------------*/}
-      {/* <tr>
+      <tr>
         <td colSpan={3}></td>
         <td>
           <div className="text-end fs-4 fw-bold">Amount In Words:</div>
@@ -220,7 +220,7 @@ export default function EntryTotals({
             />
           </div>
         </td>
-      </tr> */}
+      </tr>
     </>
   );
 }
