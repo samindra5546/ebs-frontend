@@ -208,7 +208,7 @@ export default function EntryRow({
 
       {/*------------- Other Info -------------*/}
       <td className="p-1">
-        <div style={{ minWidth: '150px' }}>
+        <div style={{ minWidth: '180px' }}>
           <OverlayInput
             rowHeight={2}
             control={control}
