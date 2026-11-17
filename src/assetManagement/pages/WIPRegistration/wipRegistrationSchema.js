@@ -108,6 +108,7 @@ const requiredDate = (label) =>
 
 export const wipToAssetSchema = yup
   .object({
+    assetName: yup.string().trim().required('Asset Name is required'),
     totalAssetUnit: yup
       .number()
       .transform(emptyToUndefined)
