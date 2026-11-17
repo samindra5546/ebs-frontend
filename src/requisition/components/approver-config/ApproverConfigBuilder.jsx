@@ -27,15 +27,14 @@ import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { notifyError } from '@accounting/utils/customToast';
 
 // --- local ---
+import {
+  THRESHOLD_CODE,
+  THRESHOLD_TYPE,
+  thresholdTypeOf
+} from './approvalRules';
 import styles from './approverConfig.module.css';
 
 export const CONFIG_TYPE = { APPROVER: 'approver', NOTIFIER: 'notifier' };
-
-export const THRESHOLD_TYPE = {
-  ALWAYS: 'always',
-  ABOVE: 'above',
-  BETWEEN: 'between'
-};
 
 const THRESHOLD_OPTIONS = [
   { value: THRESHOLD_TYPE.ALWAYS, label: 'Always' },
@@ -49,13 +48,8 @@ export const USER_TYPE_CODE = {
   [CONFIG_TYPE.NOTIFIER]: 2
 };
 
-// Backend `threshold` enum. ASSUMED 1/2/3 - the sample payload only showed 1;
-// confirm the real numbers with the backend and change them here only.
-export const THRESHOLD_CODE = {
-  [THRESHOLD_TYPE.ALWAYS]: 1,
-  [THRESHOLD_TYPE.ABOVE]: 2,
-  [THRESHOLD_TYPE.BETWEEN]: 3
-};
+// The backend `threshold` enum (THRESHOLD_CODE) lives in approvalRules.js,
+// shared with the configuration list.
 
 const HINT_TEXT = {
   [CONFIG_TYPE.APPROVER]:
@@ -66,10 +60,6 @@ const HINT_TEXT = {
 // RHF field names of a row's threshold amounts (suffixed with the user id).
 const AMOUNT_FROM = 'amountFrom_';
 const AMOUNT_TO = 'amountTo_';
-
-const thresholdTypeOf = (code) =>
-  Object.keys(THRESHOLD_CODE).find((k) => THRESHOLD_CODE[k] === code) ??
-  THRESHOLD_TYPE.ALWAYS;
 
 const configTypeOf = (userType) =>
   userType === USER_TYPE_CODE[CONFIG_TYPE.NOTIFIER]

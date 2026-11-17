@@ -175,6 +175,17 @@ const DataTable = ({
   isRowVirtualized = false,
   isColumnVirtualized = false,
   autoFillWidth = true,
+  // Opt-in column sizing (2026-11-17). A column that declares `size` (or that
+  // the user has resized) keeps exactly that width - even below
+  // `allColMinSize`, and it is never stretched. Columns without a `size` get
+  // no width and share the rest of the row by content, like any auto-layout
+  // table; give one a floor with its own `minSize`. The table fills the
+  // container and scrolls sideways only once the declared sizes plus those
+  // floors no longer fit. Ignored by the virtualized modes, which need a
+  // width on every column. Off by default: most pages declare `size` on just
+  // some columns and were laid out against the proportional `autoFillWidth`
+  // stretch, so switching them over is a per-page decision.
+  respectDeclaredSizes = false,
   // e2e hook for the <table>; override when a page renders more than one.
   testId = 'datatable'
 }) => {
@@ -272,8 +283,26 @@ const DataTable = ({
         return col;
       });
 
-    return injectExpandArrowToFirstLeaf(columns);
-  }, [columns, isTree]);
+    // respectDeclaredSizes: tag the leaves that declared a `size`, and let that
+    // size go below the default floor (TanStack clamps `getSize()` to
+    // `minSize`, which is `allColMinSize` unless the column sets its own).
+    const markDeclaredSizes = (cols) =>
+      cols.map((col) => {
+        if (col.columns)
+          return { ...col, columns: markDeclaredSizes(col.columns) };
+        if (typeof col.size !== 'number') return col;
+        return {
+          ...col,
+          minSize: col.minSize ?? Math.min(col.size, allColMinSize),
+          meta: { ...col.meta, hasDeclaredSize: true }
+        };
+      });
+
+    const withExpandArrow = injectExpandArrowToFirstLeaf(columns);
+    return respectDeclaredSizes
+      ? markDeclaredSizes(withExpandArrow)
+      : withExpandArrow;
+  }, [columns, isTree, respectDeclaredSizes, allColMinSize]);
 
   const [columnVisibility, setColumnVisibility] = useState({});
   const [showOptions, setShowOptions] = useState(false);
@@ -811,10 +840,38 @@ const DataTable = ({
   const actionColWidth =
     actionIcons.length > 0 ? Math.max(actionIcons.length * 38 + 8, 70) : 0;
 
+  // ----- respectDeclaredSizes (see the prop) -----
+  const respectSizes = respectDeclaredSizes && !useFlexRows;
+  const isSizedColumn = (column) =>
+    !!column.columnDef.meta?.hasDeclaredSize ||
+    columnSizing[column.id] !== undefined;
+  // Width style of one header / body / footer cell. Without the prop it is
+  // exactly what each cell set before; `width`/`minWidth` are those values.
+  // A group header (colSpan > 1) is never a sized leaf, so its leaves decide.
+  const cellWidthStyle = (column, width, minWidth) => {
+    if (!respectSizes) return { width, minWidth };
+    if (isSizedColumn(column)) {
+      const size = column.getSize();
+      return { width: size, minWidth: size };
+    }
+    return { minWidth: column.columnDef.minSize ?? allColMinSize };
+  };
+  // The table never gets narrower than this; past it, the container scrolls.
+  const tableMinWidth = respectSizes
+    ? visibleColumns.reduce(
+        (sum, col) =>
+          sum +
+          (isSizedColumn(col)
+            ? col.getSize()
+            : (col.columnDef.minSize ?? allColMinSize)),
+        actionColWidth
+      )
+    : table.getCenterTotalSize();
+
   const hasAutoFilled = useRef(false);
 
   useLayoutEffect(() => {
-    if (!autoFillWidth || hasAutoFilled.current) return;
+    if (!autoFillWidth || respectSizes || hasAutoFilled.current) return;
     if (!containerRef.current || !dataList.length) return;
 
     const containerWidth = containerRef.current.clientWidth;
@@ -1015,7 +1072,7 @@ const DataTable = ({
               style: {
                 // border: '1px solid red',
                 width: '100%',
-                minWidth: table.getCenterTotalSize()
+                minWidth: tableMinWidth
                 // tableLayout: 'fixed'
                 // width: table.getCenterTotalSize()
               }
@@ -1043,8 +1100,18 @@ const DataTable = ({
                     key={header.id}
                     colSpan={header.colSpan}
                     style={{
-                      width: header.getSize(),
-                      minWidth: header.column.columnDef.minSize ?? 40,
+                      ...cellWidthStyle(
+                        header.column,
+                        header.getSize(),
+                        header.column.columnDef.minSize ?? 40
+                      ),
+                      // A size that is really obeyed can be narrower than a
+                      // header word, and `.table-cell-wrap`'s break-word
+                      // then splits it ("Configur/ation"). Wrap between
+                      // words only: the longest word is the column's floor.
+                      ...(respectSizes
+                        ? { wordBreak: 'normal', overflowWrap: 'normal' }
+                        : {}),
                       ...(useFlexRows ? { flex: '0 0 auto' } : {}),
                       // Match the body cell's own alignment (see the `<td>`
                       // rendering below, same `meta?.align ?? 'left'` default) -
@@ -1277,10 +1344,12 @@ const DataTable = ({
                                   data-testid={`datatable-cell-${cell.column.id}`}
                                   className="table-cell-wrap"
                                   style={{
-                                    width: cell.column.getSize(),
-                                    minWidth:
+                                    ...cellWidthStyle(
+                                      cell.column,
+                                      cell.column.getSize(),
                                       cell.column.columnDef.minSize ??
-                                      allColMinSize,
+                                        allColMinSize
+                                    ),
                                     ...(useFlexRows
                                       ? { flex: '0 0 auto' }
                                       : {}),
@@ -1444,10 +1513,12 @@ const DataTable = ({
                                   data-testid={`datatable-cell-${cell.column.id}`}
                                   className="table-cell-wrap"
                                   style={{
-                                    width: cell.column.getSize(),
-                                    minWidth:
+                                    ...cellWidthStyle(
+                                      cell.column,
+                                      cell.column.getSize(),
                                       cell.column.columnDef.minSize ??
-                                      allColMinSize,
+                                        allColMinSize
+                                    ),
                                     ...(useFlexRows
                                       ? { flex: '0 0 auto' }
                                       : {}),
@@ -1557,8 +1628,11 @@ const DataTable = ({
                         <td
                           key={col.id}
                           style={{
-                            width: col.getSize(),
-                            minWidth: col.columnDef.minSize ?? 40,
+                            ...cellWidthStyle(
+                              col,
+                              col.getSize(),
+                              col.columnDef.minSize ?? 40
+                            ),
                             textAlign: footerRow?.alignment ?? 'right',
                             fontWeight: 'bold',
                             color: 'var(--table-body-text)'

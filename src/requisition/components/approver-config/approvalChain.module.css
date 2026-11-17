@@ -1,0 +1,146 @@
+/* Approval chain: the list cell (ApprovalChain) and the "by amount" modal
+   (ApprovalChainModal). Rule colours: green = the step applies to every
+   requisition; blue + dashed chip border = the step applies only inside an
+   amount rule and is skipped otherwise. */
+
+.chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The arrow sits inside the NEXT step's item, so a wrapped line never starts
+   with a dangling arrow and never ends with one. */
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.arrow {
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.15rem 0.5rem 0.15rem 0.2rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--card-bg);
+  color: var(--table-body-text);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.chipPlain {
+  padding-left: 0.5rem;
+}
+
+.chipConditional {
+  border-style: dashed;
+}
+
+.stepNo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.rule {
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.ruleAlways {
+  background: #dff3e7;
+  color: #146c43;
+}
+
+.ruleConditional {
+  background: #e5edfb;
+  color: #2a55a3;
+}
+
+:global(body[data-theme-version='dark']) .ruleAlways {
+  background: rgba(25, 135, 84, 0.25);
+  color: #8fd1ad;
+}
+
+:global(body[data-theme-version='dark']) .ruleConditional {
+  background: rgba(13, 110, 253, 0.22);
+  color: #9ec2ff;
+}
+
+/* ---------- modal ---------- */
+
+.intro {
+  margin-bottom: 1rem;
+  color: var(--table-body-text);
+  font-size: 0.85rem;
+}
+
+.sectionTitle {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.sectionTitle:first-of-type {
+  margin-top: 0;
+}
+
+.stepCol {
+  width: 4rem;
+}
+
+.amountCol {
+  width: 11rem;
+  white-space: nowrap;
+}
+
+.gap {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--table-body-text);
+}
+
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* The app centres every <th> (DataTable.css `th, .th`); these read as lists. */
+.modalTable th {
+  text-align: left;
+}

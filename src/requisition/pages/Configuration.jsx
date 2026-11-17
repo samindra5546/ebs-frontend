@@ -1,14 +1,19 @@
 // --- third-party packages ---
 import React, { useMemo, useState } from 'react';
-import {
-  MdArrowForward,
-  MdDelete,
-  MdModeEditOutline
-} from 'react-icons/md';
+import { FaEye } from 'react-icons/fa';
+import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
+import ApprovalChain from '@requisition/components/approver-config/ApprovalChain';
+import ApprovalChainModal from '@requisition/components/approver-config/ApprovalChainModal';
+import {
+  approvalRuleOf,
+  ruleShortLabel,
+  sortBySequence,
+  userDisplayName
+} from '@requisition/components/approver-config/approvalRules';
 import useDelete from '@requisition/hooks/useDelete';
 import useGET from '@requisition/hooks/useGet';
 import { BREADCRUMB_TEXT } from '@requisition/utils/breadcrumb-text';
@@ -40,12 +45,6 @@ const TYPE_FILTER_OPTIONS = [
   { id: USER_TYPE.NOTIFIER, name: 'Notifier' }
 ];
 
-const chipStyle = {
-  background: '#f5f5f5',
-  color: '#000',
-  fontWeight: 500
-};
-
 // Config type pill: Approver in the primary tint, Notifier in amber.
 const TypeBadge = ({ userType, name }) => (
   <span
@@ -62,35 +61,19 @@ const TypeBadge = ({ userType, name }) => (
   </span>
 );
 
-// Users in sequence order; approvers get an arrow between them (the order
-// matters), notifiers are just a list.
-const UsersCell = ({ row }) => {
-  const users = [...(row.users ?? [])].sort(
-    (a, b) => (a.sequence ?? 0) - (b.sequence ?? 0)
-  );
-  const isApprover = row.userType === USER_TYPE.APPROVER;
-
-  return (
-    <div className="d-flex flex-wrap align-items-center gap-1">
-      {users.map((user, i) => (
-        <React.Fragment key={user.id ?? user.userId}>
-          {i > 0 && isApprover && (
-            <MdArrowForward size={14} style={{ opacity: 0.5 }} />
-          )}
-          <span className="badge rounded-pill border-2" style={chipStyle}>
-            {user.userName}
-            {user.thresholdLabel && (
-              <span style={{ opacity: 0.65, fontWeight: 400 }}>
-                {' · '}
-                {user.thresholdLabel}
-              </span>
-            )}
-          </span>
-        </React.Fragment>
-      ))}
-    </div>
-  );
-};
+// User count pill: neutral, so it does not compete with the type pill.
+const CountBadge = ({ count }) => (
+  <span
+    className="badge rounded-pill"
+    style={{
+      minWidth: '2rem',
+      background: 'var(--body-bg)',
+      border: '1px solid var(--border-color)',
+      color: 'var(--table-body-text)'
+    }}>
+    {count}
+  </span>
+);
 
 const Configuration = () => {
   const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
@@ -101,6 +84,8 @@ const Configuration = () => {
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  // The approver configuration whose "by amount" view is open, or null.
+  const [chainConfig, setChainConfig] = useState(null);
   // Server-side filters of RequisitionConfiguration/GetAll. The field names
   // ARE the query parameter names (UserType, DepartmentId, UserId).
   const [searchValues, setSearchValues] = useState({});
@@ -158,9 +143,7 @@ const Configuration = () => {
   // one line per user, in sequence order.
   const handleExport = () => {
     const exportRows = (data?.data?.data ?? []).flatMap((row) =>
-      [...(row.users ?? [])]
-        .sort((a, b) => (a.sequence ?? 0) - (b.sequence ?? 0))
-        .map((user) => ({ ...user, config: row }))
+      sortBySequence(row.users).map((user) => ({ ...user, config: row }))
     );
     if (!exportRows.length) {
       notifyError('No data to download');
@@ -170,9 +153,16 @@ const Configuration = () => {
       'Configuration Type': user.config?.userTypeName ?? '',
       Department: user.config?.departmentName ?? '',
       Sequence: user.sequence ?? '',
+      'Employee Name': userDisplayName(user),
       'User Name': user.userName ?? '',
       Designation: user.designation ?? '',
-      Threshold: user.thresholdLabel ?? ''
+      // Same wording as the list ("Any amount" / "Above 100,000" /
+      // "500 – 10,000"), not the backend's `thresholdLabel` ("> 100,000",
+      // blank for "any"). Notifiers have no amount rule.
+      Threshold:
+        user.config?.userType === USER_TYPE.APPROVER
+          ? ruleShortLabel(approvalRuleOf(user))
+          : ''
     });
     exportToExcel(
       exportRows,
@@ -208,9 +198,12 @@ const Configuration = () => {
   const columns = useMemo(
     () => [
       {
+        // Sizes are obeyed as given (`respectDeclaredSizes`): 40 holds a
+        // three-digit SL after the cell's 5px padding each side; 130 keeps
+        // "Configuration Type" on one line.
         header: 'SL',
         id: 'sl',
-        size: 50,
+        size: 40,
         enableSorting: false,
         enableColumnFilter: false,
         enableGlobalFilter: false,
@@ -219,10 +212,11 @@ const Configuration = () => {
       {
         header: 'Configuration Type',
         accessorKey: 'userTypeName',
-        size: 150,
+        size: 130,
         enableSorting: false,
         enableColumnFilter: false,
         enableGlobalFilter: false,
+        meta: { align: 'center' },
         cell: ({ row }) => (
           <TypeBadge
             userType={row.original.userType}
@@ -230,10 +224,13 @@ const Configuration = () => {
           />
         )
       },
+      // Department and Users & Sequence declare no `size`: with
+      // `respectDeclaredSizes` they share whatever the sized columns leave,
+      // by content, down to their `minSize` (then the table scrolls).
       {
         header: 'Department',
         accessorKey: 'departmentName',
-        size: 220,
+        minSize: 140,
         enableSorting: false,
         enableColumnFilter: false,
         enableGlobalFilter: false
@@ -241,11 +238,16 @@ const Configuration = () => {
       {
         header: 'Users & Sequence',
         id: 'users',
-        size: 600,
+        minSize: 360,
         enableSorting: false,
         enableColumnFilter: false,
         enableGlobalFilter: false,
-        cell: ({ row }) => <UsersCell row={row.original} />
+        cell: ({ row }) => (
+          <ApprovalChain
+            users={row.original.users}
+            isApprover={row.original.userType === USER_TYPE.APPROVER}
+          />
+        )
       },
       {
         header: 'No. of Users',
@@ -253,13 +255,27 @@ const Configuration = () => {
         size: 110,
         enableSorting: false,
         enableColumnFilter: false,
-        enableGlobalFilter: false
+        enableGlobalFilter: false,
+        meta: { align: 'center' },
+        cell: ({ row }) => (
+          <CountBadge
+            count={row.original.userCount ?? row.original.users?.length ?? 0}
+          />
+        )
       }
     ],
     [page, size]
   );
 
   const actionIcons = [
+    {
+      icon: <FaEye color="white" size={16} />,
+      handler: setChainConfig,
+      bgColor: 'btn-primary',
+      tooltip: 'Who approves which amount',
+      isShow: (row) => row?.original?.userType === USER_TYPE.APPROVER,
+      componentCode: AccountingComponentCode.View
+    },
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: (row) =>
@@ -323,6 +339,7 @@ const Configuration = () => {
               totalPages={data?.data?.totalPages}
               totalRecords={data?.data?.totalRecords}
               isHeaderSticky
+              respectDeclaredSizes
               showTableTools={false}
               testId="requisition-config-list"
             />
@@ -331,6 +348,11 @@ const Configuration = () => {
           )}
         </div>
       </div>
+
+      <ApprovalChainModal
+        config={chainConfig}
+        onClose={() => setChainConfig(null)}
+      />
     </>
   );
 };
