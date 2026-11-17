@@ -35,6 +35,7 @@ import amountFormatter, {
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { useUserContext } from '@/context/UserProvider';
 import { getLastWeekDate } from '@/utilities/dateFormatter';
 import '@accounting/components/GLmodule/Helpers365/__common_styles_365.css';
@@ -377,8 +378,10 @@ const Voucher365List = () => {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       isShow: ({ original: item = {} }) =>
-        parseInt(item?.postedCount) <= 0 && userData?.id === item?.createdUserId
-      // componentCode: AccountingComponentCode.Delete
+        parseInt(item?.postedCount) <= 0 && userData?.id === item?.createdUserId,
+      // DataTable hides it without Delete permission; isShow then limits it
+      // to the creator's batches with nothing posted.
+      componentCode: AccountingComponentCode.Delete
     }
   ];
 

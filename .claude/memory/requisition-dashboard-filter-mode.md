@@ -101,10 +101,11 @@ ONE column set: `components/common/requisitionListColumns.jsx`
 - Status chip: a button only when `onClick` is given (dashboard opens the
   approvers list); a plain `<span>` in Reports. Pointer/hover CSS scoped to
   `button.chip`.
-- **Permissions:** DataTable reads `componentCode` for the test id ONLY, so the
-  dashboard maps each action's code to its `useAccessPermission` flag and ANDs
-  it into `isShow({ original })` (`permissionByCode` / `tableActions`). Same
-  allow-by-default answer CommonTable's PermissionWrapper gave. DataTable also
+- **Permissions:** the dashboard maps each action's code to its
+  `useAccessPermission` flag and ANDs it into `isShow({ original })`
+  (`permissionByCode` / `tableActions`). Since 2026-11-17 DataTable itself hides
+  an action whose `componentCode` the user lacks (same rules), so that map is a
+  second check - see [[voucher-list-permissions]]. DataTable still
   renders NO action without an `isShow` - Reports' View got `isShow: () => true`.
 - `pageSizeOptions={DASHBOARD_PAGE_SIZES}` on the dashboard: DataTable's default
   list adds 2000, which the URL parser rejects (back to 10 on return).

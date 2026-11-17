@@ -20,9 +20,18 @@
   null.
 - A `voucherListPreset` asking for Checker Mode is honoured only with 2300.
 
-## Trap: DataTable does NOT hide row actions by `componentCode`
-Only `CommonTable` wraps each action in `PermissionWrapper`. **DataTable**
-(`DataTable/TableHelpers.jsx`) reads `componentCode` only to build the
-`data-testid` (`actionTestKey`). On any DataTable page, put the permission check
-in the action's `isShow`, and keep `componentCode` for the test id. The row
-action `useMemo` must list every permission flag it reads in its deps.
+## DataTable row actions: `componentCode` first, then `isShow` (since 2026-11-17)
+DataTable filters `actionIcons` once (`useComponentCodeCheck` in
+`useAccessPermission.js`): an action with a `componentCode` the current menu
+does not grant never renders; the rest go through `isShow(row)` as before. An
+action without a `componentCode` is decided by `isShow` alone. Same rules as
+`useAccessPermission` (a menu with no codes yet allows everything except
+TaxPermission). When no action survives, the Action column is dropped.
+
+Until then DataTable used `componentCode` only for the `data-testid`, and pages
+that forgot to repeat the check in `isShow` (Employee, Feeder, Supplier,
+Customer, ParentGL, SubsidiaryGL, requisition Configuration, ...) showed
+Edit/Delete to everyone. This page's own flags in `isShow` are now a second
+check, kept because Reverse Entry carries no `componentCode`. The row action
+`useMemo` must still list every permission flag it reads in its deps.
+`isShow` is still required: an action without one never renders.

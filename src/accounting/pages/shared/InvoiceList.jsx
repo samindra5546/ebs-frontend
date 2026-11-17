@@ -998,9 +998,9 @@ export default function InvoiceList() {
     // An already-reversed voucher is settled history - it can't be reversed a
     // second time, edited, or deleted. Only View stays available.
     //
-    // DataTable does NOT hide an action by its componentCode (only CommonTable
-    // does); it uses it for the data-testid alone. So every permission is
-    // checked in isShow, and componentCode stays for the test ids.
+    // DataTable hides an action whose componentCode the user lacks (since
+    // 2026-11-17), so the permission flags in isShow below are a second check,
+    // kept because Reverse Entry has no componentCode and gates on its own.
     return [
       viewIcon,
       rejectCommentIcon,

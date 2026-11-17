@@ -168,8 +168,8 @@ const CacheMaster = () => {
     });
   };
 
-  // DataTable renders an action only when its `isShow(row)` allows it; it does
-  // not hide by componentCode, so the permission check lives here.
+  // This action carries no componentCode (its test id is explicit), so
+  // DataTable does not check a permission for it; isShow does.
   const actionIcons = [
     {
       icon: <MdDelete color="white" size={16} />,

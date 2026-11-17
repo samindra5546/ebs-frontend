@@ -38,6 +38,7 @@ import {
 import Select from 'react-select';
 
 // --- @accounting module ---
+import { useComponentCodeCheck } from '@accounting/hooks/useAccessPermission';
 import { flattenColumnGroups } from '@accounting/utils/tableColumns';
 
 // --- other modules ---
@@ -131,7 +132,11 @@ const DataTable = ({
   data = [],
   columns = [],
   footerRows = [],
-  actionIcons = [],
+  // Row actions: `{ icon, handler, isShow(row), componentCode?, ... }`.
+  // An action with a `componentCode` renders only when the current page's
+  // menu grants that code (same rules as useAccessPermission); its `isShow`
+  // then decides per row. Without a componentCode, `isShow` alone decides.
+  actionIcons: actionIconsProp = [],
 
   isLoading = false,
   showColVisibilitySetting = true,
@@ -191,6 +196,22 @@ const DataTable = ({
 }) => {
   const { selectedTheme } = useContext(ThemeContext);
   const isDark = selectedTheme === 'dark';
+
+  // Permission first, page logic second (2026-11-17; before this the code
+  // only named the data-testid, and a page that forgot to repeat the check in
+  // `isShow` showed Edit/Delete to everyone). Filtered once here, so an
+  // action the user lacks never renders, and the Action column and its width
+  // only count what is left. Not an array (`cond && actions`) = no actions.
+  const isCodeGranted = useComponentCodeCheck();
+  const actionIcons = useMemo(
+    () =>
+      Array.isArray(actionIconsProp)
+        ? actionIconsProp.filter((action) =>
+            isCodeGranted(action?.componentCode)
+          )
+        : [],
+    [actionIconsProp, isCodeGranted]
+  );
 
   const dataList = useMemo(() => data, [data]);
 
@@ -836,6 +857,15 @@ const DataTable = ({
     ? columnVirtualizer.getTotalSize()
     : 0;
   const useFlexRows = isRowVirtualized || isColumnVirtualized;
+
+  // The column virtualizer caches every column's width from `estimateSize`
+  // and does not re-read it when a width changes (its memo ignores
+  // estimateSize). Without this, a user resize or the autoFill stretch left
+  // the old offsets in place: a blank strip beside Action and a scroll width
+  // that no longer matched the columns (Subsidiary GL, 2026-11-17).
+  useLayoutEffect(() => {
+    if (isColumnVirtualized) columnVirtualizer.measure();
+  }, [columnSizing, columnVisibility, isColumnVirtualized]);
 
   const actionColWidth =
     actionIcons.length > 0 ? Math.max(actionIcons.length * 38 + 8, 70) : 0;

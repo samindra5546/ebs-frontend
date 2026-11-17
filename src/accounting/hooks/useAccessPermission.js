@@ -1,14 +1,44 @@
+// --- third-party packages ---
+import { useCallback } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useUserContext } from '../../context/UserProvider';
-import { AccountingComponentCode } from '../../constants/PermissionComponentCode';
 
-const useAccessPermission = (componentCode = '') => {
+// --- other modules ---
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { useUserContext } from '@/context/UserProvider';
+
+// Is `componentCode` among the menu's codes? While a menu has no codes at all
+// (permissions not rolled out to it yet) every code is allowed, except
+// TaxPermission, which is exclusively backend-driven and so denied by default.
+const isCodeGranted = (menuComponentCodes, componentCode) =>
+  menuComponentCodes
+    ? menuComponentCodes.includes(componentCode)
+    : componentCode !== AccountingComponentCode.TaxPermission;
+
+const useMenuComponentCodes = () => {
   const { getAuthorizedMenuByPath } = useUserContext();
   const { pathname } = useLocation();
   const actionPath = pathname.split('/').find(Boolean) || '';
 
   const menu = getAuthorizedMenuByPath(actionPath);
-  const menuComponentCodes = menu?.componentCodes || '';
+  return menu?.componentCodes || '';
+};
+
+// One menu lookup, then a checker for any number of codes, with the same rules
+// as useAccessPermission. A missing code is not a permission check, so it is
+// always allowed. DataTable uses it to hide row actions whose componentCode
+// the user lacks (2026-11-17).
+export const useComponentCodeCheck = () => {
+  const menuComponentCodes = useMenuComponentCodes();
+
+  return useCallback(
+    (componentCode) =>
+      !componentCode || isCodeGranted(menuComponentCodes, componentCode),
+    [menuComponentCodes]
+  );
+};
+
+const useAccessPermission = (componentCode = '') => {
+  const menuComponentCodes = useMenuComponentCodes();
 
   //#region
   //-----------------remove this block once all the menu has code across app deployment ----------------
@@ -19,11 +49,7 @@ const useAccessPermission = (componentCode = '') => {
       hasUpdatePermission: true,
       hasDeletePermission: true,
       hasDownloadPermission: true,
-      // TaxPermission is exclusively backend-driven (not part of the
-      // deployment-transition fallback like every other code here) - deny it
-      // by default when componentCodes haven't arrived yet, rather than
-      // defaulting to allowed.
-      hasPermission: componentCode !== AccountingComponentCode.TaxPermission
+      hasPermission: isCodeGranted(menuComponentCodes, componentCode)
     };
   //#endregion
 
@@ -45,7 +71,7 @@ const useAccessPermission = (componentCode = '') => {
   );
 
   //special permission
-  const hasPermission = menuComponentCodes?.includes(componentCode);
+  const hasPermission = isCodeGranted(menuComponentCodes, componentCode);
 
   return {
     hasViewPermission,
@@ -58,4 +84,3 @@ const useAccessPermission = (componentCode = '') => {
 };
 
 export default useAccessPermission;
-

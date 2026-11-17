@@ -625,11 +625,9 @@ function RequisitionDashboard() {
   ];
   // end filtering & table-action
 
-  // DataTable (2026-11-08, was CommonTable) shows an action only when
-  // `isShow(row)` allows it, and - unlike CommonTable's PermissionWrapper - it
-  // reads `componentCode` for the test id ONLY. So each action's permission
-  // joins its own rule here; the same allow-by-default answer
-  // PermissionWrapper gave (useAccessPermission).
+  // Each action's permission joins its own rule here (useAccessPermission).
+  // Since 2026-11-17 DataTable also hides an action whose componentCode the
+  // user lacks, with the same rules, so this map is now a second check.
   const permissionByCode = {
     [RequisitionComponentCode.Update]: hasUpdatePermission,
     [RequisitionComponentCode.Delete]: hasDeletePermission,

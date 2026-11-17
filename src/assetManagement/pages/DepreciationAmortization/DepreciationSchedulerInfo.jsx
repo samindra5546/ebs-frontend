@@ -165,8 +165,8 @@ const DepreciationSchedulerInfo = () => {
     navigate('details', { state: { data: row, mode: 'view' } });
   };
 
-  // DataTable does not hide an action by componentCode (it only builds the
-  // test id from it), so the permission goes in isShow.
+  // DataTable already hides this without View permission (componentCode,
+  // since 2026-11-17); the isShow check is a harmless second one.
   const actionIcons = [
     {
       icon: <BsEye color="white" size={16} />,
