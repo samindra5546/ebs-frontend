@@ -93,3 +93,25 @@ README § End-to-end tests; no spec drives them). Their checked state now means
 
 `InvoiceCommonDetails.jsx` renders the text "Included"/"Excluded" off
 `isIgnore` — not a checkbox, no change needed.
+
+## Bank voucher type = Included by default — SINGLE voucher only (2026-11-17)
+
+When the selected voucher type's `code` is Bank (any case), single-voucher rows
+start **included** (`isIgnore: false`). One rule: `isBankVoucherCode` /
+`defaultRowIsIgnore(code)` in `initialConfiguration.js`.
+- Applied in `Journals/index.jsx` (the two rows rebuilt on type change),
+  `EntryTable.jsx` (`+` row and `newAttachmentIsIgnore` on the attachment
+  modal) and `useVoucherTemplates.js` (template rows).
+- **Batch voucher deliberately does NOT do this** (user decision, same day):
+  it was built, then removed - batch rows and attachments keep the plain
+  excluded default whatever the type. Don't add it back to `Voucher365` /
+  `VoucherAccordionItem`.
+- `RowAttachmentModal` takes `newAttachmentIsIgnore` (default `true`); only
+  single voucher passes it.
+- Users without TaxPermission (column hidden) get single Bank vouchers saved
+  as included - confirmed intended by the user.
+- The voucher-level box stays derived: untick one row and it unticks.
+- **Every Bank check is case-insensitive via `isBankVoucherCode`, in BOTH
+  forms**: `isBankPath`, the batch cheque-section render, the batch
+  `bankCheque` payload gate and the shared `chequeAllOrNone` rule. Don't compare
+  to `postingKeyTypesMap.get(3)` directly in the voucher module.

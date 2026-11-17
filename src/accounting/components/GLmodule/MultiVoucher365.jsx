@@ -12,7 +12,6 @@ import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import copyToClipboard from '@accounting/utilities/AccCopyToClipBoard';
-import { postingKeyTypesMap } from '@accounting/utils/constants';
 import { notifyError } from '@accounting/utils/customToast';
 import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
 import formatDate from '@accounting/utils/formatDate';
@@ -49,6 +48,7 @@ import {
   buildAttachmentFileKey,
   buildMultiFormInitialValue,
   buildNewVoucher,
+  isBankVoucherCode,
   mapTransactionsForApi
 } from './Helpers365/initialConfiguration';
 import { multiVoucherValidation } from './Helpers365/multiVoucherValidation';
@@ -323,7 +323,7 @@ const MultiVoucher365 = () => {
             // (chequeAllOrNone.js), so the two can't disagree about whether a
             // voucher has cheque info.
             const includesChequeInfo =
-              item?.voucherCategoryCode === postingKeyTypesMap.get(3) &&
+              isBankVoucherCode(item?.voucherCategoryCode) &&
               hasChequeData(item);
 
             const totalCrAmount = (

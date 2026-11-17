@@ -1,3 +1,6 @@
+// --- @accounting module ---
+import { postingKeyTypesMap } from '@accounting/utils/constants';
+
 // --- other modules ---
 import { getActiveBranch } from '@/utilities/localStorage';
 
@@ -5,6 +8,13 @@ import { getActiveBranch } from '@/utilities/localStorage';
 import { DEFAULT_RATE_TYPE_ID } from './rateInformation';
 
 const branch = getActiveBranch();
+
+export const isBankVoucherCode = (code) =>
+  String(code ?? '').trim().toLowerCase() ===
+  postingKeyTypesMap.get(3).toLowerCase();
+
+export const defaultRowIsIgnore = (voucherCategoryCode) =>
+  !isBankVoucherCode(voucherCategoryCode);
 
 //------------------- BATCH VOUCHER SETUP -------------------
 

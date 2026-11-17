@@ -12,6 +12,7 @@ const RowAttachmentModal = ({
   name,
   deletedIdsName,
   voucherRowsFieldName,
+  newAttachmentIsIgnore = true,
   label = 'Attachments'
 }) => {
   return (
@@ -33,7 +34,7 @@ const RowAttachmentModal = ({
         voucherRowsFieldName={voucherRowsFieldName}
         // Voucher attachments start excluded from tax, like a new voucher row
         // (initialConfiguration.js) - the user ticks "Incl. Tax" to include.
-        newAttachmentIsIgnore
+        newAttachmentIsIgnore={newAttachmentIsIgnore}
         customStyle={{ minHeight: '150px' }}
       />
     </CommonModal>

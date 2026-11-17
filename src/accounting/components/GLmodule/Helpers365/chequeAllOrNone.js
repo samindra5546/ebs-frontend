@@ -1,5 +1,8 @@
+// --- third-party packages ---
 import * as yup from 'yup';
-import { postingKeyTypesMap } from '../../../utils/constants';
+
+// --- local ---
+import { isBankVoucherCode } from './initialConfiguration';
 import {
   CHEQUE_FIELD_NAMES,
   hasChequeData
@@ -44,7 +47,7 @@ export const chequeAllOrNoneTest = (message) => ({
     // voucher type clears these fields - so stale data shouldn't be reachable.
     // Guarding anyway means it can never raise an error on a field the user has
     // no way to see.
-    if (value?.voucherCategoryCode !== postingKeyTypesMap.get(3)) return true;
+    if (!isBankVoucherCode(value?.voucherCategoryCode)) return true;
 
     if (!hasChequeData(value)) return true;
 
