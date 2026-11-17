@@ -248,9 +248,9 @@ const Configuration = () => {
         cell: ({ row }) => <UsersCell row={row.original} />
       },
       {
-        header: 'Users',
+        header: 'No. of Users',
         accessorKey: 'userCount',
-        size: 70,
+        size: 110,
         enableSorting: false,
         enableColumnFilter: false,
         enableGlobalFilter: false

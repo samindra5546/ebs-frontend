@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { FaEye } from 'react-icons/fa';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -150,7 +150,9 @@ const Employee = () => {
     () =>
       userDropDown?.data?.map((user) => ({
         id: user?.id,
-        name: user?.code ? `${user?.name} <${user?.code}>` : user?.name
+        name: user?.code ? `${user?.name} <${user?.code}>` : user?.name,
+        // Plain name, for pre-filling Employee Name (the label carries the code).
+        userName: user?.name
       })) ?? [],
     [userDropDown]
   );
@@ -179,6 +181,21 @@ const Employee = () => {
     defaultValues: employeeInitialValues,
     values: formValues
   });
+
+  // Employee Name is locked while a user is selected (it mirrors that user's
+  // name) and editable again once the user is cleared.
+  const selectedUserId = useWatch({ control, name: 'userId' });
+
+  // Picking a user copies its name into Employee Name (replacing anything
+  // already typed). Clearing the user leaves the name as it is, and the field
+  // stays editable.
+  const handleUserChange = (option) => {
+    if (!option?.userName) return;
+    setValue('employeeName', option.userName, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+  };
 
   // Add mode only: pre-fill Employee Code with the backend's suggestion. It
   // stays editable - see useSuggestedCode.
@@ -401,6 +418,8 @@ const Employee = () => {
         groupOptions,
         departmentOptions,
         userOptions,
+        onUserChange: handleUserChange,
+        isUserSelected: !!selectedUserId,
         onCreateGroup: handleCreateGroup,
         onCreateAndEditGroup: handleCreateAndEditGroup
       }),
@@ -410,6 +429,7 @@ const Employee = () => {
       groupOptions,
       departmentOptions,
       userOptions,
+      selectedUserId,
       addGroupInProgress
     ]
   );
