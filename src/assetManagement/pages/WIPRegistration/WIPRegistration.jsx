@@ -1,5 +1,6 @@
 // --- third-party packages ---
 import React, { useEffect, useMemo, useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import { BsEye } from 'react-icons/bs';
 import { MdModeEditOutline } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -35,6 +36,8 @@ const WIPRegistration = () => {
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
+  const [activeTab, setActiveTab] = useState('progress');
+  const isCompletedTab = activeTab === 'completed';
 
   useEffect(() => {
     if (!searchLayout) {
@@ -66,9 +69,25 @@ const WIPRegistration = () => {
   const { data, isLoading, refetch } = useGET(
     API.WIP_REGISTRATION_LIST +
       `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
-    searchValues,
+    { ...searchValues, IsCompleted: isCompletedTab },
     hasViewPermission
   );
+
+  const handleTabChange = (tab) => {
+    setActiveTab(tab);
+    setPage(1);
+  };
+
+  const tabs = [
+    {
+      key: 'progress',
+      label: 'Renovation / Work in Progress'
+    },
+    {
+      key: 'completed',
+      label: 'Asset Capitalization'
+    }
+  ];
 
   const columns = useMemo(() => getColumns({ page, size }), [page, size]);
 
@@ -135,20 +154,32 @@ const WIPRegistration = () => {
 
             <div className="card-body">
               {hasViewPermission ? (
-                <DataTable
-                  isLoading={isLoading}
-                  columns={columns}
-                  data={data?.data?.data ?? []}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  totalPages={data?.data?.totalPages}
-                  totalRecords={data?.data?.totalRecords}
-                  showColFilter={false}
-                  isHeaderSticky
-                />
+                <Tabs
+                  activeKey={activeTab}
+                  id="asset-renovation-tabs"
+                  className="mb-3"
+                  mountOnEnter
+                  unmountOnExit
+                  onSelect={(k) => k && handleTabChange(k)}>
+                  {tabs.map((tab) => (
+                    <Tab key={tab.key} eventKey={tab.key} title={tab.label}>
+                      <DataTable
+                        isLoading={isLoading}
+                        columns={columns}
+                        data={data?.data?.data ?? []}
+                        actionIcons={actionIcons}
+                        page={page}
+                        setPage={setPage}
+                        size={size}
+                        setSize={setSize}
+                        totalPages={data?.data?.totalPages}
+                        totalRecords={data?.data?.totalRecords}
+                        showColFilter={false}
+                        isHeaderSticky
+                      />
+                    </Tab>
+                  ))}
+                </Tabs>
               ) : (
                 <UnauthorizedError />
               )}
