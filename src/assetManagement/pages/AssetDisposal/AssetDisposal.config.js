@@ -280,7 +280,8 @@ export const getColumns = ({
     enableGlobalFilter: false,
     enableColumnFilter: false
   },
-  { header: 'Disposal Code', accessorKey: 'disposalCode' },
+  // Disposal Code column commented out (not deleted).
+  // { header: 'Disposal Code', accessorKey: 'disposalCode' },
   {
     header: 'Asset Names',
     accessorKey: 'assetNames',
