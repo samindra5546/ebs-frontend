@@ -159,6 +159,7 @@ export const buildEmployeeFormSections = ({
   departmentOptions = [],
   userOptions = [],
   onUserChange,
+  isUserSelected = false,
   onCreateGroup,
   onCreateAndEditGroup
 }) => [
@@ -192,6 +193,7 @@ export const buildEmployeeFormSections = ({
         type: 'text',
         placeholder: 'Enter Employee Name',
         required: true,
+        disabled: isUserSelected,
         col: THIRD
       },
       {
