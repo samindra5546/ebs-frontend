@@ -1,10 +1,10 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import { useContext, useEffect, useMemo } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
-import SectionTitle from '@/common/components/SectionTitle';
-import { ThemeContext } from '@/context/ThemeContext';
+// --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonInputFields, {
   CustomCheckbox,
@@ -13,9 +13,19 @@ import CommonInputFields, {
 import usePut from '@accounting/hooks/use-put.hook';
 import { notifySuccess } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+
+// --- other modules ---
+import SectionTitle from '@/common/components/SectionTitle';
+import { ThemeContext } from '@/context/ThemeContext';
+
+// --- local ---
 import glSettingsValidationSchema from '../validation/gl-settings-validation-schema';
 
 const FIELD_COL = 'col-12 col-sm-6 col-lg-3';
+
+const limitToSingleDigit = (e) => {
+  e.target.value = e.target.value.replace(/\D/g, '').slice(0, 1);
+};
 
 const DEFAULT_VALUES = {
   parentLength: '',
@@ -100,6 +110,7 @@ export const CreateOrUpdateGlSettings = ({
                     type="number"
                     placeholder="Enter parent Length"
                     required
+                    onChangeCustom={limitToSingleDigit}
                     control={control}
                     errors={errors}
                     floatingLabel
