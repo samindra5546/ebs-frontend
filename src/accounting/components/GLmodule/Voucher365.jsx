@@ -17,8 +17,10 @@ import { API } from '@accounting/api/endpoints';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
 import { reconGlTypes } from '@accounting/utils/constants';
 import formatDate from '@accounting/utils/formatDate';
+import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
 import amountFormatter from '@accounting/utils/other-text';
 
 // --- other modules ---
@@ -219,6 +221,14 @@ function Voucher365({
   //     totalDrCrAmount().exTotalDrAmount,
   //     totalDrCrAmount().exTotalCrAmount
   //   );
+
+  // Words for this voucher's total - same converter + branch currency single
+  // voucher uses. Only when Dr === Cr (the balance signal) and there is an amount.
+  const amountInWords = () => {
+    const { totalDrAmount, totalCrAmount } = totalDrCrAmount();
+    if (totalDrAmount !== totalCrAmount || !(totalDrAmount > 0)) return '';
+    return convertAmountToWords(totalDrAmount, resolveCurrencyCode());
+  };
 
   const handleAmountInput = (e) => {
     let input = e.target.value;
@@ -1567,6 +1577,32 @@ function Voucher365({
               </td>
             </tr>
           )} */}
+
+          {/*------------- amount in words -------------*/}
+          {/* The Delete cell above spans this row (rowSpan 3), so no Action
+              cell here. colSpans: 2 + 1 + (8|7) + Delete = header count. */}
+          <tr>
+            <td colSpan={2} className="p-1" />
+            <td className="p-1">
+              <div className="text-end fs-5 fw-bold">Amount In Words:</div>
+            </td>
+            <td
+              colSpan={hasMultiVoucherExcludePermission ? 8 : 7}
+              className="p-1"
+              data-testid="voucher-amount-in-words">
+              <div style={{ overflow: 'hidden' }}>
+                <CommonInputFields
+                  type={'htmlTextarea'}
+                  name={`${rowIndexKey}.amountInWords`}
+                  control={control}
+                  disabled={true}
+                  placeholder={'Amount in Words'}
+                  value={amountInWords()}
+                  noBottomMargin
+                />
+              </div>
+            </td>
+          </tr>
 
           {/*------------- amount mis-match error row -------------*/}
           {totalMisMatchError && (

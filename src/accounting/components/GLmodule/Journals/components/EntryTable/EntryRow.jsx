@@ -119,7 +119,7 @@ export default function EntryRow({
 
       {/*------------- Account Name -------------*/}
       <td className="p-1">
-        <div style={{ minWidth: '120px' }}>
+        <div style={{ minWidth: '260px' }}>
           <CommonInputFields
             errors={errors}
             type={'text'}
@@ -208,7 +208,7 @@ export default function EntryRow({
 
       {/*------------- Other Info -------------*/}
       <td className="p-1">
-        <div style={{ minWidth: '250px' }}>
+        <div style={{ minWidth: '180px' }}>
           <OverlayInput
             rowHeight={2}
             control={control}
@@ -265,7 +265,7 @@ export default function EntryRow({
 
       {/*------------- Reference -------------*/}
       <td className="p-1">
-        <div style={{ minWidth: '150px' }}>
+        <div style={{ minWidth: '110px' }}>
           <CommonInputFields
             errors={errors}
             type={'htmlTextarea'}
