@@ -31,6 +31,15 @@ import {
 } from '../FilterComponents/reportFilterLayout';
 import useBranches from '../useBranches';
 
+// Report data type, sent as `dataType` (backend enum values).
+const DATA_TYPE = Object.freeze({ TRANSACTIONS: 1, POSTED: 2, ENTRY: 3 });
+
+const DATA_TYPE_OPTIONS = [
+  { label: 'Transactions', value: DATA_TYPE.TRANSACTIONS },
+  { label: 'Posted', value: DATA_TYPE.POSTED },
+  { label: 'Entry', value: DATA_TYPE.ENTRY }
+];
+
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
 
@@ -73,7 +82,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   // Grouped by what each control DOES, like the Trial Balance and Activity
   // Report filters (see reportFilterLayout.js) - 2026-11-05:
   //
-  //   [ Period & Currency | Voucher      ]   required scope | voucher attributes
+  //   [ Period | Currency                ]   required scope
+  //   [ Voucher                          ]   voucher attributes
   //   [ Search                           ]   the free-text lookups
   //   [ Dimensions                       ]   was the collapsible "Other Info" panel
   //
@@ -83,9 +93,19 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const sections = [
     {
       name: 'period',
-      title: 'Period & Currency',
+      title: 'Period',
       ...HALF_SECTION,
       fields: [
+        {
+          label: 'Data Type',
+          name: 'dataType',
+          type: 'radioGroup',
+          options: DATA_TYPE_OPTIONS,
+          dataLabel: 'label',
+          dataValue: 'value',
+          // Own row: three radios would be squeezed into half a field cell.
+          col: { xs: 12 }
+        },
         {
           label: 'From Date',
           name: 'fromDate',
@@ -105,7 +125,14 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
           type: 'searchableMultiselectDropdown',
           options: availableBranches ?? [],
           isRequired: true
-        },
+        }
+      ]
+    },
+    {
+      name: 'currency',
+      title: 'Currency',
+      ...HALF_SECTION,
+      fields: [
         {
           label: 'Currency',
           name: 'currencyCode',
@@ -119,7 +146,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     {
       name: 'voucher',
       title: 'Voucher',
-      ...HALF_SECTION,
+      ...FULL_SECTION,
       fields: [
         {
           type: 'searchableMultiselectDropdown',
@@ -202,6 +229,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   ];
 
   const initialValues = {
+    dataType: DATA_TYPE.TRANSACTIONS,
     isPosted: null,
     transactionNo: null,
     voucherCategoryIds: [],
@@ -252,6 +280,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
     const formData = {
       ...data,
+      // The radio hands back its value as a string.
+      dataType: Number(data?.dataType),
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       // The branch's own base currency means "as booked" and goes out as null;
@@ -321,7 +351,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
           canEdit: true
         })}
         {...(field?.type === 'radioGroup' && {
-          options: currencyOptions,
+          options: field?.options ?? currencyOptions,
           dataLabel: field?.dataLabel,
           dataValue: field?.dataValue
         })}
