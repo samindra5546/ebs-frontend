@@ -20,6 +20,7 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { buildReconGlMapUrl, toGroupIds } from '@accounting/utils/reconGlMap';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
 
 // --- other modules ---
@@ -100,7 +101,8 @@ const SupplierReconGLconfig = () => {
 
   const initialValues = {
     reconGlId: '',
-    groupId: ''
+    // Group option objects from the multi-select (one or more).
+    groupIds: []
   };
 
   const {
@@ -180,9 +182,9 @@ const SupplierReconGLconfig = () => {
 
   const handleDropdownChange = (val) => {
     setValue('reconGlId', val?.id ?? '');
-    // The supplier list belongs to a Recon GL + Group pair, so a new Recon GL
+    // The supplier list belongs to a Recon GL + Groups pair, so a new Recon GL
     // starts over at Group.
-    setValue('groupId', '');
+    setValue('groupIds', []);
   };
 
   const { data, isLoading, refetch } = useGET(
@@ -232,18 +234,26 @@ const SupplierReconGLconfig = () => {
   );
 
   const selectedReconGlId = watch('reconGlId');
-  const selectedGroupId = watch('groupId');
+  const selectedGroups = watch('groupIds');
+  const selectedGroupIds = useMemo(
+    () => toGroupIds(selectedGroups),
+    [selectedGroups]
+  );
+  const hasMapScope = Boolean(selectedReconGlId) && selectedGroupIds.length > 0;
 
   // Nothing is fetched on picking the Recon GL - the supplier list loads only
-  // once a Group is chosen as well.
+  // once at least one Group is chosen as well.
   const {
     data: SupplierReconData,
     isLoading: supplierGlLoading,
     isSuccess
   } = useGET(
-    API.SUPPLIER_RECON_GL_MAP,
-    { reconGlId: selectedReconGlId, groupId: selectedGroupId },
-    Boolean(selectedReconGlId && selectedGroupId)
+    buildReconGlMapUrl(API.SUPPLIER_RECON_GL_MAP, {
+      reconGlId: selectedReconGlId,
+      groupIds: selectedGroupIds
+    }),
+    null,
+    hasMapScope
   );
 
   //transformed data
@@ -293,15 +303,16 @@ const SupplierReconGLconfig = () => {
     },
     {
       label: 'Group',
-      name: 'groupId',
+      name: 'groupIds',
       type: 'searchableDropdown',
+      isMulti: true,
       options: groupOptions,
       labelKey: 'name',
       valueKey: 'id',
       // Locked until a Recon GL is picked, rather than left looking empty.
       readOnly: !selectedReconGlId,
       placeholder: selectedReconGlId
-        ? 'Select Group'
+        ? 'Select one or more Groups'
         : 'Select a Recon GL first'
     },
     {
@@ -390,7 +401,7 @@ const SupplierReconGLconfig = () => {
                           // no clicks, greyed, not-allowed cursor.
                           {...(field?.type ===
                             'accCustomSearchableMultiselectDropdown' &&
-                            !(selectedReconGlId && selectedGroupId) && {
+                            !hasMapScope && {
                               'aria-disabled': true,
                               style: {
                                 pointerEvents: 'none',
@@ -400,12 +411,12 @@ const SupplierReconGLconfig = () => {
                             })}>
                           <CommonInputFields
                             // Remounts the multiselect when the recon GL or
-                            // group changes, so its internal selection can't
-                            // carry over from the previous pair.
+                            // group set changes, so its internal selection
+                            // can't carry over from the previous pair.
                             key={
                               field?.type ===
                               'accCustomSearchableMultiselectDropdown'
-                                ? `supplier-${selectedReconGlId}-${selectedGroupId}`
+                                ? `supplier-${selectedReconGlId}-${selectedGroupIds.join(',')}`
                                 : `supplier-${selectedReconGlId}`
                             }
                             type={field?.type}
@@ -417,6 +428,7 @@ const SupplierReconGLconfig = () => {
                             control={control}
                             floatingLabel
                             {...(field?.type === 'searchableDropdown' && {
+                              isMulti: field?.isMulti,
                               dataLabel: field?.dataLabel,
                               dataValue: field?.dataValue,
                               labelKey: field?.labelKey,
