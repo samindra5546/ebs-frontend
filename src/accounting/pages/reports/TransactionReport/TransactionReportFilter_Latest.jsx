@@ -25,7 +25,6 @@ import { getActiveBranch } from '@/utilities/localStorage';
 // --- local ---
 import FilterSection from '../FilterComponents/FilterSection';
 import {
-  DIMENSION_FIELD_COL,
   FULL_SECTION,
   HALF_SECTION
 } from '../FilterComponents/reportFilterLayout';
@@ -82,14 +81,16 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   // Grouped by what each control DOES, like the Trial Balance and Activity
   // Report filters (see reportFilterLayout.js) - 2026-11-05:
   //
-  //   [ Period | Currency                ]   required scope
-  //   [ Voucher                          ]   voucher attributes
-  //   [ Search                           ]   the free-text lookups
-  //   [ Dimensions                       ]   was the collapsible "Other Info" panel
+  //   [ Period   | Search     ]   required scope | free-text lookups
+  //   [ Voucher  | Dimensions ]   voucher attributes + currency | was "Other Info"
   //
   // Only the grouping changed - every field keeps its name and default, so the
   // query is the same. Dimensions are always visible now: once that panel was
   // collapsed, a picked dimension kept filtering the report out of sight.
+  // Voucher and Dimensions share a row at equal width; without dimensions
+  // (none configured) Voucher takes the whole row.
+  const hasDimensions = dimensionLoading || dimensionFields?.length > 0;
+
   const sections = [
     {
       name: 'period',
@@ -117,68 +118,13 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
           name: 'toDate',
           type: 'datePicker',
           isRequired: true
-        },
-        // Rendered for a consolidated branch only (see isFieldShown).
-        {
-          label: 'Branches',
-          name: 'branchIds',
-          type: 'searchableMultiselectDropdown',
-          options: availableBranches ?? [],
-          isRequired: true
-        }
-      ]
-    },
-    {
-      name: 'currency',
-      title: 'Currency',
-      ...HALF_SECTION,
-      fields: [
-        {
-          label: 'Currency',
-          name: 'currencyCode',
-          type: 'radioGroup',
-          dataLabel: 'label',
-          dataValue: 'value',
-          isRequired: true
-        }
-      ]
-    },
-    {
-      name: 'voucher',
-      title: 'Voucher',
-      ...FULL_SECTION,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'voucherCategoryIds',
-          label: 'Voucher Type',
-          options: voucherTypeDropDown,
-          isRequired: true
-        },
-        {
-          type: 'searchableDropdown',
-          name: 'isPosted',
-          label: 'Posting Status',
-          options: isPostedOptions
-        },
-        {
-          type: 'searchableDropdown',
-          name: 'dataSource',
-          label: 'Data Source',
-          options: dataSourceDropdown
-        },
-        {
-          type: 'searchableDropdown',
-          name: 'userId',
-          label: 'User',
-          options: userDropDown
         }
       ]
     },
     {
       name: 'search',
       title: 'Search',
-      ...FULL_SECTION,
+      ...HALF_SECTION,
       fields: [
         {
           type: 'text',
@@ -219,10 +165,57 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       ]
     },
     {
+      name: 'voucher',
+      title: 'Voucher',
+      ...(hasDimensions ? HALF_SECTION : FULL_SECTION),
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'voucherCategoryIds',
+          label: 'Voucher Type',
+          options: voucherTypeDropDown,
+          isRequired: true
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'isPosted',
+          label: 'Posting Status',
+          options: isPostedOptions
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'dataSource',
+          label: 'Data Source',
+          options: dataSourceDropdown
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'userId',
+          label: 'User',
+          options: userDropDown
+        },
+        // Rendered for a consolidated branch only (see isFieldShown).
+        {
+          label: 'Branches',
+          name: 'branchIds',
+          type: 'searchableMultiselectDropdown',
+          options: availableBranches ?? [],
+          isRequired: true
+        },
+        {
+          label: 'Currency',
+          name: 'currencyCode',
+          type: 'radioGroup',
+          dataLabel: 'label',
+          dataValue: 'value',
+          isRequired: true
+        }
+      ]
+    },
+    {
       name: 'dimensions',
       title: 'Dimensions',
-      ...FULL_SECTION,
-      fieldCol: DIMENSION_FIELD_COL,
+      ...HALF_SECTION,
       containsDimensions: true,
       fields: dimensionFields ?? []
     }
