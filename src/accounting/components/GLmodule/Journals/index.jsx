@@ -6,13 +6,16 @@ import { useSearchParams } from 'react-router-dom';
 // --- @accounting module ---
 // import SearchModal from '@accounting/components/common/SearchModal';
 import { API } from '@accounting/api/endpoints';
-import { journalDetailSingleRow } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import {
+  defaultRowIsIgnore,
+  isBankVoucherCode,
+  journalDetailSingleRow
+} from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import { VOUCHER_RULE_ERROR_KEY } from '@accounting/components/GLmodule/Helpers365/SingleVoucherValidation';
 import useVoucherRateFields from '@accounting/components/GLmodule/Helpers365/useVoucherRateFields';
 import PreviewInvoiceAttachments from '@accounting/components/invoice/PreviewInvoiceAttachments';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import { postingKeyTypesMap } from '@accounting/utils/constants';
 import { notifyError } from '@accounting/utils/customToast';
 import { blockImplicitSubmit } from '@accounting/utils/focusUtils';
 
@@ -263,7 +266,7 @@ const Journals = ({
   // -------------------- All Dropdowns --------------------
   // Bank-payment vouchers always carry cheque info now; collapsing the
   // accordion is presentation only and must not change what gets submitted.
-  const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3);
+  const isBankPath = isBankVoucherCode(selectedDocumentType);
 
   //bank dropdown
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
@@ -518,15 +521,18 @@ const Journals = ({
       setValue('referenceCode', '', { shouldDirty: true });
       setValue('paymentMode', '', { shouldDirty: true });
       setValue('templateId', '', { shouldDirty: true });
+      const isIgnore = defaultRowIsIgnore(data?.code);
       setValue(
         'transactionDetailsGlobals',
         [
           {
             ...journalDetailSingleRow,
+            isIgnore,
             serialNo: 1
           },
           {
             ...journalDetailSingleRow,
+            isIgnore,
             serialNo: 2
           }
         ],

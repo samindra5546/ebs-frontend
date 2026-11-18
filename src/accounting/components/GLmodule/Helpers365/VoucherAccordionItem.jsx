@@ -19,7 +19,6 @@ import {
   allowOnlyNumber,
   handleDecimalInputs
 } from '@accounting/utils/commonFunc';
-import { postingKeyTypesMap } from '@accounting/utils/constants';
 
 // --- other modules ---
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
@@ -31,6 +30,7 @@ import CommonInputFields from '../../common/CommonInputFields';
 import BankChequeSection from '../Journals/components/BankChequeSection';
 import { buildChequeFields } from '../Journals/config/voucherSections';
 import Voucher365 from '../Voucher365';
+import { isBankVoucherCode } from './initialConfiguration';
 import { rateFieldName } from './rateInformation';
 import useVoucherRateFields from './useVoucherRateFields';
 import {
@@ -256,7 +256,7 @@ const VoucherAccordionItem = ({
   // key was lost with it.
   const voucherCategoryCodeName = `${rowIndexKey}.voucherCategoryCode`;
   const selectedDocumentType = watch(voucherCategoryCodeName);
-  const isBankPath = selectedDocumentType === postingKeyTypesMap.get(3);
+  const isBankPath = isBankVoucherCode(selectedDocumentType);
 
   const { data: bankDropOptions } = useGET(API.DROPDOWN_BANK, null, isBankPath);
 
@@ -591,7 +591,7 @@ const VoucherAccordionItem = ({
               )}
 
               {/*------------- Cheque info (bank-payment vouchers) -------------*/}
-              {selectedDocumentType === postingKeyTypesMap.get(3) && (
+              {isBankPath && (
                 <div className={blurWrapperClass}>
                   <BankChequeSection
                     section={{ fields: chequeFields }}

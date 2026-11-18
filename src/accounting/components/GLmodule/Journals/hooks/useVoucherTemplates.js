@@ -1,6 +1,9 @@
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
-import { journalDetailSingleRow } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import {
+  defaultRowIsIgnore,
+  journalDetailSingleRow
+} from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
@@ -91,6 +94,7 @@ export default function useVoucherTemplates({
       replace(
         transformDetails.map((item, index) => ({
           ...journalDetailSingleRow,
+          isIgnore: defaultRowIsIgnore(getValues('voucherCategoryCode')),
           ...item,
           serialNo: index + 1
         }))

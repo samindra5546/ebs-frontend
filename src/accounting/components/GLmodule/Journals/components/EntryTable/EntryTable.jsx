@@ -3,12 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 
 // --- @accounting module ---
-import RowAttachmentModal from '@/accounting/components/GLmodule/Helpers365/RowAttachmentModal';
-import styles from '@/accounting/components/GLmodule/Journals.module.css';
+import { defaultRowIsIgnore } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
+import RowAttachmentModal from '@accounting/components/GLmodule/Helpers365/RowAttachmentModal';
+import styles from '@accounting/components/GLmodule/Journals.module.css';
 // Focus rings for this table's Ex. Tax checkbox, Attachment button and row
 // +/- buttons - shared with batch voucher, see the `.single-voucher-table`
 // selectors in that file.
-import '@/accounting/components/GLmodule/Helpers365/__common_styles_365.css';
+import '@accounting/components/GLmodule/Helpers365/__common_styles_365.css';
 
 // --- local ---
 import EntryRow from './EntryRow';
@@ -85,6 +86,7 @@ export default function EntryTable({
     shouldFocusNewRow.current = true;
     append({
       ...journalDetailSingleRow,
+      isIgnore: defaultRowIsIgnore(getValues('voucherCategoryCode')),
       ...seededAmounts,
       suggestedSide,
       serialNo: transactionRow.length + 1
@@ -196,6 +198,9 @@ export default function EntryTable({
           name={`transactionDetailsGlobals.${attachmentModalRow}.attachment`}
           deletedIdsName={`transactionDetailsGlobals.${attachmentModalRow}.deletedAttachmentIds`}
           voucherRowsFieldName={`transactionDetailsGlobals`}
+          newAttachmentIsIgnore={defaultRowIsIgnore(
+            getValues('voucherCategoryCode')
+          )}
           label={`Row ${attachmentModalRow + 1} Attachments`}
         />
       )}
