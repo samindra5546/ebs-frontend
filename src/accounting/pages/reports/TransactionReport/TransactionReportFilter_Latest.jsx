@@ -30,17 +30,8 @@ import {
 } from '../FilterComponents/reportFilterLayout';
 import useBranches from '../useBranches';
 
-// Report date type, sent as `dateType` (backend enum ids). Options come from
-// API.DATE_TYPES_DD; this list is the fallback while that endpoint is not live
-// on every environment (empty, failed or still loading).
-const DATE_TYPE = Object.freeze({ TRANSACTION: 1, POSTED: 2, CREATED: 3 });
-
-const FALLBACK_DATE_TYPES = [
-  { id: 1, name: 'TransactionDate' },
-  { id: 2, name: 'PostedDate' },
-  { id: 3, name: 'CreatedDate' }
-];
-
+// Report date type, sent as `dateType` (the option's id). Options come only
+// from API.DATE_TYPES_DD; no data means no options.
 // "TransactionDate" -> "Transaction Date"
 const toDateTypeLabel = (name) =>
   String(name ?? '').replace(/([a-z])([A-Z])/g, '$1 $2');
@@ -69,12 +60,17 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { data: { data: dateTypesData = [] } = {} } = useGET(
     API.DATE_TYPES_DD
   );
-  const dateTypeOptions = (
-    dateTypesData?.length ? dateTypesData : FALLBACK_DATE_TYPES
-  ).map((item) => ({
+  const dateTypeList = dateTypesData ?? [];
+  const dateTypeOptions = dateTypeList.map((item) => ({
     label: toDateTypeLabel(item?.name),
     value: item?.id
   }));
+  // Default = the Transaction Date entry (matched by code), else the first one.
+  const defaultDateType =
+    (
+      dateTypeList.find((item) => item?.code === 'TransactionDate') ??
+      dateTypeList[0]
+    )?.id ?? null;
 
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
@@ -238,7 +234,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   ];
 
   const initialValues = {
-    dateType: DATE_TYPE.TRANSACTION,
+    dateType: defaultDateType,
     isPosted: null,
     transactionNo: null,
     voucherCategoryIds: [],
@@ -328,6 +324,13 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       setValue('voucherCategoryIds', voucherTypeDropDown);
     }
   }, [voucherTypeDropDown]);
+
+  // Options may arrive after the form mounted; seed the default once.
+  useEffect(() => {
+    if (defaultDateType != null && !watch('dateType')) {
+      setValue('dateType', defaultDateType);
+    }
+  }, [defaultDateType]);
 
   const isFieldShown = (field) =>
     field?.name === 'branchIds' ? isActiveBranchConsolidated : true;
