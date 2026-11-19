@@ -136,7 +136,7 @@ const RfqCreateOrModify = () => {
   }));
 
   const { data: currencyRes } = useGET(
-    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
+    ACCOUNTING_API.DropdownForCurrency,
     null,
     true
   );

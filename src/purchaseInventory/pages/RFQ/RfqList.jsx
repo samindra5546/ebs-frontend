@@ -79,7 +79,7 @@ const RfqList = () => {
   const isSearching = useIsSearching(searchValues);
 
   const { data: currencyRes } = useGET(
-    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
+    ACCOUNTING_API.DropdownForCurrency,
     null,
     hasViewPermission
   );
