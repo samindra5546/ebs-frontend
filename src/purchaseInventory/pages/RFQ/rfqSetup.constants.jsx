@@ -247,7 +247,7 @@ export const getRfqItemHeadings = ({
   canRemove
 }) => [
   {
-    label: 'Item Code',
+    label: 'Item Code *',
     key: 'productId',
     style: { minWidth: '220px' },
     render: (_value, row) => {
@@ -268,9 +268,13 @@ export const getRfqItemHeadings = ({
           name={`items.${index}.productId`}
           options={productOptions.map((option) => ({
             ...option,
+            // The dropdown shows the product's SKU, not its name. Falls back
+            // to the item code / name if a product has no SKU.
+            displayLabel:
+              option?.sku ?? option?.itemCode ?? option?.productName,
             disabled: selectedElsewhere.has(option?.id)
           }))}
-          labelKey="productName"
+          labelKey="displayLabel"
           valueKey="id"
           placeholder="Select item"
           nestedData
@@ -287,16 +291,29 @@ export const getRfqItemHeadings = ({
   {
     label: 'Item Description',
     key: 'description',
+    style: { minWidth: '260px' },
     render: (_value, row) => watchItems?.[getRowIndex(row)]?.description || '-'
   },
   {
-    label: 'UOM',
+    label: 'UOM *',
     key: 'uomName',
     className: 'text-center',
-    render: (_value, row) => watchItems?.[getRowIndex(row)]?.uomName || '-'
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      const uomError = errors?.items?.[index]?.uomId?.message;
+
+      return (
+        <>
+          {watchItems?.[index]?.uomName || '-'}
+          {uomError && (
+            <small className="d-block text-danger">{uomError}</small>
+          )}
+        </>
+      );
+    }
   },
   {
-    label: 'Quantity',
+    label: 'Quantity *',
     key: 'quantity',
     style: { minWidth: '110px', maxWidth: '110px' },
     render: (_value, row) => (
@@ -310,7 +327,7 @@ export const getRfqItemHeadings = ({
     )
   },
   {
-    label: 'Est. Unit Price',
+    label: 'Est. Unit Price *',
     key: 'estUnitPrice',
     style: { minWidth: '110px', maxWidth: '130px' },
     render: (_value, row) => (
@@ -322,6 +339,7 @@ export const getRfqItemHeadings = ({
         placeholder="0.00"
         onKeyPress={allowOnlyNumber}
         onChangeCustom={handleDecimalInputs}
+        nestedData
       />
     )
   },
@@ -329,12 +347,13 @@ export const getRfqItemHeadings = ({
     label: 'Est. Total',
     key: 'estAmount',
     className: 'text-end',
+    style: { minWidth: '90px', maxWidth: '110px' },
     render: (_value, row) => amountFormatter(getRowTotal(getRowIndex(row)))
   },
   {
     label: 'Remarks',
     key: 'remarks',
-    style: { minWidth: '200px' },
+    style: { minWidth: '120px', maxWidth: '150px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}

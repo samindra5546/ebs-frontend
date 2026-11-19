@@ -79,7 +79,7 @@ const RfqList = () => {
   const isSearching = useIsSearching(searchValues);
 
   const { data: currencyRes } = useGET(
-    ACCOUNTING_API.DropdownForCurrency,
+    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
     null,
     hasViewPermission
   );
@@ -169,7 +169,10 @@ const RfqList = () => {
   ];
 
   const searchFields = getRfqSearchFields({
-    currencyOptions: currencyRes?.data ?? [],
+    currencyOptions: (currencyRes?.data ?? []).map((c) => ({
+      ...c,
+      code: c?.code ?? c?.currencyCode ?? c?.isoCode ?? ''
+    })),
     supplierOptions: supplierRes?.data ?? []
   });
 

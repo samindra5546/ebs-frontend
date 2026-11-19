@@ -28,6 +28,12 @@ const rfqCreateSchema = yup.object({
     .of(
       yup.object({
         productId: yup.string().trim().required('Item is required'),
+        uomId: yup.string().trim().required('UOM is required'),
+        estUnitPrice: yup
+          .number()
+          .transform((value, original) => (original === '' ? NaN : value))
+          .typeError('Est. Unit Price is required')
+          .required('Est. Unit Price is required'),
         quantity: yup
           .number()
           .typeError('Quantity is required')

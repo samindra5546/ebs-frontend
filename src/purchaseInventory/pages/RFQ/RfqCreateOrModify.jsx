@@ -116,14 +116,14 @@ const RfqCreateOrModify = () => {
   }));
 
   const { data: currencyRes } = useGET(
-    ACCOUNTING_API.DropdownForCurrency,
+    ACCOUNTING_API.GetDropdownForGlobalCurrencies,
     null,
     true
   );
-  const currencyOptions = (currencyRes?.data ?? []).map((c) => ({
-    ...c,
-    displayLabel: c?.code ?? c?.name
-  }));
+  const currencyOptions = (currencyRes?.data ?? []).map((c) => {
+    const code = c?.code ?? c?.currencyCode ?? c?.isoCode ?? '';
+    return { ...c, code, displayLabel: code || c?.name };
+  });
 
   const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
   const warehouseOptions = warehouseRes?.data ?? [];
