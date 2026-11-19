@@ -18,7 +18,6 @@ import { notifySuccess } from '@accounting/utils/customToast';
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
 import { formatDateWithTime12H } from '@/utilities/dateFormatter';
-import { getActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
 import {
@@ -47,7 +46,6 @@ import {
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const REPEAT_DAILY = 'daily';
 const MAX_DAY = 31;
-const BRANCH_RULES_MULTI_BRANCH = true;
 const BLOCKED_NUMBER_KEYS = ['e', 'E', '+', '-', '.', ','];
 
 const toDayValue = (raw, limit) => {
@@ -288,7 +286,10 @@ const reminderSchema = yup
   })
   .test('combination', null, function (values) {
     const types = selectedTargetTypes(values);
-    if (isAllowedCombination(types, BRANCH_RULES_MULTI_BRANCH)) return true;
+    // Every Branch combination is multi-branch only (notificationConstants),
+    // so a single-branch company can never send a Branch target.
+    if (isAllowedCombination(types, !!this.options?.context?.isMultiBranch))
+      return true;
     return this.createError({
       path: 'recipients',
       message: `These recipients cannot be combined: ${describeCombination(types)}.`
@@ -392,19 +393,12 @@ const savedScopeOptions = (notification, type, idKey) =>
     toOption(targetId(target, idKey), target?.name, target?.isActive)
   );
 
-const branchTargetOptions = (values, { isMultiBranch, activeBranch }) =>
-  isMultiBranch
-    ? (values?.branchIds ?? [])
-    : activeBranch?.branchId
-      ? [{ id: activeBranch.branchId }]
-      : [];
-
-const buildTargets = (values, scope) =>
+const buildTargets = (values) =>
   values?.allChecked
     ? [{ targetType: NOTIFICATION_TARGET_TYPE.ALL }]
     : [
         ...(values?.branchChecked
-          ? branchTargetOptions(values, scope).map((branch) => ({
+          ? (values?.branchIds ?? []).map((branch) => ({
               targetType: NOTIFICATION_TARGET_TYPE.BRANCH,
               branchId: branch?.id
             }))
@@ -429,7 +423,7 @@ const buildTargets = (values, scope) =>
           : [])
       ];
 
-const buildPayload = (templateId, values, scope) => {
+const buildPayload = (templateId, values) => {
   const frequency = toFrequency(values);
   const isOnce = frequency === NOTIFICATION_FREQUENCY.ONCE;
   const needsDay =
@@ -448,7 +442,7 @@ const buildPayload = (templateId, values, scope) => {
         : null,
     day: needsDay ? Number(values?.dayOfMonth) : null,
     time: values?.timeOfDay || null,
-    targets: buildTargets(values, scope)
+    targets: buildTargets(values)
   };
 };
 
@@ -498,7 +492,10 @@ const ReminderForm = ({
 }) => {
   const { companyInfo } = useUserContext();
   const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
-  const activeBranch = useMemo(() => getActiveBranch(), []);
+  // Known single-branch only once the company has loaded: companyInfo is null
+  // until then, and clearing a saved Branch target on that guess would drop it
+  // for a multi-branch company.
+  const isSingleBranch = !!companyInfo && !isMultiBranch;
 
   const formValues = useMemo(
     () => buildFormValues(notification),
@@ -554,10 +551,7 @@ const ReminderForm = ({
     usersChecked,
     groupsChecked
   });
-  const disabledTypes = disabledTargetTypes(
-    selectedTypes,
-    BRANCH_RULES_MULTI_BRANCH
-  );
+  const disabledTypes = disabledTargetTypes(selectedTypes, isMultiBranch);
   const disabledKey = disabledTypes.join(',');
 
   useEffect(() => {
@@ -568,6 +562,16 @@ const ReminderForm = ({
         setValue(field.values, []);
     });
   }, [disabledKey]);
+
+  // A Branch target saved on a single-branch company (possible before
+  // 2026-11-19, when the active branch was sent instead) would otherwise come
+  // back checked - invisible, since the Branch row is not rendered there - and
+  // lock every other recipient.
+  useEffect(() => {
+    if (!isSingleBranch) return;
+    if (getValues('branchChecked')) setValue('branchChecked', false);
+    if (getValues('branchIds')?.length > 0) setValue('branchIds', []);
+  }, [isSingleBranch, branchChecked]);
 
   const checkedKey = selectedTypes.join(',');
 
@@ -722,9 +726,7 @@ const ReminderForm = ({
   );
 
   const onSubmit = (values) =>
-    saveNotification(
-      buildPayload(template?.id, values, { isMultiBranch, activeBranch })
-    );
+    saveNotification(buildPayload(template?.id, values));
 
   const lastStatus = NOTIFICATION_STATUS[notification?.lastNotificationStatus];
   const readOnly = !canEdit;
@@ -750,17 +752,20 @@ const ReminderForm = ({
             </Form.Text>
           </RecipientRow>
 
-          <RecipientRow
-            checkbox={
-              <CheckboxField
-                control={control}
-                name="branchChecked"
-                label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.BRANCH]}
-                disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.BRANCH)}
-              />
-            }
-            error={errors?.branchIds}>
-            {isMultiBranch && (
+          {/* Branch is a multi-branch-only recipient: not rendered at all on a
+              single-branch company (the rules in notificationConstants never
+              allow it there either). */}
+          {isMultiBranch && (
+            <RecipientRow
+              checkbox={
+                <CheckboxField
+                  control={control}
+                  name="branchChecked"
+                  label={TARGET_TYPE_LABEL[NOTIFICATION_TARGET_TYPE.BRANCH]}
+                  disabled={isRowLocked(NOTIFICATION_TARGET_TYPE.BRANCH)}
+                />
+              }
+              error={errors?.branchIds}>
               <AccReactSelectInputController
                 control={control}
                 name="branchIds"
@@ -773,8 +778,8 @@ const ReminderForm = ({
                 placeholder="Select branches"
                 hideErrorMessage
               />
-            )}
-          </RecipientRow>
+            </RecipientRow>
+          )}
 
           <RecipientRow
             checkbox={

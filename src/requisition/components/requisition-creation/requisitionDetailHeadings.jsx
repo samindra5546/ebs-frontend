@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFormState, useWatch } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -52,7 +52,7 @@ function RowError({ errors, index, field }) {
 
 /**
  * Item Description = the product picker: the same `autocomplete` control the
- * GL account fields use, fed by `api/Product/Search` on the requisition
+ * GL account fields use, fed by `api/Product/Search` on the accounting
  * service (useProductSearch). The control shows and stores `productLabel`,
  * "Name (sku)", so the sku stays visible after a pick; the pick itself writes
  * the bare `productName` to `itemDescription` and the `id` to `productId`,
@@ -113,9 +113,13 @@ const ItemDescriptionCell = memo(function ItemDescriptionCell({
   const handleSelect = useCallback(
     (product) => {
       setValue(detailName(index, 'productSearch'), '');
-      setValue(detailName(index, 'itemDescription'), product?.productName ?? '', {
-        shouldValidate: hasDescriptionError
-      });
+      setValue(
+        detailName(index, 'itemDescription'),
+        product?.productName ?? '',
+        {
+          shouldValidate: hasDescriptionError
+        }
+      );
       setValue(detailName(index, 'productId'), product?.id ?? null, {
         shouldValidate: hasPickError
       });
@@ -188,8 +192,22 @@ const QuantityCell = memo(function QuantityCell({ control, index }) {
   );
 });
 
+/**
+ * Options are purchase inventory's UoM list; the row stores the unit NAME.
+ * A saved row whose unit is not in that list (units chosen from the
+ * requisition service's old DropdownForUnit) gets it appended as an extra
+ * option: otherwise the control shows "Select" while that unit is still in
+ * the form and goes out on Update.
+ */
 const UnitCell = memo(function UnitCell({ control, index, unitOptions }) {
   const errors = useRowErrors(control, index);
+  const unit = useWatch({ control, name: detailName(index, 'unit') });
+
+  const options = useMemo(() => {
+    const list = unitOptions ?? [];
+    if (!unit || list.some((option) => option?.name === unit)) return list;
+    return [...list, { id: unit, name: unit }];
+  }, [unitOptions, unit]);
 
   return (
     <>
@@ -198,7 +216,7 @@ const UnitCell = memo(function UnitCell({ control, index, unitOptions }) {
         type={'dropdown'}
         name={detailName(index, 'unit')}
         errors={errors}
-        options={unitOptions}
+        options={options}
         dataLabel="name"
         dataValue="name"
         placeholder="Select"
@@ -209,8 +227,29 @@ const UnitCell = memo(function UnitCell({ control, index, unitOptions }) {
   );
 });
 
-const UnitPriceCell = memo(function UnitPriceCell({ control, index }) {
+/**
+ * `isRequired` is false on a Stock requisition. Switching the type changes the
+ * rule but re-validates nothing by itself (only the type field is), so a
+ * "Unit Price is required" left from a failed save would outlive it. When the
+ * rule flips and THIS cell shows a message, it is re-checked - which clears
+ * it when it no longer applies. Never re-checked without a message on screen,
+ * so switching back to a priced type does not raise a new one before Save.
+ */
+const UnitPriceCell = memo(function UnitPriceCell({
+  control,
+  index,
+  isRequired,
+  trigger
+}) {
   const errors = useRowErrors(control, index);
+  const hasError = Boolean(errors?.requisitionDetails?.[index]?.unitPrice);
+
+  const lastIsRequired = useRef(isRequired);
+  useEffect(() => {
+    if (lastIsRequired.current === isRequired) return;
+    lastIsRequired.current = isRequired;
+    if (hasError) trigger(detailName(index, 'unitPrice'));
+  }, [isRequired, hasError, index, trigger]);
 
   return (
     <>
@@ -343,6 +382,9 @@ const ActionCell = memo(function ActionCell({
 export const getRequisitionDetailHeadings = ({
   control,
   setValue,
+  trigger,
+  // false on a Stock requisition - see isStockRequisitionType.
+  isUnitPriceRequired,
   unitOptions,
   getRowIndex,
   rowCount,
@@ -391,11 +433,16 @@ export const getRequisitionDetailHeadings = ({
     )
   },
   {
-    label: 'Unit Price *',
+    label: isUnitPriceRequired ? 'Unit Price *' : 'Unit Price',
     key: 'unitPrice',
     style: { minWidth: '180px', maxWidth: '180px' },
     render: (_value, row) => (
-      <UnitPriceCell control={control} index={getRowIndex(row)} />
+      <UnitPriceCell
+        control={control}
+        index={getRowIndex(row)}
+        isRequired={isUnitPriceRequired}
+        trigger={trigger}
+      />
     )
   },
   {

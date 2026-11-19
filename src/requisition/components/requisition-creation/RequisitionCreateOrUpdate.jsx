@@ -26,7 +26,8 @@ import usePut from '@requisition/hooks/usePut';
 import useReturnToDashboard from '@requisition/hooks/useReturnToDashboard';
 import {
   isAdvanceRequisitionType,
-  isPartnerRequisitionType
+  isPartnerRequisitionType,
+  isStockRequisitionType
 } from '@requisition/utils/requisitionPartner';
 import { productDisplayName } from '@requisition/utils/requisitionProduct';
 import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
@@ -43,12 +44,14 @@ import Loading from '@accounting/components/common/Loading';
 import errorMessageHandler, {
   getErrorMessage
 } from '@accounting/hooks/errorMessageHandler';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter, {
   toPositiveIntOrNull
 } from '@accounting/utils/other-text';
+import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 
 // --- local ---
 import { sumDetailAmounts } from './requisitionAmountInput';
@@ -142,7 +145,12 @@ export default function RequisitionCreateOrUpdate({
       quantity: 1,
       unitPrice: '',
       unit: '',
-      amount: '',
+      // 0, not '': it must equal what the Total Price cell computes for an
+      // empty row (1 x no price). On mount the cell writes its total, then
+      // useForm's `values` reset puts this default back in the same tick, and
+      // the total never changes on an unpriced Stock row - so a '' here went
+      // out as `amount: ''`. A priced row is rewritten once its price is typed.
+      amount: 0,
       currencyInformationId: branchCurrencyId
     }),
     [branchCurrencyId]
@@ -206,7 +214,10 @@ export default function RequisitionCreateOrUpdate({
       specification: item?.specification ?? '',
       productId: item?.productId ?? null,
       productLabel: productDisplayName(item?.itemDescription, item?.sku),
-      productSearch: ''
+      productSearch: '',
+      // A Stock requisition row saved without a price comes back null; the
+      // grouped money input wants a string.
+      unitPrice: item?.unitPrice ?? ''
     })
   );
 
@@ -218,15 +229,15 @@ export default function RequisitionCreateOrUpdate({
     requisitionDetails: selectedRequisitionDetails
   };
 
-  const { data: requisitionDropdownUnit } = useGET({
-    apiEndpoint: `${API.DROPDOWN_FOR_UNIT}`
-  });
-
-  // The requisition type options (id + name): needed to recognise an "Advance"
-  // type, both by the Partner fields and by the schema's partner-required rule.
-  const requisitionTypeOptions = formFields?.find(
-    (field) => field?.name === 'requisitionType'
-  )?.options;
+  // Unit options: purchase inventory's UoM list ({ id, name, ... }) on the
+  // accounting base URL, replacing the deprecated requisition DropdownForUnit
+  // (2026-11-19). The row still stores and sends the unit NAME (`unit` is a
+  // string in the requisition DTOs).
+  const { data: uomRes } = useAccountingGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_UOM,
+    null,
+    true
+  );
 
   // Same query as RequisitionPartnerFields (shared React Query key, one
   // request); here only so the schema's "<Partner> is required" message can use
@@ -236,38 +247,40 @@ export default function RequisitionCreateOrUpdate({
   });
 
   // form hook
-  const { register, control, handleSubmit, setValue, reset } = useForm({
-    resolver: yupResolver(RequisitionCreateSchema),
-    // Form CONTEXT, not a resolver option: @hookform/resolvers overwrites a
-    // resolver-level `context` with this one. RHF re-reads it on every render,
-    // so it is current once the types finish loading.
-    context: {
-      requisitionTypes: requisitionTypeOptions,
-      partnerTypes: partnerTypeRes?.data
-    },
-    defaultValues: isEditing
-      ? _requisitionData?.requisitionDetails?.length > 0
-        ? _requisitionData
+  const { register, control, handleSubmit, setValue, reset, trigger } = useForm(
+    {
+      resolver: yupResolver(RequisitionCreateSchema),
+      // Form CONTEXT, not a resolver option: @hookform/resolvers overwrites a
+      // resolver-level `context` with this one. RHF re-reads it on every render,
+      // so it is current once the partner types finish loading. (Requisition
+      // types need no context: they are matched by their fixed ids.)
+      context: {
+        partnerTypes: partnerTypeRes?.data
+      },
+      defaultValues: isEditing
+        ? _requisitionData?.requisitionDetails?.length > 0
+          ? _requisitionData
+          : {
+              ..._requisitionData,
+              requisitionDetails: [buildEmptyDetailRow()]
+            }
         : {
-            ..._requisitionData,
-            requisitionDetails: [buildEmptyDetailRow()]
-          }
-      : {
-          requisitionDate: getCurrentDateTime(),
-          remarks: '',
-          subject: '',
-          department: '',
-          requisitionDetails: [buildEmptyDetailRow()],
-          totalAmountCurrency: branchCurrencyCode
-        },
-    values:
-      isEditing && _requisitionData?.requisitionDetails?.length > 0
-        ? _requisitionData
-        : {
-            ..._requisitionData,
-            requisitionDetails: [buildEmptyDetailRow()]
-          }
-  });
+            requisitionDate: getCurrentDateTime(),
+            remarks: '',
+            subject: '',
+            department: '',
+            requisitionDetails: [buildEmptyDetailRow()],
+            totalAmountCurrency: branchCurrencyCode
+          },
+      values:
+        isEditing && _requisitionData?.requisitionDetails?.length > 0
+          ? _requisitionData
+          : {
+              ..._requisitionData,
+              requisitionDetails: [buildEmptyDetailRow()]
+            }
+    }
+  );
 
   /**
    * This component deliberately has NO formState/errors subscription.
@@ -353,12 +366,19 @@ export default function RequisitionCreateOrUpdate({
     const departmentId = data?.departmentId ?? null;
     const totalAmount = sumDetailAmounts(data?.requisitionDetails);
 
+    // A Stock requisition may leave Unit Price empty, so its rows can total 0.
+    const isStockRequisition = isStockRequisitionType(data?.requisitionType);
+
     // The table's "Specification" input is the form field `specification` and
     // goes out under the same name; `?? ''` keeps the key present even for a
     // row that never had the field (e.g. one loaded from an older requisition).
     const requisitionDetails = data?.requisitionDetails
+      // Drops empty rows. For a priced type a 0 total means an empty row; on a
+      // Stock requisition it is a real, unpriced item and must be kept.
       ?.filter(
-        (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
+        (item) =>
+          item?.itemDescription?.length !== 0 &&
+          (isStockRequisition || item?.amount !== 0)
       )
       // `productLabel` / `productSearch` are the product picker's UI state, not
       // DTO keys (the add/update DTOs are additionalProperties: false).
@@ -370,8 +390,15 @@ export default function RequisitionCreateOrUpdate({
         productId: item?.productId || null,
         // The grouped Unit Price input keeps its value as a string in form
         // state; the API wants a number. Number() keeps any decimals the field
-        // allows (up to 2) instead of cutting them off.
-        unitPrice: Number(item?.unitPrice),
+        // allows (up to 2) instead of cutting them off. Empty (only possible on
+        // a Stock requisition, the schema requires it elsewhere) goes out as
+        // null - "no price" - rather than Number('') = 0.
+        unitPrice:
+          item?.unitPrice === '' ||
+          item?.unitPrice === null ||
+          item?.unitPrice === undefined
+            ? null
+            : Number(item?.unitPrice),
         specification: item?.specification ?? ''
       }));
     const _requisitionDetails =
@@ -383,19 +410,14 @@ export default function RequisitionCreateOrUpdate({
     // by switching type is never sent.
     // `advancePurpose` (the picked id, a number) is Advance-only, and optional: the key is left out
     // when no purpose is chosen, rather than sent as null / ''.
-    const partnerPayload = isPartnerRequisitionType(
-      requisitionTypeOptions,
-      data?.requisitionType
-    )
+    const partnerPayload = isPartnerRequisitionType(data?.requisitionType)
       ? {
           partnerType: toPositiveIntOrNull(data?.partnerType),
           partnerId: data?.partnerId,
           // Optional Purchase Reference; null when none is chosen.
           requisitionRefId: data?.requisitionRefId || null,
-          ...(isAdvanceRequisitionType(
-            requisitionTypeOptions,
-            data?.requisitionType
-          ) && data?.advancePurpose
+          ...(isAdvanceRequisitionType(data?.requisitionType) &&
+          data?.advancePurpose
             ? { advancePurpose: toPositiveIntOrNull(data.advancePurpose) }
             : {})
         }
@@ -572,10 +594,7 @@ export default function RequisitionCreateOrUpdate({
     control,
     name: ['requisitionType', 'requisitionRefId']
   });
-  const purchaseRefId = isPartnerRequisitionType(
-    requisitionTypeOptions,
-    watchedType
-  )
+  const purchaseRefId = isPartnerRequisitionType(watchedType)
     ? watchedRefId || null
     : null;
 
@@ -658,7 +677,10 @@ export default function RequisitionCreateOrUpdate({
   const detailHeadings = getRequisitionDetailHeadings({
     control,
     setValue,
-    unitOptions: requisitionDropdownUnit?.data,
+    trigger,
+    // Same check the schema and the payload use.
+    isUnitPriceRequired: !isStockRequisitionType(watchedType),
+    unitOptions: uomRes?.data,
     getRowIndex: (row) => fields.findIndex((field) => field.id === row.id),
     rowCount: fields.length,
     canRemove: fields.length > 1,
@@ -705,7 +727,6 @@ export default function RequisitionCreateOrUpdate({
                     <RequisitionPartnerFields
                       control={control}
                       setValue={setValue}
-                      requisitionTypes={requisitionTypeOptions}
                     />
                   )}
                 </Fragment>

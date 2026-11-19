@@ -3,63 +3,49 @@ import { API } from '@accounting/api/endpoints';
 import { reconGlTypes } from '@accounting/utils/constants';
 
 /**
- * "Advance" requisition types carry a partner (Partner Type + the partner
- * itself). The type dropdown only gives us an id and a name, so the match is on
- * the NAME. Change the pattern here if the type is ever renamed.
+ * Requisition types - the backend's enum (DropdownForRequisitionTypes returns
+ * these ids with their names). The ids are fixed; the names are display text
+ * only and are never matched on: a substring check like /payment/i would also
+ * catch a later "Advance Payment" type and count it as both (user decision
+ * 2026-11-19).
  */
-export const ADVANCE_TYPE_PATTERN = /advance/i;
+export const REQUISITION_TYPE = Object.freeze({
+  Purchase: 1,
+  Payment: 2,
+  Advance: 3,
+  // Items drawn from stock: a detail row's Unit Price is optional - the
+  // schema's rule, the column's "*" and the payload all follow
+  // isStockRequisitionType.
+  Stock: 4
+});
 
-export const isAdvanceRequisitionType = (requisitionTypes, requisitionTypeId) => {
-  if (
-    requisitionTypeId === undefined ||
-    requisitionTypeId === null ||
-    requisitionTypeId === ''
-  ) {
-    return false;
-  }
+// The form holds the id as a number once picked, but a saved requisition can
+// bring it back as a string ("4"). Nothing picked ('' / null / undefined)
+// never matches: no type has id 0, and Number(undefined) is NaN.
+const isRequisitionType = (requisitionTypeId, type) =>
+  Number(requisitionTypeId) === type;
 
-  const type = requisitionTypes?.find(
-    (option) => String(option?.id) === String(requisitionTypeId)
-  );
+/** Advance: carries Payment For + Partner, and the Advance-only Advance Purpose. */
+export const isAdvanceRequisitionType = (requisitionTypeId) =>
+  isRequisitionType(requisitionTypeId, REQUISITION_TYPE.Advance);
 
-  return ADVANCE_TYPE_PATTERN.test(type?.name ?? '');
-};
+/** Payment: carries the same Payment For + Partner pair as Advance. */
+export const isPaymentRequisitionType = (requisitionTypeId) =>
+  isRequisitionType(requisitionTypeId, REQUISITION_TYPE.Payment);
 
-/**
- * "Payment" requisitions carry the same Payment For + Partner pair as Advance
- * ones (but not the Advance-only Advance Purpose). Matched on the type NAME,
- * like Advance - change the pattern here if the type is ever renamed.
- */
-export const PAYMENT_TYPE_PATTERN = /payment/i;
-
-export const isPaymentRequisitionType = (
-  requisitionTypes,
-  requisitionTypeId
-) => {
-  if (
-    requisitionTypeId === undefined ||
-    requisitionTypeId === null ||
-    requisitionTypeId === ''
-  ) {
-    return false;
-  }
-
-  const type = requisitionTypes?.find(
-    (option) => String(option?.id) === String(requisitionTypeId)
-  );
-
-  return PAYMENT_TYPE_PATTERN.test(type?.name ?? '');
-};
+/** Stock: Unit Price is optional on its detail rows. */
+export const isStockRequisitionType = (requisitionTypeId) =>
+  isRequisitionType(requisitionTypeId, REQUISITION_TYPE.Stock);
 
 /**
  * Does this requisition type carry Payment For + Partner? Advance and Payment
- * do; everything else (e.g. Purchase) does not. Use this wherever those two
+ * do; everything else (Purchase, Stock) does not. Use this wherever those two
  * fields are shown, required or sent - and `isAdvanceRequisitionType` for what
  * is Advance-only.
  */
-export const isPartnerRequisitionType = (requisitionTypes, requisitionTypeId) =>
-  isAdvanceRequisitionType(requisitionTypes, requisitionTypeId) ||
-  isPaymentRequisitionType(requisitionTypes, requisitionTypeId);
+export const isPartnerRequisitionType = (requisitionTypeId) =>
+  isAdvanceRequisitionType(requisitionTypeId) ||
+  isPaymentRequisitionType(requisitionTypeId);
 
 /**
  * Where each Partner Type (GetDropdownForReconGLFor id) loads its partners

@@ -2,8 +2,6 @@
 import { useMemo } from 'react';
 
 // --- @requisition module ---
-import { API } from '@requisition/api/endpoints';
-import useGET from '@requisition/hooks/useGet';
 import {
   PRODUCT_KEYWORD_MAX_LENGTH,
   PRODUCT_SEARCH_PAGE_SIZE,
@@ -12,16 +10,21 @@ import {
 
 // --- other modules ---
 import { useDebounce } from '@/shared/hooks/useDebounce';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 
 const SEARCH_DEBOUNCE_MS = 500;
 
 /**
- * Server-side product search for one detail row's Product field.
+ * Server-side product search for one detail row's Item Description picker.
  *
- * Goes through the REQUISITION axios instance. That is why the field does not
- * use AutoComplete's own `asyncOptionsUrl` like the GL fields do: that path
- * fetches with accounting's `useGET`, i.e. the accounting service, where
- * `api/Product/Search` does not exist.
+ * `api/Product/Search` is a purchase-inventory endpoint served on the
+ * ACCOUNTING base URL (moved off the requisition service 2026-11-19), so it
+ * goes through accounting's `useGET`, as purchase inventory's own pages and
+ * the requisition Partner dropdowns do. The field still feeds the shared
+ * AutoComplete through `options` rather than its own `asyncOptionsUrl`: this
+ * hook owns the debounce, the paging params and the "search in flight" flag
+ * the Enter-picks-the-single-result behaviour waits on.
  *
  * No request for an empty keyword (Keyword is required, min 1). Results are
  * cached per keyword by React Query, so retyping a search costs nothing.
@@ -33,15 +36,15 @@ export default function useProductSearch(searchText) {
     .slice(0, PRODUCT_KEYWORD_MAX_LENGTH);
   const debouncedKeyword = useDebounce(keyword, SEARCH_DEBOUNCE_MS);
 
-  const { data, isFetching } = useGET({
-    apiEndpoint: API.PRODUCT_SEARCH__URL,
-    queryParams: {
+  const { data, isFetching } = useAccountingGET(
+    PURCHASE_INVENTORY_API.PRODUCT_SEARCH,
+    {
       Keyword: debouncedKeyword,
       PageNumber: 1,
       PageSize: PRODUCT_SEARCH_PAGE_SIZE
     },
-    isEnable: Boolean(debouncedKeyword)
-  });
+    Boolean(debouncedKeyword)
+  );
 
   // Emptying the field clears the list at once instead of showing the last
   // keyword's results until the debounce catches up.
@@ -53,6 +56,7 @@ export default function useProductSearch(searchText) {
 
   return {
     options,
-    isSearching: Boolean(keyword) && (keyword !== debouncedKeyword || isFetching)
+    isSearching:
+      Boolean(keyword) && (keyword !== debouncedKeyword || isFetching)
   };
 }

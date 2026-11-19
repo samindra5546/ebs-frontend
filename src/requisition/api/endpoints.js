@@ -2,7 +2,6 @@ const ApiPrefix = 'api';
 const USER__BASE_API_URL = `${ApiPrefix}/User`;
 const CURRENCY_INFORMATION__BASE_API_URL = `${ApiPrefix}/CurrencyInformation`;
 const REQUISITION__BASE_API_URL = `${ApiPrefix}/requisition`;
-const UNIT_BASE_API_URL = `${ApiPrefix}/Unit`;
 
 export const API = {
   // -- user --
@@ -70,18 +69,11 @@ export const API = {
 
   GET_ATTACHMENT_BY_ID: `${REQUISITION__BASE_API_URL}/GetAttachmentByRequisition`,
 
-  DROPDOWN_FOR_UNIT: `${REQUISITION__BASE_API_URL}/DropdownForUnit`,
-  DELETE_REQUISTION_DRAFTED: `${REQUISITION__BASE_API_URL}/Delete`,
+  DELETE_REQUISTION_DRAFTED: `${REQUISITION__BASE_API_URL}/Delete`
 
-  // --- Product ---
-  // Server-side search for the detail rows' Product autocomplete.
-  // GET ?Keyword=(1-100 chars)&PageNumber=(>=1)&PageSize=(1-50)
-  PRODUCT_SEARCH__URL: `${ApiPrefix}/Product/Search`,
-
-  // --- Unit ---
-  UNIT_LIST: `${UNIT_BASE_API_URL}/GetAll`,
-  CREATE_UNIT_URL: `${UNIT_BASE_API_URL}/Add`,
-  UPDATE_UNIT_URL: `${UNIT_BASE_API_URL}/Update`,
-  DELETE_UNIT_URL: `${UNIT_BASE_API_URL}/Delete`
+  // The detail rows' Unit options and product search are not on this service
+  // (2026-11-19): API.DROPDOWN_UOM / API.PRODUCT_SEARCH in
+  // @purchaseInventory/api/purchaseInventoryEndPoints (accounting base URL).
+  // The requisition Unit setup page and its api/Unit/* calls were removed.
 };
 
