@@ -30,14 +30,20 @@ import {
 } from '../FilterComponents/reportFilterLayout';
 import useBranches from '../useBranches';
 
-// Report data type, sent as `dateType` (backend enum values).
-const DATA_TYPE = Object.freeze({ TRANSACTIONS: 1, POSTED: 2, ENTRY: 3 });
+// Report date type, sent as `dateType` (backend enum ids). Options come from
+// API.DATE_TYPES_DD; this list is the fallback while that endpoint is not live
+// on every environment (empty, failed or still loading).
+const DATE_TYPE = Object.freeze({ TRANSACTION: 1, POSTED: 2, CREATED: 3 });
 
-const DATA_TYPE_OPTIONS = [
-  { label: 'Transactions', value: DATA_TYPE.TRANSACTIONS },
-  { label: 'Posted', value: DATA_TYPE.POSTED },
-  { label: 'Entry', value: DATA_TYPE.ENTRY }
+const FALLBACK_DATE_TYPES = [
+  { id: 1, name: 'TransactionDate' },
+  { id: 2, name: 'PostedDate' },
+  { id: 3, name: 'CreatedDate' }
 ];
+
+// "TransactionDate" -> "Transaction Date"
+const toDateTypeLabel = (name) =>
+  String(name ?? '').replace(/([a-z])([A-Z])/g, '$1 $2');
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -59,6 +65,16 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { data: { data: dataSourceDropdown = [] } = {} } = useGET(
     API.DATA_SOURCES_DD
   );
+
+  const { data: { data: dateTypesData = [] } = {} } = useGET(
+    API.DATE_TYPES_DD
+  );
+  const dateTypeOptions = (
+    dateTypesData?.length ? dateTypesData : FALLBACK_DATE_TYPES
+  ).map((item) => ({
+    label: toDateTypeLabel(item?.name),
+    value: item?.id
+  }));
 
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
@@ -98,10 +114,10 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       ...HALF_SECTION,
       fields: [
         {
-          label: 'Data Type',
+          label: 'Date Type',
           name: 'dateType',
           type: 'radioGroup',
-          options: DATA_TYPE_OPTIONS,
+          options: dateTypeOptions,
           dataLabel: 'label',
           dataValue: 'value',
           // Own row: three radios would be squeezed into half a field cell.
@@ -222,7 +238,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   ];
 
   const initialValues = {
-    dateType: DATA_TYPE.TRANSACTIONS,
+    dateType: DATE_TYPE.TRANSACTION,
     isPosted: null,
     transactionNo: null,
     voucherCategoryIds: [],
