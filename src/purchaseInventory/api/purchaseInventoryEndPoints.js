@@ -19,6 +19,11 @@ export const API = {
   LIST_PRODUCT: `${ApiPrefix}/Product/GetAll`,
   GET_PRODUCT: `${ApiPrefix}/Product/Get`,
   PRODUCT_DROPDOWN: `${ApiPrefix}/Product/ProductDropdown`,
+  // Server-side search ({ id, productName, sku, description }, paged) - the
+  // requisition detail rows' product picker (useProductSearch). Served on the
+  // accounting base URL like the rest of this module.
+  // GET ?Keyword=(1-100 chars)&PageNumber=(>=1)&PageSize=(1-50)
+  PRODUCT_SEARCH: `${ApiPrefix}/Product/Search`,
 
   //Purchase Order
   PURCHASE_ORDER_ADD: `${ApiPrefix}/LocalPurchaseOrder/Add`,
@@ -72,6 +77,7 @@ export const API = {
   DROPDOWN_TRANSPORT_COST: `${ApiPrefix}/PurchaseCommonDropdown/TransportCostDropdown`,
   DROPDOWN_VAT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/VatStatusDropdown`,
   DROPDOWN_AIT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/AitStatusDropdown`,
+  DROPDOWN_RFQ_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/RfqStatusDropdown`,
 
   //Stock Requisition
   LIST_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/GetAll`,
@@ -82,6 +88,20 @@ export const API = {
   PRIORITY_DROPDOWN_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/PriorityDropdown`,
   STATUS_DROPDOWN_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/StatusDropdown`,
   SUBMIT_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/Submit`,
+
+  //RFQ
+  LIST_RFQ: `${ApiPrefix}/Rfq/GetAll`,
+  ADD_RFQ: `${ApiPrefix}/Rfq/Add`,
+  DEL_RFQ: `${ApiPrefix}/Rfq/Delete`,
+  UPDATE_RFQ: `${ApiPrefix}/Rfq/Update`,
+  // Assumed to follow this module's `<Entity>/Get/{id}` convention - confirm.
+  GET_RFQ: `${ApiPrefix}/Rfq/Get`,
+  // The RFQ id is appended: UploadAttachments/{id}.
+  // The attachmentId is appended: DownloadAttachment/{attachmentId}.
+  DOWNLOAD_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DownloadAttachment`,
+  // The attachmentId is appended: DeleteAttachment/{attachmentId}.
+  DELETE_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DeleteAttachment`,
+  UPLOAD_RFQ_ATTACHMENTS: `${ApiPrefix}/Rfq/UploadAttachments`,
 
   //GRN
   LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,

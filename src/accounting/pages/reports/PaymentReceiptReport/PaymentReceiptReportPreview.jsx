@@ -17,7 +17,10 @@ import {
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import {
+  buildQueryString,
+  getFormattedFileName
+} from '@accounting/utils/commonFunc';
 import {
   REPORT_PRIMARY_BG,
   REPORT_PRIMARY_TEXT
@@ -74,8 +77,12 @@ const PaymentReceiptReportPreview = ({ params = {} }) => {
     } = {},
     isLoading: prDataLoading
   } = useGET(
-    API.GetPaymentReceipt,
-    params,
+    // Built here rather than handed to axios as `params`: axios writes an array
+    // as `glIds[]=a&glIds[]=b`, which ASP.NET does not bind. buildQueryString
+    // repeats the key (`glIds=a&glIds=b`) and drops empty values, the same as
+    // axios did for the rest (null/undefined).
+    `${API.GetPaymentReceipt}?${buildQueryString(params)}`,
+    null,
     Boolean(Object.values(params).length)
   );
 

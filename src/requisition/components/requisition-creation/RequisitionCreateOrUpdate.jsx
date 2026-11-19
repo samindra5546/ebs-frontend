@@ -44,12 +44,14 @@ import Loading from '@accounting/components/common/Loading';
 import errorMessageHandler, {
   getErrorMessage
 } from '@accounting/hooks/errorMessageHandler';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter, {
   toPositiveIntOrNull
 } from '@accounting/utils/other-text';
+import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 
 // --- local ---
 import { sumDetailAmounts } from './requisitionAmountInput';
@@ -227,9 +229,15 @@ export default function RequisitionCreateOrUpdate({
     requisitionDetails: selectedRequisitionDetails
   };
 
-  const { data: requisitionDropdownUnit } = useGET({
-    apiEndpoint: `${API.DROPDOWN_FOR_UNIT}`
-  });
+  // Unit options: purchase inventory's UoM list ({ id, name, ... }) on the
+  // accounting base URL, replacing the deprecated requisition DropdownForUnit
+  // (2026-11-19). The row still stores and sends the unit NAME (`unit` is a
+  // string in the requisition DTOs).
+  const { data: uomRes } = useAccountingGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_UOM,
+    null,
+    true
+  );
 
   // Same query as RequisitionPartnerFields (shared React Query key, one
   // request); here only so the schema's "<Partner> is required" message can use
@@ -672,7 +680,7 @@ export default function RequisitionCreateOrUpdate({
     trigger,
     // Same check the schema and the payload use.
     isUnitPriceRequired: !isStockRequisitionType(watchedType),
-    unitOptions: requisitionDropdownUnit?.data,
+    unitOptions: uomRes?.data,
     getRowIndex: (row) => fields.findIndex((field) => field.id === row.id),
     rowCount: fields.length,
     canRemove: fields.length > 1,

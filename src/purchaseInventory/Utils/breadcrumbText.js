@@ -63,6 +63,16 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  // RFQ
+  rfq: {
+    MOTHER_MENU: PURCHASE,
+    ACTIVE_MENU: 'RFQ',
+    LIST: 'RFQ List',
+    CREATE: CREATE,
+    UPDATE: UPDATE,
+    VIEW: VIEW
+  },
+
   // Stock Requisition
   stockRequisition: {
     MOTHER_MENU: PURCHASE_INVENTORY,

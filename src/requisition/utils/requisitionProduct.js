@@ -49,6 +49,9 @@ export const toProductOptions = (response) => {
       id: row?.id ?? null,
       productName: row?.productName ?? '',
       sku: row?.sku ?? '',
+      // Carried for callers that fill a Specification from the product (the
+      // RFQ items table); requisition-creation does not read it.
+      description: row?.description ?? '',
       displayName: productDisplayName(row?.productName, row?.sku)
     }))
     .filter((option) => option.id && option.displayName);

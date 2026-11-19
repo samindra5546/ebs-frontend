@@ -1,0 +1,71 @@
+.printArea {
+  font-size: 0.85rem;
+  color: #000;
+}
+
+[data-theme-version='dark'] .printArea {
+  color: #fff;
+}
+
+.companyHeader {
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.infoRow {
+  display: flex;
+  gap: 0.5rem;
+  line-height: 1.6;
+}
+
+.infoLabel {
+  flex: 0 0 11rem;
+  font-weight: 600;
+}
+
+.infoValue {
+  flex: 1 1 auto;
+}
+
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+.grid th,
+.grid td {
+  border: 1px solid #444;
+  padding: 3px 8px;
+}
+
+.grid th {
+  text-align: center;
+  background: #f0f0f0;
+}
+
+[data-theme-version='dark'] .grid th {
+  background: #2b2b2b;
+}
+
+[data-theme-version='dark'] .grid th,
+[data-theme-version='dark'] .grid td {
+  border-color: #888;
+  color: #fff;
+}
+
+.attachment {
+  display: inline-block;
+  border: 1px solid #ccc;
+  border-radius: 0.25rem;
+  padding: 0.15rem 0.6rem;
+  margin: 0 0.5rem 0.5rem 0;
+}
+
+@media print {
+  .noPrint {
+    display: none !important;
+  }
+}
