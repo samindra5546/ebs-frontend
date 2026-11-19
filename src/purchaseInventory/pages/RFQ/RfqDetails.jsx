@@ -32,12 +32,21 @@ const show = (value) => (value === 0 || value ? value : '-');
 const dateRender = (value) =>
   value ? format(new Date(value), 'dd-MMM-yyyy') : '-';
 
-const InfoRow = ({ label, value }) => (
-  <div className={styles.infoRow}>
-    <span className={styles.infoLabel}>{label}</span>
-    <span className={styles.infoValue}>: {show(value)}</span>
-  </div>
-);
+// A header row with nothing to show is left out entirely. `dateRender` yields
+// '-' for a missing date, so that counts as empty too.
+const isEmptyValue = (value) =>
+  value === null ||
+  value === undefined ||
+  String(value).trim() === '' ||
+  value === '-';
+
+const InfoRow = ({ label, value }) =>
+  isEmptyValue(value) ? null : (
+    <div className={styles.infoRow}>
+      <span className={styles.infoLabel}>{label}</span>
+      <span className={styles.infoValue}>: {value}</span>
+    </div>
+  );
 
 const RfqDetails = () => {
   const location = useLocation();

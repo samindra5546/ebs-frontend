@@ -126,16 +126,17 @@ export const getRfqSearchFields = ({
     placeholder: 'Select Vendor',
     isSearchable: true
   },
-  {
-    label: 'Currency',
-    name: 'currencyCode',
-    type: 'dropdown',
-    options: currencyOptions,
-    dataLabel: 'code',
-    dataValue: 'code',
-    placeholder: 'Select Currency',
-    isSearchable: true
-  },
+  // Currency filter hidden for now (kept so it can be switched back on).
+  // {
+  //   label: 'Currency',
+  //   name: 'currencyCode',
+  //   type: 'dropdown',
+  //   options: currencyOptions,
+  //   dataLabel: 'code',
+  //   dataValue: 'code',
+  //   placeholder: 'Select Currency',
+  //   isSearchable: true
+  // },
   {
     label: 'Status',
     name: 'status',

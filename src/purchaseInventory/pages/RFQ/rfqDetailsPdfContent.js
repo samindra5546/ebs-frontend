@@ -33,14 +33,24 @@ const headCell = (text, alignment = 'center') => ({
   fillColor: '#f0f0f0'
 });
 
+// A header row with nothing to show is left out ('-' is what dateRender gives
+// for a missing date).
+const isEmptyValue = (value) =>
+  value === null ||
+  value === undefined ||
+  String(value).trim() === '' ||
+  value === '-';
+
 const infoLines = (rows) =>
-  rows.map(([label, value]) => ({
-    columns: [
-      { text: label, bold: true, width: 110 },
-      { text: `: ${show(value)}`, width: '*' }
-    ],
-    margin: [0, 1]
-  }));
+  rows
+    .filter(([, value]) => !isEmptyValue(value))
+    .map(([label, value]) => ({
+      columns: [
+        { text: label, bold: true, width: 110 },
+        { text: `: ${value}`, width: '*' }
+      ],
+      margin: [0, 1]
+    }));
 
 export const buildRfqPdfContent = (INFO) => {
   const items = INFO?.items ?? [];
