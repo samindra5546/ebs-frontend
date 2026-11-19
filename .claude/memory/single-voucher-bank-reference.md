@@ -44,30 +44,31 @@ row pre-selected.
 
 ## Modal
 Lists each bank row: radio, row no., account, sub ledger, editable reference.
+- **Copy fills EMPTY target rows only** (user rule, 2026-11-19, same day as the
+  build): a non-bank row that already has any reference text is never
+  replaced, in both modes. The first version replaced every target row (with a
+  warning) and had "linked" rows follow an edited bank reference; both are
+  gone. Do not bring them back.
 - **COPY mode** (button): Apply needs only the selected row's reference; other
-  bank rows may stay empty. Apply writes the selected reference to ALL target
-  rows.
-- **SUBMIT mode**: every bank reference must be filled. A target row whose
-  reference equals a bank row's reference is "linked": it is kept, and follows
-  that bank if its reference is edited in the modal. Only unlinked target rows
-  get the selected reference. The radios are disabled when every target is
-  already linked (the modal then opened only for an empty bank reference).
-- A warning lists rows whose different, non-empty reference will be replaced
-  (`bank-reference-replace-warning`).
-- `resolveTargetReferences` is the one function behind both the warning and
-  Apply, so they cannot disagree.
+  bank rows may stay empty. When no target row is empty the radios are
+  disabled and a note says nothing will be copied
+  (`bank-reference-no-target`); Apply then only saves edited bank references.
+- **SUBMIT mode**: every bank reference must be filled; the radios are disabled
+  when no target row is empty.
+- `resolveTargetReferences` returns the empty target rows with the selected
+  reference; `isSelectionNeeded` = some target row is empty.
 
 ## Submit gate (`needsBankReferenceChoice`)
 Runs after yup passes, before the existing "proceed without attachment"
 confirm. The modal opens when the voucher has a bank row AND
 - any bank reference is empty, or
-- some target row's reference matches no bank row's reference.
-So two banks with their counter rows split between them submit with no modal.
+- some target row's reference is empty.
+A target row with its own different reference does not open the modal.
 Cancel returns to the voucher without submitting. "Apply and submit" writes the
 rows, then calls `handleSubmit(submitJournal, onInvalidSubmit)()`.
 
-Edit mode (`savedRows` = `invoiceEditData.moduleWiseTransactionDetails`): an
-unlinked voucher is asked only when a bank reference differs from the saved
+Edit mode (`savedRows` = `invoiceEditData.moduleWiseTransactionDetails`): a
+voucher with empty target rows is asked only when a bank reference differs from the saved
 row (matched by row `id`) or a bank row was added. An EMPTY bank reference
 always opens the modal, old vouchers included - deliberate, the user's rule is
 that a voucher cannot go out with an empty bank reference.

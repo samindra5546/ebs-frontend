@@ -9,8 +9,7 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import {
   BANK_REFERENCE_MODE,
   cleanReference,
-  isSelectionNeeded,
-  resolveTargetReferences
+  isSelectionNeeded
 } from '../logic/bankReference';
 
 const toInitialReferences = (bankRows) =>
@@ -33,7 +32,7 @@ export default function BankReferenceModal({
   const [selectedIndex, setSelectedIndex] = useState(initialSelectedIndex);
 
   const isSubmitMode = mode === BANK_REFERENCE_MODE.SUBMIT;
-  const needsSelection = isSelectionNeeded({ mode, bankRows, targetRows });
+  const needsSelection = isSelectionNeeded({ targetRows });
   const sourceIndex = needsSelection ? selectedIndex : null;
 
   const isReferenceMissing = (index) => {
@@ -45,16 +44,6 @@ export default function BankReferenceModal({
   );
   const isSelectionReady = !needsSelection || sourceIndex != null;
   const canApply = isEveryRequiredReferenceFilled && isSelectionReady;
-
-  const replacedRowNumbers = resolveTargetReferences({
-    mode,
-    bankRows,
-    targetRows,
-    references,
-    selectedIndex: sourceIndex
-  })
-    .filter((change) => change.replaces)
-    .map((change) => change.index + 1);
 
   const handleApply = () => {
     if (!canApply) return;
@@ -79,10 +68,10 @@ export default function BankReferenceModal({
       <p className="mb-2">
         {isSubmitMode
           ? 'Every bank account needs a reference before the voucher is submitted.'
-          : 'The selected bank reference is copied to all non-bank rows.'}
+          : 'The selected bank reference is copied to the non-bank rows that have no reference. A row that already has a reference is kept.'}
         {isSubmitMode &&
           needsSelection &&
-          ' Select the one to copy to the non-bank rows that carry no bank reference.'}
+          ' Select the one to copy to the non-bank rows that have no reference.'}
       </p>
 
       <Table responsive bordered className="mb-2 align-middle">
@@ -155,13 +144,9 @@ export default function BankReferenceModal({
         </div>
       )}
 
-      {replacedRowNumbers.length > 0 && (
-        <div
-          className="text-warning mb-2"
-          data-testid="bank-reference-replace-warning">
-          {`Row ${replacedRowNumbers.join(', ')} already ${
-            replacedRowNumbers.length > 1 ? 'have' : 'has'
-          } a different reference. It will be replaced.`}
+      {!isSubmitMode && !needsSelection && (
+        <div className="text-muted mb-2" data-testid="bank-reference-no-target">
+          Every non-bank row already has a reference, so nothing will be copied.
         </div>
       )}
 

@@ -45,47 +45,24 @@ export const toCopyTargetRows = (rows = []) =>
       reference: cleanReference(row?.reference)
     }));
 
-const findLinkedBankRow = (targetRow, bankRows) =>
-  targetRow.reference
-    ? bankRows.find((bankRow) => bankRow.reference === targetRow.reference)
-    : undefined;
-
-export const isSelectionNeeded = ({ mode, bankRows, targetRows }) => {
-  if (mode === BANK_REFERENCE_MODE.COPY) return targetRows.length > 0;
-  return targetRows.some(
-    (targetRow) => !findLinkedBankRow(targetRow, bankRows)
-  );
-};
+export const isSelectionNeeded = ({ targetRows }) =>
+  targetRows.some((targetRow) => !targetRow.reference);
 
 export const resolveTargetReferences = ({
-  mode,
-  bankRows,
   targetRows,
   references,
   selectedIndex
 }) => {
-  const isCopyMode = mode === BANK_REFERENCE_MODE.COPY;
   const selectedReference =
-    selectedIndex == null ? null : cleanReference(references?.[selectedIndex]);
+    selectedIndex == null ? '' : cleanReference(references?.[selectedIndex]);
+  if (!selectedReference) return [];
 
-  return targetRows.reduce((changes, targetRow) => {
-    const linkedBankRow = isCopyMode
-      ? undefined
-      : findLinkedBankRow(targetRow, bankRows);
-    const nextReference = linkedBankRow
-      ? cleanReference(references?.[linkedBankRow.index])
-      : selectedReference;
-
-    if (nextReference == null || nextReference === targetRow.reference)
-      return changes;
-
-    changes.push({
+  return targetRows
+    .filter((targetRow) => !targetRow.reference)
+    .map((targetRow) => ({
       index: targetRow.index,
-      reference: nextReference,
-      replaces: linkedBankRow ? '' : targetRow.reference
-    });
-    return changes;
-  }, []);
+      reference: selectedReference
+    }));
 };
 
 const isBankReferenceChanged = (rows, savedRows) => {
@@ -109,12 +86,7 @@ export const needsBankReferenceChoice = (rows = [], savedRows = null) => {
   if (bankRows.length === 0) return false;
   if (bankRows.some((bankRow) => !bankRow.reference)) return true;
 
-  const isEveryTargetLinked = !isSelectionNeeded({
-    mode: BANK_REFERENCE_MODE.SUBMIT,
-    bankRows,
-    targetRows: toCopyTargetRows(list)
-  });
-  if (isEveryTargetLinked) return false;
+  if (!isSelectionNeeded({ targetRows: toCopyTargetRows(list) })) return false;
   if (!savedRows) return true;
   return isBankReferenceChanged(list, savedRows);
 };

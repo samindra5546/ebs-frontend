@@ -60,8 +60,6 @@ export default function useBankReference({
       );
 
     const targetChanges = resolveTargetReferences({
-      mode,
-      bankRows,
       targetRows,
       references,
       selectedIndex
