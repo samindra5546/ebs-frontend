@@ -21,7 +21,7 @@ const partyNameOf = (row) =>
   (row?.scbDropdown ?? []).find(
     (option) => String(option?.id) === String(row?.scbId)
   )?.name ??
-  getReconPartyFromRow(row)?.name ??ref-001
+  getReconPartyFromRow(row)?.name ??
   '';
 
 const withIndex = (rows) => (rows ?? []).map((row, index) => ({ row, index }));
