@@ -93,3 +93,12 @@ const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
   (hardcoded `ACCOUNT_SUB_TYPE_OPTIONS`). Empty sends `null`, i.e. both. Dates,
   branches and currency are now marked `required` per field (was a blanket
   `required` on every field).
+- **Payment Receipt Ledgers (2026-11-19)**: picking a sub type loads
+  `GetByGLCode?branchIds=<selected>&accountSubType=<id>` into a "Ledgers"
+  multi-select (`glIds`, disabled until a sub type is picked; cleared when the
+  sub type changes; pruned when branches drop a picked GL). Sent as repeated
+  `glIds=` keys - the preview now builds its URL with `buildQueryString`
+  (params null), since axios would write `glIds[]=`. None picked = not sent.
+  Filters are now `FilterSection`s: [Date Range | General Selection] +
+  [Account Selection]. **Unconfirmed:** dev swagger (2026-11-19) listed neither
+  `GetByGLCode`'s `accountSubType` nor `Report/PaymentReceipt`'s `GlIds` yet.
