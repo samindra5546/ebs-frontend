@@ -99,6 +99,13 @@ import ReverseEntryModal from './ReverseEntryModal';
 const unPostedTab = 'unPostedTab';
 const postedTab = 'postedTab';
 
+// Backend `DataSource` enum values (swagger: 1-7, unnamed) whose posted
+// vouchers must never offer Reverse Entry (user rule, 2026-11-19). Matched by
+// id, never by `dataSourceName`. Number() because ids can arrive as strings.
+const NON_REVERSIBLE_DATA_SOURCES = [1];
+const isReversibleDataSource = (item) =>
+  !NON_REVERSIBLE_DATA_SOURCES.includes(Number(item?.dataSource));
+
 const {
   glModule: { CONFIG_TITLE_TXT },
   accPayable: { TITLE_TEXT, SUPPLIER_TITLE_TEXT },
@@ -1018,7 +1025,8 @@ export default function InvoiceList() {
           hasBulkPostingPermission &&
           isPosted &&
           !isChecker &&
-          !item?.isReversed
+          !item?.isReversed &&
+          isReversibleDataSource(item)
       },
       {
         icon: <MdModeEditOutline color="white" size={16} />,
