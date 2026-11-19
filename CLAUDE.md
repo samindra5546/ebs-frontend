@@ -275,6 +275,7 @@ const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
 `dimensionItem` shape: `{ [dimId: GUID]: { id: selectedItemId: GUID } }` — all GUIDs, root first. Produced by `dimensionResolver(formData)` in `src/accounting/components/GLmodule/Helpers365/initialConfiguration.js`. The shared filter layout (`FilterSection` + `reportFilterLayout.js`) and the deleted `Forms.jsx` / `CreateFinancialReport.jsx` are covered in [report-filter-revamp.md](.claude/memory/report-filter-revamp.md).
 
 ## Known Patterns
+- Single voucher bank reference (2026-11-19): a Bank recon GL row's `reference` is mandatory and is copied to the non-bank rows through a modal (Copy Ref button on the row, or on submit) - bank reconciliation matches on it. Rules live in `Journals/logic/bankReference.js`. See [single-voucher-bank-reference.md](.claude/memory/single-voucher-bank-reference.md).
 - DataTable row actions (2026-11-17): an action's `componentCode` is checked first — without that code on the current menu it never renders; then `isShow(row)` (required) decides per row. No `componentCode` = `isShow` alone. Give Edit/Delete their `AccountingComponentCode.Update`/`Delete` and keep `isShow` for page logic only. See [voucher-list-permissions.md](.claude/memory/voucher-list-permissions.md).
 - Dropdown menus: every virtualising select uses the ONE shared `VirtualizedMenuList` (`src/common/components/CustomInputComponents/`) — full list up to 100 options, virtualised above; a field can force either with `virtualize: true | false`. Don't reintroduce a per-controller copy. Select controllers must pass react-select the option OBJECT from `options` as `value` (react-select matches the open-at-selected position by reference). See `.claude/memory/dropdown-virtualization.md`.
 - Time-of-day fields: use `AccTimePickerController` (`src/accounting/components/common/`, 2026-11-09) — rsuite like `AccDatePickerController`, so the selected hour/minute takes the same `--rs-bg-active` colour as a selected date; the form value stays an `"HH:mm"` string. Not `<input type="time">`: its pop-up list is drawn by the browser and ignores page CSS (first used by the voucher-template reminder modal).
@@ -321,6 +322,7 @@ const { getDimensionOptions, handleDimensionChange } = useDimensionCascade({
 @.claude/memory/requisition-dashboard-filter-mode.md
 @.claude/memory/requisition-submit-flow.md
 @.claude/memory/in-app-notifications.md
+@.claude/memory/single-voucher-bank-reference.md
 
 ## Known Limitations
 - Bootstrap utility classes (`.bg-info`, `.badge-danger`, etc.) are compile-time from `$theme-colors` — they don't respond to runtime CSS variable changes from themeMap
