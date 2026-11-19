@@ -93,6 +93,8 @@ export const API = {
   // The RFQ id is appended: UploadAttachments/{id}.
   // The attachmentId is appended: DownloadAttachment/{attachmentId}.
   DOWNLOAD_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DownloadAttachment`,
+  // The attachmentId is appended: DeleteAttachment/{attachmentId}.
+  DELETE_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DeleteAttachment`,
   UPLOAD_RFQ_ATTACHMENTS: `${ApiPrefix}/Rfq/UploadAttachments`,
 
   //GRN

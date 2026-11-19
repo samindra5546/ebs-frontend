@@ -49,7 +49,25 @@ export const buildRfqPdfContent = (INFO) => {
     { text: 'RFQ', style: 'header', alignment: 'center' },
     {
       columns: [
-        infoLines([['Requisition No', INFO?.requisitionNos]]),
+        infoLines([
+          ['Requisition No', INFO?.requisitionNos],
+          ['Branch', INFO?.branchName],
+          ['Department', INFO?.departmentName],
+          ['Purpose', INFO?.purposeName],
+          ['Status', INFO?.statusName],
+          ['Ordering Date', dateRender(INFO?.orderingDate)],
+          ['Total Est. Amount', amountFormatter(INFO?.totalEstAmount)],
+          [
+            'Quotes Received',
+            `${INFO?.quotesReceived ?? 0} of ${INFO?.suppliers?.length ?? 0}`
+          ],
+          ['CS No', INFO?.csNo],
+          ['Sent By', INFO?.sentByName],
+          ['Sent Date', dateRender(INFO?.sentDate)],
+          ['Closed By', INFO?.closedByName],
+          ['Closed Date', dateRender(INFO?.closedDate)],
+          ['Close Reason', INFO?.closeReason]
+        ]),
         infoLines([
           ['RFQ No', INFO?.rfqNo],
           ['Subject', INFO?.subject],
@@ -95,6 +113,43 @@ export const buildRfqPdfContent = (INFO) => {
             { text: amountFormatter(item?.estAmount), alignment: 'right' },
             show(item?.remarks)
           ])
+        ]
+      },
+      layout: BORDER,
+      margin: [0, 0, 0, 10]
+    },
+    {
+      table: {
+        headerRows: 1,
+        widths: [50, '*', '*', 40, 70],
+        body: [
+          [
+            headCell('Vendor Code'),
+            headCell('Vendor Name'),
+            headCell('Email'),
+            headCell('Email Sent'),
+            headCell('Email Sent Date')
+          ],
+          ...(INFO?.suppliers?.length
+            ? INFO.suppliers.map((vendor) => [
+                show(vendor?.supplierCode),
+                show(vendor?.supplierName),
+                show(vendor?.supplierEmail),
+                {
+                  text: vendor?.isEmailSent ? 'Yes' : 'No',
+                  alignment: 'center'
+                },
+                dateRender(vendor?.emailSentDate)
+              ])
+            : [
+                [
+                  { text: 'No vendors', colSpan: 5, alignment: 'center' },
+                  {},
+                  {},
+                  {},
+                  {}
+                ]
+              ])
         ]
       },
       layout: BORDER,

@@ -1,10 +1,11 @@
 // --- third-party packages ---
 import { useState } from 'react';
-import { MdDownload } from 'react-icons/md';
+import { MdDelete, MdDownload } from 'react-icons/md';
 
 // --- @accounting module ---
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { notifyError } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
@@ -14,8 +15,13 @@ import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
  * `Rfq/DownloadAttachment/{attachmentId}` through the authenticated axios
  * instance (a bare link cannot send the Bearer token) and saved as a file.
  */
-const RfqAttachmentList = ({ attachments = [] }) => {
+const RfqAttachmentList = ({
+  attachments = [],
+  canDelete = false,
+  onDeleted
+}) => {
   const [downloadingId, setDownloadingId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   if (!attachments?.length) return null;
 
@@ -45,6 +51,30 @@ const RfqAttachmentList = ({ attachments = [] }) => {
     }
   };
 
+  // Deleted on the server straight away (there is no "save" step for it).
+  const handleDelete = async (attachment) => {
+    const confirmed = await checkForConfirmation({
+      msg: `Deleting "${attachment?.fileName ?? 'this attachment'}", you won't be able to revert this!`,
+      isWarning: true
+    });
+    if (!confirmed) return;
+
+    setDeletingId(attachment?.id);
+    try {
+      await accountingAxiosInstance.delete(
+        `${API.DELETE_RFQ_ATTACHMENT}/${attachment?.id}`
+      );
+      notifySuccess('Attachment deleted successfully');
+      onDeleted?.();
+    } catch (error) {
+      notifyError(
+        error?.response?.data?.message || 'Failed to delete attachment'
+      );
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
   return (
     <ul className="list-unstyled mt-3 mb-0">
       {attachments.map((attachment) => (
@@ -54,14 +84,26 @@ const RfqAttachmentList = ({ attachments = [] }) => {
           <span className="text-truncate">
             {attachment?.fileName ?? attachment?.name ?? attachment?.id}
           </span>
-          <button
-            type="button"
-            className="bg-transparent border-0 p-0"
-            title="Download"
-            disabled={downloadingId === attachment?.id}
-            onClick={() => handleDownload(attachment)}>
-            <MdDownload size={22} />
-          </button>
+          <div className="d-flex align-items-center flex-shrink-0 ms-2">
+            <button
+              type="button"
+              className="bg-transparent border-0 p-0"
+              title="Download"
+              disabled={downloadingId === attachment?.id}
+              onClick={() => handleDownload(attachment)}>
+              <MdDownload size={22} />
+            </button>
+            {canDelete && (
+              <button
+                type="button"
+                className="bg-transparent border-0 p-0 ms-2 text-danger"
+                title="Delete"
+                disabled={deletingId === attachment?.id}
+                onClick={() => handleDelete(attachment)}>
+                <MdDelete size={22} />
+              </button>
+            )}
+          </div>
         </li>
       ))}
     </ul>

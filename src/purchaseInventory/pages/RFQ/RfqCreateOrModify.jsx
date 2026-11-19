@@ -92,7 +92,7 @@ const RfqCreateOrModify = () => {
 
   const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE } = BREADCRUMB_TEXT.rfq;
 
-  const { data: rfqRes } = useGET(
+  const { data: rfqRes, refetch: refetchRfq } = useGET(
     `${API.GET_RFQ}/${rowId}`,
     null,
     isUpdating && Boolean(rowId)
@@ -384,7 +384,11 @@ const RfqCreateOrModify = () => {
                       }}
                     />
                     {isUpdating && (
-                      <RfqAttachmentList attachments={INFO.attachments} />
+                      <RfqAttachmentList
+                        attachments={INFO.attachments}
+                        canDelete
+                        onDeleted={refetchRfq}
+                      />
                     )}
                   </div>
                 </div>
