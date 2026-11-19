@@ -11,7 +11,8 @@ import {
   mapPartnerOption,
   getPartnerLabel,
   hasPartnerDropdown,
-  PARTNER_DROPDOWN
+  PARTNER_DROPDOWN,
+  REQUISITION_TYPE
 } from '@requisition/utils/requisitionPartner';
 
 // --- other modules ---
@@ -20,7 +21,9 @@ import useGET from '@accounting/hooks/use-get.hook';
 import { reconGlTypes } from '@accounting/utils/constants';
 
 // Module-level so the query key keeps a stable identity across renders.
-const PURCHASE_REFERENCE_PARAMS = { requisitionType: 1 };
+const PURCHASE_REFERENCE_PARAMS = {
+  requisitionType: REQUISITION_TYPE.Purchase
+};
 
 /**
  * Partner Type + Partner, shown only while the selected requisition type is an
@@ -41,8 +44,7 @@ const PURCHASE_REFERENCE_PARAMS = { requisitionType: 1 };
  */
 const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
   control,
-  setValue,
-  requisitionTypes
+  setValue
 }) {
   const requisitionType = useWatch({ control, name: 'requisitionType' });
   const partnerType = useWatch({ control, name: 'partnerType' });
@@ -53,11 +55,8 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
 
   // Payment For + Partner belong to Advance AND Payment requisitions; Advance
   // Purpose is Advance-only.
-  const isAdvance = isAdvanceRequisitionType(requisitionTypes, requisitionType);
-  const isPartnerType = isPartnerRequisitionType(
-    requisitionTypes,
-    requisitionType
-  );
+  const isAdvance = isAdvanceRequisitionType(requisitionType);
+  const isPartnerType = isPartnerRequisitionType(requisitionType);
 
   // Partner Types come from the REQUISITION service
   // (api/Requisition/DropdownForPartnerTypes); the partner list below still
@@ -96,7 +95,7 @@ const RequisitionPartnerFields = memo(function RequisitionPartnerFields({
   );
 
   // Purchase Reference: approved requisitions of the Purchase type
-  // (`requisitionType` = 1 is the backend's id for Purchase).
+  // (REQUISITION_TYPE.Purchase).
   const { data: purchaseRefRes } = useRequisitionGET({
     apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
     queryParams: PURCHASE_REFERENCE_PARAMS,

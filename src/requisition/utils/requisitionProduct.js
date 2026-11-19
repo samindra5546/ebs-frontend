@@ -2,7 +2,9 @@
  * Product on a requisition detail row - the ONE place that knows the shape of
  * the product data the backend sends.
  *
- * `GET api/Product/Search` (sample confirmed 2026-11-19):
+ * `GET api/Product/Search` on the ACCOUNTING service (sample confirmed
+ * 2026-11-19, when it was still on the requisition service - same shape
+ * assumed after the move):
  *   { statusCode, message, data: { totalRecords, currentPageNumber, pageSize,
  *     totalPages, hasNextPage, hasPreviousPage,
  *     data: [{ id, productName, sku, description }] } }

@@ -808,5 +808,11 @@ export const API = {
 
   //-------------------------------- Data Upload --------------------------------
   GetColumnHeader: `${ApiPrefix}/DataUpload/GetColumnHeader`, // post (multipart, ?fileId=)
-  SaveColumnMapping: `${ApiPrefix}/DataUpload/columnMappingOrderSave` // post
+  SaveColumnMapping: `${ApiPrefix}/DataUpload/columnMappingOrderSave`, // post
+
+  //-------------------------------- Product --------------------------------
+  // Server-side search for the requisition detail rows' product picker
+  // (moved here from the requisition service 2026-11-19).
+  // GET ?Keyword=(1-100 chars)&PageNumber=(>=1)&PageSize=(1-50)
+  PRODUCT_SEARCH: `${ApiPrefix}/Product/Search`
 };
