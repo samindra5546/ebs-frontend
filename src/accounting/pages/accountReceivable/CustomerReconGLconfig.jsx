@@ -20,6 +20,7 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { buildReconGlMapUrl, toGroupIds } from '@accounting/utils/reconGlMap';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
 
 // --- other modules ---
@@ -107,7 +108,8 @@ const CustomerReconGLconfig = () => {
 
   const initialValues = {
     reconGlId: '',
-    groupId: ''
+    // Group option objects from the multi-select (one or more).
+    groupIds: []
   };
 
   const {
@@ -123,11 +125,16 @@ const CustomerReconGLconfig = () => {
   });
 
   const selectedReconGlId = useWatch({ control, name: 'reconGlId' });
-  const selectedGroupId = useWatch({ control, name: 'groupId' });
+  const selectedGroups = useWatch({ control, name: 'groupIds' });
+  const selectedGroupIds = useMemo(
+    () => toGroupIds(selectedGroups),
+    [selectedGroups]
+  );
+  const hasMapScope = Boolean(selectedReconGlId) && selectedGroupIds.length > 0;
 
-  // The customer list belongs to a Recon GL + Group pair, so a new Recon GL
+  // The customer list belongs to a Recon GL + Groups pair, so a new Recon GL
   // starts over at Group.
-  const handleReconGlChange = () => setValue('groupId', '');
+  const handleReconGlChange = () => setValue('groupIds', []);
 
   const onSuccess = (message) => {
     modalClose();
@@ -236,15 +243,18 @@ const CustomerReconGLconfig = () => {
   );
 
   // Nothing is fetched on picking the Recon GL - the customer list loads only
-  // once a Group is chosen as well.
+  // once at least one Group is chosen as well.
   const {
     data: CustomerReconData,
     isLoading: customerGlLoading,
     isSuccess
   } = useGET(
-    API.CUSTOMER_RECON_GL_MAP,
-    { reconGlId: selectedReconGlId, groupId: selectedGroupId },
-    Boolean(selectedReconGlId && selectedGroupId)
+    buildReconGlMapUrl(API.CUSTOMER_RECON_GL_MAP, {
+      reconGlId: selectedReconGlId,
+      groupIds: selectedGroupIds
+    }),
+    null,
+    hasMapScope
   );
 
   //transformed data
@@ -269,15 +279,16 @@ const CustomerReconGLconfig = () => {
       },
       {
         label: 'Group',
-        name: 'groupId',
+        name: 'groupIds',
         type: 'searchableDropdown',
+        isMulti: true,
         options: groupOptions,
         labelKey: 'name',
         valueKey: 'id',
         // Locked until a Recon GL is picked, rather than left looking empty.
         readOnly: !selectedReconGlId,
         placeholder: selectedReconGlId
-          ? 'Select Group'
+          ? 'Select one or more Groups'
           : 'Select a Recon GL first'
       },
       {
@@ -387,7 +398,7 @@ const CustomerReconGLconfig = () => {
                           // no clicks, greyed, not-allowed cursor.
                           {...(field?.type ===
                             'accCustomSearchableMultiselectDropdown' &&
-                            !(selectedReconGlId && selectedGroupId) && {
+                            !hasMapScope && {
                               'aria-disabled': true,
                               style: {
                                 pointerEvents: 'none',
@@ -399,7 +410,7 @@ const CustomerReconGLconfig = () => {
                             key={
                               field?.type ===
                               'accCustomSearchableMultiselectDropdown'
-                                ? `customer-${selectedReconGlId}-${selectedGroupId}`
+                                ? `customer-${selectedReconGlId}-${selectedGroupIds.join(',')}`
                                 : `customer-${selectedReconGlId}`
                             }
                             type={field?.type}
@@ -411,6 +422,7 @@ const CustomerReconGLconfig = () => {
                             control={control}
                             floatingLabel
                             {...(field?.type === 'searchableDropdown' && {
+                              isMulti: field?.isMulti,
                               dataLabel: field?.dataLabel,
                               dataValue: field?.dataValue,
                               labelKey: field?.labelKey,
@@ -433,8 +445,8 @@ const CustomerReconGLconfig = () => {
                               isLoading:
                                 !!selectedReconGlId && customerGlLoading,
                               // Stays locked until a Group is picked - the list
-                              // only loads for a Recon GL + Group pair.
-                              disabled: !(selectedReconGlId && selectedGroupId),
+                              // only loads for a Recon GL + Groups pair.
+                              disabled: !hasMapScope,
                               onChangeCustom: handleSelection,
                               preselectedIds:
                                 customerGLlist

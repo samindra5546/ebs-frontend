@@ -20,6 +20,7 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { postingKeyTypes, reconGlTypes } from '@accounting/utils/constants';
 import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { buildReconGlMapUrl, toGroupIds } from '@accounting/utils/reconGlMap';
 import styles from '@accounting/pages/chequeManagement/common.module.css';
 
 // --- other modules ---
@@ -95,7 +96,8 @@ const EmployeeReconGLconfig = () => {
 
   const initialValues = {
     reconGlId: '',
-    groupId: ''
+    // Group option objects from the multi-select (one or more).
+    groupIds: []
   };
 
   const {
@@ -110,11 +112,16 @@ const EmployeeReconGLconfig = () => {
   });
 
   const selectedReconGlId = useWatch({ control, name: 'reconGlId' });
-  const selectedGroupId = useWatch({ control, name: 'groupId' });
+  const selectedGroups = useWatch({ control, name: 'groupIds' });
+  const selectedGroupIds = useMemo(
+    () => toGroupIds(selectedGroups),
+    [selectedGroups]
+  );
+  const hasMapScope = Boolean(selectedReconGlId) && selectedGroupIds.length > 0;
 
-  // The employee list belongs to a Recon GL + Group pair, so a new Recon GL
+  // The employee list belongs to a Recon GL + Groups pair, so a new Recon GL
   // starts over at Group.
-  const handleReconGlChange = () => setValue('groupId', '');
+  const handleReconGlChange = () => setValue('groupIds', []);
 
   const resetFormHandler = () => {
     reset();
@@ -173,15 +180,18 @@ const EmployeeReconGLconfig = () => {
   );
 
   // Nothing is fetched on picking the Recon GL - the employee list loads only
-  // once a Group is chosen as well.
+  // once at least one Group is chosen as well.
   const {
     data: EmployeeReconData,
     isLoading: employeeGlLoading,
     isSuccess
   } = useGET(
-    API.EMPLOYEE_RECON_GL_MAP,
-    { reconGlId: selectedReconGlId, groupId: selectedGroupId },
-    Boolean(selectedReconGlId && selectedGroupId)
+    buildReconGlMapUrl(API.EMPLOYEE_RECON_GL_MAP, {
+      reconGlId: selectedReconGlId,
+      groupIds: selectedGroupIds
+    }),
+    null,
+    hasMapScope
   );
 
   const employeeGLlist = EmployeeReconData?.data?.employees?.map((item) => ({
@@ -277,15 +287,16 @@ const EmployeeReconGLconfig = () => {
       },
       {
         label: 'Group',
-        name: 'groupId',
+        name: 'groupIds',
         type: 'searchableDropdown',
+        isMulti: true,
         options: groupOptions,
         labelKey: 'name',
         valueKey: 'id',
         // Locked until a Recon GL is picked, rather than left looking empty.
         readOnly: !selectedReconGlId,
         placeholder: selectedReconGlId
-          ? 'Select Group'
+          ? 'Select one or more Groups'
           : 'Select a Recon GL first'
       },
       {
@@ -388,7 +399,7 @@ const EmployeeReconGLconfig = () => {
                           // no clicks, greyed, not-allowed cursor.
                           {...(field?.type ===
                             'accCustomSearchableMultiselectDropdown' &&
-                            !(selectedReconGlId && selectedGroupId) && {
+                            !hasMapScope && {
                               'aria-disabled': true,
                               style: {
                                 pointerEvents: 'none',
@@ -397,13 +408,13 @@ const EmployeeReconGLconfig = () => {
                               }
                             })}>
                           <CommonInputFields
-                            // Remounts the multiselect when the recon GL
-                            // changes, so its internal selection can't carry
-                            // over from the previously chosen GL.
+                            // Remounts the multiselect when the recon GL or
+                            // group set changes, so its internal selection
+                            // can't carry over from the previous pair.
                             key={
                               field?.type ===
                               'accCustomSearchableMultiselectDropdown'
-                                ? `employee-${selectedReconGlId}-${selectedGroupId}`
+                                ? `employee-${selectedReconGlId}-${selectedGroupIds.join(',')}`
                                 : `employee-${selectedReconGlId}`
                             }
                             type={field?.type}
@@ -415,6 +426,7 @@ const EmployeeReconGLconfig = () => {
                             control={control}
                             floatingLabel
                             {...(field?.type === 'searchableDropdown' && {
+                              isMulti: field?.isMulti,
                               dataLabel: field?.dataLabel,
                               dataValue: field?.dataValue,
                               labelKey: field?.labelKey,
@@ -437,8 +449,8 @@ const EmployeeReconGLconfig = () => {
                               isLoading:
                                 !!selectedReconGlId && employeeGlLoading,
                               // Stays locked until a Group is picked - the list
-                              // only loads for a Recon GL + Group pair.
-                              disabled: !(selectedReconGlId && selectedGroupId),
+                              // only loads for a Recon GL + Groups pair.
+                              disabled: !hasMapScope,
                               onChangeCustom: handleSelection,
                               preselectedIds:
                                 employeeGLlist

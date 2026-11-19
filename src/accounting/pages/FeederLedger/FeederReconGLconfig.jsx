@@ -19,6 +19,7 @@ import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { postingKeyTypes } from '@accounting/utils/constants';
 import { notifySuccess, notifyWarning } from '@accounting/utils/customToast';
 import { FORM_TEXTS } from '@accounting/utils/formText';
+import { buildReconGlMapUrl, toGroupIds } from '@accounting/utils/reconGlMap';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -68,7 +69,8 @@ const FeederReconGLconfig = () => {
   const activeBranch = getActiveBranch();
 
   // ------------------------------ form ------------------------------
-  const initialValues = { reconGlId: '', groupId: '' };
+  // `groupIds` holds the Group option objects from the multi-select.
+  const initialValues = { reconGlId: '', groupIds: [] };
 
   const {
     handleSubmit,
@@ -79,11 +81,16 @@ const FeederReconGLconfig = () => {
   } = useForm({ defaultValues: initialValues, values: initialValues });
 
   const selectedReconGlId = useWatch({ control, name: 'reconGlId' });
-  const selectedGroupId = useWatch({ control, name: 'groupId' });
+  const selectedGroups = useWatch({ control, name: 'groupIds' });
+  const selectedGroupIds = useMemo(
+    () => toGroupIds(selectedGroups),
+    [selectedGroups]
+  );
+  const hasMapScope = Boolean(selectedReconGlId) && selectedGroupIds.length > 0;
 
-  // The feeder list belongs to a Recon GL + Group pair, so a new Recon GL
+  // The feeder list belongs to a Recon GL + Groups pair, so a new Recon GL
   // starts over at Group.
-  const handleReconGlChange = () => setValue('groupId', '');
+  const handleReconGlChange = () => setValue('groupIds', []);
 
   // ------------------------------ queries ------------------------------
   const { data, isLoading, refetch } = useGET(
@@ -113,11 +120,14 @@ const FeederReconGLconfig = () => {
   );
 
   // Nothing is fetched on picking the Recon GL - the feeder list loads only
-  // once a Group is chosen as well.
+  // once at least one Group is chosen as well.
   const { data: feederReconData, isLoading: feedersLoading } = useGET(
-    API.FEEDER_RECON_GL_MAP,
-    { reconGlId: selectedReconGlId, groupId: selectedGroupId },
-    Boolean(selectedReconGlId && selectedGroupId)
+    buildReconGlMapUrl(API.FEEDER_RECON_GL_MAP, {
+      reconGlId: selectedReconGlId,
+      groupIds: selectedGroupIds
+    }),
+    null,
+    hasMapScope
   );
 
   const { options: feederOptions, selected: mappedFeeders } = useMemo(
@@ -205,15 +215,16 @@ const FeederReconGLconfig = () => {
       },
       {
         label: 'Group',
-        name: 'groupId',
+        name: 'groupIds',
         type: 'searchableDropdown',
+        isMulti: true,
         options: groupOptions,
         labelKey: 'name',
         valueKey: 'id',
         // Locked until a Recon GL is picked, rather than left looking empty.
         readOnly: !selectedReconGlId,
         placeholder: selectedReconGlId
-          ? 'Select Group'
+          ? 'Select one or more Groups'
           : 'Select a Recon GL first'
       },
       {
@@ -266,7 +277,7 @@ const FeederReconGLconfig = () => {
                           // no clicks, greyed, not-allowed cursor.
                           {...(field?.type ===
                             'accCustomSearchableMultiselectDropdown' &&
-                            !(selectedReconGlId && selectedGroupId) && {
+                            !hasMapScope && {
                               'aria-disabled': true,
                               style: {
                                 pointerEvents: 'none',
@@ -275,13 +286,13 @@ const FeederReconGLconfig = () => {
                               }
                             })}>
                         <CommonInputFields
-                          // Remounts the multiselect when the recon GL changes,
-                          // so its internal selection can't carry over from the
-                          // previously chosen GL.
+                          // Remounts the multiselect when the recon GL or group
+                          // set changes, so its internal selection can't carry
+                          // over from the previous pair.
                           key={
                             field?.type ===
                             'accCustomSearchableMultiselectDropdown'
-                              ? `feeder-${selectedReconGlId}-${selectedGroupId}`
+                              ? `feeder-${selectedReconGlId}-${selectedGroupIds.join(',')}`
                               : `feeder-${selectedReconGlId}`
                           }
                           type={field?.type}
@@ -292,6 +303,7 @@ const FeederReconGLconfig = () => {
                           control={control}
                           floatingLabel
                           {...(field?.type === 'searchableDropdown' && {
+                            isMulti: field?.isMulti,
                             labelKey: field?.labelKey,
                             valueKey: field?.valueKey,
                             options: field?.options,
@@ -308,8 +320,8 @@ const FeederReconGLconfig = () => {
                             dataLabel: 'label',
                             isLoading: !!selectedReconGlId && feedersLoading,
                             // Stays locked until a Group is picked - the list
-                            // only loads for a Recon GL + Group pair.
-                            disabled: !(selectedReconGlId && selectedGroupId),
+                            // only loads for a Recon GL + Groups pair.
+                            disabled: !hasMapScope,
                             onChangeCustom: setSelected,
                             preselectedIds: mappedFeeders?.map(
                               (item) => item?.value

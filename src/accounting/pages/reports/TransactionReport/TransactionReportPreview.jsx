@@ -1,12 +1,17 @@
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import DataTable from '@accounting/components/common/DataTable/DataTable';
-import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
-import amountFormatter from '@accounting/utils/other-text';
+// --- third-party packages ---
 import React, { useMemo, useState } from 'react';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { FaEye } from 'react-icons/fa';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import Select from 'react-select';
+
+// --- @accounting module ---
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- local ---
 import General from '../Details/General';
 
 const PDFoptions = [
@@ -73,7 +78,7 @@ const TransactionReportPreview = ({
         // from the PDF export.
         // filter(Boolean) so a row missing either half renders "Cash" or ""
         // instead of "Cash (undefined)".
-        header: 'Narration',
+        header: 'First Account Name',
         id: 'accName',
         accessorFn: (row) =>
           [row?.accName, row?.accountNo && `(${row.accountNo})`]

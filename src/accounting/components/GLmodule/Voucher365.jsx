@@ -686,6 +686,7 @@ function Voucher365({
         // Only required when tied to a real recon GL dropdown; optional for
         // non-recon accounts.
         required: !!reconGLdropDownURL?.url,
+        fullWidth: true,
         displayFieldNameKey: 'reconAccountName',
         displayOrder: 1
       },

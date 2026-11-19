@@ -21,7 +21,7 @@ import { notifySuccess, notifyWarning } from '../../utils/customToast';
 
 const columns = [
   {
-    header: 'Party Type',
+    header: 'Sub GL Type',
     accessorKey: 'partyType',
     size: 50,
     enableSorting: false,
@@ -155,7 +155,7 @@ const PartyTypeSetup = () => {
 
   const fields = [
     {
-      label: 'Party Type',
+      label: 'Sub GL Type',
       name: 'reconGLFor',
       type: 'searchableDropdown',
       options: ReconGLForDD,
@@ -173,7 +173,7 @@ const PartyTypeSetup = () => {
 
   const searchFields = [
     {
-      label: 'Party Type',
+      label: 'Sub GL Type',
       name: 'reconGLFor',
       type: 'searchableDropdown',
       options: ReconGLForDD,
@@ -257,7 +257,7 @@ const PartyTypeSetup = () => {
 
       <div className="card">
         <CommonCardHeader
-          title={'Party Management'}
+          title={'Sub GL Management'}
           handleAdd={handleAddBtn}
           handleClose={modalClose}
           // setSearchLayout={setSearchLayout}
@@ -272,7 +272,7 @@ const PartyTypeSetup = () => {
           <CommonModal
             show={true}
             showCloseButton
-            title="Add Party Type"
+            title="Add Sub GL Type"
             onClose={modalClose}
             size={'lg'}>
             <form action="#" method="post" onSubmit={handleSubmit(onSubmit)}>

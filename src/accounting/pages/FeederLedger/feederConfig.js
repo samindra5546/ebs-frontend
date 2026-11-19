@@ -258,8 +258,9 @@ export const buildFeederReconSearchFields = ({ reconGlOptions = [] }) => [
 // ---------------------- feeder <-> recon GL mapping ----------------------
 
 /**
- * `FeederReconGlMap/GetPartiesByReconGl?reconGlId=` answers with EVERY feeder,
- * each annotated with its mapping to that GL:
+ * `FeederReconGlMap/GetPartiesByReconGl?reconGlId=&groupIds=` answers with
+ * every feeder of the picked groups, each annotated with its mapping to that
+ * GL (URL built by `buildReconGlMapUrl` in `@accounting/utils/reconGlMap`):
  *
  *   { id, name, code, feederReconGlMap: { id, feederId, isEditable } | null }
  *
