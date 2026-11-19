@@ -468,17 +468,15 @@ const RfqCreateOrModify = () => {
                     CommonTable with the totals row passed as its `children`. */}
                 <div className="d-flex align-items-center gap-2 mt-2">
                   <h5 className="mb-0"># Requested Items</h5>
-                  {(watchRequisitionNos ?? []).map((option) => (
-                    <span
-                      key={option?.value}
-                      className="badge"
-                      style={{
-                        backgroundColor: 'var(--primary)',
-                        color: 'var(--on-primary)'
-                      }}>
-                      Purchase Req No: {option?.label}
-                    </span>
-                  ))}
+                  {watchRequisitionNos?.length > 0 && (
+                    <small className="text-muted">
+                      Loaded from{' '}
+                      {watchRequisitionNos
+                        .map((option) => option?.label)
+                        .join(', ')}{' '}
+                      · {fields.length} line(s)
+                    </small>
+                  )}
                 </div>
                 <CommonTable
                   key={itemsTableKey}
