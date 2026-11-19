@@ -53,6 +53,13 @@ const DETAILS_HEIGHT = 350;
 // the query key keeps a stable identity across renders.
 const PURCHASE_REQUISITION_PARAMS = { requisitionType: 1 };
 
+const splitRequisitionNos = (value) =>
+  String(value ?? '')
+    .split(',')
+    .map((code) => code.trim())
+    .filter(Boolean)
+    .map((code) => ({ label: code, value: code }));
+
 // Maps a saved RFQ (Rfq/Get/{id}) onto the form. The response shape is not
 // documented - vendors are accepted as `supplierIds` or as a `suppliers` list.
 const buildFormValues = (info, supplierOptions) => {
@@ -65,7 +72,8 @@ const buildFormValues = (info, supplierOptions) => {
   return {
     ...buildRfqEmptyValues(),
     rfqNo: info?.rfqNo ?? '',
-    requisitionNos: info?.requisitionNos ?? '',
+    // Saved as one comma-separated string; the field holds one option per code.
+    requisitionNos: splitRequisitionNos(info?.requisitionNos),
     subject: info?.subject ?? '',
     currencyId: info?.currencyId ?? '',
     supplierIds: supplierOptions.filter((o) =>
@@ -150,12 +158,12 @@ const RfqCreateOrModify = () => {
     apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
     queryParams: PURCHASE_REQUISITION_PARAMS
   });
-  const requisitionOptions = (requisitionRes?.data ?? []).map((option) => ({
-    ...option,
+  const requisitionOptions = (requisitionRes?.data ?? []).map((option) => {
     // This endpoint's rows carry the code as `code`; same fallbacks as the
     // requisition page's Purchase Reference.
-    requisitionCode: option?.code || option?.requisitionCode || option?.name
-  }));
+    const code = option?.code || option?.requisitionCode || option?.name;
+    return { label: code, value: code, id: option?.id };
+  });
 
   // ---- form ----
   const {
@@ -179,7 +187,8 @@ const RfqCreateOrModify = () => {
 
   // A picked Purchase Requisition owns the table: its lines are read-only
   // (no editing, adding or removing) until the requisition is cleared.
-  const isLocked = Boolean(watch('requisitionNos'));
+  const watchRequisitionNos = watch('requisitionNos');
+  const isLocked = watchRequisitionNos?.length > 0;
 
   /**
    * Picking a Purchase Requisition fills the items table from that
@@ -195,16 +204,29 @@ const RfqCreateOrModify = () => {
    * has no product, so Item Code stays empty for the user to pick; Quantity,
    * Est. Unit Price, Description and Remarks (from Specification) are filled.
    */
-  const findUomIdByName = (name) =>
-    uomOptions.find(
-      (uom) =>
-        String(uom?.name ?? '')
-          .trim()
-          .toLowerCase() ===
-        String(name ?? '')
-          .trim()
-          .toLowerCase()
-    )?.id;
+  // Unit and UOM are the same thing, so a requisition's unit text is matched
+  // to the UOM list loosely: case, spacing and a plural ("Inches" ~ "Inch")
+  // do not matter; the UOM's code is tried as well as its name.
+  const unitKeys = (text) => {
+    const base = String(text ?? '')
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, ' ');
+    return [base, base.replace(/es$/, ''), base.replace(/s$/, '')].filter(
+      Boolean
+    );
+  };
+
+  const findUomByName = (name) => {
+    const wanted = unitKeys(name);
+    return uomOptions.find((uom) =>
+      [uom?.name, uom?.code].some((candidate) =>
+        unitKeys(candidate).some((key) => wanted.includes(key))
+      )
+    );
+  };
+
+  const findUomIdByName = (name) => findUomByName(name)?.id;
 
   // CommonTable keys its rows by index, so after `replace()` the existing
   // inputs keep showing their old values (the form state is right - the totals
@@ -218,32 +240,45 @@ const RfqCreateOrModify = () => {
     setItemsTableKey((key) => key + 1);
   };
 
-  const handleRequisitionChange = async (option) => {
-    if (!option?.id) {
+  // `selected` is the multi-select's value: one {label, value, id} per picked
+  // requisition. The table lists the lines of ALL of them, in pick order; the
+  // totals below are computed from the table, so they combine every line.
+  const handleRequisitionChange = async (selected) => {
+    const picked = (selected ?? []).filter((option) => option?.id);
+    if (!picked.length) {
       replaceItems([EMPTY_ITEM]);
       return;
     }
 
     try {
-      const response = await requisitionAPI.get(
-        `${REQUISITION_API.GET_REQUISITION__URL}/${option.id}`
+      const responses = await Promise.all(
+        picked.map((option) =>
+          requisitionAPI.get(
+            `${REQUISITION_API.GET_REQUISITION__URL}/${option.id}`
+          )
+        )
       );
-      const details = response?.data?.data?.requisitionDetails ?? [];
+      const lines = responses.flatMap(
+        (response) => response?.data?.data?.requisitionDetails ?? []
+      );
 
       replaceItems(
-        details.length
-          ? details.map((line) => ({
-              ...EMPTY_ITEM,
-              productId: line?.productId ?? '',
-              productLabel: line?.itemDescription ?? '',
-              description: line?.itemDescription ?? '',
-              specification: line?.specification ?? '',
-              // The requisition keeps the unit as text; the RFQ needs a UOM id.
-              unit: line?.unit ?? '',
-              uomId: findUomIdByName(line?.unit) ?? '',
-              quantity: line?.quantity ?? 1,
-              unitPrice: line?.unitPrice ?? ''
-            }))
+        lines.length
+          ? lines.map((line) => {
+              // The unit shows the UOM's own name once it matches.
+              const uom = findUomByName(line?.unit);
+              return {
+                ...EMPTY_ITEM,
+                productId: line?.productId ?? '',
+                productLabel: line?.itemDescription ?? '',
+                description: line?.itemDescription ?? '',
+                specification: line?.specification ?? '',
+                unit: uom?.name ?? line?.unit ?? '',
+                uomId: uom?.id ?? '',
+                quantity: line?.quantity ?? 1,
+                unitPrice: line?.unitPrice ?? ''
+              };
+            })
           : [EMPTY_ITEM]
       );
     } catch (error) {
@@ -286,7 +321,9 @@ const RfqCreateOrModify = () => {
 
     const payload = {
       purpose,
-      requisitionNos: emptyToNull(data?.requisitionNos?.trim()),
+      requisitionNos: emptyToNull(
+        (data?.requisitionNos ?? []).map((option) => option?.value).join(',')
+      ),
       subject: data?.subject?.trim(),
       currencyId: data?.currencyId,
       orderingDate: toDateOrNull(data?.orderingDate),
@@ -431,16 +468,17 @@ const RfqCreateOrModify = () => {
                     CommonTable with the totals row passed as its `children`. */}
                 <div className="d-flex align-items-center gap-2 mt-2">
                   <h5 className="mb-0"># Requested Items</h5>
-                  {watch('requisitionNos') && (
+                  {(watchRequisitionNos ?? []).map((option) => (
                     <span
+                      key={option?.value}
                       className="badge"
                       style={{
                         backgroundColor: 'var(--primary)',
                         color: 'var(--on-primary)'
                       }}>
-                      Purchase Req No: {watch('requisitionNos')}
+                      Purchase Req No: {option?.label}
                     </span>
-                  )}
+                  ))}
                 </div>
                 <CommonTable
                   key={itemsTableKey}

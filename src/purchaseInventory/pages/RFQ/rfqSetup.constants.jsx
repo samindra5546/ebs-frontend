@@ -161,7 +161,9 @@ export const EMPTY_ITEM = {
 
 export const buildRfqEmptyValues = () => ({
   rfqNo: '',
-  requisitionNos: '',
+  // Several Purchase Requisitions can be picked: an array of {label, value}
+  // options, joined into the payload's `requisitionNos` string on submit.
+  requisitionNos: [],
   subject: '',
   currencyId: '',
   supplierIds: [],
@@ -198,16 +200,12 @@ export const getRfqHeaderFields = ({
   {
     label: 'Purchase Requisition No',
     name: 'requisitionNos',
-    type: 'searchableDropdown',
+    type: 'searchableMultiselectDropdown',
     options: requisitionOptions,
-    // Label and stored value are both the requisition code (the payload's
-    // `requisitionNos` is that string); picking one fills the items table.
-    labelKey: 'requisitionCode',
-    valueKey: 'requisitionCode',
-    placeholder: 'None (optional)',
-    isClearable: true,
-    optionMaxWidth: '100%',
-    onChangeHandler: onRequisitionChange
+    // Several requisitions can be picked; the table lists the lines of every
+    // one of them. Label and value are the requisition code (the payload's
+    // `requisitionNos` is those codes, comma-separated).
+    onChangeCustom: onRequisitionChange
   },
   {
     label: 'Vendor',
@@ -351,7 +349,9 @@ export const getRfqItemHeadings = ({
             valueKey="name"
             placeholder="Select"
             // The searchable dropdown only honours `readOnly`, not `disabled`.
-            readOnly={isLocked}
+            // A unit with no UOM id (not in the list) stays editable even
+            // while the table is locked, so it can be fixed.
+            readOnly={isLocked && Boolean(watchItems?.[index]?.uomId)}
             onChangeHandler={(option) =>
               setValue(`items.${index}.uomId`, option?.id ?? '')
             }
