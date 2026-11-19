@@ -27,9 +27,14 @@ const rfqCreateSchema = yup.object({
     .array()
     .of(
       yup.object({
-        productId: yup.string().trim().required('Item is required'),
-        uomId: yup.string().trim().required('UOM is required'),
-        estUnitPrice: yup
+        productId: yup
+          .string()
+          .trim()
+          .required('Select a product from the list'),
+        // Unit and UOM are the same thing: the unit name is what the user sees
+        // and is required; the UOM id is looked up from it when submitting.
+        unit: yup.string().trim().required('Unit is required'),
+        unitPrice: yup
           .number()
           .transform((value, original) => (original === '' ? NaN : value))
           .typeError('Est. Unit Price is required')

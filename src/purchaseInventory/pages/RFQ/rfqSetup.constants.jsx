@@ -3,13 +3,11 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
 // --- @accounting module ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import {
-  allowOnlyNumber,
-  handleDecimalInputs
-} from '@accounting/utils/commonFunc';
+import { allowOnlyNumber } from '@accounting/utils/commonFunc';
 import amountFormatter from '@accounting/utils/other-text';
 
 // --- other modules ---
+import { formatGroupedAmountInput } from '@requisition/components/requisition-creation/requisitionAmountInput';
 import chipStyles from '@requisition/components/requisition-dashboard/RequisitionStatusChip.module.css';
 
 // --- @purchaseInventory module ---
@@ -17,6 +15,16 @@ import {
   renderAmount,
   renderDate
 } from '@purchaseInventory/Utils/listRenderers';
+
+// --- local ---
+import RfqItemDescriptionCell from './RfqItemDescriptionCell';
+
+// `CommonInputFields` looks errors up flat, which a dotted array path never
+// matches, so a row's message is read out of the nested tree here.
+const RowError = ({ errors, index, field }) => {
+  const message = errors?.items?.[index]?.[field]?.message;
+  return message ? <div className="text-danger">{message}</div> : null;
+};
 
 /**
  * Column order/keys mirror the Rfq/GetAll row. The response resolves
@@ -135,13 +143,19 @@ export const getRfqSearchFields = ({
 // Create / update form
 // ---------------------------------------------------------------------------
 
+// Row form fields. `productLabel` / `productSearch` are UI-only (the product
+// picker's text) and `specification` has no RFQ API field yet: none of the
+// three is sent - the submit builder names every key it sends.
 export const EMPTY_ITEM = {
   productId: '',
+  productLabel: '',
+  productSearch: '',
   description: '',
+  specification: '',
+  unit: '',
   uomId: '',
-  uomName: '',
   quantity: 1,
-  estUnitPrice: '',
+  unitPrice: '',
   remarks: ''
 };
 
@@ -243,138 +257,170 @@ export const getRfqHeaderFields = ({
   }
 ];
 
+// Same columns, widths and cell controls as the requisition-creation details
+// table (requisitionDetailHeadings.jsx), plus Remarks. `isLocked` is true while
+// a Purchase Requisition is picked: its lines are shown read-only.
 export const getRfqItemHeadings = ({
   control,
   errors,
-  productOptions,
+  uomOptions,
   getRowIndex,
   getRowTotal,
   setValue,
+  watchItems,
   onRemove,
   onAppend,
-  watchItems,
-  canRemove
+  canRemove,
+  isLocked
 }) => [
   {
-    label: 'Item Code *',
-    key: 'productId',
-    style: { minWidth: '220px' },
-    render: (_value, row) => {
-      const index = getRowIndex(row);
-
-      // A product can be quoted once - disable it in every other row.
-      const selectedElsewhere = new Set(
-        (watchItems ?? [])
-          .filter((item, itemIndex) => itemIndex !== index && item?.productId)
-          .map((item) => item.productId)
-      );
-
-      return (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="searchableDropdown"
-          name={`items.${index}.productId`}
-          options={productOptions.map((option) => ({
-            ...option,
-            // The dropdown shows the product's SKU, not its name. Falls back
-            // to the item code / name if a product has no SKU.
-            displayLabel:
-              option?.sku ?? option?.itemCode ?? option?.productName,
-            disabled: selectedElsewhere.has(option?.id)
-          }))}
-          labelKey="displayLabel"
-          valueKey="id"
-          placeholder="Select item"
-          nestedData
-          isClearable
-          onChangeHandler={(option) => {
-            // Keep a description that came from the picked Purchase
-            // Requisition when the product has none of its own.
-            if (option?.description || !watchItems?.[index]?.description) {
-              setValue(`items.${index}.description`, option?.description ?? '');
-            }
-            setValue(`items.${index}.uomId`, option?.uomId ?? '');
-            setValue(`items.${index}.uomName`, option?.uomName ?? '');
-          }}
-        />
-      );
-    }
-  },
-  {
-    label: 'Item Description',
+    label: 'Item Description *',
     key: 'description',
-    style: { minWidth: '260px' },
-    render: (_value, row) => watchItems?.[getRowIndex(row)]?.description || '-'
+    style: { minWidth: '200px' },
+    render: (_value, row) => (
+      <RfqItemDescriptionCell
+        control={control}
+        errors={errors}
+        index={getRowIndex(row)}
+        setValue={setValue}
+        disabled={isLocked}
+      />
+    )
   },
   {
-    label: 'UOM *',
-    key: 'uomName',
-    className: 'text-center',
+    label: 'Specification',
+    key: 'specification',
+    style: { minWidth: '140px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        type="text"
+        name={`items.${getRowIndex(row)}.specification`}
+        errors={{}}
+        disabled={isLocked}
+        noBottomMargin
+      />
+    )
+  },
+  {
+    label: 'Quantity *',
+    key: 'quantity',
+    style: { minWidth: '150px', maxWidth: '150px' },
     render: (_value, row) => {
       const index = getRowIndex(row);
-      const uomError = errors?.items?.[index]?.uomId?.message;
-
       return (
         <>
-          {watchItems?.[index]?.uomName || '-'}
-          {uomError && (
-            <small className="d-block text-danger">{uomError}</small>
-          )}
+          <CommonInputFields
+            control={control}
+            type="quantityStepper"
+            name={`items.${index}.quantity`}
+            errors={{}}
+            min={1}
+            disabled={isLocked}
+            noBottomMargin
+          />
+          <RowError errors={errors} index={index} field="quantity" />
         </>
       );
     }
   },
   {
-    label: 'Quantity *',
-    key: 'quantity',
-    style: { minWidth: '110px', maxWidth: '110px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="quantityStepper"
-        name={`items.${getRowIndex(row)}.quantity`}
-        min={1}
-      />
-    )
+    label: 'Unit *',
+    key: 'unit',
+    style: { minWidth: '120px', maxWidth: '120px' },
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      const unitName = watchItems?.[index]?.unit;
+      // The requisition keeps a unit as free text. One that is not in the UOM
+      // list is still listed, so the cell always shows what came in (it has
+      // no id, so validation asks for a real unit).
+      const rowUnitOptions =
+        unitName && !uomOptions.some((uom) => uom?.name === unitName)
+          ? [...uomOptions, { id: '', name: unitName }]
+          : uomOptions;
+
+      return (
+        <>
+          <CommonInputFields
+            control={control}
+            type="searchableDropdown"
+            name={`items.${index}.unit`}
+            errors={{}}
+            options={rowUnitOptions}
+            labelKey="name"
+            valueKey="name"
+            placeholder="Select"
+            // The searchable dropdown only honours `readOnly`, not `disabled`.
+            readOnly={isLocked}
+            onChangeHandler={(option) =>
+              setValue(`items.${index}.uomId`, option?.id ?? '')
+            }
+            noBottomMargin
+          />
+          <RowError errors={errors} index={index} field="unit" />
+        </>
+      );
+    }
   },
   {
     label: 'Est. Unit Price *',
-    key: 'estUnitPrice',
-    style: { minWidth: '110px', maxWidth: '130px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="number"
-        name={`items.${getRowIndex(row)}.estUnitPrice`}
-        placeholder="0.00"
-        onKeyPress={allowOnlyNumber}
-        onChangeCustom={handleDecimalInputs}
-        nestedData
-      />
-    )
+    key: 'unitPrice',
+    style: { minWidth: '150px', maxWidth: '150px' },
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      return (
+        <>
+          <CommonInputFields
+            control={control}
+            // 'text' + groupSeparatedAmount: the established grouped-money
+            // input (a native number input rejects "1,234.56").
+            type="text"
+            name={`items.${index}.unitPrice`}
+            errors={{}}
+            groupSeparatedAmount
+            style={{ textAlign: 'right', minHeight: '2.7rem' }}
+            onKeyPress={allowOnlyNumber}
+            onChangeCustom={formatGroupedAmountInput}
+            disabled={isLocked}
+            noBottomMargin
+          />
+          <RowError errors={errors} index={index} field="unitPrice" />
+        </>
+      );
+    }
   },
   {
     label: 'Est. Total',
-    key: 'estAmount',
-    className: 'text-end',
-    style: { minWidth: '90px', maxWidth: '110px' },
-    render: (_value, row) => amountFormatter(getRowTotal(getRowIndex(row)))
+    key: 'amount',
+    style: { minWidth: '150px', maxWidth: '150px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        // Display-only: the grand-total treatment (see requisition's
+        // AmountCell) - 'text' so the formatted string survives.
+        type="text"
+        name={`items.${getRowIndex(row)}.amount`}
+        errors={{}}
+        disabled
+        style={{ textAlign: 'right', minHeight: '2.7rem' }}
+        value={amountFormatter(getRowTotal(getRowIndex(row)))}
+        noBottomMargin
+      />
+    )
   },
   {
     label: 'Remarks',
     key: 'remarks',
-    style: { minWidth: '120px', maxWidth: '150px' },
+    style: { minWidth: '120px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
-        errors={errors}
         type="text"
         name={`items.${getRowIndex(row)}.remarks`}
-        placeholder="Size, colour, spec..."
+        errors={{}}
         maxLength={255}
+        disabled={isLocked}
+        noBottomMargin
       />
     )
   },
@@ -386,28 +432,33 @@ export const getRfqItemHeadings = ({
       <div className="d-flex justify-content-center align-items-center gap-2">
         <button
           type="button"
-          className="bg-white p-0"
+          className="bg-transparent border-0 p-0"
           title="Remove"
-          disabled={!canRemove}
+          disabled={!canRemove || isLocked}
           onClick={() => onRemove(getRowIndex(row))}>
           <MdRemoveCircle
             style={{
               fontSize: '30px',
-              color: canRemove ? 'red' : 'gray'
+              // Same as requisition-creation: grey only when it cannot remove
+              // (one row left). Locked keeps the colours, just dimmed.
+              color: canRemove ? 'red' : 'gray',
+              opacity: isLocked ? 0.5 : 1
             }}
           />
         </button>
 
         <button
           type="button"
-          className="bg-white p-0"
+          className="bg-transparent border-0 p-0"
           title="Add"
+          disabled={isLocked}
           onClick={() => onAppend()}>
           <MdAddCircle
             style={{
               width: '30px',
               height: '30px',
-              color: 'green'
+              color: 'green',
+              opacity: isLocked ? 0.5 : 1
             }}
           />
         </button>

@@ -78,12 +78,15 @@ const buildFormValues = (info, supplierOptions) => {
     details: info?.details ?? '',
     items: info?.items?.length
       ? info.items.map((item) => ({
+          ...EMPTY_ITEM,
           productId: item?.productId ?? '',
-          description: item?.description ?? '',
+          // The picker shows the product's name; `description` is what is sent.
+          productLabel: item?.productName ?? item?.description ?? '',
+          description: item?.productName ?? item?.description ?? '',
+          unit: item?.uomName ?? '',
           uomId: item?.uomId ?? '',
-          uomName: item?.uomName ?? '',
           quantity: item?.quantity ?? 1,
-          estUnitPrice: item?.estUnitPrice ?? '',
+          unitPrice: item?.estUnitPrice ?? '',
           remarks: item?.remarks ?? ''
         }))
       : [EMPTY_ITEM]
@@ -137,8 +140,8 @@ const RfqCreateOrModify = () => {
   const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
   const warehouseOptions = warehouseRes?.data ?? [];
 
-  const { data: productRes } = useGET(API.PRODUCT_DROPDOWN, null, true);
-  const productOptions = productRes?.data ?? [];
+  const { data: uomRes } = useGET(API.DROPDOWN_UOM, null, true);
+  const uomOptions = uomRes?.data ?? [];
 
   // The label is the requisition CODE and so is the stored value: the Add /
   // Update payload carries `requisitionNos` as that code string. The row's `id`
@@ -174,6 +177,10 @@ const RfqCreateOrModify = () => {
   });
   const watchItems = watch('items');
 
+  // A picked Purchase Requisition owns the table: its lines are read-only
+  // (no editing, adding or removing) until the requisition is cleared.
+  const isLocked = Boolean(watch('requisitionNos'));
+
   /**
    * Picking a Purchase Requisition fills the items table from that
    * requisition's `requisitionDetails` (Get/{id}, requisition service) - the
@@ -188,9 +195,32 @@ const RfqCreateOrModify = () => {
    * has no product, so Item Code stays empty for the user to pick; Quantity,
    * Est. Unit Price, Description and Remarks (from Specification) are filled.
    */
+  const findUomIdByName = (name) =>
+    uomOptions.find(
+      (uom) =>
+        String(uom?.name ?? '')
+          .trim()
+          .toLowerCase() ===
+        String(name ?? '')
+          .trim()
+          .toLowerCase()
+    )?.id;
+
+  // CommonTable keys its rows by index, so after `replace()` the existing
+  // inputs keep showing their old values (the form state is right - the totals
+  // moved - but Description, Unit, Price stayed blank). Bumping this key after
+  // each replace remounts the table against the new values; the same remount
+  // requisition-creation does when its Purchase Reference changes.
+  const [itemsTableKey, setItemsTableKey] = useState(0);
+
+  const replaceItems = (rows) => {
+    replace(rows);
+    setItemsTableKey((key) => key + 1);
+  };
+
   const handleRequisitionChange = async (option) => {
     if (!option?.id) {
-      replace([EMPTY_ITEM]);
+      replaceItems([EMPTY_ITEM]);
       return;
     }
 
@@ -200,15 +230,19 @@ const RfqCreateOrModify = () => {
       );
       const details = response?.data?.data?.requisitionDetails ?? [];
 
-      replace(
+      replaceItems(
         details.length
           ? details.map((line) => ({
               ...EMPTY_ITEM,
+              productId: line?.productId ?? '',
+              productLabel: line?.itemDescription ?? '',
               description: line?.itemDescription ?? '',
-              uomName: line?.unit ?? '',
+              specification: line?.specification ?? '',
+              // The requisition keeps the unit as text; the RFQ needs a UOM id.
+              unit: line?.unit ?? '',
+              uomId: findUomIdByName(line?.unit) ?? '',
               quantity: line?.quantity ?? 1,
-              estUnitPrice: line?.unitPrice ?? '',
-              remarks: line?.specification ?? ''
+              unitPrice: line?.unitPrice ?? ''
             }))
           : [EMPTY_ITEM]
       );
@@ -223,7 +257,7 @@ const RfqCreateOrModify = () => {
 
   const getRowTotal = (index) =>
     toNumber(watchItems?.[index]?.quantity) *
-    toNumber(watchItems?.[index]?.estUnitPrice);
+    toNumber(watchItems?.[index]?.unitPrice);
 
   const totalQty = (watchItems ?? []).reduce(
     (sum, item) => sum + toNumber(item?.quantity),
@@ -239,6 +273,17 @@ const RfqCreateOrModify = () => {
   const saveInProgress = saving;
 
   const submitRfq = async (data, send) => {
+    // Unit and UOM are the same thing: the form holds the unit NAME, and the
+    // API's `uomId` is looked up from it here (a hand pick already set it).
+    const uomIdOf = (item) => item?.uomId || findUomIdByName(item?.unit);
+    const unmatched = (data?.items ?? []).find((item) => !uomIdOf(item));
+    if (unmatched) {
+      notifyError(
+        `Unit "${unmatched?.unit}" is not in the UOM list. Pick a unit from the list.`
+      );
+      return;
+    }
+
     const payload = {
       purpose,
       requisitionNos: emptyToNull(data?.requisitionNos?.trim()),
@@ -256,10 +301,10 @@ const RfqCreateOrModify = () => {
         slNo: index + 1,
         productId: item?.productId,
         description: emptyToNull(item?.description),
-        uomId: emptyToNull(item?.uomId),
+        uomId: uomIdOf(item),
         quantity: toNumber(item?.quantity),
-        estUnitPrice: toNumber(item?.estUnitPrice),
-        estAmount: toNumber(item?.quantity) * toNumber(item?.estUnitPrice),
+        estUnitPrice: toNumber(item?.unitPrice),
+        estAmount: toNumber(item?.quantity) * toNumber(item?.unitPrice),
         remarks: emptyToNull(item?.remarks)
       }))
     };
@@ -331,14 +376,15 @@ const RfqCreateOrModify = () => {
   const itemHeadings = getRfqItemHeadings({
     control,
     errors,
-    productOptions,
+    uomOptions,
     getRowIndex,
     getRowTotal,
     setValue,
     onRemove: remove,
     onAppend: () => append(EMPTY_ITEM),
+    canRemove: fields.length > 1,
     watchItems,
-    canRemove: fields.length > 1
+    isLocked
   });
 
   const headerFields = getRfqHeaderFields({
@@ -385,8 +431,19 @@ const RfqCreateOrModify = () => {
                     CommonTable with the totals row passed as its `children`. */}
                 <div className="d-flex align-items-center gap-2 mt-2">
                   <h5 className="mb-0"># Requested Items</h5>
+                  {watch('requisitionNos') && (
+                    <span
+                      className="badge"
+                      style={{
+                        backgroundColor: 'var(--primary)',
+                        color: 'var(--on-primary)'
+                      }}>
+                      Purchase Req No: {watch('requisitionNos')}
+                    </span>
+                  )}
                 </div>
                 <CommonTable
+                  key={itemsTableKey}
                   headings={itemHeadings}
                   data={fields}
                   isLoading={false}
@@ -394,10 +451,10 @@ const RfqCreateOrModify = () => {
                   size={0}
                   disablePagination
                   hasScrollAnimation={false}>
-                  {/* 9 columns: SL, Item Code, Description, UOM, Quantity,
-                      Est. Unit Price, Est. Total, Remarks, action. */}
+                  {/* 9 columns: SL, Item Description, Specification, Quantity,
+                      Unit, Est. Unit Price, Est. Total, Remarks, action. */}
                   <tr className="item-center">
-                    <td colSpan={4} className="text-end">
+                    <td colSpan={3} className="text-end">
                       <p className="fs-4 fw-medium p-1">Total Qty:</p>
                     </td>
                     <td>
@@ -409,6 +466,7 @@ const RfqCreateOrModify = () => {
                         readOnly
                       />
                     </td>
+                    <td />
                     <td className="text-end">
                       <p className="fs-4 fw-medium p-1">Grand Total:</p>
                     </td>
