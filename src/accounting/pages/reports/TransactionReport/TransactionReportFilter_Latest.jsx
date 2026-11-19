@@ -30,7 +30,7 @@ import {
 } from '../FilterComponents/reportFilterLayout';
 import useBranches from '../useBranches';
 
-// Report data type, sent as `dataType` (backend enum values).
+// Report data type, sent as `dateType` (backend enum values).
 const DATA_TYPE = Object.freeze({ TRANSACTIONS: 1, POSTED: 2, ENTRY: 3 });
 
 const DATA_TYPE_OPTIONS = [
@@ -99,7 +99,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       fields: [
         {
           label: 'Data Type',
-          name: 'dataType',
+          name: 'dateType',
           type: 'radioGroup',
           options: DATA_TYPE_OPTIONS,
           dataLabel: 'label',
@@ -222,7 +222,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   ];
 
   const initialValues = {
-    dataType: DATA_TYPE.TRANSACTIONS,
+    dateType: DATA_TYPE.TRANSACTIONS,
     isPosted: null,
     transactionNo: null,
     voucherCategoryIds: [],
@@ -274,7 +274,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     const formData = {
       ...data,
       // The radio hands back its value as a string.
-      dataType: Number(data?.dataType),
+      dateType: Number(data?.dateType),
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       // The branch's own base currency means "as booked" and goes out as null;
