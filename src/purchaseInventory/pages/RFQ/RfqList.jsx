@@ -88,6 +88,11 @@ const RfqList = () => {
     null,
     hasViewPermission
   );
+  const { data: statusRes } = useGET(
+    API.DROPDOWN_RFQ_STATUS,
+    null,
+    hasViewPermission
+  );
   const { data, isLoading, refetch } = useGET(
     `${API.LIST_RFQ}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}&Purpose=${purpose}`,
     searchValues,
@@ -173,7 +178,8 @@ const RfqList = () => {
       ...c,
       code: c?.code ?? c?.currencyCode ?? c?.isoCode ?? ''
     })),
-    supplierOptions: supplierRes?.data ?? []
+    supplierOptions: supplierRes?.data ?? [],
+    statusOptions: statusRes?.data ?? []
   });
 
   return (

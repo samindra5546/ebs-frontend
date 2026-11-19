@@ -111,7 +111,8 @@ export const RFQ_LIST_HEADINGS = [
 
 export const getRfqSearchFields = ({
   currencyOptions = [],
-  supplierOptions = []
+  supplierOptions = [],
+  statusOptions = []
 }) => [
   { label: 'RFQ No', name: 'rfqNo', type: 'text', placeholder: 'RFQ No' },
   { label: 'Subject', name: 'subject', type: 'text', placeholder: 'Subject' },
@@ -134,6 +135,15 @@ export const getRfqSearchFields = ({
     dataValue: 'code',
     placeholder: 'Select Currency',
     isSearchable: true
+  },
+  {
+    label: 'Status',
+    name: 'status',
+    type: 'dropdown',
+    options: statusOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Status'
   },
   { label: 'From Date', name: 'fromDate', type: 'datePicker' },
   { label: 'To Date', name: 'toDate', type: 'datePicker' }

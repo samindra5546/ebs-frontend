@@ -224,39 +224,6 @@ const RfqDetails = () => {
                   </tbody>
                 </table>
 
-                <table className={styles.grid}>
-                  <thead>
-                    <tr>
-                      <th>Vendor Code</th>
-                      <th>Vendor Name</th>
-                      <th>Email</th>
-                      <th>Email Sent</th>
-                      <th>Email Sent Date</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {(INFO.suppliers ?? []).length ? (
-                      INFO.suppliers.map((vendor, index) => (
-                        <tr key={vendor.id ?? index}>
-                          <td>{show(vendor.supplierCode)}</td>
-                          <td>{show(vendor.supplierName)}</td>
-                          <td>{show(vendor.supplierEmail)}</td>
-                          <td className="text-center">
-                            {vendor.isEmailSent ? 'Yes' : 'No'}
-                          </td>
-                          <td>{dateRender(vendor.emailSentDate)}</td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td colSpan={5} className="text-center">
-                          No vendors
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-
                 {INFO.details && (
                   <div className="mb-3">
                     <div className="fw-bold">Details</div>

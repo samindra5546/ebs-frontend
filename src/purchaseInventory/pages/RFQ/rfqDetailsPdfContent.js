@@ -118,43 +118,6 @@ export const buildRfqPdfContent = (INFO) => {
       layout: BORDER,
       margin: [0, 0, 0, 10]
     },
-    {
-      table: {
-        headerRows: 1,
-        widths: [50, '*', '*', 40, 70],
-        body: [
-          [
-            headCell('Vendor Code'),
-            headCell('Vendor Name'),
-            headCell('Email'),
-            headCell('Email Sent'),
-            headCell('Email Sent Date')
-          ],
-          ...(INFO?.suppliers?.length
-            ? INFO.suppliers.map((vendor) => [
-                show(vendor?.supplierCode),
-                show(vendor?.supplierName),
-                show(vendor?.supplierEmail),
-                {
-                  text: vendor?.isEmailSent ? 'Yes' : 'No',
-                  alignment: 'center'
-                },
-                dateRender(vendor?.emailSentDate)
-              ])
-            : [
-                [
-                  { text: 'No vendors', colSpan: 5, alignment: 'center' },
-                  {},
-                  {},
-                  {},
-                  {}
-                ]
-              ])
-        ]
-      },
-      layout: BORDER,
-      margin: [0, 0, 0, 10]
-    },
     { text: 'Details', bold: true, margin: [0, 4, 0, 2] },
     { text: htmlToText(INFO?.details), margin: [0, 0, 0, 10] },
     {

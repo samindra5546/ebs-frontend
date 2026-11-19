@@ -77,6 +77,7 @@ export const API = {
   DROPDOWN_TRANSPORT_COST: `${ApiPrefix}/PurchaseCommonDropdown/TransportCostDropdown`,
   DROPDOWN_VAT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/VatStatusDropdown`,
   DROPDOWN_AIT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/AitStatusDropdown`,
+  DROPDOWN_RFQ_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/RfqStatusDropdown`,
 
   //Stock Requisition
   LIST_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/GetAll`,
