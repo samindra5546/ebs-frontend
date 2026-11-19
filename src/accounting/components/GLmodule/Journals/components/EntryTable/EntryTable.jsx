@@ -42,6 +42,7 @@ export default function EntryTable({
   transactionRow,
   append,
   remove,
+  onCopyReference,
   totalAmounts,
   remainingAmounts,
   exRemainingAmounts,
@@ -169,6 +170,7 @@ export default function EntryTable({
               scePool={scePool}
               addToScePool={addToScePool}
               remove={remove}
+              onCopyReference={onCopyReference}
               openAttachment={setAttachmentModalRow}
               isLastRow={index === transactionRow.length - 1}
               onAddRow={handleAddRow}
