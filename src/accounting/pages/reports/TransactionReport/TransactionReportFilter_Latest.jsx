@@ -25,11 +25,13 @@ import { getActiveBranch } from '@/utilities/localStorage';
 // --- local ---
 import FilterSection from '../FilterComponents/FilterSection';
 import {
-  DIMENSION_FIELD_COL,
   FULL_SECTION,
   HALF_SECTION
 } from '../FilterComponents/reportFilterLayout';
 import useBranches from '../useBranches';
+
+// Report date type, sent as `dateType` (the option's id). Options come only
+// from API.DATE_TYPES_DD; no data means no options.
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -52,6 +54,21 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     API.DATA_SOURCES_DD
   );
 
+  const { data: { data: dateTypesData = [] } = {} } = useGET(
+    API.DATE_TYPES_DD
+  );
+  const dateTypeList = dateTypesData ?? [];
+  const dateTypeOptions = dateTypeList.map((item) => ({
+    label: item?.name,
+    value: item?.id
+  }));
+  // Default = the Transaction Date entry (matched by code), else the first one.
+  const defaultDateType =
+    (
+      dateTypeList.find((item) => item?.code === 'TransactionDate') ??
+      dateTypeList[0]
+    )?.id ?? null;
+
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
   const { userData } = useUserContext();
@@ -73,19 +90,32 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   // Grouped by what each control DOES, like the Trial Balance and Activity
   // Report filters (see reportFilterLayout.js) - 2026-11-05:
   //
-  //   [ Period & Currency | Voucher      ]   required scope | voucher attributes
-  //   [ Search                           ]   the free-text lookups
-  //   [ Dimensions                       ]   was the collapsible "Other Info" panel
+  //   [ Period   | Search     ]   required scope | free-text lookups
+  //   [ Voucher  | Dimensions ]   voucher attributes + currency | was "Other Info"
   //
   // Only the grouping changed - every field keeps its name and default, so the
   // query is the same. Dimensions are always visible now: once that panel was
   // collapsed, a picked dimension kept filtering the report out of sight.
+  // Voucher and Dimensions share a row at equal width; without dimensions
+  // (none configured) Voucher takes the whole row.
+  const hasDimensions = dimensionLoading || dimensionFields?.length > 0;
+
   const sections = [
     {
       name: 'period',
-      title: 'Period & Currency',
+      title: 'Period',
       ...HALF_SECTION,
       fields: [
+        {
+          label: 'Date Type',
+          name: 'dateType',
+          type: 'radioGroup',
+          options: dateTypeOptions,
+          dataLabel: 'label',
+          dataValue: 'value',
+          // Own row: three radios would be squeezed into half a field cell.
+          col: { xs: 12 }
+        },
         {
           label: 'From Date',
           name: 'fromDate',
@@ -97,61 +127,13 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
           name: 'toDate',
           type: 'datePicker',
           isRequired: true
-        },
-        // Rendered for a consolidated branch only (see isFieldShown).
-        {
-          label: 'Branches',
-          name: 'branchIds',
-          type: 'searchableMultiselectDropdown',
-          options: availableBranches ?? [],
-          isRequired: true
-        },
-        {
-          label: 'Currency',
-          name: 'currencyCode',
-          type: 'radioGroup',
-          dataLabel: 'label',
-          dataValue: 'value',
-          isRequired: true
-        }
-      ]
-    },
-    {
-      name: 'voucher',
-      title: 'Voucher',
-      ...HALF_SECTION,
-      fields: [
-        {
-          type: 'searchableMultiselectDropdown',
-          name: 'voucherCategoryIds',
-          label: 'Voucher Type',
-          options: voucherTypeDropDown,
-          isRequired: true
-        },
-        {
-          type: 'searchableDropdown',
-          name: 'isPosted',
-          label: 'Posting Status',
-          options: isPostedOptions
-        },
-        {
-          type: 'searchableDropdown',
-          name: 'dataSource',
-          label: 'Data Source',
-          options: dataSourceDropdown
-        },
-        {
-          type: 'searchableDropdown',
-          name: 'userId',
-          label: 'User',
-          options: userDropDown
         }
       ]
     },
     {
       name: 'search',
       title: 'Search',
-      ...FULL_SECTION,
+      ...HALF_SECTION,
       fields: [
         {
           type: 'text',
@@ -192,16 +174,64 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       ]
     },
     {
+      name: 'voucher',
+      title: 'Voucher',
+      ...(hasDimensions ? HALF_SECTION : FULL_SECTION),
+      fields: [
+        {
+          type: 'searchableMultiselectDropdown',
+          name: 'voucherCategoryIds',
+          label: 'Voucher Type',
+          options: voucherTypeDropDown,
+          isRequired: true
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'isPosted',
+          label: 'Posting Status',
+          options: isPostedOptions
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'dataSource',
+          label: 'Data Source',
+          options: dataSourceDropdown
+        },
+        {
+          type: 'searchableDropdown',
+          name: 'userId',
+          label: 'User',
+          options: userDropDown
+        },
+        // Rendered for a consolidated branch only (see isFieldShown).
+        {
+          label: 'Branches',
+          name: 'branchIds',
+          type: 'searchableMultiselectDropdown',
+          options: availableBranches ?? [],
+          isRequired: true
+        },
+        {
+          label: 'Currency',
+          name: 'currencyCode',
+          type: 'radioGroup',
+          dataLabel: 'label',
+          dataValue: 'value',
+          isRequired: true
+        }
+      ]
+    },
+    {
       name: 'dimensions',
       title: 'Dimensions',
-      ...FULL_SECTION,
-      fieldCol: DIMENSION_FIELD_COL,
+      ...HALF_SECTION,
       containsDimensions: true,
       fields: dimensionFields ?? []
     }
   ];
 
   const initialValues = {
+    dateType: defaultDateType,
     isPosted: null,
     transactionNo: null,
     voucherCategoryIds: [],
@@ -252,6 +282,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
     const formData = {
       ...data,
+      // The radio hands back its value as a string.
+      dateType: Number(data?.dateType),
       fromDate: formatDate(data?.fromDate),
       toDate: formatDate(data?.toDate),
       // The branch's own base currency means "as booked" and goes out as null;
@@ -290,6 +322,13 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     }
   }, [voucherTypeDropDown]);
 
+  // Options may arrive after the form mounted; seed the default once.
+  useEffect(() => {
+    if (defaultDateType != null && !watch('dateType')) {
+      setValue('dateType', defaultDateType);
+    }
+  }, [defaultDateType]);
+
   const isFieldShown = (field) =>
     field?.name === 'branchIds' ? isActiveBranchConsolidated : true;
 
@@ -321,7 +360,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
           canEdit: true
         })}
         {...(field?.type === 'radioGroup' && {
-          options: currencyOptions,
+          options: field?.options ?? currencyOptions,
           dataLabel: field?.dataLabel,
           dataValue: field?.dataValue
         })}

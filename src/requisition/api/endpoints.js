@@ -73,6 +73,9 @@ export const API = {
   DROPDOWN_FOR_UNIT: `${REQUISITION__BASE_API_URL}/DropdownForUnit`,
   DELETE_REQUISTION_DRAFTED: `${REQUISITION__BASE_API_URL}/Delete`,
 
+  // Product search for the detail rows moved to the ACCOUNTING service
+  // (2026-11-19): API.PRODUCT_SEARCH in @accounting/api/endpoints.
+
   // --- Unit ---
   UNIT_LIST: `${UNIT_BASE_API_URL}/GetAll`,
   CREATE_UNIT_URL: `${UNIT_BASE_API_URL}/Add`,

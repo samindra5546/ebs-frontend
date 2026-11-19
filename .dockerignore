@@ -32,3 +32,6 @@ pnpm-lock.yaml
 *.zip
 package-lock.json
 
+
+# Developer tools (tools/permission-matrix keeps local downloads there); not needed to build the app
+tools
