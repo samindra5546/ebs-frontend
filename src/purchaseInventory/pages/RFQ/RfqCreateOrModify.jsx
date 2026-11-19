@@ -16,7 +16,10 @@ import amountFormatter from '@accounting/utils/other-text';
 
 // --- other modules ---
 import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
 import CustomAttachment from '@requisition/components/custom/CustomAttachment';
+import requisitionAPI from '@requisition/helpers/requisitionAPI';
+import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
@@ -43,6 +46,12 @@ import {
 
 // Details editor and Attachment box share one height.
 const DETAILS_HEIGHT = 350;
+
+// Purchase Requisition No: approved requisitions of the Purchase type
+// (`requisitionType` = 1 is the backend's id for Purchase) - the same request
+// the requisition-creation page's "Purchase Reference" makes. Module-level so
+// the query key keeps a stable identity across renders.
+const PURCHASE_REQUISITION_PARAMS = { requisitionType: 1 };
 
 // Maps a saved RFQ (Rfq/Get/{id}) onto the form. The response shape is not
 // documented - vendors are accepted as `supplierIds` or as a `suppliers` list.
@@ -131,6 +140,20 @@ const RfqCreateOrModify = () => {
   const { data: productRes } = useGET(API.PRODUCT_DROPDOWN, null, true);
   const productOptions = productRes?.data ?? [];
 
+  // The label is the requisition CODE and so is the stored value: the Add /
+  // Update payload carries `requisitionNos` as that code string. The row's `id`
+  // is only needed to load its items (see handleRequisitionChange).
+  const { data: requisitionRes } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
+    queryParams: PURCHASE_REQUISITION_PARAMS
+  });
+  const requisitionOptions = (requisitionRes?.data ?? []).map((option) => ({
+    ...option,
+    // This endpoint's rows carry the code as `code`; same fallbacks as the
+    // requisition page's Purchase Reference.
+    requisitionCode: option?.code || option?.requisitionCode || option?.name
+  }));
+
   // ---- form ----
   const {
     control,
@@ -145,8 +168,56 @@ const RfqCreateOrModify = () => {
     values: isUpdating ? buildFormValues(INFO, supplierOptions) : undefined
   });
 
-  const { fields, append, remove } = useFieldArray({ control, name: 'items' });
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: 'items'
+  });
   const watchItems = watch('items');
+
+  /**
+   * Picking a Purchase Requisition fills the items table from that
+   * requisition's `requisitionDetails` (Get/{id}, requisition service) - the
+   * same source and behaviour as Purchase Reference on requisition-creation.
+   * Clearing it puts back one empty row.
+   *
+   * Runs from the dropdown's change handler, not an effect on the value, so
+   * opening a saved RFQ (which hydrates the same field) never overwrites its
+   * own saved items.
+   *
+   * A requisition line is free text (description / unit / specification) and
+   * has no product, so Item Code stays empty for the user to pick; Quantity,
+   * Est. Unit Price, Description and Remarks (from Specification) are filled.
+   */
+  const handleRequisitionChange = async (option) => {
+    if (!option?.id) {
+      replace([EMPTY_ITEM]);
+      return;
+    }
+
+    try {
+      const response = await requisitionAPI.get(
+        `${REQUISITION_API.GET_REQUISITION__URL}/${option.id}`
+      );
+      const details = response?.data?.data?.requisitionDetails ?? [];
+
+      replace(
+        details.length
+          ? details.map((line) => ({
+              ...EMPTY_ITEM,
+              description: line?.itemDescription ?? '',
+              uomName: line?.unit ?? '',
+              quantity: line?.quantity ?? 1,
+              estUnitPrice: line?.unitPrice ?? '',
+              remarks: line?.specification ?? ''
+            }))
+          : [EMPTY_ITEM]
+      );
+    } catch (error) {
+      notifyError(
+        error?.response?.data?.message || 'Failed to load the requisition items'
+      );
+    }
+  };
 
   const getRowIndex = (row) => fields.findIndex((f) => f.id === row.id);
 
@@ -273,7 +344,9 @@ const RfqCreateOrModify = () => {
   const headerFields = getRfqHeaderFields({
     supplierOptions,
     currencyOptions,
-    warehouseOptions
+    warehouseOptions,
+    requisitionOptions,
+    onRequisitionChange: handleRequisitionChange
   });
 
   return (

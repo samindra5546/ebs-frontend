@@ -163,7 +163,9 @@ export const buildRfqEmptyValues = () => ({
 export const getRfqHeaderFields = ({
   supplierOptions = [],
   currencyOptions = [],
-  warehouseOptions = []
+  warehouseOptions = [],
+  requisitionOptions = [],
+  onRequisitionChange
 }) => [
   {
     label: 'RFQ No',
@@ -182,9 +184,16 @@ export const getRfqHeaderFields = ({
   {
     label: 'Purchase Requisition No',
     name: 'requisitionNos',
-    type: 'text',
+    type: 'searchableDropdown',
+    options: requisitionOptions,
+    // Label and stored value are both the requisition code (the payload's
+    // `requisitionNos` is that string); picking one fills the items table.
+    labelKey: 'requisitionCode',
+    valueKey: 'requisitionCode',
     placeholder: 'None (optional)',
-    maxLength: 255
+    isClearable: true,
+    optionMaxWidth: '100%',
+    onChangeHandler: onRequisitionChange
   },
   {
     label: 'Vendor',
@@ -280,7 +289,11 @@ export const getRfqItemHeadings = ({
           nestedData
           isClearable
           onChangeHandler={(option) => {
-            setValue(`items.${index}.description`, option?.description ?? '');
+            // Keep a description that came from the picked Purchase
+            // Requisition when the product has none of its own.
+            if (option?.description || !watchItems?.[index]?.description) {
+              setValue(`items.${index}.description`, option?.description ?? '');
+            }
             setValue(`items.${index}.uomId`, option?.uomId ?? '');
             setValue(`items.${index}.uomName`, option?.uomName ?? '');
           }}
