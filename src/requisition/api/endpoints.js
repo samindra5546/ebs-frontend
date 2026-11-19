@@ -73,6 +73,11 @@ export const API = {
   DROPDOWN_FOR_UNIT: `${REQUISITION__BASE_API_URL}/DropdownForUnit`,
   DELETE_REQUISTION_DRAFTED: `${REQUISITION__BASE_API_URL}/Delete`,
 
+  // --- Product ---
+  // Server-side search for the detail rows' Product autocomplete.
+  // GET ?Keyword=(1-100 chars)&PageNumber=(>=1)&PageSize=(1-50)
+  PRODUCT_SEARCH__URL: `${ApiPrefix}/Product/Search`,
+
   // --- Unit ---
   UNIT_LIST: `${UNIT_BASE_API_URL}/GetAll`,
   CREATE_UNIT_URL: `${UNIT_BASE_API_URL}/Add`,

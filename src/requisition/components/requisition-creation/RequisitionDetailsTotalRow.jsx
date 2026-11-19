@@ -1,9 +1,12 @@
+// --- third-party packages ---
 import { memo, useMemo } from 'react';
 import { useWatch } from 'react-hook-form';
 
+// --- other modules ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import amountFormatter from '@accounting/utils/other-text';
 
+// --- local ---
 import { sumDetailAmounts } from './requisitionAmountInput';
 
 /**

@@ -1,7 +1,11 @@
 // --- third-party packages ---
-import { memo, useEffect } from 'react';
+import { memo, useCallback, useEffect } from 'react';
+import { Button } from 'react-bootstrap';
 import { useFormState, useWatch } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+
+// --- @requisition module ---
+import useProductSearch from '@requisition/hooks/useProductSearch';
 
 // --- other modules ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
@@ -46,22 +50,102 @@ function RowError({ errors, index, field }) {
   return message ? <div className="text-danger">{message}</div> : null;
 }
 
+/**
+ * Item Description = the product picker: the same `autocomplete` control the
+ * GL account fields use, fed by `api/Product/Search` on the requisition
+ * service (useProductSearch). The control shows and stores `productLabel`,
+ * "Name (sku)", so the sku stays visible after a pick; the pick itself writes
+ * the bare `productName` to `itemDescription` and the `id` to `productId`,
+ * which are what is sent. Field roles: @requisition/utils/requisitionProduct.
+ *
+ * Enter never submits the form from here: with one result on offer it picks
+ * it, even when pressed before the results have arrived.
+ *
+ * What is on screen and what is sent always agree:
+ *  - typing clears `productId` at once, so an id never outlives the text it
+ *    was picked with, and text typed but never picked fails the schema
+ *    ("Select a product from the list");
+ *  - emptying the box empties `itemDescription` too, so "Item Description is
+ *    required" applies.
+ * A saved row without a product (older requisitions) stays valid until its
+ * text is changed.
+ */
 const ItemDescriptionCell = memo(function ItemDescriptionCell({
   control,
-  index
+  index,
+  setValue
 }) {
   const errors = useRowErrors(control, index);
+  const [productId, productSearch] = useWatch({
+    control,
+    name: [detailName(index, 'productId'), detailName(index, 'productSearch')]
+  });
+  const { options, isSearching } = useProductSearch(productSearch);
+
+  // Every write below is a bare setValue, which does not re-validate, so each
+  // re-validates only to CLEAR a message already on screen; before the first
+  // submit nothing is validated on change, and that stays so.
+  const rowErrors = errors?.requisitionDetails?.[index];
+  const hasPickError = Boolean(rowErrors?.productId);
+  const hasDescriptionError = Boolean(rowErrors?.itemDescription);
+
+  const handleSearchTermChange = useCallback(
+    (term) => {
+      setValue(detailName(index, 'productSearch'), term);
+      if (productId || hasPickError) {
+        setValue(detailName(index, 'productId'), null, {
+          shouldValidate: hasPickError
+        });
+      }
+      // Emptied: no item left. No-op on the input itself - the control
+      // re-syncs only when its value differs from what is typed, and both
+      // are empty by now.
+      if (!term?.trim()) {
+        setValue(detailName(index, 'itemDescription'), '');
+        setValue(detailName(index, 'productLabel'), '');
+      }
+    },
+    [index, productId, hasPickError, setValue]
+  );
+
+  // `productSearch` is cleared first, so the validations that follow see the
+  // finished pick. `product` is the picked option from toProductOptions.
+  const handleSelect = useCallback(
+    (product) => {
+      setValue(detailName(index, 'productSearch'), '');
+      setValue(detailName(index, 'itemDescription'), product?.productName ?? '', {
+        shouldValidate: hasDescriptionError
+      });
+      setValue(detailName(index, 'productId'), product?.id ?? null, {
+        shouldValidate: hasPickError
+      });
+    },
+    [index, hasDescriptionError, hasPickError, setValue]
+  );
+
+  // One message at a time: typed-but-not-picked text would otherwise also
+  // read as "required".
+  const message =
+    rowErrors?.productId?.message ?? rowErrors?.itemDescription?.message;
 
   return (
     <>
       <CommonInputFields
         control={control}
-        type={'text'}
-        name={detailName(index, 'itemDescription')}
+        type={'autocomplete'}
+        name={detailName(index, 'productLabel')}
         errors={errors}
+        options={options}
+        dataLabel="displayName"
+        dataValue="displayName"
+        placeholder="Search product"
+        getSelectedValue={handleSelect}
+        onSearchTermChange={handleSearchTermChange}
+        isSearchingOptions={isSearching}
+        selectSingleOptionOnEnter
         noBottomMargin
       />
-      <RowError errors={errors} index={index} field="itemDescription" />
+      {message ? <div className="text-danger">{message}</div> : null}
     </>
   );
 });
@@ -196,41 +280,62 @@ const AmountCell = memo(function AmountCell({ control, index, setValue }) {
   );
 });
 
+/**
+ * `-` on every row, `+` on the LAST row only - the voucher entry table's
+ * design (EntryRow.jsx), copied rather than shared because that cell is wired
+ * into the voucher's own row component.
+ */
 const ActionCell = memo(function ActionCell({
   canRemove,
+  isLastRow,
   index,
   onRemove,
   onAppend
 }) {
   return (
-    <div className="d-flex justify-content-center align-items-center gap-2">
-      <button
+    <div
+      className="text-center d-flex align-items-center justify-content-center"
+      style={{ minWidth: '4.5rem' }}>
+      {/* aria-disabled, not `disabled`: a truly disabled button drops out of
+          the tab order, so WHERE Tab lands would change with row count. */}
+      <Button
         type="button"
-        className="bg-white p-0"
-        title="Remove"
-        disabled={!canRemove}
-        onClick={() => onRemove(index)}>
+        className="p-0 m-0"
+        variant="none"
+        aria-disabled={!canRemove}
+        aria-label="Remove row"
+        title="Remove row"
+        onClick={() => canRemove && onRemove(index)}>
         <MdRemoveCircle
           style={{
-            fontSize: '30px',
-            color: canRemove ? 'red' : 'gray'
+            fontSize: '25px',
+            color: canRemove ? 'red' : 'gray',
+            cursor: canRemove ? 'pointer' : 'not-allowed'
           }}
         />
-      </button>
+      </Button>
 
-      <button
-        type="button"
-        className="bg-white p-0"
-        title="Add"
-        onClick={() => onAppend()}>
-        <MdAddCircle
-          style={{
-            width: '30px',
-            height: '30px',
-            color: 'green'
-          }}
+      {/* Other rows get a same-width spacer so `-` stays aligned down the
+          column; an aria-hidden span adds no tab stop. */}
+      {isLastRow ? (
+        <Button
+          type="button"
+          className="p-0 m-0 ms-1"
+          variant="none"
+          aria-label="Add row"
+          title="Add row"
+          onClick={() => onAppend()}>
+          <MdAddCircle
+            style={{ fontSize: '25px', color: 'green', cursor: 'pointer' }}
+          />
+        </Button>
+      ) : (
+        <span
+          aria-hidden="true"
+          style={{ display: 'inline-block', width: '25px' }}
+          className="ms-1"
         />
-      </button>
+      )}
     </div>
   );
 });
@@ -240,6 +345,7 @@ export const getRequisitionDetailHeadings = ({
   setValue,
   unitOptions,
   getRowIndex,
+  rowCount,
   canRemove,
   onRemove,
   onAppend
@@ -247,9 +353,13 @@ export const getRequisitionDetailHeadings = ({
   {
     label: 'Item Description *',
     key: 'itemDescription',
-    style: { minWidth: '200px' },
+    style: { minWidth: '240px' },
     render: (_value, row) => (
-      <ItemDescriptionCell control={control} index={getRowIndex(row)} />
+      <ItemDescriptionCell
+        control={control}
+        index={getRowIndex(row)}
+        setValue={setValue}
+      />
     )
   },
   {
@@ -304,13 +414,17 @@ export const getRequisitionDetailHeadings = ({
     label: '',
     key: 'action',
     style: { width: '100px' },
-    render: (_value, row) => (
-      <ActionCell
-        canRemove={canRemove}
-        index={getRowIndex(row)}
-        onRemove={onRemove}
-        onAppend={onAppend}
-      />
-    )
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+      return (
+        <ActionCell
+          canRemove={canRemove}
+          isLastRow={index === rowCount - 1}
+          index={index}
+          onRemove={onRemove}
+          onAppend={onAppend}
+        />
+      );
+    }
   }
 ];

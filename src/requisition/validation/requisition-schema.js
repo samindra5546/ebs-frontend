@@ -44,6 +44,25 @@ const requiredPositive = (label, minimum) =>
     });
 
 const requisitionDetailsSchema = yup.object().shape({
+  // Item Description is the product picker. Text typed there and never picked
+  // from the list must not pass: the field would show that text while the
+  // previous (or no) product went out. `productSearch` holds that text and is
+  // '' once a product is picked. Reported on `productId` because a pick
+  // writes that field last, after clearing `productSearch`, so re-validating
+  // it clears the message the moment a product is picked. A saved row with no
+  // product (older requisitions) passes until its text is changed.
+  // `.nullable()` is required - yup 1.x rejects null in a plain mixed() with
+  // "cannot be null", which would fail every row without a product.
+  productId: yup
+    .mixed()
+    .nullable()
+    .test(
+      'picked-from-list',
+      'Select a product from the list',
+      function (value) {
+        return isBlank(this.parent?.productSearch) || !isBlank(value);
+      }
+    ),
   itemDescription: requiredText('Item Description'),
   quantity: requiredPositive('Quantity', 1),
   unit: requiredText('Unit'),

@@ -1111,6 +1111,22 @@ export const AutoComplete = ({
   // voucher's Account Details popup switches it on for data-entry flow.
   advanceFocusOnSelect = false,
   showSearchSpinner = false,
+  // Opt-in, for a caller that runs its OWN server search and feeds the results
+  // back through `options` - e.g. one on a service other than accounting, which
+  // `asyncOptionsUrl` cannot reach (it fetches with accounting's useGET).
+  // Called with the typed text on every keystroke, never on a selection.
+  // First used by the requisition detail rows' Product field (2026-11-19).
+  onSearchTermChange,
+  // Opt-in: the same input spinner as `showSearchSpinner`, for such a caller's
+  // request. `showSearchSpinner` only follows `asyncOptionsUrl` requests.
+  isSearchingOptions = false,
+  // Opt-in: Enter belongs to this field and never submits the enclosing form.
+  // With no row highlighted it picks the ONLY option on offer; pressed while
+  // the search is still running, it picks the only result once it arrives
+  // (type a full name or code, press Enter, done). Off by default: on filter
+  // screens Enter falling through to the form is the expected behaviour.
+  // First used by the requisition detail rows' product picker (2026-11-19).
+  selectSingleOptionOnEnter = false,
   ...props
 }) => {
   const elementRef = useRef(null);
@@ -1118,6 +1134,8 @@ export const AutoComplete = ({
   const [searchTerm, setSearchTerm] = useState('');
   const inputRef = useRef('');
   const skipDebounceRef = useRef(false);
+  // Enter pressed while the search was still running (selectSingleOptionOnEnter).
+  const pendingEnterRef = useRef(false);
   // -1 = nothing highlighted, so Enter falls through to its normal meaning
   // instead of silently selecting the first row.
   const [highlightedIndex, setHighlightedIndex] = useState(-1);
@@ -1125,6 +1143,7 @@ export const AutoComplete = ({
   const handleClickOutside = () => {
     setOnFocus(false);
     setHighlightedIndex(-1);
+    pendingEnterRef.current = false;
   };
 
   // Keep the highlighted row scrolled into view - the list is a plain
@@ -1195,11 +1214,17 @@ export const AutoComplete = ({
           isAsyncSearch && Boolean(debouncedSearchTerm)
         );
         const isSearching =
-          showSearchSpinner &&
-          isAsyncSearch &&
-          onFocus &&
-          Boolean(searchTerm) &&
-          (searchTerm !== debouncedSearchTerm || isFetching);
+          (showSearchSpinner &&
+            isAsyncSearch &&
+            onFocus &&
+            Boolean(searchTerm) &&
+            (searchTerm !== debouncedSearchTerm || isFetching)) ||
+          (isSearchingOptions && onFocus && Boolean(searchTerm));
+        // Are results for what is typed still on their way? (Spinner aside -
+        // this ignores focus and `showSearchSpinner`.)
+        const isSearchPending = isAsyncSearch
+          ? searchTerm !== debouncedSearchTerm || isFetching
+          : isSearchingOptions;
         const optionList = options
           ? options?.filter(
               (option) =>
@@ -1298,6 +1323,9 @@ export const AutoComplete = ({
         const _handleInputChange = (e) => {
           const selectedValue = e.target.value;
           setSearchTerm(selectedValue);
+          // A new word is a new search: an earlier Enter no longer applies.
+          pendingEnterRef.current = false;
+          onSearchTermChange?.(selectedValue);
           // Results are about to change, so any previous highlight is stale.
           setHighlightedIndex(-1);
           // Only update form value when selecting an option, not on typing
@@ -1314,6 +1342,7 @@ export const AutoComplete = ({
 
         const _handleKeyDown = (event) => {
           if (event.key === 'Escape') {
+            pendingEnterRef.current = false;
             if (!onFocus) return;
             event.preventDefault();
             event.stopPropagation();
@@ -1324,6 +1353,7 @@ export const AutoComplete = ({
 
           if (event.key === 'Tab') {
             // Leave the field: close up, but let Tab do its normal thing.
+            pendingEnterRef.current = false;
             setOnFocus(false);
             setHighlightedIndex(-1);
             return;
@@ -1344,14 +1374,34 @@ export const AutoComplete = ({
           }
 
           if (event.key === 'Enter') {
-            // Only claim Enter when a row is actually highlighted; otherwise
-            // leave it alone so surrounding behaviour is unchanged.
-            if (!hasOpenList || highlightedIndex < 0) return;
+            if (hasOpenList && highlightedIndex >= 0) {
+              event.preventDefault();
+              event.stopPropagation();
+              handleOnChange(_options[highlightedIndex]);
+              return;
+            }
+            // Otherwise leave Enter alone so surrounding behaviour is
+            // unchanged - unless the consumer opted in to owning it.
+            if (!selectSingleOptionOnEnter) return;
             event.preventDefault();
             event.stopPropagation();
-            handleOnChange(_options[highlightedIndex]);
+            if (!searchTerm?.toString().trim()) return;
+            if (isSearchPending) {
+              // Picked by the effect below once the results are in.
+              pendingEnterRef.current = true;
+              return;
+            }
+            if (_options?.length === 1) handleOnChange(_options[0]);
           }
         };
+
+        // Completes an Enter pressed mid-search: the only result is picked;
+        // none or several leave the list for the user.
+        useEffect(() => {
+          if (!pendingEnterRef.current || isSearchPending) return;
+          pendingEnterRef.current = false;
+          if (_options?.length === 1) handleOnChange(_options[0]);
+        }, [isSearchPending, _options?.length]);
 
         useEffect(() => {
           if (onPasteAutoFill) {
