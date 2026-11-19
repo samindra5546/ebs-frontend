@@ -11,7 +11,8 @@ const glSettingsValidationSchema = () =>
       .typeError('Parent layer must be a number')
       .required('Parent layer is required')
       .integer('Parent layer must be a whole number')
-      .min(1, 'Parent layer must be at least 1'),
+      .min(1, 'Parent layer must be at least 1')
+      .max(9, 'Parent layer must be a single digit'),
     glApprove: yup.boolean().default(false),
     accountComboFormat: yup
       .number()
