@@ -28,6 +28,7 @@ import {
   isAdvanceRequisitionType,
   isPartnerRequisitionType
 } from '@requisition/utils/requisitionPartner';
+import { productDisplayName } from '@requisition/utils/requisitionProduct';
 import { RequisitionCreateSchema } from '@requisition/validation/requisition-schema';
 
 // --- other modules ---
@@ -130,6 +131,12 @@ export default function RequisitionCreateOrUpdate({
   // per keystroke.
   const buildEmptyDetailRow = useCallback(
     () => ({
+      // Item Description is the product picker: a pick fills itemDescription
+      // (the product name) and productId; productLabel / productSearch are UI
+      // only and are stripped in onSubmit (@requisition/utils/requisitionProduct).
+      productId: null,
+      productLabel: '',
+      productSearch: '',
       itemDescription: '',
       specification: '', // sent as `specification` in onSubmit
       quantity: 1,
@@ -190,8 +197,17 @@ export default function RequisitionCreateOrUpdate({
   });
 
   // Edit mode: a saved `specification` is shown in the Specification input.
+  // The picker shows the saved itemDescription (= the product name) with the
+  // row's `sku` when the row carries one, and the row keeps its saved
+  // productId until the text is changed.
   const selectedRequisitionDetails = requisitionData?.requisitionDetails.map(
-    (item) => ({ ...item, specification: item?.specification ?? '' })
+    (item) => ({
+      ...item,
+      specification: item?.specification ?? '',
+      productId: item?.productId ?? null,
+      productLabel: productDisplayName(item?.itemDescription, item?.sku),
+      productSearch: ''
+    })
   );
 
   const _requisitionData = {
@@ -344,8 +360,14 @@ export default function RequisitionCreateOrUpdate({
       ?.filter(
         (item) => item?.itemDescription?.length !== 0 && item?.amount !== 0
       )
-      ?.map((item) => ({
+      // `productLabel` / `productSearch` are the product picker's UI state, not
+      // DTO keys (the add/update DTOs are additionalProperties: false).
+      // eslint-disable-next-line no-unused-vars
+      ?.map(({ productLabel, productSearch, ...item }) => ({
         ...item,
+        // nullable uuid: a row without a product sends null, never '' (an
+        // empty string does not bind to a Guid).
+        productId: item?.productId || null,
         // The grouped Unit Price input keeps its value as a string in form
         // state; the API wants a number. Number() keeps any decimals the field
         // allows (up to 2) instead of cutting them off.
@@ -609,16 +631,36 @@ export default function RequisitionCreateOrUpdate({
 
   // Stable across renders so the memo'd cells in requisitionDetailHeadings.jsx
   // actually hold.
-  const appendDetailRow = useCallback(
-    () => append(buildEmptyDetailRow()),
-    [append, buildEmptyDetailRow]
-  );
+  /**
+   * `+` lives on the last row only (voucher design), so pressing it unmounts
+   * the very button that was pressed and focus would fall to <body>. Land in
+   * the new row's Item Description instead - the next thing to fill. Only
+   * after a `+`, never after a reset or a Purchase Reference load.
+   */
+  const focusNewRowRef = useRef(false);
+
+  const appendDetailRow = useCallback(() => {
+    focusNewRowRef.current = true;
+    append(buildEmptyDetailRow());
+  }, [append, buildEmptyDetailRow]);
+
+  useEffect(() => {
+    if (!focusNewRowRef.current) return;
+    focusNewRowRef.current = false;
+    document
+      .querySelector(
+        // The Item Description picker's input carries its own field's name.
+        `input[name="requisitionDetails.${fields.length - 1}.productLabel"]`
+      )
+      ?.focus();
+  }, [fields.length]);
 
   const detailHeadings = getRequisitionDetailHeadings({
     control,
     setValue,
     unitOptions: requisitionDropdownUnit?.data,
     getRowIndex: (row) => fields.findIndex((field) => field.id === row.id),
+    rowCount: fields.length,
     canRemove: fields.length > 1,
     onRemove: remove,
     onAppend: appendDetailRow
