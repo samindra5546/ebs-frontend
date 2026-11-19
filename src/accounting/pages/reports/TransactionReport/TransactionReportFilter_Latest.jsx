@@ -32,9 +32,6 @@ import useBranches from '../useBranches';
 
 // Report date type, sent as `dateType` (the option's id). Options come only
 // from API.DATE_TYPES_DD; no data means no options.
-// "TransactionDate" -> "Transaction Date"
-const toDateTypeLabel = (name) =>
-  String(name ?? '').replace(/([a-z])([A-Z])/g, '$1 $2');
 
 const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   const { GEN_REP, CLEAR } = FORM_TEXTS;
@@ -62,7 +59,7 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
   );
   const dateTypeList = dateTypesData ?? [];
   const dateTypeOptions = dateTypeList.map((item) => ({
-    label: toDateTypeLabel(item?.name),
+    label: item?.name,
     value: item?.id
   }));
   // Default = the Transaction Date entry (matched by code), else the first one.
