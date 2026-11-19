@@ -1,0 +1,187 @@
+// --- third-party packages ---
+import { useEffect, useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
+import { MdDelete, MdEdit, MdRemoveRedEye } from 'react-icons/md';
+
+// --- @accounting module ---
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { notifyError } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+
+// --- local ---
+import {
+  RFQ_LIST_HEADINGS,
+  RFQ_PURPOSE,
+  RFQ_PURPOSE_TABS,
+  getRfqSearchFields
+} from './rfqSetup.constants';
+
+const RfqList = () => {
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
+
+  const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.rfq;
+
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [searchValues, setSearchValues] = useState({});
+  const [purpose, setPurpose] = useState(RFQ_PURPOSE.TRADE);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  useEffect(() => {
+    if (!searchLayout) {
+      setSearchValues({});
+      setPage(1);
+    }
+  }, [searchLayout]);
+
+  const handleSearchFieldsValue = (payload) => {
+    const rangeError = validateDateRange(payload?.fromDate, payload?.toDate);
+
+    if (rangeError) {
+      notifyError(rangeError);
+      return;
+    }
+
+    // Date pickers hand back Date objects; the API expects the serialised form.
+    setSearchValues({
+      ...payload,
+      ...(payload?.fromDate ? { fromDate: formatDate(payload.fromDate) } : {}),
+      ...(payload?.toDate ? { toDate: formatDate(payload.toDate) } : {})
+    });
+  };
+
+  const isSearching = useIsSearching(searchValues);
+
+  const { data: currencyRes } = useGET(
+    ACCOUNTING_API.DropdownForCurrency,
+    null,
+    hasViewPermission
+  );
+  const { data: supplierRes } = useGET(
+    ACCOUNTING_API.SUPPLIER_DD,
+    null,
+    hasViewPermission
+  );
+  const { data, isLoading, refetch } = useGET(
+    `${API.LIST_RFQ}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}&Purpose=${purpose}`,
+    searchValues,
+    hasViewPermission
+  );
+
+  // Icons only for now - handlers are wired up with the view / edit / delete work.
+  const actionIcons = [
+    {
+      icon: <MdRemoveRedEye color="white" size={16} />,
+      handler: () => {},
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => hasViewPermission
+    },
+    {
+      icon: <MdEdit color="white" size={16} />,
+      handler: () => {},
+      bgColor: 'btn-warning',
+      tooltip: 'Edit',
+      componentCode: AccountingComponentCode.Update,
+      isShow: () => hasUpdatePermission
+    },
+    {
+      icon: <MdDelete color="white" size={16} />,
+      handler: () => {},
+      bgColor: 'btn-danger',
+      tooltip: 'Delete',
+      componentCode: AccountingComponentCode.Delete,
+      isShow: () => hasDeletePermission
+    }
+  ];
+
+  const searchFields = getRfqSearchFields({
+    currencyOptions: currencyRes?.data ?? [],
+    supplierOptions: supplierRes?.data ?? []
+  });
+
+  return (
+    <>
+      <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={LIST}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              refetch={refetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd={!hasAddPermission}
+            />
+
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={searchFields}
+                getSearchFieldsValue={handleSearchFieldsValue}
+                searchValues={searchValues}
+                refetch={refetch}
+              />
+            )}
+
+            <div className="card-body">
+              <Tabs
+                activeKey={purpose}
+                onSelect={(key) => {
+                  setPurpose(Number(key));
+                  setPage(1);
+                }}
+                className="mb-3"
+              >
+                {RFQ_PURPOSE_TABS.map((tab) => (
+                  <Tab key={tab.key} eventKey={tab.key} title={tab.title} />
+                ))}
+              </Tabs>
+
+              {hasViewPermission ? (
+                <CommonTable
+                  headings={RFQ_LIST_HEADINGS}
+                  data={data?.data}
+                  isLoading={isLoading}
+                  actionIcons={actionIcons}
+                  page={page}
+                  setPage={setPage}
+                  size={size}
+                  setSize={setSize}
+                  refetch={refetch}
+                />
+              ) : (
+                <UnauthorizedError />
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default RfqList;

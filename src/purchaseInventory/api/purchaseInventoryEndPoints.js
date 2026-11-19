@@ -83,6 +83,9 @@ export const API = {
   STATUS_DROPDOWN_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/StatusDropdown`,
   SUBMIT_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/Submit`,
 
+  //RFQ
+  LIST_RFQ: `${ApiPrefix}/Rfq/GetAll`,
+
   //GRN
   LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,
   ADD_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Add`,

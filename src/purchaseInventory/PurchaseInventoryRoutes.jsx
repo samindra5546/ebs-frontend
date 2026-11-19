@@ -11,6 +11,7 @@ const PurchaseOrderCreateOrModify = lazy(
 const PurchaseOrderDetails = lazy(
   () => import('./pages/PurchaseOrder/PurchaseOrderDetails')
 );
+const RfqList = lazy(() => import('./pages/RFQ/RfqList'));
 const ProductCategorySetup = lazy(
   () => import('./pages/ProductCategory/ProductCategorySetup')
 );
@@ -71,6 +72,10 @@ const PurchaseInventoryRoutes = [
   {
     path: 'purchase-order-setup/details',
     element: <PurchaseOrderDetails />
+  },
+  {
+    path: 'rfq',
+    element: <RfqList />
   },
   {
     path: 'product-category-setup',
