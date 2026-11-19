@@ -1,15 +1,176 @@
+// --- third-party packages ---
+import { useMemo, useState } from 'react';
+import { MdRemoveRedEye } from 'react-icons/md';
+
 // --- @accounting module ---
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import DataTable from '@accounting/components/common/DataTable/DataTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 // --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+
+// --- local ---
+import QuotationStatusTiles from './QuotationStatusTiles';
+import {
+  QUOTATION_STATUS_TILES,
+  buildQuotationColumns,
+  getQuotationSearchFields
+} from './quotationSetup.constants';
 
 const QuotationList = () => {
-  const { MOTHER_MENU, ACTIVE_MENU } = BREADCRUMB_TEXT.quotation;
+  const { hasViewPermission } = useAccessPermission();
+
+  const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.quotation;
+
+  const [searchLayout, setSearchLayout] = useState(false);
+  const [filters, setFilters] = useState({});
+  // The tile whose status filters the list; null = every quotation.
+  const [statusKey, setStatusKey] = useState(null);
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(20);
+
+  const activeTile = QUOTATION_STATUS_TILES.find(
+    (tile) => tile.key === statusKey
+  );
+
+  const { data: statusCountRes, refetch: refetchStatusCount } = useGET(
+    API.QUOTATION_STATUS_COUNT,
+    null,
+    hasViewPermission
+  );
+
+  const { data: supplierRes } = useGET(
+    ACCOUNTING_API.SUPPLIER_DD,
+    null,
+    hasViewPermission
+  );
+
+  const {
+    data: listRes,
+    isLoading,
+    refetch
+  } = useGET(
+    `${API.LIST_QUOTATION}?PageNumber=${page}&PageSize=${size}${
+      activeTile ? `&Status=${activeTile.id}` : ''
+    }`,
+    filters,
+    hasViewPermission
+  );
+
+  const handleTileClick = (key) => {
+    // Clicking the active tile again clears it, back to the full list.
+    setStatusKey(key === statusKey ? null : key);
+    // A tile replaces a Filters search (they never combine).
+    setFilters({});
+    setPage(1);
+  };
+
+  // A real search replaces the tile; opening the panel also "submits" its
+  // empty defaults once, which must not throw away a tile the user picked.
+  const handleSearchValues = (values) => {
+    const next = Object.fromEntries(
+      Object.entries(values ?? {}).filter(
+        ([, value]) => value !== '' && value !== null && value !== undefined
+      )
+    );
+    setFilters(next);
+    if (Object.keys(next).length > 0) setStatusKey(null);
+  };
+
+  const columns = useMemo(
+    () => buildQuotationColumns({ page, size }),
+    [page, size]
+  );
+
+  // View is an icon only for now - the handler is wired with the details page.
+  const actionIcons = [
+    {
+      icon: <MdRemoveRedEye size={16} />,
+      handler: () => {},
+      bgColor: 'btn-primary',
+      tooltip: 'View',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => hasViewPermission
+    }
+  ];
+
+  const handleRefetch = () => {
+    refetch();
+    refetchStatusCount();
+  };
 
   return (
     <>
       <AccPageTitle motherMenu={MOTHER_MENU} activeMenu={ACTIVE_MENU} />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <CommonCardHeader
+              title={LIST}
+              setSearchLayout={setSearchLayout}
+              searchlayout={searchLayout}
+              refetch={handleRefetch}
+              disabledFilter={!hasViewPermission}
+              disabledAdd
+            />
+
+            {searchLayout && hasViewPermission && (
+              <CommonFilterFields
+                fields={getQuotationSearchFields({
+                  supplierOptions: supplierRes?.data ?? []
+                })}
+                getSearchFieldsValue={handleSearchValues}
+                searchValues={filters}
+                refetch={refetch}
+                setSearchPage={setPage}
+              />
+            )}
+
+            {hasViewPermission ? (
+              <>
+                {!searchLayout && (
+                  <div className="card-body pb-0">
+                    <QuotationStatusTiles
+                      counts={statusCountRes?.data}
+                      activeKey={statusKey}
+                      onClick={handleTileClick}
+                    />
+                  </div>
+                )}
+                <div className="card-body">
+                  <DataTable
+                    columns={columns}
+                    data={listRes?.data?.data ?? []}
+                    isLoading={isLoading}
+                    actionIcons={actionIcons}
+                    page={page}
+                    setPage={setPage}
+                    size={size}
+                    setSize={setSize}
+                    totalPages={listRes?.data?.totalPages}
+                    totalRecords={listRes?.data?.totalRecords}
+                    isHeaderSticky={true}
+                    testId="quotation-list"
+                  />
+                </div>
+              </>
+            ) : (
+              <UnauthorizedError />
+            )}
+          </div>
+        </div>
+      </div>
     </>
   );
 };

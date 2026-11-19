@@ -103,6 +103,10 @@ export const API = {
   DELETE_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DeleteAttachment`,
   UPLOAD_RFQ_ATTACHMENTS: `${ApiPrefix}/Rfq/UploadAttachments`,
 
+  //Quotation
+  LIST_QUOTATION: `${ApiPrefix}/Quotation/GetAll`,
+  QUOTATION_STATUS_COUNT: `${ApiPrefix}/Quotation/StatusCount`,
+
   //GRN
   LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,
   ADD_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Add`,
