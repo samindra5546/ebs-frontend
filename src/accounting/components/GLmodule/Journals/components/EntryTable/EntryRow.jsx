@@ -70,11 +70,7 @@ export default function EntryRow({
   const isReconRow = Array.isArray(rowScbDropdown) && rowScbDropdown.length > 0;
   const sceOptions = isReconRow ? rowScbDropdown : scePool;
 
-  const isBankRow = isBankReconRow({
-    isReconGL: watch(`${base}.isReconGL`),
-    reconGlId: watch(`${base}.reconGlId`),
-    reconGlFor: watch(`${base}.reconGlFor`)
-  });
+  const isBankRow = isBankReconRow(watch(base));
 
   // The icon was already greyed below 3 rows, but the click handler ignored it
   // and would happily delete down to nothing. Honour what the colour promised.
@@ -294,9 +290,9 @@ export default function EntryRow({
           </div>
           <Button
             type="button"
-            className="p-0 m-0 border-0"
+            className="p-0 m-0 border-0 voucher-focusable"
             variant="none"
-            disabled={!isBankRow}
+            aria-disabled={!isBankRow}
             aria-label="Copy reference"
             title={
               isBankRow
@@ -304,11 +300,12 @@ export default function EntryRow({
                 : 'Available on a bank account row'
             }
             data-testid="voucher-row-copy-reference"
-            onClick={() => onCopyReference(index)}>
+            onClick={() => isBankRow && onCopyReference(index)}>
             <MdContentCopy
               style={{
                 fontSize: '20px',
-                color: isBankRow ? 'var(--primary)' : 'gray'
+                color: isBankRow ? 'var(--primary)' : 'gray',
+                cursor: isBankRow ? 'pointer' : 'not-allowed'
               }}
             />
           </Button>

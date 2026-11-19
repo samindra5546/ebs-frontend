@@ -6,7 +6,12 @@ import { Button, Table } from 'react-bootstrap';
 import CommonModal from '@accounting/components/common/CommonModal';
 
 // --- local ---
-import { BANK_REFERENCE_MODE, cleanReference } from '../logic/bankReference';
+import {
+  BANK_REFERENCE_MODE,
+  cleanReference,
+  isSelectionNeeded,
+  resolveTargetReferences
+} from '../logic/bankReference';
 
 const toInitialReferences = (bankRows) =>
   bankRows.reduce((acc, bankRow) => {
@@ -17,7 +22,7 @@ const toInitialReferences = (bankRows) =>
 export default function BankReferenceModal({
   mode,
   bankRows = [],
-  hasOtherRows = false,
+  targetRows = [],
   initialSelectedIndex = null,
   onApply,
   onClose
@@ -28,18 +33,32 @@ export default function BankReferenceModal({
   const [selectedIndex, setSelectedIndex] = useState(initialSelectedIndex);
 
   const isSubmitMode = mode === BANK_REFERENCE_MODE.SUBMIT;
-  const isEveryReferenceFilled = bankRows.every(
-    (bankRow) => !!cleanReference(references[bankRow.index])
+  const needsSelection = isSelectionNeeded({ mode, bankRows, targetRows });
+  const sourceIndex = needsSelection ? selectedIndex : null;
+
+  const isReferenceMissing = (index) => {
+    if (cleanReference(references[index])) return false;
+    return isSubmitMode || index === sourceIndex;
+  };
+  const isEveryRequiredReferenceFilled = !bankRows.some((bankRow) =>
+    isReferenceMissing(bankRow.index)
   );
-  const isSelectionReady = !hasOtherRows || selectedIndex != null;
-  const canApply = isEveryReferenceFilled && isSelectionReady;
+  const isSelectionReady = !needsSelection || sourceIndex != null;
+  const canApply = isEveryRequiredReferenceFilled && isSelectionReady;
+
+  const replacedRowNumbers = resolveTargetReferences({
+    mode,
+    bankRows,
+    targetRows,
+    references,
+    selectedIndex: sourceIndex
+  })
+    .filter((change) => change.replaces)
+    .map((change) => change.index + 1);
 
   const handleApply = () => {
     if (!canApply) return;
-    onApply({
-      references,
-      selectedIndex: hasOtherRows ? selectedIndex : null
-    });
+    onApply({ references, selectedIndex: sourceIndex });
   };
 
   const handleReferenceKeyDown = (event) => {
@@ -58,9 +77,12 @@ export default function BankReferenceModal({
       size="lg"
       testId="bank-reference-modal">
       <p className="mb-2">
-        {hasOtherRows
-          ? 'Every bank account needs a reference. Select the one to copy to all non-bank rows.'
-          : 'Every bank account needs a reference.'}
+        {isSubmitMode
+          ? 'Every bank account needs a reference before the voucher is submitted.'
+          : 'The selected bank reference is copied to all non-bank rows.'}
+        {isSubmitMode &&
+          needsSelection &&
+          ' Select the one to copy to the non-bank rows that carry no bank reference.'}
       </p>
 
       <Table responsive bordered className="mb-2 align-middle">
@@ -75,7 +97,7 @@ export default function BankReferenceModal({
         </thead>
         <tbody>
           {bankRows.map((bankRow) => {
-            const isEmpty = !cleanReference(references[bankRow.index]);
+            const isEmpty = isReferenceMissing(bankRow.index);
 
             return (
               <tr
@@ -89,7 +111,7 @@ export default function BankReferenceModal({
                     name="bank-reference-source"
                     aria-label={`Copy the reference of row ${bankRow.index + 1}`}
                     data-testid="bank-reference-select"
-                    disabled={!hasOtherRows}
+                    disabled={!needsSelection}
                     checked={selectedIndex === bankRow.index}
                     onChange={() => setSelectedIndex(bankRow.index)}
                   />
@@ -103,7 +125,8 @@ export default function BankReferenceModal({
                 <td>
                   <input
                     type="text"
-                    className={`form-control ${isEmpty ? 'is-invalid' : ''}`}
+                    className="form-control"
+                    aria-invalid={isEmpty}
                     placeholder="Reference"
                     aria-label={`Reference of row ${bankRow.index + 1}`}
                     data-testid="bank-reference-input"
@@ -126,9 +149,19 @@ export default function BankReferenceModal({
         </tbody>
       </Table>
 
-      {isEveryReferenceFilled && !isSelectionReady && (
+      {!isSelectionReady && (
         <div className="text-danger mb-2">
           Select which bank reference to copy.
+        </div>
+      )}
+
+      {replacedRowNumbers.length > 0 && (
+        <div
+          className="text-warning mb-2"
+          data-testid="bank-reference-replace-warning">
+          {`Row ${replacedRowNumbers.join(', ')} already ${
+            replacedRowNumbers.length > 1 ? 'have' : 'has'
+          } a different reference. It will be replaced.`}
         </div>
       )}
 

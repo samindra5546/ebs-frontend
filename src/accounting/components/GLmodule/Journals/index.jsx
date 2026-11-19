@@ -790,7 +790,7 @@ const Journals = ({
         <BankReferenceModal
           mode={bankReferenceDialog.mode}
           bankRows={bankReferenceDialog.bankRows}
-          hasOtherRows={bankReferenceDialog.hasOtherRows}
+          targetRows={bankReferenceDialog.targetRows}
           initialSelectedIndex={bankReferenceDialog.selectedIndex}
           onApply={handleBankReferenceApply}
           onClose={closeBankReference}

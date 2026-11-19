@@ -5,10 +5,11 @@ import { useState } from 'react';
 import {
   BANK_REFERENCE_MODE,
   cleanReference,
-  hasNonBankRows,
   isBankReconRow,
   needsBankReferenceChoice,
-  toBankReferenceRows
+  resolveTargetReferences,
+  toBankReferenceRows,
+  toCopyTargetRows
 } from '../logic/bankReference';
 
 const ROWS_NAME = 'transactionDetailsGlobals';
@@ -25,7 +26,7 @@ export default function useBankReference({
     setBankReferenceDialog({
       mode,
       bankRows,
-      hasOtherRows: hasNonBankRows(rows),
+      targetRows: toCopyTargetRows(rows),
       selectedIndex:
         selectedIndex ?? (bankRows.length === 1 ? bankRows[0].index : null)
     });
@@ -46,20 +47,28 @@ export default function useBankReference({
   const closeBankReference = () => setBankReferenceDialog(null);
 
   const applyBankReference = ({ references, selectedIndex }) => {
-    const mode = bankReferenceDialog?.mode;
-    const rows = getValues(ROWS_NAME) ?? [];
-    const selectedReference = cleanReference(references?.[selectedIndex]);
+    if (!bankReferenceDialog) return null;
+    const { mode, bankRows, targetRows } = bankReferenceDialog;
 
-    rows.forEach((row, index) => {
-      const isBankRow = isBankReconRow(row);
-      if (!isBankRow && selectedIndex == null) return;
+    const bankChanges = bankRows
+      .map((bankRow) => ({
+        index: bankRow.index,
+        reference: cleanReference(references?.[bankRow.index])
+      }))
+      .filter(
+        (change, position) => change.reference !== bankRows[position].reference
+      );
 
-      const nextReference = isBankRow
-        ? cleanReference(references?.[index])
-        : selectedReference;
-      if (cleanReference(row?.reference) === nextReference) return;
+    const targetChanges = resolveTargetReferences({
+      mode,
+      bankRows,
+      targetRows,
+      references,
+      selectedIndex
+    });
 
-      setValue(`${ROWS_NAME}.${index}.reference`, nextReference, {
+    [...bankChanges, ...targetChanges].forEach((change) => {
+      setValue(`${ROWS_NAME}.${change.index}.reference`, change.reference, {
         shouldDirty: true
       });
     });

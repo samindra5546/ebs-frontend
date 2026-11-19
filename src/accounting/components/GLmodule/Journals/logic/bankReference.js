@@ -1,22 +1,33 @@
 // --- @accounting module ---
+import { getReconPartyFromRow } from '@accounting/components/GLmodule/Helpers365/reconDropdownUrl';
 import { reconGlTypes } from '@accounting/utils/constants';
 
 export const BANK_REFERENCE_MODE = { COPY: 'copy', SUBMIT: 'submit' };
 
 export const cleanReference = (value) => String(value ?? '').trim();
 
+const reconTypeOf = (row) => {
+  const ownType = Number(row?.reconGlFor);
+  if (ownType) return ownType;
+  if (!row?.reconGlId) return 0;
+  return Number(getReconPartyFromRow(row)?.reconGlFor) || 0;
+};
+
 export const isBankReconRow = (row) =>
   (!!row?.isReconGL || !!row?.reconGlId) &&
-  Number(row?.reconGlFor) === reconGlTypes.Bank;
+  reconTypeOf(row) === reconGlTypes.Bank;
 
 const partyNameOf = (row) =>
   (row?.scbDropdown ?? []).find(
     (option) => String(option?.id) === String(row?.scbId)
-  )?.name ?? '';
+  )?.name ??
+  getReconPartyFromRow(row)?.name ??ref-001
+  '';
+
+const withIndex = (rows) => (rows ?? []).map((row, index) => ({ row, index }));
 
 export const toBankReferenceRows = (rows = []) =>
-  (rows ?? [])
-    .map((row, index) => ({ row, index }))
+  withIndex(rows)
     .filter(({ row }) => isBankReconRow(row))
     .map(({ row, index }) => ({
       index,
@@ -26,18 +37,55 @@ export const toBankReferenceRows = (rows = []) =>
       reference: cleanReference(row?.reference)
     }));
 
-export const hasNonBankRows = (rows = []) =>
-  (rows ?? []).some((row) => !isBankReconRow(row));
+export const toCopyTargetRows = (rows = []) =>
+  withIndex(rows)
+    .filter(({ row }) => !isBankReconRow(row))
+    .map(({ row, index }) => ({
+      index,
+      reference: cleanReference(row?.reference)
+    }));
 
-const isCopiedToOtherRows = (rows, bankRows) => {
-  const otherReferences = rows
-    .filter((row) => !isBankReconRow(row))
-    .map((row) => cleanReference(row?.reference));
-  if (otherReferences.length === 0) return true;
+const findLinkedBankRow = (targetRow, bankRows) =>
+  targetRow.reference
+    ? bankRows.find((bankRow) => bankRow.reference === targetRow.reference)
+    : undefined;
 
-  return bankRows.some((bankRow) =>
-    otherReferences.every((reference) => reference === bankRow.reference)
+export const isSelectionNeeded = ({ mode, bankRows, targetRows }) => {
+  if (mode === BANK_REFERENCE_MODE.COPY) return targetRows.length > 0;
+  return targetRows.some(
+    (targetRow) => !findLinkedBankRow(targetRow, bankRows)
   );
+};
+
+export const resolveTargetReferences = ({
+  mode,
+  bankRows,
+  targetRows,
+  references,
+  selectedIndex
+}) => {
+  const isCopyMode = mode === BANK_REFERENCE_MODE.COPY;
+  const selectedReference =
+    selectedIndex == null ? null : cleanReference(references?.[selectedIndex]);
+
+  return targetRows.reduce((changes, targetRow) => {
+    const linkedBankRow = isCopyMode
+      ? undefined
+      : findLinkedBankRow(targetRow, bankRows);
+    const nextReference = linkedBankRow
+      ? cleanReference(references?.[linkedBankRow.index])
+      : selectedReference;
+
+    if (nextReference == null || nextReference === targetRow.reference)
+      return changes;
+
+    changes.push({
+      index: targetRow.index,
+      reference: nextReference,
+      replaces: linkedBankRow ? '' : targetRow.reference
+    });
+    return changes;
+  }, []);
 };
 
 const isBankReferenceChanged = (rows, savedRows) => {
@@ -60,7 +108,13 @@ export const needsBankReferenceChoice = (rows = [], savedRows = null) => {
   const bankRows = toBankReferenceRows(list);
   if (bankRows.length === 0) return false;
   if (bankRows.some((bankRow) => !bankRow.reference)) return true;
-  if (isCopiedToOtherRows(list, bankRows)) return false;
+
+  const isEveryTargetLinked = !isSelectionNeeded({
+    mode: BANK_REFERENCE_MODE.SUBMIT,
+    bankRows,
+    targetRows: toCopyTargetRows(list)
+  });
+  if (isEveryTargetLinked) return false;
   if (!savedRows) return true;
   return isBankReferenceChanged(list, savedRows);
 };
