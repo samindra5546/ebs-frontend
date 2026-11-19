@@ -108,6 +108,10 @@ const RfqList = () => {
         .toLowerCase()
     );
 
+  const handleView = (row) => {
+    navigate('details', { state: { data: row } });
+  };
+
   const handleEdit = (row) => {
     navigate('update', {
       state: { mode: 'update', data: row, purpose }
@@ -135,11 +139,10 @@ const RfqList = () => {
     if (confirmed) deleteRfq(row.id);
   };
 
-  // View is an icon only for now.
   const actionIcons = [
     {
       icon: <MdRemoveRedEye color="white" size={16} />,
-      handler: () => {},
+      handler: handleView,
       bgColor: 'btn-primary',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
