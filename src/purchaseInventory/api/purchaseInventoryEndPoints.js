@@ -85,6 +85,15 @@ export const API = {
 
   //RFQ
   LIST_RFQ: `${ApiPrefix}/Rfq/GetAll`,
+  ADD_RFQ: `${ApiPrefix}/Rfq/Add`,
+  DEL_RFQ: `${ApiPrefix}/Rfq/Delete`,
+  UPDATE_RFQ: `${ApiPrefix}/Rfq/Update`,
+  // Assumed to follow this module's `<Entity>/Get/{id}` convention - confirm.
+  GET_RFQ: `${ApiPrefix}/Rfq/Get`,
+  // The RFQ id is appended: UploadAttachments/{id}.
+  // The attachmentId is appended: DownloadAttachment/{attachmentId}.
+  DOWNLOAD_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DownloadAttachment`,
+  UPLOAD_RFQ_ATTACHMENTS: `${ApiPrefix}/Rfq/UploadAttachments`,
 
   //GRN
   LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,

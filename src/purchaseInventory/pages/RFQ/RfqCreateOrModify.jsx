@@ -1,0 +1,426 @@
+// --- third-party packages ---
+import { useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { Button } from 'react-bootstrap';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+// --- @accounting module ---
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- other modules ---
+import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
+
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import {
+  emptyToNull,
+  parseDateOnly,
+  toDateOrNull,
+  toNumber
+} from '@purchaseInventory/Utils/documentFormHelpers';
+import { isDraftDocument } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+
+// --- local ---
+import RfqAttachmentList from './RfqAttachmentList';
+import rfqCreateSchema from './rfqCreateSchema';
+import {
+  EMPTY_ITEM,
+  RFQ_PURPOSE,
+  buildRfqEmptyValues,
+  getRfqHeaderFields,
+  getRfqItemHeadings
+} from './rfqSetup.constants';
+
+// Details editor and Attachment box share one height.
+const DETAILS_HEIGHT = 350;
+
+// Maps a saved RFQ (Rfq/Get/{id}) onto the form. The response shape is not
+// documented - vendors are accepted as `supplierIds` or as a `suppliers` list.
+const buildFormValues = (info, supplierOptions) => {
+  const supplierIds = (
+    info?.supplierIds ??
+    info?.suppliers?.map((s) => s?.supplierId ?? s?.id) ??
+    []
+  ).map(String);
+
+  return {
+    ...buildRfqEmptyValues(),
+    rfqNo: info?.rfqNo ?? '',
+    requisitionNos: info?.requisitionNos ?? '',
+    subject: info?.subject ?? '',
+    currencyId: info?.currencyId ?? '',
+    supplierIds: supplierOptions.filter((o) =>
+      supplierIds.includes(String(o.value))
+    ),
+    orderingDate: parseDateOnly(info?.orderingDate),
+    deliveryDate: parseDateOnly(info?.deliveryDate),
+    submissionDeadline: parseDateOnly(info?.submissionDeadline),
+    deliveryWarehouseId: info?.deliveryWarehouseId ?? '',
+    details: info?.details ?? '',
+    items: info?.items?.length
+      ? info.items.map((item) => ({
+          productId: item?.productId ?? '',
+          description: item?.description ?? '',
+          uomId: item?.uomId ?? '',
+          uomName: item?.uomName ?? '',
+          quantity: item?.quantity ?? 1,
+          estUnitPrice: item?.estUnitPrice ?? '',
+          remarks: item?.remarks ?? ''
+        }))
+      : [EMPTY_ITEM]
+  };
+};
+
+const RfqCreateOrModify = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  // The list tab the user was on decides the RFQ's purpose.
+  const MODE = location.state?.mode;
+  const isUpdating = MODE === 'update';
+  const rowId = location.state?.data?.id;
+
+  const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE } = BREADCRUMB_TEXT.rfq;
+
+  const { data: rfqRes } = useGET(
+    `${API.GET_RFQ}/${rowId}`,
+    null,
+    isUpdating && Boolean(rowId)
+  );
+  const INFO = rfqRes?.data ?? {};
+
+  // Only a draft can still be sent. The list row's status is available at
+  // once; the loaded record's takes over (both carry `statusName`).
+  const canSendRfq =
+    !isUpdating ||
+    isDraftDocument(INFO.statusName ?? location.state?.data?.statusName);
+
+  // The list tab decides a new RFQ's purpose; a saved RFQ keeps its own.
+  const purpose = INFO.purpose ?? location.state?.purpose ?? RFQ_PURPOSE.TRADE;
+
+  // ---- dropdowns ----
+  const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
+  const supplierOptions = (supplierRes?.data ?? []).map((s) => ({
+    label: s?.name,
+    value: s?.id
+  }));
+
+  const { data: currencyRes } = useGET(
+    ACCOUNTING_API.DropdownForCurrency,
+    null,
+    true
+  );
+  const currencyOptions = (currencyRes?.data ?? []).map((c) => ({
+    ...c,
+    displayLabel: c?.code ?? c?.name
+  }));
+
+  const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
+  const warehouseOptions = warehouseRes?.data ?? [];
+
+  const { data: productRes } = useGET(API.PRODUCT_DROPDOWN, null, true);
+  const productOptions = productRes?.data ?? [];
+
+  // ---- form ----
+  const {
+    control,
+    handleSubmit,
+    reset,
+    watch,
+    setValue,
+    formState: { errors }
+  } = useForm({
+    resolver: yupResolver(rfqCreateSchema),
+    defaultValues: buildRfqEmptyValues(),
+    values: isUpdating ? buildFormValues(INFO, supplierOptions) : undefined
+  });
+
+  const { fields, append, remove } = useFieldArray({ control, name: 'items' });
+  const watchItems = watch('items');
+
+  const getRowIndex = (row) => fields.findIndex((f) => f.id === row.id);
+
+  const getRowTotal = (index) =>
+    toNumber(watchItems?.[index]?.quantity) *
+    toNumber(watchItems?.[index]?.estUnitPrice);
+
+  const totalQty = (watchItems ?? []).reduce(
+    (sum, item) => sum + toNumber(item?.quantity),
+    0
+  );
+  const grandTotal = (watchItems ?? []).reduce(
+    (sum, _item, index) => sum + getRowTotal(index),
+    0
+  );
+
+  // ---- submit ----
+  const [saving, setSaving] = useState(false);
+  const saveInProgress = saving;
+
+  const submitRfq = async (data, send) => {
+    const payload = {
+      purpose,
+      requisitionNos: emptyToNull(data?.requisitionNos?.trim()),
+      subject: data?.subject?.trim(),
+      currencyId: data?.currencyId,
+      orderingDate: toDateOrNull(data?.orderingDate),
+      deliveryDate: toDateOrNull(data?.deliveryDate),
+      submissionDeadline: toDateOrNull(data?.submissionDeadline),
+      deliveryWarehouseId: data?.deliveryWarehouseId,
+      details: emptyToNull(data?.details),
+      supplierIds: (data?.supplierIds ?? []).map((s) => s?.value ?? s),
+      send,
+      ...(isUpdating && { id: rowId }),
+      items: (data?.items ?? []).map((item, index) => ({
+        slNo: index + 1,
+        productId: item?.productId,
+        description: emptyToNull(item?.description),
+        uomId: emptyToNull(item?.uomId),
+        quantity: toNumber(item?.quantity),
+        estUnitPrice: toNumber(item?.estUnitPrice),
+        estAmount: toNumber(item?.quantity) * toNumber(item?.estUnitPrice),
+        remarks: emptyToNull(item?.remarks)
+      }))
+    };
+
+    setSaving(true);
+    let savedId = rowId;
+    try {
+      if (isUpdating) {
+        await accountingAxiosInstance.put(API.UPDATE_RFQ, payload);
+      } else {
+        const response = await accountingAxiosInstance.post(
+          API.ADD_RFQ,
+          payload
+        );
+        savedId = response?.data?.data?.id;
+      }
+    } catch (error) {
+      setSaving(false);
+      notifyError(
+        error?.response?.data?.message ||
+          (isUpdating ? 'Failed to update RFQ' : 'Failed to create RFQ')
+      );
+      return;
+    }
+
+    const files = Array.from(data?.files ?? []);
+    if (files.length > 0) {
+      try {
+        if (!savedId) {
+          throw new Error('The server did not return the RFQ id.');
+        }
+        const formData = new FormData();
+        files.forEach((file) => formData.append('files', file));
+        await accountingAxiosInstance.post(
+          `${API.UPLOAD_RFQ_ATTACHMENTS}/${savedId}`,
+          formData,
+          { headers: { 'Content-Type': 'multipart/form-data' } }
+        );
+      } catch (error) {
+        // The RFQ itself is saved - say so rather than inviting a duplicate.
+        notifyError(
+          `RFQ saved, but the attachments were not uploaded. ${
+            error?.response?.data?.message ?? error?.message ?? ''
+          }`
+        );
+        setSaving(false);
+        navigate(-1);
+        return;
+      }
+    }
+
+    setSaving(false);
+
+    notifySuccess(
+      send
+        ? 'RFQ sent successfully'
+        : isUpdating
+          ? 'RFQ updated successfully'
+          : 'RFQ saved successfully'
+    );
+    navigate(-1);
+  };
+
+  const handleSave = handleSubmit((data) => submitRfq(data, false));
+  const handleSend = handleSubmit((data) => submitRfq(data, true));
+
+  const handleClear = () => reset(buildRfqEmptyValues());
+
+  const itemHeadings = getRfqItemHeadings({
+    control,
+    errors,
+    productOptions,
+    getRowIndex,
+    getRowTotal,
+    setValue,
+    onRemove: remove,
+    onAppend: () => append(EMPTY_ITEM),
+    watchItems,
+    canRemove: fields.length > 1
+  });
+
+  const headerFields = getRfqHeaderFields({
+    supplierOptions,
+    currencyOptions,
+    warehouseOptions
+  });
+
+  return (
+    <>
+      <AccPageTitle
+        motherMenu={MOTHER_MENU}
+        activeMenu={ACTIVE_MENU}
+        subMenus={[isUpdating ? UPDATE : CREATE]}
+        isBack
+      />
+
+      <div className="row">
+        <div className="col-lg-12">
+          <div className="card">
+            <div className="card-header">
+              <h4 className="card-title">
+                {isUpdating ? 'Update RFQ' : 'New RFQ'}
+              </h4>
+            </div>
+
+            <div className="card-body">
+              <form onSubmit={(e) => e.preventDefault()}>
+                <div className="row g-3 mb-4">
+                  {headerFields.map((field) => (
+                    <div className="col-12 col-lg-6" key={field.name}>
+                      <CommonInputFields
+                        control={control}
+                        errors={errors}
+                        {...field}
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Same layout as the requisition details table: heading, then
+                    CommonTable with the totals row passed as its `children`. */}
+                <div className="d-flex align-items-center gap-2 mt-2">
+                  <h5 className="mb-0"># Requested Items</h5>
+                </div>
+                <CommonTable
+                  headings={itemHeadings}
+                  data={fields}
+                  isLoading={false}
+                  page={0}
+                  size={0}
+                  disablePagination
+                  hasScrollAnimation={false}>
+                  {/* 9 columns: SL, Item Code, Description, UOM, Quantity,
+                      Est. Unit Price, Est. Total, Remarks, action. */}
+                  <tr className="item-center">
+                    <td colSpan={4} className="text-end">
+                      <p className="fs-4 fw-medium p-1">Total Qty:</p>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        className="form-control text-end"
+                        value={totalQty}
+                        disabled
+                        readOnly
+                      />
+                    </td>
+                    <td className="text-end">
+                      <p className="fs-4 fw-medium p-1">Grand Total:</p>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        className="form-control text-end"
+                        value={amountFormatter(grandTotal)}
+                        disabled
+                        readOnly
+                      />
+                    </td>
+                    <td colSpan={2} />
+                  </tr>
+                </CommonTable>
+                {errors?.items?.message && (
+                  <small className="text-danger">{errors.items.message}</small>
+                )}
+
+                <div className="row g-3 mb-4">
+                  <div className="col-12 col-lg-8">
+                    <label className="mb-2" htmlFor="details">
+                      Details
+                    </label>
+                    <RichTextEditorController
+                      control={control}
+                      name="details"
+                      minHeight={DETAILS_HEIGHT}
+                    />
+                  </div>
+                  <div className="col-12 col-lg-4">
+                    <label className="mb-2" htmlFor="files">
+                      Attachment
+                    </label>
+                    <CustomAttachment
+                      control={control}
+                      multiple
+                      registerName="files"
+                      // Same height as the Details editor; the dropzone's own
+                      // 150px cap and aspect ratio are lifted.
+                      customStyle={{
+                        width: '100%',
+                        height: DETAILS_HEIGHT,
+                        maxHeight: 'none',
+                        aspectRatio: 'auto'
+                      }}
+                    />
+                    {isUpdating && (
+                      <RfqAttachmentList attachments={INFO.attachments} />
+                    )}
+                  </div>
+                </div>
+
+                <div className="d-flex justify-content-center gap-3">
+                  <Button
+                    type="button"
+                    variant="danger"
+                    onClick={handleClear}
+                    disabled={saveInProgress}>
+                    Clear
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="success"
+                    onClick={handleSave}
+                    disabled={saveInProgress}>
+                    Save
+                  </Button>
+                  {canSendRfq && (
+                    <Button
+                      type="button"
+                      variant="success"
+                      onClick={handleSend}
+                      disabled={saveInProgress}>
+                      Send RFQ
+                    </Button>
+                  )}
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default RfqCreateOrModify;

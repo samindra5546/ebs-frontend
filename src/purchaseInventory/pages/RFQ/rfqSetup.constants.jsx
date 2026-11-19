@@ -1,8 +1,21 @@
+// --- third-party packages ---
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
+
+// --- @accounting module ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- other modules ---
+import chipStyles from '@requisition/components/requisition-dashboard/RequisitionStatusChip.module.css';
+
 // --- @purchaseInventory module ---
 import {
   renderAmount,
-  renderDate,
-  renderStatusBadge
+  renderDate
 } from '@purchaseInventory/Utils/listRenderers';
 
 /**
@@ -17,6 +30,42 @@ export const RFQ_PURPOSE_TABS = [
   { key: RFQ_PURPOSE.NON_TRADE, title: 'Non Trade' }
 ];
 
+// Same chip as the requisition list (its CSS module), so a status looks the
+// same in both. Tones follow requisition's: Draft = neutral (its "Drafted"),
+// Sent = purple (its "Sent For Approval"), Rejected = red. Picked by the status
+// NAME the row carries; anything else reads as neutral.
+const RFQ_STATUS_TONES = {
+  draft: 'neutral',
+  sent: 'purple',
+  rejected: 'red'
+};
+
+const renderRfqStatus = (value, item) => {
+  const name = item?.statusName ?? value ?? '-';
+  const tone = RFQ_STATUS_TONES[String(name).trim().toLowerCase()] ?? 'neutral';
+
+  return (
+    <span className={`${chipStyles.chip} ${chipStyles[`chip_${tone}`]}`}>
+      {name}
+    </span>
+  );
+};
+
+// "2 of 3 quoted": quotes received out of the vendors asked, in the same chip
+// as Status. Light green once every vendor has quoted, light yellow/orange
+// while any are still outstanding.
+const renderRfqQuotation = (_value, item) => {
+  const received = Number(item?.quotesReceived) || 0;
+  const total = Number(item?.supplierCount) || 0;
+  const tone = total > 0 && received >= total ? 'green' : 'orange';
+
+  return (
+    <span className={`${chipStyles.chip} ${chipStyles[`chip_${tone}`]}`}>
+      {`${received} of ${total} quoted`}
+    </span>
+  );
+};
+
 export const RFQ_LIST_HEADINGS = [
   { label: 'RFQ No', key: 'rfqNo' },
   { label: 'RFQ Date', key: 'rfqDate', render: renderDate },
@@ -30,8 +79,6 @@ export const RFQ_LIST_HEADINGS = [
     key: 'submissionDeadline',
     render: renderDate
   },
-  { label: 'Vendors', key: 'supplierCount', className: 'text-center' },
-  { label: 'Quotes Received', key: 'quotesReceived', className: 'text-center' },
   {
     label: 'Est. Amount',
     key: 'totalEstAmount',
@@ -41,10 +88,16 @@ export const RFQ_LIST_HEADINGS = [
       renderAmount(value).replace('BDT', item?.currencyCode ?? 'BDT')
   },
   {
+    label: 'Quotation',
+    key: 'quotesReceived',
+    className: 'text-center',
+    render: renderRfqQuotation
+  },
+  {
     label: 'Status',
     key: 'statusName',
     className: 'text-center',
-    render: renderStatusBadge
+    render: renderRfqStatus
   }
 ];
 
@@ -76,4 +129,257 @@ export const getRfqSearchFields = ({
   },
   { label: 'From Date', name: 'fromDate', type: 'datePicker' },
   { label: 'To Date', name: 'toDate', type: 'datePicker' }
+];
+
+// ---------------------------------------------------------------------------
+// Create / update form
+// ---------------------------------------------------------------------------
+
+export const EMPTY_ITEM = {
+  productId: '',
+  description: '',
+  uomId: '',
+  uomName: '',
+  quantity: 1,
+  estUnitPrice: '',
+  remarks: ''
+};
+
+export const buildRfqEmptyValues = () => ({
+  rfqNo: '',
+  requisitionNos: '',
+  subject: '',
+  currencyId: '',
+  supplierIds: [],
+  orderingDate: '',
+  deliveryDate: '',
+  submissionDeadline: '',
+  deliveryWarehouseId: '',
+  details: '',
+  files: null,
+  items: [EMPTY_ITEM]
+});
+
+export const getRfqHeaderFields = ({
+  supplierOptions = [],
+  currencyOptions = [],
+  warehouseOptions = []
+}) => [
+  {
+    label: 'RFQ No',
+    name: 'rfqNo',
+    type: 'text',
+    placeholder: 'System Generated Code',
+    disabled: true
+  },
+  {
+    label: 'Subject',
+    name: 'subject',
+    type: 'text',
+    placeholder: 'Subject',
+    required: true
+  },
+  {
+    label: 'Purchase Requisition No',
+    name: 'requisitionNos',
+    type: 'text',
+    placeholder: 'None (optional)',
+    maxLength: 255
+  },
+  {
+    label: 'Vendor',
+    name: 'supplierIds',
+    type: 'searchableMultiselectDropdown',
+    options: supplierOptions,
+    placeholder: 'Select vendors',
+    required: true
+  },
+  {
+    label: 'Currency',
+    name: 'currencyId',
+    type: 'searchableDropdown',
+    options: currencyOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    placeholder: 'Select Currency',
+    required: true
+  },
+  {
+    label: 'Ordering Date',
+    name: 'orderingDate',
+    type: 'datePicker',
+    required: true
+  },
+  {
+    label: 'Delivery Date',
+    name: 'deliveryDate',
+    type: 'datePicker',
+    required: true
+  },
+  {
+    label: 'Submission Deadline',
+    name: 'submissionDeadline',
+    type: 'datePicker',
+    required: true
+  },
+  {
+    label: 'Delivery Location',
+    name: 'deliveryWarehouseId',
+    type: 'searchableDropdown',
+    options: warehouseOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    placeholder: 'Select delivery location',
+    required: true
+  }
+];
+
+export const getRfqItemHeadings = ({
+  control,
+  errors,
+  productOptions,
+  getRowIndex,
+  getRowTotal,
+  setValue,
+  onRemove,
+  onAppend,
+  watchItems,
+  canRemove
+}) => [
+  {
+    label: 'Item Code',
+    key: 'productId',
+    style: { minWidth: '220px' },
+    render: (_value, row) => {
+      const index = getRowIndex(row);
+
+      // A product can be quoted once - disable it in every other row.
+      const selectedElsewhere = new Set(
+        (watchItems ?? [])
+          .filter((item, itemIndex) => itemIndex !== index && item?.productId)
+          .map((item) => item.productId)
+      );
+
+      return (
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          type="searchableDropdown"
+          name={`items.${index}.productId`}
+          options={productOptions.map((option) => ({
+            ...option,
+            disabled: selectedElsewhere.has(option?.id)
+          }))}
+          labelKey="productName"
+          valueKey="id"
+          placeholder="Select item"
+          nestedData
+          isClearable
+          onChangeHandler={(option) => {
+            setValue(`items.${index}.description`, option?.description ?? '');
+            setValue(`items.${index}.uomId`, option?.uomId ?? '');
+            setValue(`items.${index}.uomName`, option?.uomName ?? '');
+          }}
+        />
+      );
+    }
+  },
+  {
+    label: 'Item Description',
+    key: 'description',
+    render: (_value, row) => watchItems?.[getRowIndex(row)]?.description || '-'
+  },
+  {
+    label: 'UOM',
+    key: 'uomName',
+    className: 'text-center',
+    render: (_value, row) => watchItems?.[getRowIndex(row)]?.uomName || '-'
+  },
+  {
+    label: 'Quantity',
+    key: 'quantity',
+    style: { minWidth: '110px', maxWidth: '110px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="quantityStepper"
+        name={`items.${getRowIndex(row)}.quantity`}
+        min={1}
+      />
+    )
+  },
+  {
+    label: 'Est. Unit Price',
+    key: 'estUnitPrice',
+    style: { minWidth: '110px', maxWidth: '130px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="number"
+        name={`items.${getRowIndex(row)}.estUnitPrice`}
+        placeholder="0.00"
+        onKeyPress={allowOnlyNumber}
+        onChangeCustom={handleDecimalInputs}
+      />
+    )
+  },
+  {
+    label: 'Est. Total',
+    key: 'estAmount',
+    className: 'text-end',
+    render: (_value, row) => amountFormatter(getRowTotal(getRowIndex(row)))
+  },
+  {
+    label: 'Remarks',
+    key: 'remarks',
+    style: { minWidth: '200px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="text"
+        name={`items.${getRowIndex(row)}.remarks`}
+        placeholder="Size, colour, spec..."
+        maxLength={255}
+      />
+    )
+  },
+  {
+    label: '',
+    key: 'action',
+    style: { width: '100px' },
+    render: (_value, row) => (
+      <div className="d-flex justify-content-center align-items-center gap-2">
+        <button
+          type="button"
+          className="bg-white p-0"
+          title="Remove"
+          disabled={!canRemove}
+          onClick={() => onRemove(getRowIndex(row))}>
+          <MdRemoveCircle
+            style={{
+              fontSize: '30px',
+              color: canRemove ? 'red' : 'gray'
+            }}
+          />
+        </button>
+
+        <button
+          type="button"
+          className="bg-white p-0"
+          title="Add"
+          onClick={() => onAppend()}>
+          <MdAddCircle
+            style={{
+              width: '30px',
+              height: '30px',
+              color: 'green'
+            }}
+          />
+        </button>
+      </div>
+    )
+  }
 ];

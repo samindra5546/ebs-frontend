@@ -1,5 +1,6 @@
 // --- third-party packages ---
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Tab, Tabs } from 'react-bootstrap';
 import { MdDelete, MdEdit, MdRemoveRedEye } from 'react-icons/md';
 
@@ -9,9 +10,11 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
+import useDelete from '@accounting/hooks/use-delete';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
-import { notifyError } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 import formatDate from '@accounting/utils/formatDate';
 
 // --- other modules ---
@@ -33,6 +36,8 @@ import {
 } from './rfqSetup.constants';
 
 const RfqList = () => {
+  const navigate = useNavigate();
+
   const {
     hasViewPermission,
     hasAddPermission,
@@ -89,7 +94,48 @@ const RfqList = () => {
     hasViewPermission
   );
 
-  // Icons only for now - handlers are wired up with the view / edit / delete work.
+  // The tab the user is on becomes the new RFQ's purpose.
+  const handleAddBtn = () => {
+    navigate('create', { state: { mode: 'create', purpose } });
+  };
+
+  // A sent or rejected RFQ can no longer be edited or deleted. Decided by the
+  // status NAME the row carries, not a status number.
+  const isLockedRfq = (row) =>
+    ['sent', 'rejected'].includes(
+      String(row?.statusName ?? '')
+        .trim()
+        .toLowerCase()
+    );
+
+  const handleEdit = (row) => {
+    navigate('update', {
+      state: { mode: 'update', data: row, purpose }
+    });
+  };
+
+  const { mutate: deleteRfq } = useDelete(
+    API.DEL_RFQ,
+    (message) => {
+      notifySuccess(message || 'RFQ deleted successfully');
+      refetch();
+    },
+    (error) =>
+      notifyError(error?.response?.data?.message || 'Failed to delete RFQ')
+  );
+
+  const handleDelete = async (row) => {
+    if (!row?.id) return;
+
+    const confirmed = await checkForConfirmation({
+      msg: `Deleting "${row?.rfqNo}", you won't be able to revert this!`,
+      isWarning: true
+    });
+
+    if (confirmed) deleteRfq(row.id);
+  };
+
+  // View is an icon only for now.
   const actionIcons = [
     {
       icon: <MdRemoveRedEye color="white" size={16} />,
@@ -101,19 +147,21 @@ const RfqList = () => {
     },
     {
       icon: <MdEdit color="white" size={16} />,
-      handler: () => {},
+      handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update,
-      isShow: () => hasUpdatePermission
+      isShow: () => hasUpdatePermission,
+      disableHandler: isLockedRfq
     },
     {
       icon: <MdDelete color="white" size={16} />,
-      handler: () => {},
+      handler: handleDelete,
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
-      isShow: () => hasDeletePermission
+      isShow: () => hasDeletePermission,
+      disableHandler: isLockedRfq
     }
   ];
 
@@ -131,6 +179,7 @@ const RfqList = () => {
           <div className="card">
             <CommonCardHeader
               title={LIST}
+              handleAdd={handleAddBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
               refetch={refetch}
@@ -154,8 +203,7 @@ const RfqList = () => {
                   setPurpose(Number(key));
                   setPage(1);
                 }}
-                className="mb-3"
-              >
+                className="mb-3">
                 {RFQ_PURPOSE_TABS.map((tab) => (
                   <Tab key={tab.key} eventKey={tab.key} title={tab.title} />
                 ))}
