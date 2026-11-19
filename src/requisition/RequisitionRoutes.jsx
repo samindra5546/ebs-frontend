@@ -11,8 +11,7 @@ import {
   REQUISITION_REPORTS,
   REQUISITION_CONFIG,
   REQUISITION_CONFIG_CREATE,
-  REQUISITION_CONFIG_UPDATE,
-  REQUISITION_UNIT
+  REQUISITION_CONFIG_UPDATE
 } from './utils/routePathName';
 
 const RequisitionDashboard = lazy(() => import('./pages/RequisitionDashboard'));
@@ -22,7 +21,6 @@ const RequisitionView = lazy(() => import('./pages/RequisitionView'));
 const RequisitionReports = lazy(() => import('./pages/RequisitionReports'));
 const Configuration = lazy(() => import('./pages/Configuration'));
 const ApproverConfigCreate = lazy(() => import('./pages/ApproverConfigCreate'));
-const RequisitionUnit = lazy(() => import('./pages/RequisitionUnit'));
 
 const RequisitionRoutes = [
   {
@@ -64,10 +62,6 @@ const RequisitionRoutes = [
   {
     path: REQUISITION_CONFIG_UPDATE,
     element: <ApproverConfigCreate />
-  },
-  {
-    path: `${REQUISITION_UNIT}`,
-    element: <RequisitionUnit />
   }
 ];
 

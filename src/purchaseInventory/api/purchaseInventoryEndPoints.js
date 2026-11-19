@@ -19,6 +19,11 @@ export const API = {
   LIST_PRODUCT: `${ApiPrefix}/Product/GetAll`,
   GET_PRODUCT: `${ApiPrefix}/Product/Get`,
   PRODUCT_DROPDOWN: `${ApiPrefix}/Product/ProductDropdown`,
+  // Server-side search ({ id, productName, sku, description }, paged) - the
+  // requisition detail rows' product picker (useProductSearch). Served on the
+  // accounting base URL like the rest of this module.
+  // GET ?Keyword=(1-100 chars)&PageNumber=(>=1)&PageSize=(1-50)
+  PRODUCT_SEARCH: `${ApiPrefix}/Product/Search`,
 
   //Purchase Order
   PURCHASE_ORDER_ADD: `${ApiPrefix}/LocalPurchaseOrder/Add`,

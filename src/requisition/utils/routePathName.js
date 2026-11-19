@@ -9,4 +9,3 @@ export const REQUISITION_REPORTS = `${REQUISITION__BASE_ROUTE_PATH}-reports`;
 export const REQUISITION_CONFIG = `notify-approver-config`;
 export const REQUISITION_CONFIG_CREATE = `${REQUISITION_CONFIG}/create`;
 export const REQUISITION_CONFIG_UPDATE = `${REQUISITION_CONFIG}/update`;
-export const REQUISITION_UNIT = `${REQUISITION__BASE_ROUTE_PATH}-unit`;

@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { memo, useCallback, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFormState, useWatch } from 'react-hook-form';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
@@ -113,9 +113,13 @@ const ItemDescriptionCell = memo(function ItemDescriptionCell({
   const handleSelect = useCallback(
     (product) => {
       setValue(detailName(index, 'productSearch'), '');
-      setValue(detailName(index, 'itemDescription'), product?.productName ?? '', {
-        shouldValidate: hasDescriptionError
-      });
+      setValue(
+        detailName(index, 'itemDescription'),
+        product?.productName ?? '',
+        {
+          shouldValidate: hasDescriptionError
+        }
+      );
       setValue(detailName(index, 'productId'), product?.id ?? null, {
         shouldValidate: hasPickError
       });
@@ -188,8 +192,22 @@ const QuantityCell = memo(function QuantityCell({ control, index }) {
   );
 });
 
+/**
+ * Options are purchase inventory's UoM list; the row stores the unit NAME.
+ * A saved row whose unit is not in that list (units chosen from the
+ * requisition service's old DropdownForUnit) gets it appended as an extra
+ * option: otherwise the control shows "Select" while that unit is still in
+ * the form and goes out on Update.
+ */
 const UnitCell = memo(function UnitCell({ control, index, unitOptions }) {
   const errors = useRowErrors(control, index);
+  const unit = useWatch({ control, name: detailName(index, 'unit') });
+
+  const options = useMemo(() => {
+    const list = unitOptions ?? [];
+    if (!unit || list.some((option) => option?.name === unit)) return list;
+    return [...list, { id: unit, name: unit }];
+  }, [unitOptions, unit]);
 
   return (
     <>
@@ -198,7 +216,7 @@ const UnitCell = memo(function UnitCell({ control, index, unitOptions }) {
         type={'dropdown'}
         name={detailName(index, 'unit')}
         errors={errors}
-        options={unitOptions}
+        options={options}
         dataLabel="name"
         dataValue="name"
         placeholder="Select"

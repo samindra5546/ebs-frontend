@@ -10,17 +10,18 @@ import {
 
 // --- other modules ---
 import { useDebounce } from '@/shared/hooks/useDebounce';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
+import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 
 const SEARCH_DEBOUNCE_MS = 500;
 
 /**
  * Server-side product search for one detail row's Item Description picker.
  *
- * `api/Product/Search` lives on the ACCOUNTING service (moved from the
- * requisition service 2026-11-19), so it goes through accounting's `useGET`,
- * as the requisition Partner dropdowns do. The field still feeds the shared
+ * `api/Product/Search` is a purchase-inventory endpoint served on the
+ * ACCOUNTING base URL (moved off the requisition service 2026-11-19), so it
+ * goes through accounting's `useGET`, as purchase inventory's own pages and
+ * the requisition Partner dropdowns do. The field still feeds the shared
  * AutoComplete through `options` rather than its own `asyncOptionsUrl`: this
  * hook owns the debounce, the paging params and the "search in flight" flag
  * the Enter-picks-the-single-result behaviour waits on.
@@ -36,7 +37,7 @@ export default function useProductSearch(searchText) {
   const debouncedKeyword = useDebounce(keyword, SEARCH_DEBOUNCE_MS);
 
   const { data, isFetching } = useAccountingGET(
-    ACCOUNTING_API.PRODUCT_SEARCH,
+    PURCHASE_INVENTORY_API.PRODUCT_SEARCH,
     {
       Keyword: debouncedKeyword,
       PageNumber: 1,
@@ -55,6 +56,7 @@ export default function useProductSearch(searchText) {
 
   return {
     options,
-    isSearching: Boolean(keyword) && (keyword !== debouncedKeyword || isFetching)
+    isSearching:
+      Boolean(keyword) && (keyword !== debouncedKeyword || isFetching)
   };
 }
