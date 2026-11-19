@@ -73,6 +73,16 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  // Quotation
+  quotation: {
+    MOTHER_MENU: PURCHASE,
+    ACTIVE_MENU: 'Quotation',
+    LIST: 'Quotation List',
+    CREATE: CREATE,
+    UPDATE: UPDATE,
+    VIEW: VIEW
+  },
+
   // Stock Requisition
   stockRequisition: {
     MOTHER_MENU: PURCHASE_INVENTORY,

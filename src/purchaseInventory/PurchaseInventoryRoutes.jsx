@@ -11,11 +11,10 @@ const PurchaseOrderCreateOrModify = lazy(
 const PurchaseOrderDetails = lazy(
   () => import('./pages/PurchaseOrder/PurchaseOrderDetails')
 );
+const QuotationList = lazy(() => import('./pages/Quotation/QuotationList'));
 const RfqList = lazy(() => import('./pages/RFQ/RfqList'));
 const RfqDetails = lazy(() => import('./pages/RFQ/RfqDetails'));
-const RfqCreateOrModify = lazy(
-  () => import('./pages/RFQ/RfqCreateOrModify')
-);
+const RfqCreateOrModify = lazy(() => import('./pages/RFQ/RfqCreateOrModify'));
 const ProductCategorySetup = lazy(
   () => import('./pages/ProductCategory/ProductCategorySetup')
 );
@@ -76,6 +75,10 @@ const PurchaseInventoryRoutes = [
   {
     path: 'purchase-order-setup/details',
     element: <PurchaseOrderDetails />
+  },
+  {
+    path: 'quotation',
+    element: <QuotationList />
   },
   {
     path: 'rfq',
