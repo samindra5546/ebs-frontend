@@ -126,7 +126,10 @@ export const buildQuotationColumns = ({ page, size }) => [
   { header: 'Status', accessorKey: 'statusName', cell: renderStatus }
 ];
 
-export const getQuotationSearchFields = ({ supplierOptions = [] }) => [
+export const getQuotationSearchFields = ({
+  supplierOptions = []
+  // statusOptions = []
+}) => [
   { label: 'RFQ No', name: 'rfqNo', type: 'text', placeholder: 'RFQ No' },
   {
     label: 'Quotation No',
@@ -144,4 +147,14 @@ export const getQuotationSearchFields = ({ supplierOptions = [] }) => [
     placeholder: 'Select Vendor',
     isSearchable: true
   }
+  // Status filter hidden for now (kept so it can be switched back on).
+  // {
+  //   label: 'Status',
+  //   name: 'status',
+  //   type: 'dropdown',
+  //   options: statusOptions,
+  //   dataLabel: 'name',
+  //   dataValue: 'id',
+  //   placeholder: 'Select Status'
+  // }
 ];

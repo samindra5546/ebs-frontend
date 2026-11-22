@@ -57,6 +57,13 @@ const QuotationList = () => {
     hasViewPermission
   );
 
+  // Status filter hidden for now: the same dropdown the RFQ list's filter uses.
+  // const { data: statusRes } = useGET(
+  //   API.DROPDOWN_RFQ_STATUS,
+  //   null,
+  //   hasViewPermission
+  // );
+
   const {
     data: listRes,
     isLoading,
@@ -133,6 +140,7 @@ const QuotationList = () => {
               <CommonFilterFields
                 fields={getQuotationSearchFields({
                   supplierOptions: supplierRes?.data ?? []
+                  // statusOptions: statusRes?.data ?? []
                 })}
                 getSearchFieldsValue={handleSearchValues}
                 searchValues={filters}
