@@ -85,7 +85,6 @@ export const getHeaderFields = ({
   csOptions,
   requisitionOptions,
   currencyOptions,
-  departmentOptions,
   budgetHeadOptions,
   placeOfDeliveryDropdownUrl,
   onSupplierChange,
@@ -154,16 +153,6 @@ export const getHeaderFields = ({
     placeholder: 'Select Requisition',
     isClearable: true,
     onChangeHandler: onRequisitionChange
-  },
-  {
-    label: 'Department',
-    name: 'departmentId',
-    type: 'searchableDropdown',
-    options: departmentOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
-    isClearable: true,
-    placeholder: 'Select Department'
   },
   {
     label: 'Delivery Location',

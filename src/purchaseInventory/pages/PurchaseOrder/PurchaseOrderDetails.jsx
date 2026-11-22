@@ -21,15 +21,14 @@ import { exportStyledXL } from '@accounting/utils/exportXL';
 import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
-import { buildTermsList } from './purchaseOrderDetails.constants';
+import {
+  buildHeaderInfo,
+  buildTermsList,
+  buildTotalsRows,
+  show
+} from './purchaseOrderDetails.constants';
 import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
 import styles from './PurchaseOrderDetails.module.css';
-
-// Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
-const show = (value) => (value === 0 || value ? value : '-');
-
-const dateRender = (value) =>
-  value ? format(new Date(value), 'dd/MM/yyyy') : '-';
 
 const PurchaseOrderDetails = () => {
   const location = useLocation();
@@ -49,14 +48,9 @@ const PurchaseOrderDetails = () => {
   const supplier = INFO.supplier ?? {};
   const issuingAuthority = INFO.issuingAuthority ?? {};
   const terms = INFO.terms ?? {};
-  const termsList = buildTermsList(terms, amountFormatter);
-
-  const totalValue = parseFloat(INFO.totalValue) || 0;
-  const otherCost = parseFloat(INFO.otherCost) || 0;
-  const overallDiscount = parseFloat(INFO.discountAmount) || 0;
-  const vatAmount = parseFloat(INFO.vatAmount) || 0;
-  const aitAmount = parseFloat(INFO.aitAmount) || 0;
-  const grandTotal = parseFloat(INFO.grandTotal) || 0;
+  const termsList = buildTermsList(terms);
+  const headerInfo = buildHeaderInfo(INFO);
+  const totalsRows = buildTotalsRows(INFO);
 
   const amountInWords = show(INFO.amountInWords);
 
@@ -64,17 +58,12 @@ const PurchaseOrderDetails = () => {
 
   const buildPdfContent = () =>
     buildPurchaseOrderPdfContent({
-      INFO,
       items,
       supplier,
       issuingAuthority,
       termsList,
-      totalValue,
-      otherCost,
-      overallDiscount,
-      vatAmount,
-      aitAmount,
-      grandTotal,
+      headerInfo,
+      totalsRows,
       amountInWords
     });
 
@@ -161,30 +150,13 @@ const PurchaseOrderDetails = () => {
         }
       ],
       [],
-      infoRow(
-        `Purchased Order Reference : ${show(INFO.poNo)}`,
-        `Date : ${dateRender(INFO.dateOrdered)}`
-      ),
-      infoRow(
-        `Cost Head : ${show(INFO.costHead)}`,
-        `Expected Arrival Date : ${dateRender(INFO.expectedArrivalDate)}`
-      ),
-      infoRow(
-        `Requisition No : ${show(INFO.requisitionNo)}`,
-        `Status : ${show(INFO.statusName)}`
-      ),
-      infoRow(
-        `RFQ No : ${show(INFO.rfqNo)}`,
-        `Place of Delivery : ${show(INFO.placeOfDelivery)}`
-      ),
-      infoRow(
-        `Delivery Address : ${show(INFO.deliveryAddress)}`,
-        `Currency : ${show(INFO.currencyName)}`
-      ),
-      infoRow(
-        `Remarks : ${show(INFO.remarks)}`,
-        `Budget Balance : ${amountFormatter(INFO.budgetBalance)}`
-      ),
+      ...headerInfo.left.map((left, index) => {
+        const right = headerInfo.right[index];
+        return infoRow(
+          `${left.label} : ${left.value}`,
+          right ? `${right.label} : ${right.value}` : ''
+        );
+      }),
       [],
       sectionHeaderRow(
         "Supplier's Information",
@@ -255,12 +227,9 @@ const PurchaseOrderDetails = () => {
       decorationStyle: excelDecoration,
       topHeaders,
       extraRow: [
-        totalsRow('Total Price', totalValue),
-        totalsRow('Other Cost', otherCost),
-        totalsRow('Discount', overallDiscount),
-        totalsRow(`VAT (${show(INFO.vatPercent)}%)`, vatAmount),
-        totalsRow(`AIT (${show(INFO.aitPercent)}%)`, aitAmount),
-        totalsRow('Grand Total Price', grandTotal, true),
+        ...totalsRows.map(({ label, value, bold }) =>
+          totalsRow(label, value, bold)
+        ),
         textRow(`In Words : ${amountInWords}`),
         ...(termsList.length
           ? [
@@ -345,25 +314,15 @@ const PurchaseOrderDetails = () => {
                 </table>
 
                 <div className="row mb-3">
-                  <div className="col-6">
-                    <div>Purchased Order Reference : {show(INFO.poNo)}</div>
-                      <div>Date : {dateRender(INFO.dateOrdered)}</div>
-                    <div>Requisition No : {show(INFO.requisitionNo)}</div>
-                    <div>RFQ No : {show(INFO.rfqNo)}</div>
-                    <div>Delivery Address : {show(INFO.deliveryAddress)}</div>
-                  </div>
-                  <div className="col-6">
-                  
-                    <div>
-                      Expected Arrival Date :{' '}
-                      {dateRender(INFO.expectedArrivalDate)}
+                  {[headerInfo.left, headerInfo.right].map((column, columnIndex) => (
+                    <div className="col-6" key={columnIndex}>
+                      {column.map(({ label, value }) => (
+                        <div key={label}>
+                          {label} : {value}
+                        </div>
+                      ))}
                     </div>
-                    <div>Cost Head : {show(INFO.costHead)}</div>
-                    <div>
-                      Budget Balance : {amountFormatter(INFO.budgetBalance)}
-                    </div>
-                    <div>Currency : {show(INFO.currencyName)}</div>
-                  </div>
+                  ))}
                 </div>
 
                 <table className="table mb-3">
@@ -470,50 +429,18 @@ const PurchaseOrderDetails = () => {
                         </td>
                       </tr>
                     )}
-                    <tr>
-                      <td colSpan={7} className="text-end">
-                        Total Price
-                      </td>
-                      <td className="text-end">
-                        {amountFormatter(totalValue)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={7} className="text-end">
-                        Other Cost
-                      </td>
-                      <td className="text-end">
-                        {amountFormatter(otherCost)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={7} className="text-end">
-                        Discount
-                      </td>
-                      <td className="text-end">
-                        {amountFormatter(overallDiscount)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td colSpan={7} className="text-end">
-                        VAT 
-                      </td>
-                      <td className="text-end">{amountFormatter(vatAmount)}</td>
-                    </tr>
-                    <tr>
-                      <td colSpan={7} className="text-end">
-                        AIT 
-                      </td>
-                      <td className="text-end">{amountFormatter(aitAmount)}</td>
-                    </tr>
-                    <tr>
-                      <td colSpan={7} className="text-end fw-bold">
-                        Grand Total Price
-                      </td>
-                      <td className="text-end fw-bold">
-                        {amountFormatter(grandTotal)}
-                      </td>
-                    </tr>
+                    {totalsRows.map(({ label, value, bold }) => (
+                      <tr key={label}>
+                        <td
+                          colSpan={7}
+                          className={`text-end${bold ? ' fw-bold' : ''}`}>
+                          {label}
+                        </td>
+                        <td className={`text-end${bold ? ' fw-bold' : ''}`}>
+                          {amountFormatter(value)}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
 

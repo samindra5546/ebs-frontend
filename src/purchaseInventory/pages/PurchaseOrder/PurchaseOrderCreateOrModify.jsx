@@ -20,7 +20,9 @@ import {
 import SectionTitle from '@/common/components/SectionTitle';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonInputFields, {
+  Label
+} from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useGET from '@accounting/hooks/use-get.hook';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
@@ -58,6 +60,8 @@ const TAB_SECTION_TITLE = {
 
 const PURCHASE_REQUISITION_PARAMS = { requisitionType: 1 };
 
+const BOTTOM_SECTION_HEIGHT = '9rem';
+
 const TOTALS_INPUT_STYLE = { maxWidth: '160px' };
 const TOTALS_CELL_STYLE = { maxWidth: '160px', width: '100%' };
 
@@ -91,13 +95,6 @@ const PurchaseOrderCreateOrModify = () => {
 
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
-
-  const { data: departmentRes } = useGET(
-    ACCOUNTING_API.GetDropdownForDepartmentSetup,
-    null,
-    true
-  );
-  const departmentOptions = departmentRes?.data ?? [];
 
   const { data: deliveryModeRes } = useGET(
     PURCHASE_INVENTORY_API.DROPDOWN_DELIVERY_MODE,
@@ -203,7 +200,6 @@ const PurchaseOrderCreateOrModify = () => {
       supplierId: '',
       csId: '',
       contactPerson: '',
-      departmentId: '',
       dateOrdered: '',
       expectedArrivalDate: '',
       currencyId: '',
@@ -233,7 +229,6 @@ const PurchaseOrderCreateOrModify = () => {
           supplierId: INFO.supplierId ?? '',
           csId: INFO.csId ?? '',
           contactPerson: INFO.contactPerson ?? '',
-          departmentId: INFO.departmentId ?? '',
           dateOrdered: parseDateOnly(INFO.dateOrdered),
           expectedArrivalDate: parseDateOnly(INFO.expectedArrivalDate),
           currencyId: INFO.currencyId ?? '',
@@ -470,7 +465,6 @@ const PurchaseOrderCreateOrModify = () => {
       supplierId: emptyToNull(data.supplierId),
       csId: emptyToNull(data.csId),
       contactPerson: emptyToNull(data.contactPerson?.trim()),
-      departmentId: emptyToNull(data.departmentId),
       dateOrdered: toDateOrNull(data.dateOrdered),
       expectedArrivalDate: toDateOrNull(data.expectedArrivalDate),
       currencyId: emptyToNull(data.currencyId),
@@ -572,7 +566,6 @@ const PurchaseOrderCreateOrModify = () => {
     csOptions,
     requisitionOptions,
     currencyOptions,
-    departmentOptions,
     budgetHeadOptions,
     placeOfDeliveryDropdownUrl:
       PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
@@ -758,7 +751,7 @@ const PurchaseOrderCreateOrModify = () => {
                   </Tab>
                 </Tabs>
 
-                <div className="row g-3 mb-4">
+                <div className="row g-3 mt-2 mb-4">
                   <div className="col-12 col-lg-6">
                     <CommonInputFields
                       control={control}
@@ -766,20 +759,25 @@ const PurchaseOrderCreateOrModify = () => {
                       label="Remarks"
                       name="remarks"
                       type="textarea"
+                      floatingLabel
+                      noBottomMargin
                       placeholder="Enter Remarks"
                       maxLength={255}
+                      style={{
+                        height: BOTTOM_SECTION_HEIGHT,
+                        resize: 'vertical'
+                      }}
                     />
                   </div>
                   <div className="col-12 col-lg-6">
-                    <label className="mb-2" htmlFor="files">
-                      Attachment
-                    </label>
+                    <Label label="Attachment" />
                     <CustomAttachment
                       control={control}
                       multiple
                       registerName="files"
                       customStyle={{
                         width: '100%',
+                        height: BOTTOM_SECTION_HEIGHT,
                         maxHeight: 'none',
                         aspectRatio: 'auto'
                       }}

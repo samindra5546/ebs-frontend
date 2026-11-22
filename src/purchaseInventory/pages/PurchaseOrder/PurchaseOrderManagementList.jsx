@@ -15,13 +15,16 @@ import Swal from 'sweetalert2';
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { format } from '@/shared/utils/dateFns';
+import { actionTestKey } from '@/utilities/testIds';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
@@ -31,11 +34,13 @@ import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter, {
   checkForConfirmation
 } from '@accounting/utils/other-text';
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
+import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- local ---
 import {
@@ -57,6 +62,13 @@ const STATUS_BY_TAB = {
   [LIST_TAB.APPROVAL]: PURCHASE_ORDER_STATUS.APPROVED
 };
 
+const PURCHASE_REQUISITION_PARAMS = { requisitionType: 1 };
+
+const withoutStatus = (values) =>
+  Object.fromEntries(
+    Object.entries(values ?? {}).filter(([key]) => key !== 'Status')
+  );
+
 const TRUNCATED_CELL_STYLE = { maxWidth: '12rem' };
 
 const buildListUrl = (pageNumber, pageSize, tab) => {
@@ -67,7 +79,12 @@ const buildListUrl = (pageNumber, pageSize, tab) => {
 };
 
 const PurchaseOrderManagementList = () => {
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.purchaseOrder;
 
@@ -80,6 +97,12 @@ const PurchaseOrderManagementList = () => {
   const [size, setSize] = useState(20);
 
   const handleSearchFieldsValue = (payload) => {
+    const dateRangeError = validateDateRange(payload?.FromDate, payload?.ToDate);
+    if (dateRangeError) {
+      notifyError(dateRangeError);
+      return;
+    }
+
     setSearchValues({
       ...payload,
       ...(payload?.FromDate ? { FromDate: formatDate(payload.FromDate) } : {}),
@@ -103,9 +126,27 @@ const PurchaseOrderManagementList = () => {
   );
   const supplierOptions = supplierRes?.data ?? [];
 
+  const { data: statusRes } = useGET(
+    API.DROPDOWN_LPO_STATUS,
+    null,
+    hasViewPermission
+  );
+  const statusOptions = statusRes?.data ?? [];
+
+  const { data: requisitionRes } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
+    queryParams: PURCHASE_REQUISITION_PARAMS
+  });
+  const requisitionOptions = (requisitionRes?.data ?? []).map((option) => {
+    const code = option?.code || option?.requisitionCode || option?.name;
+    return { id: code, name: code };
+  });
+
+  const approvalSearchValues = withoutStatus(searchValues);
+
   const { data, isLoading, refetch } = useGET(
     buildListUrl(isSearching ? 1 : page, size, activeTab),
-    searchValues,
+    activeTab === LIST_TAB.APPROVAL ? approvalSearchValues : searchValues,
     hasViewPermission
   );
 
@@ -117,7 +158,7 @@ const PurchaseOrderManagementList = () => {
 
   const { data: approvalCountRes, refetch: refetchApprovalCount } = useGET(
     buildListUrl(1, 1, LIST_TAB.APPROVAL),
-    searchValues,
+    approvalSearchValues,
     hasViewPermission
   );
 
@@ -336,44 +377,86 @@ const PurchaseOrderManagementList = () => {
     }
   ];
 
-  const rows = data?.data?.data ?? [];
-  const actionIcons = rowActions.filter((action) =>
-    rows.some((row) => action.isShow(row))
+  const permissionByCode = {
+    [AccountingComponentCode.View]: hasViewPermission,
+    [AccountingComponentCode.Update]: hasUpdatePermission,
+    [AccountingComponentCode.Delete]: hasDeletePermission
+  };
+
+  const actionRender = (_value, item) => (
+    <div className="d-flex justify-content-center">
+      {rowActions
+        .filter(
+          (action) =>
+            permissionByCode[action.componentCode] !== false &&
+            action.isShow(item)
+        )
+        .map((action, index) => (
+          <CommonTooltip key={action.tooltip} text={action.tooltip}>
+            <button
+              type="button"
+              aria-label={action.tooltip}
+              data-testid={`table-action-${actionTestKey(action, index)}`}
+              className={`btn shadow btn-xs sharp me-1 ${action.bgColor}`}
+              disabled={action.disableHandler?.(item)}
+              onClick={() => action.handler(item)}>
+              {action.icon}
+            </button>
+          </CommonTooltip>
+        ))}
+    </div>
   );
+
+  const tableHeadings = [
+    ...headings,
+    {
+      label: 'Action',
+      key: 'action',
+      className: 'text-center',
+      render: actionRender
+    }
+  ];
 
   const searchFields = [
     {
-      label: 'PO No',
-      name: 'PoNo',
-      type: 'text',
-      placeholder: 'Enter PO No'
+      label: 'Status',
+      name: 'Status',
+      type: 'dropdown',
+      options: statusOptions,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isSearchable: true,
+      isClearable: true
     },
     {
-      label: 'Vendor',
+      label: 'Supplier',
       name: 'SupplierId',
       type: 'dropdown',
       options: supplierOptions,
       dataLabel: 'name',
       dataValue: 'id',
-      placeholder: 'Select Vendor',
       isSearchable: true,
       isClearable: true
     },
     {
       label: 'Requisition No',
       name: 'RequisitionNo',
-      type: 'text',
-      placeholder: 'Enter Requisition No'
+      type: 'dropdown',
+      options: requisitionOptions,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isSearchable: true,
+      isClearable: true
     },
     {
       label: 'From Date',
       name: 'FromDate',
-      type: 'datePicker'
+      type: 'date'
     },
     {
       label: 'To Date',
       name: 'ToDate',
-      type: 'datePicker'
+      type: 'date'
     }
   ];
 
@@ -433,16 +516,14 @@ const PurchaseOrderManagementList = () => {
               {hasViewPermission ? (
                 <div className="dep-rules-table">
                   <CommonTable
-                    headings={headings}
+                    headings={tableHeadings}
                     data={data?.data}
                     isLoading={isLoading}
-                    actionIcons={actionIcons}
                     page={page}
                     setPage={setPage}
                     size={size}
                     setSize={setSize}
                     refetch={refetchAll}
-                    checkPermission
                     enableSearch={false}
                   />
                 </div>
