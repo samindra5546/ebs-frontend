@@ -21,6 +21,7 @@ import useGET from '@purchaseInventory/hooks/use-get.hook';
 
 // --- local ---
 import styles from './ComparativeStatementView.module.css';
+import layout from './ComparativeStatementViewLayout.module.css';
 import {
   PRINT_PAGE_STYLE,
   buildAwardSummary,
@@ -137,7 +138,7 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
 
   return (
     <>
-      <div className={`card-body ${styles.content}`}>
+      <div className={`card-body ${styles.content} ${layout.page}`}>
         <div className="d-flex justify-content-between align-items-start gap-2">
           <div>
             <div className={styles.eyebrow}>Comparative Statement</div>
@@ -363,7 +364,7 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
       </div>
 
       {isPending && (
-        <div className={`card-body pt-0 ${styles.content}`}>
+        <div className={`card-body pt-0 ${styles.content} ${layout.page}`}>
           <h6 className="mb-0">Approver remarks</h6>
           <small className="text-muted">(required to reject)</small>
           <textarea
@@ -392,7 +393,7 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
         </div>
       )}
 
-      <div className={`card-body pt-0 ${styles.content}`}>
+      <div className={`card-body pt-0 ${styles.content} ${layout.page}`}>
         <Button
           type="button"
           variant="link"
