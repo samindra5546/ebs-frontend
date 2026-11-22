@@ -106,6 +106,8 @@ export const API = {
   //Quotation
   LIST_QUOTATION: `${ApiPrefix}/Quotation/GetAll`,
   QUOTATION_STATUS_COUNT: `${ApiPrefix}/Quotation/StatusCount`,
+  // The quotation id is appended: Get/{id}.
+  GET_QUOTATION: `${ApiPrefix}/Quotation/Get`,
 
   //GRN
   LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,

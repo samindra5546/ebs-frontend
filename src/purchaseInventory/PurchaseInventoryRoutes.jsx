@@ -12,6 +12,7 @@ const PurchaseOrderDetails = lazy(
   () => import('./pages/PurchaseOrder/PurchaseOrderDetails')
 );
 const QuotationList = lazy(() => import('./pages/Quotation/QuotationList'));
+const QuotationEntry = lazy(() => import('./pages/Quotation/QuotationEntry'));
 const RfqList = lazy(() => import('./pages/RFQ/RfqList'));
 const RfqDetails = lazy(() => import('./pages/RFQ/RfqDetails'));
 const RfqCreateOrModify = lazy(() => import('./pages/RFQ/RfqCreateOrModify'));
@@ -79,6 +80,10 @@ const PurchaseInventoryRoutes = [
   {
     path: 'quotation',
     element: <QuotationList />
+  },
+  {
+    path: 'quotation/entry',
+    element: <QuotationEntry />
   },
   {
     path: 'rfq',

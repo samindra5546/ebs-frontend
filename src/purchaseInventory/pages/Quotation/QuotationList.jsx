@@ -1,5 +1,6 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { MdRemoveRedEye } from 'react-icons/md';
 
 // --- @accounting module ---
@@ -28,6 +29,7 @@ import {
 } from './quotationSetup.constants';
 
 const QuotationList = () => {
+  const navigate = useNavigate();
   const { hasViewPermission } = useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.quotation;
@@ -92,11 +94,13 @@ const QuotationList = () => {
     [page, size]
   );
 
-  // View is an icon only for now - the handler is wired with the details page.
+  // The row object travels in router state (no ids in the URL).
+  const handleView = (row) => navigate('entry', { state: { data: row } });
+
   const actionIcons = [
     {
       icon: <MdRemoveRedEye size={16} />,
-      handler: () => {},
+      handler: handleView,
       bgColor: 'btn-primary',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,

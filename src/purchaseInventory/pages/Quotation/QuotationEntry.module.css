@@ -1,0 +1,71 @@
+.statusPill {
+  display: inline-block;
+  margin-left: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--table-row-muted-bg);
+  color: var(--table-body-text);
+  vertical-align: middle;
+}
+
+.tabs {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0 1rem;
+  border-bottom: 1px solid var(--border-color, #e9ecef);
+}
+
+.tab {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 0.6rem 0.25rem;
+  text-align: left;
+  color: var(--table-body-text);
+}
+
+.tab:hover,
+.tab:focus {
+  box-shadow: none;
+}
+
+.tabActive {
+  border-bottom-color: var(--primary);
+}
+
+.tabTitle {
+  display: block;
+  font-weight: 600;
+}
+
+.tabActive .tabTitle {
+  color: var(--primary);
+}
+
+.tabHint {
+  display: block;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+/* Attachments cannot be added while the quotation is read-only. */
+.attachmentLocked {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Details / Attachment row: 70% / 30% from md up, stacked below - the same
+   split as the requisition form (requisitionFormField.module.css). */
+@media (min-width: 768px) {
+  .detailsCol {
+    flex: 0 0 auto;
+    width: 70%;
+  }
+
+  .attachmentCol {
+    flex: 0 0 auto;
+    width: 30%;
+  }
+}
