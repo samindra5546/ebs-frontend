@@ -16,6 +16,9 @@ const QuotationEntry = lazy(() => import('./pages/Quotation/QuotationEntry'));
 const ComparativeStatementList = lazy(
   () => import('./pages/ComparativeStatement/ComparativeStatementList')
 );
+const ComparativeStatementEntry = lazy(
+  () => import('./pages/ComparativeStatement/ComparativeStatementEntry')
+);
 const RfqList = lazy(() => import('./pages/RFQ/RfqList'));
 const RfqDetails = lazy(() => import('./pages/RFQ/RfqDetails'));
 const RfqCreateOrModify = lazy(() => import('./pages/RFQ/RfqCreateOrModify'));
@@ -91,6 +94,10 @@ const PurchaseInventoryRoutes = [
   {
     path: 'comparative-statement',
     element: <ComparativeStatementList />
+  },
+  {
+    path: 'comparative-statement/entry',
+    element: <ComparativeStatementEntry />
   },
   {
     path: 'rfq',

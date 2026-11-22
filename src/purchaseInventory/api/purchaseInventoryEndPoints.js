@@ -106,6 +106,12 @@ export const API = {
 
   //Comparative Statement
   LIST_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/GetAll`,
+  // The RFQ id is appended: GetComparison/{rfqId}.
+  GET_COMPARISON: `${ApiPrefix}/ComparativeStatement/GetComparison`,
+  ADD_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Add`,
+  UPDATE_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Update`,
+  // The CS id is appended: ChangeStatus/{id}.
+  CHANGE_STATUS_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/ChangeStatus`,
   PENDING_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/GetPending`,
 
   //Quotation

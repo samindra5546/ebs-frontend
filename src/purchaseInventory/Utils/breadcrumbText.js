@@ -87,7 +87,8 @@ export const BREADCRUMB_TEXT = {
   comparativeStatement: {
     MOTHER_MENU: PURCHASE,
     ACTIVE_MENU: 'Comparative Statement',
-    LIST: 'Comparative Statement'
+    LIST: 'Comparative Statement',
+    PREPARE: 'Prepare CS'
   },
 
   // Stock Requisition
