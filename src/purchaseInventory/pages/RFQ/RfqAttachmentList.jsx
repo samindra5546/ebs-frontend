@@ -18,9 +18,7 @@ import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 const RfqAttachmentList = ({
   attachments = [],
   canDelete = false,
-  onDeleted,
-  downloadEndpoint = API.DOWNLOAD_RFQ_ATTACHMENT,
-  deleteEndpoint = API.DELETE_RFQ_ATTACHMENT
+  onDeleted
 }) => {
   const [downloadingId, setDownloadingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -31,7 +29,7 @@ const RfqAttachmentList = ({
     setDownloadingId(attachment?.id);
     try {
       const response = await accountingAxiosInstance.get(
-        `${downloadEndpoint}/${attachment?.id}`,
+        `${API.DOWNLOAD_RFQ_ATTACHMENT}/${attachment?.id}`,
         { responseType: 'blob' }
       );
 
@@ -64,7 +62,7 @@ const RfqAttachmentList = ({
     setDeletingId(attachment?.id);
     try {
       await accountingAxiosInstance.delete(
-        `${deleteEndpoint}/${attachment?.id}`
+        `${API.DELETE_RFQ_ATTACHMENT}/${attachment?.id}`
       );
       notifySuccess('Attachment deleted successfully');
       onDeleted?.();

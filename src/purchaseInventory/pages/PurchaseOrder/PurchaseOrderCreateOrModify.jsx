@@ -7,7 +7,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @purchaseInventory module ---
 import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import RfqAttachmentList from '@purchaseInventory/pages/RFQ/RfqAttachmentList';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
@@ -40,6 +39,7 @@ import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- local ---
+import PurchaseOrderAttachmentList from './PurchaseOrderAttachmentList';
 import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
 import {
   EMPTY_ITEM,
@@ -783,16 +783,10 @@ const PurchaseOrderCreateOrModify = () => {
                       }}
                     />
                     {isUpdating && (
-                      <RfqAttachmentList
+                      <PurchaseOrderAttachmentList
                         attachments={INFO.attachments}
                         canDelete
                         onDeleted={refetchPurchaseOrder}
-                        downloadEndpoint={
-                          PURCHASE_INVENTORY_API.DOWNLOAD_PURCHASE_ORDER_ATTACHMENT
-                        }
-                        deleteEndpoint={
-                          PURCHASE_INVENTORY_API.DELETE_PURCHASE_ORDER_ATTACHMENT
-                        }
                       />
                     )}
                   </div>
