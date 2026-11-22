@@ -43,9 +43,7 @@ import {
   getRfqHeaderFields,
   getRfqItemHeadings
 } from './rfqSetup.constants';
-
-// Details editor and Attachment box share one height.
-const DETAILS_HEIGHT = 350;
+import styles from './rfqCreate.module.css';
 
 // Purchase Requisition No: approved requisitions of the Purchase type
 // (`requisitionType` = 1 is the backend's id for Purchase) - the same request
@@ -525,41 +523,52 @@ const RfqCreateOrModify = () => {
                   <small className="text-danger">{errors.items.message}</small>
                 )}
 
-                <div className="row g-3 mb-4">
-                  <div className="col-12 col-lg-8">
-                    <label className="mb-2" htmlFor="details">
-                      Details
-                    </label>
-                    <RichTextEditorController
-                      control={control}
-                      name="details"
-                      minHeight={DETAILS_HEIGHT}
-                    />
+                <div className="row p-0 m-0 mt-3">
+                  <div className={`col-12 ${styles.detailsCol}`}>
+                    <div
+                      className="form-group mb-3 row"
+                      style={{ isolation: 'isolate' }}>
+                      <label
+                        className="col-12 col-form-label fs-5 text-start"
+                        htmlFor="details">
+                        Details
+                      </label>
+                      <div className="col-12">
+                        <RichTextEditorController
+                          control={control}
+                          name="details"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div className="col-12 col-lg-4">
-                    <label className="mb-2" htmlFor="files">
-                      Attachment
-                    </label>
-                    <CustomAttachment
-                      control={control}
-                      multiple
-                      registerName="files"
-                      // Same height as the Details editor; the dropzone's own
-                      // 150px cap and aspect ratio are lifted.
-                      customStyle={{
-                        width: '100%',
-                        height: DETAILS_HEIGHT,
-                        maxHeight: 'none',
-                        aspectRatio: 'auto'
-                      }}
-                    />
-                    {isUpdating && (
-                      <RfqAttachmentList
-                        attachments={INFO.attachments}
-                        canDelete
-                        onDeleted={refetchRfq}
-                      />
-                    )}
+                  <div className={`col-12 ${styles.attachmentCol}`}>
+                    <div
+                      className="form-group mb-3 row"
+                      style={{ isolation: 'isolate' }}>
+                      <label
+                        className="col-12 col-form-label mt-0 fs-5 text-start"
+                        htmlFor="files">
+                        Attachment
+                      </label>
+                      <div className="col-12 overflow-hidden">
+                        <CustomAttachment
+                          control={control}
+                          multiple
+                          lengthInfo="(Width: 250px X Height: 250px)"
+                          aspectRatioInfo="100/100"
+                          registerName="files"
+                          // Fills the column's width, as on the requisition form.
+                          customStyle={{ width: '100%' }}
+                        />
+                        {isUpdating && (
+                          <RfqAttachmentList
+                            attachments={INFO.attachments}
+                            canDelete
+                            onDeleted={refetchRfq}
+                          />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 

@@ -34,9 +34,6 @@ import {
   isPercentApplicable
 } from './quotationEntry.constants';
 
-// Details editor and Attachment box share one height (as on the RFQ form).
-const DETAILS_HEIGHT = 350;
-
 // Both tabs show the same record; the tab only says who is looking at it.
 const TABS = [
   {
@@ -283,45 +280,54 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
 
       <div className="row p-0 m-0 mt-3">
         <div className={`col-12 ${styles.detailsCol}`}>
-          <label
-            className="col-form-label fs-5 text-start"
-            htmlFor="rfqDetails">
-            Details <small className="text-muted">(from RFQ)</small>
-          </label>
-          <RichTextEditorController
-            control={control}
-            name="rfqDetails"
-            minHeight={DETAILS_HEIGHT}
-            isReadOnly
-            sanitizeValue
-          />
-          <QuotationAttachmentList
-            attachments={info?.rfqAttachments}
-            downloadEndpoint={API.DOWNLOAD_RFQ_ATTACHMENT}
-          />
+          <div className="form-group mb-3 row" style={{ isolation: 'isolate' }}>
+            <label
+              className="col-12 col-form-label fs-5 text-start"
+              htmlFor="rfqDetails">
+              Details <small className="text-muted">(from RFQ)</small>
+            </label>
+            <div className="col-12">
+              <RichTextEditorController
+                control={control}
+                name="rfqDetails"
+                isReadOnly
+                sanitizeValue
+              />
+              <QuotationAttachmentList
+                attachments={info?.rfqAttachments}
+                downloadEndpoint={API.DOWNLOAD_RFQ_ATTACHMENT}
+              />
+            </div>
+          </div>
         </div>
         <div className={`col-12 ${styles.attachmentCol}`}>
-          <label className="col-form-label fs-5 text-start" htmlFor="files">
-            Attachment
-          </label>
-          <div className={canEdit ? '' : styles.attachmentLocked}>
-            <CustomAttachment
-              control={control}
-              multiple
-              registerName="files"
-              customStyle={{
-                width: '100%',
-                height: DETAILS_HEIGHT,
-                maxHeight: 'none',
-                aspectRatio: 'auto'
-              }}
-            />
+          <div
+            className={`form-group mb-3 row ${
+              canEdit ? '' : styles.attachmentLocked
+            }`}
+            style={{ isolation: 'isolate' }}>
+            <label
+              className="col-12 col-form-label mt-0 fs-5 text-start"
+              htmlFor="files">
+              Attachment
+            </label>
+            <div className="col-12 overflow-hidden">
+              <CustomAttachment
+                control={control}
+                multiple
+                lengthInfo="(Width: 250px X Height: 250px)"
+                aspectRatioInfo="100/100"
+                registerName="files"
+                // Fills the column's width, as on the requisition form.
+                customStyle={{ width: '100%' }}
+              />
+              <QuotationAttachmentList
+                attachments={info?.attachments}
+                canDelete={canEdit}
+                onDeleted={onAttachmentsChanged}
+              />
+            </div>
           </div>
-          <QuotationAttachmentList
-            attachments={info?.attachments}
-            canDelete={canEdit}
-            onDeleted={onAttachmentsChanged}
-          />
         </div>
       </div>
 

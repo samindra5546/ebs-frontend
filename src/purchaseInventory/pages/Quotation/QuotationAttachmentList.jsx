@@ -81,7 +81,7 @@ const QuotationAttachmentList = ({
   };
 
   return (
-    <ul className="list-unstyled mt-3 mb-0">
+    <ul className="list-unstyled mt-1 mb-0">
       {attachments.map((attachment) => (
         <li
           key={attachment?.id}
