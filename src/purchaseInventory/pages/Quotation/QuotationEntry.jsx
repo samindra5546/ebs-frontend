@@ -141,10 +141,8 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
     paymentModeOptions: paymentModeRes?.data
   });
 
-  // ---- attachments: upload now, delete / download live in the list ----
-  const [uploading, setUploading] = useState(false);
-  const pickedFiles = Array.from(watch('files') ?? []);
-
+  // ---- attachments: files are uploaded with Save / Submit (below); delete /
+  // download live in the list ----
   // Throws on failure; callers say what that means for them.
   const uploadFiles = async (files) => {
     const formData = new FormData();
@@ -154,22 +152,6 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
       formData,
       { headers: { 'Content-Type': 'multipart/form-data' } }
     );
-  };
-
-  const handleUpload = async () => {
-    setUploading(true);
-    try {
-      await uploadFiles(pickedFiles);
-      notifySuccess('Attachments uploaded successfully');
-      setValue('files', null);
-      onAttachmentsChanged?.();
-    } catch (error) {
-      notifyError(
-        error?.response?.data?.message || 'Failed to upload attachments'
-      );
-    } finally {
-      setUploading(false);
-    }
   };
 
   // ---- save / submit: one PUT, `submit` tells the two apart ----
@@ -335,17 +317,6 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
               }}
             />
           </div>
-          {canEdit && pickedFiles.length > 0 && (
-            <Button
-              type="button"
-              variant="success"
-              size="sm"
-              className="mt-2"
-              onClick={handleUpload}
-              disabled={uploading}>
-              {uploading ? 'Uploading...' : `Upload (${pickedFiles.length})`}
-            </Button>
-          )}
           <QuotationAttachmentList
             attachments={info?.attachments}
             canDelete={canEdit}
