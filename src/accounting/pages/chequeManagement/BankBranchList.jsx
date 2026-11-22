@@ -22,6 +22,8 @@ import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import {
+  CHEQUE_BANK_ACCOUNT,
+  CHEQUE_BANK_BRANCH,
   CHEQUE_MODIFY_CREATE,
   CHEQUE_MODIFY_UPDATE
 } from '@accounting/utilities/pathName';
@@ -71,13 +73,13 @@ const BankBranchList = () => {
   };
 
   const navigateWithFilter = (item) => {
-    navigate('/cheque-bank-acc', {
+    navigate(`/${CHEQUE_BANK_ACCOUNT}`, {
       state: {
         filtering: {
           bankId: item?.bankId,
           bankBranchId: item?.id
         },
-        route: 'cheque-bank-branch'
+        route: CHEQUE_BANK_BRANCH
       }
     });
   };

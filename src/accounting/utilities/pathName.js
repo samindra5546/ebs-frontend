@@ -48,9 +48,9 @@ export const FEEDER_SUMMARY_REPORT = 'feeder-summary-report';
 export const CHEQUE_MODIFY_CREATE = 'create';
 export const CHEQUE_MODIFY_UPDATE = 'update';
 
-export const CHEQUE_BANK_LIST = 'cheque-bank-info';
-export const CHEQUE_BANK_BRANCH = 'cheque-bank-branch';
-export const CHEQUE_BANK_ACCOUNT = 'cheque-bank-acc';
+export const CHEQUE_BANK_LIST = 'bank-info';
+export const CHEQUE_BANK_BRANCH = 'bank-branch';
+export const CHEQUE_BANK_ACCOUNT = 'bank-account';
 export const CHEQUE_QUEUE = 'cheque-queue';
 export const CHEQUE_PRINTING = 'cheque-printing';
 
