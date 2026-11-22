@@ -3,17 +3,11 @@ export const posting_key_route__path = '/posting-key';
 export const periods_route__path = '/periods';
 export const spgl_route__path = '/gl-indicator';
 export const voucher_category_route__path = '/voucher-category';
-export const account_category_route__path = '/account-category';
-export const group_wise_customer_code_range_route__path =
-  '/group-wise-customer-code-range';
-export const group_wise_supplier_code_range_route__path =
-  '/group-wise-supplier-code-range';
 // Opened to every signed-in user - see statusPage in systemSetupConfig.js.
 export const SYSTEM_HEALTH_PATH = 'system-health';
 // Departments (api/Department), shared by every module. Moved from the
 // requisition module 2026-11-16 (was 'requisition-department-info'); must
-// equal the backend menu's frontendRoute. Not '/department' - that is the
-// DepartmentSetup page.
+// equal the backend menu's frontendRoute.
 export const DEPARTMENT_INFO_PATH = 'department-info';
 
 // The accounting dashboard. Was the app root (`/`) until 2026-10-27; now a

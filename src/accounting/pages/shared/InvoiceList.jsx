@@ -38,6 +38,7 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
+import { CustomOverlay } from '@accounting/components/common/DataTable/TableHelpers';
 import Loading from '@accounting/components/common/Loading';
 import useCompanyDimensions from '@accounting/components/DynamicDimensions/useCompanyDimensions';
 import { buildDimensionNamesOrdered } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
@@ -105,6 +106,12 @@ const postedTab = 'postedTab';
 const NON_REVERSIBLE_DATA_SOURCES = [1];
 const isReversibleDataSource = (item) =>
   !NON_REVERSIBLE_DATA_SOURCES.includes(Number(item?.dataSource));
+
+// The voucher's own narration can run long: truncated with a tooltip, same as
+// the General Ledger's narration column, so one row cannot stretch the table.
+const renderParticularCell = ({ getValue }) => (
+  <CustomOverlay body={getValue()} />
+);
 
 const {
   glModule: { CONFIG_TITLE_TXT },
@@ -442,13 +449,21 @@ export default function InvoiceList() {
         // precomputed as "Account Name (Account No)" in the `data` useMemo
         // below. A plain accessorKey (rather than an accessorFn combining the
         // two here) keeps the combined string as the single value that the
-        // cell, the column filter, the global search and BOTH exports all read
-        // - the PDF export already mapped `accName` to this same "Particular"
-        // label, so the table was the odd one out.
+        // cell, the column filter, the global search and the Excel export all
+        // read.
         header: 'Narration',
         accessorKey: 'accName',
         filterFn: 'customFilter',
         size: 300
+      },
+      {
+        // The voucher-level narration (`genParticular`), as typed on the
+        // voucher. Both tabs: unPostedColumns spreads this list.
+        header: 'Particular',
+        accessorKey: 'genParticular',
+        filterFn: 'customFilter',
+        cell: renderParticularCell,
+        size: 250
       },
       {
         header: 'Amount',
@@ -597,7 +612,7 @@ export default function InvoiceList() {
       ...dataFromAPI,
       data: {
         ...dataFromAPI.data,
-        // Backs the "Particular" column - see postedColumns above. Built with
+        // Backs the "Narration" column - see postedColumns above. Built with
         // filter(Boolean) rather than a template literal so a row missing
         // either half renders "Cash" or "" instead of "Cash (undefined)".
         data: dataFromAPI?.data?.data?.map(
@@ -773,6 +788,7 @@ export default function InvoiceList() {
     transDate: (item) => dateFormatter(item?.transDate),
     referenceCode: (item) => item?.referenceCode,
     accName: (item) => item?.accName,
+    genParticular: (item) => item?.genParticular,
     total: (item) => item?.total,
     entryBy: (item) => item?.entryBy,
     dataSourceName: (item) => item?.dataSourceName
@@ -813,7 +829,7 @@ export default function InvoiceList() {
       [
         {
           title: key === postedTab ? postedTitle : unPostedTitle,
-          colspan: 7,
+          colspan: 8,
           align: 'center',
           fontSize: 12,
           bold: true
@@ -831,7 +847,10 @@ export default function InvoiceList() {
         width: 15
       },
       { key: 'referenceCode', label: 'Reference No', width: 15 },
-      { key: 'accName', label: 'Particular', width: 35 },
+      // Labelled as on screen: `accName` is the Narration column, and
+      // "Particular" is now the voucher's own `genParticular`.
+      { key: 'accName', label: 'Narration', width: 35 },
+      { key: 'genParticular', label: 'Particular', width: 35 },
       {
         key: 'total',
         label: 'Amount',
