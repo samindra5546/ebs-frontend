@@ -36,7 +36,6 @@ export const BREADCRUMB_TEXT = {
     PARTY_TYPE_SETUP: 'Sub GL Type',
     PARTNER_GROUP: 'Partner Group',
     PARTNER_GROUP_LIST: 'Partner Group List',
-    OTHER_CONFIG: 'Other Configuration',
     AMOUNT_SEPARATOR_TXT: 'Amount Separator',
     RELEASED_VERSIONS_TXT: 'Released Versions',
     RELEASE_DETAILS_TXT: 'Release Details',
@@ -44,12 +43,6 @@ export const BREADCRUMB_TEXT = {
 
     BRANCH_TXT: 'Branch',
     BRANCH_LIST_TXT: 'Branches List',
-
-    AIRPORT_TXT: 'Airport',
-    AIRPORT_LIST_TXT: 'Airport List',
-
-    POS_TXT: 'POS',
-    POS_LIST_TXT: 'Available POS',
 
     CASHFLOW_TXT: 'Cash Flow Caption',
     CASHFLOW_LIST_TXT: 'Cash Flow Caption List',
@@ -104,28 +97,8 @@ export const BREADCRUMB_TEXT = {
     CONSUMER_USER_MENU: 'API Consumer - User',
     CONSUMER_USER_LIST: 'Consumer With User List',
 
-    PROFIT_CENTER_TXT: 'SBU',
-    PROFIT_CENTER_LIST_TXT: 'SBU List',
-    PROFIT_CENTER_CREATE_TXT: 'SBU / Create',
-    PROFIT_CENTER_UPDATE_TXT: 'SBU / Update',
-
-    FINANCIAL_CENTER_TXT: 'Financial Center',
-    FINANCIAL_CENTER_LIST_TXT: 'Financial Center List',
-    FINANCIAL_CENTER_CREATE_TXT: 'Financial Center / Create',
-    FINANCIAL_CENTER_UPDATE_TXT: 'Financial Center / Update',
-
-    BUSINESS_CENTER_TXT: 'Service Line',
-    BUSINESS_CENTER_LIST_TXT: 'Service Line List',
-    BUSINESS_CENTER_CREATE_TXT: 'Service Line / Create',
-    BUSINESS_CENTER_UPDATE_TXT: 'Service Line / Update',
-
-    DEPARTMENT_TXT: 'Department',
-    DEPARTMENT_LIST_TXT: 'Department List',
-    DEPARTMENT_CREATE_TXT: 'Department / Create',
-    DEPARTMENT_UPDATE_TXT: 'Department / Update',
-
     // api/Department page (/department-info), moved from the requisition
-    // module 2026-11-16 - not the DepartmentSetup page above.
+    // module 2026-11-16.
     DEPT_INFO_TXT: 'Department Info',
 
     BUDGET_HEAD_TXT: 'Budget Management',
