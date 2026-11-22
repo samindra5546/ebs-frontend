@@ -122,6 +122,23 @@ const dropdownField = (label, name, options, readOnly, extra = {}) => ({
   ...extra
 });
 
+// A percent is digits and one dot only (no sign, no letters, even when pasted),
+// two decimals, and never above 100. 'text' rather than 'number': a number
+// input still lets "-" through.
+const percentField = (label, name, disabled) => ({
+  label,
+  name,
+  type: 'text',
+  disabled,
+  placeholder: '%',
+  style: { textAlign: 'right', minHeight: '2.7rem' },
+  onKeyPress: allowOnlyNumber,
+  onChangeCustom: (e) => {
+    formatGroupedAmountInput(e);
+    if (toNumber(e.target.value) > 100) e.target.value = '100';
+  }
+});
+
 /**
  * VAT / AIT carry a percent only when the status is "Excluded" (it is charged
  * on top). Included and Not Applicable have no percent to enter. Decided by
@@ -189,26 +206,12 @@ export const getQuotationTermsFields = ({
     isClearable: true,
     onChangeHandler: onVatStatusChange
   }),
-  {
-    label: 'VAT %',
-    name: 'vatPercent',
-    type: 'number',
-    min: 0,
-    max: 100,
-    disabled: !canEdit || !vatPercentEnabled
-  },
+  percentField('VAT %', 'vatPercent', !canEdit || !vatPercentEnabled),
   dropdownField('AIT Status', 'aitStatus', aitStatusOptions, !canEdit, {
     isClearable: true,
     onChangeHandler: onAitStatusChange
   }),
-  {
-    label: 'AIT %',
-    name: 'aitPercent',
-    type: 'number',
-    min: 0,
-    max: 100,
-    disabled: !canEdit || !aitPercentEnabled
-  },
+  percentField('AIT %', 'aitPercent', !canEdit || !aitPercentEnabled),
   dropdownField('Payment Mode', 'paymentMode', paymentModeOptions, !canEdit),
   {
     label: 'Payment Terms',
@@ -325,6 +328,8 @@ export const getQuotationItemHeadings = ({
   }
 ];
 
+const clampPercent = (value) => Math.min(Math.max(toNumber(value), 0), 100);
+
 /**
  * Body of `PUT Quotation/Update`. `submit` false = Save (stays a draft), true =
  * Submit Quotation. Fields this screen has no input for (transport, delivery
@@ -353,9 +358,9 @@ export const buildQuotationPayload = ({
   deliveryChargeStatus: toNumericId(data?.deliveryChargeStatus),
   deliveryCharge: toNumber(info?.deliveryCharge),
   vatStatus: toNumericId(data?.vatStatus),
-  vatPercent: vatPercentEnabled ? toNumber(data?.vatPercent) : 0,
+  vatPercent: vatPercentEnabled ? clampPercent(data?.vatPercent) : 0,
   aitStatus: toNumericId(data?.aitStatus),
-  aitPercent: aitPercentEnabled ? toNumber(data?.aitPercent) : 0,
+  aitPercent: aitPercentEnabled ? clampPercent(data?.aitPercent) : 0,
   remarks: emptyToNull(info?.remarks),
   items: (data?.items ?? []).map((item) => ({
     id: item?.id,

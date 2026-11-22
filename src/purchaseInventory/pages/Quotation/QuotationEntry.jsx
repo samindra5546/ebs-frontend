@@ -380,7 +380,15 @@ const QuotationEntry = () => {
     data: quotationRes,
     isLoading,
     refetch
-  } = useGET(`${API.GET_QUOTATION}/${rowId}`, null, Boolean(rowId));
+  } = useGET(
+    `${API.GET_QUOTATION}/${rowId}`,
+    null,
+    Boolean(rowId),
+    // noCache: always the server's current copy. The form below starts from
+    // this record and is not re-filled when a newer copy arrives, so a cached
+    // one (from before a save) would put the old values back on screen.
+    true
+  );
   const INFO = quotationRes?.data;
 
   return (
