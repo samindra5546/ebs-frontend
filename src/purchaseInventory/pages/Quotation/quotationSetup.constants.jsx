@@ -146,7 +146,9 @@ export const getQuotationSearchFields = ({
     dataValue: 'id',
     placeholder: 'Select Vendor',
     isSearchable: true
-  }
+  },
+  { label: 'From Date', name: 'fromDate', type: 'datePicker' },
+  { label: 'To Date', name: 'toDate', type: 'datePicker' }
   // Status filter hidden for now (kept so it can be switched back on).
   // {
   //   label: 'Status',

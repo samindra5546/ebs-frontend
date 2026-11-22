@@ -10,6 +10,8 @@ import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import { notifyError } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -18,6 +20,7 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
 
 // --- local ---
@@ -87,8 +90,21 @@ const QuotationList = () => {
   // A real search replaces the tile; opening the panel also "submits" its
   // empty defaults once, which must not throw away a tile the user picked.
   const handleSearchValues = (values) => {
+    const rangeError = validateDateRange(values?.fromDate, values?.toDate);
+    if (rangeError) {
+      notifyError(rangeError);
+      return;
+    }
+
+    // Date pickers hand back Date objects; the API expects the serialised form.
+    const payload = {
+      ...values,
+      ...(values?.fromDate ? { fromDate: formatDate(values.fromDate) } : {}),
+      ...(values?.toDate ? { toDate: formatDate(values.toDate) } : {})
+    };
+
     const next = Object.fromEntries(
-      Object.entries(values ?? {}).filter(
+      Object.entries(payload).filter(
         ([, value]) => value !== '' && value !== null && value !== undefined
       )
     );
