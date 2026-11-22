@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { MdRemoveRedEye } from 'react-icons/md';
+import { MdEdit, MdRemoveRedEye } from 'react-icons/md';
 
 // --- @accounting module ---
 import { CustomOverlay } from '@accounting/components/common/DataTable/TableHelpers';
@@ -149,7 +149,7 @@ export const getPendingCsSearchFields = ({ supplierOptions = [] }) => [
  * Columns of the Approval tab (ComparativeStatement/GetAll). Fields ASSUMED
  * like the pending list's, plus awardedToNames and awardedTotal.
  */
-export const buildApprovalCsColumns = ({ page, size, onAction }) => [
+export const buildApprovalCsColumns = ({ page, size, onAction, onEdit }) => [
   ...buildPendingCsColumns({ page, size, onAction }).filter((column) =>
     [
       'sl',
@@ -187,14 +187,27 @@ export const buildApprovalCsColumns = ({ page, size, onAction }) => [
       // A plain view is the eye icon, like the other lists' View action.
       if (label === 'View')
         return (
-          <button
-            type="button"
-            className="btn btn-sm btn-primary"
-            title="View"
-            aria-label="View"
-            onClick={() => onAction(item)}>
-            <MdRemoveRedEye size={16} />
-          </button>
+          <div className="d-flex justify-content-center gap-1">
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              title="View"
+              aria-label="View"
+              onClick={() => onAction(item)}>
+              <MdRemoveRedEye size={16} />
+            </button>
+            {/* A draft is still the preparer's: it can be edited. */}
+            {statusKey(item?.statusName) === 'draft' && (
+              <button
+                type="button"
+                className="btn btn-sm btn-warning"
+                title="Edit"
+                aria-label="Edit"
+                onClick={() => onEdit(item)}>
+                <MdEdit size={16} />
+              </button>
+            )}
+          </div>
         );
 
       return (

@@ -102,12 +102,19 @@ const ComparativeStatementList = () => {
       ? navigate('entry', { state: { data: row, rfqId: row?.rfqId } })
       : navigate('view', { state: { data: row, id: row?.id } });
 
+  // A draft is edited on the entry page, loaded from its saved statement.
+  const handleEdit = (row) =>
+    navigate('entry', {
+      state: { data: row, rfqId: row?.rfqId, csId: row?.id }
+    });
+
   const columns = useMemo(
     () =>
       (isPrepareTab ? buildPendingCsColumns : buildApprovalCsColumns)({
         page,
         size,
-        onAction: handleAction
+        onAction: handleAction,
+        onEdit: handleEdit
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [page, size, isPrepareTab]

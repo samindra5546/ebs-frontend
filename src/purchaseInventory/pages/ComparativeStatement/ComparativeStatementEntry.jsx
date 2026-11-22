@@ -24,6 +24,7 @@ import {
   PRINT_PAGE_STYLE,
   SELECTION_MODE,
   buildComparativeStatementPayload,
+  buildSavedSelection,
   buildPrintHtml,
   canAwardWholeOrder,
   findOffer,
@@ -44,17 +45,24 @@ const todayLabel = () =>
     year: 'numeric'
   });
 
-const ComparativeStatementForm = ({ info, listRow }) => {
+const ComparativeStatementForm = ({ info, listRow, savedCs }) => {
   const navigate = useNavigate();
 
   const vendors = info?.vendors ?? [];
   const lines = info?.lines ?? [];
   const currency = info?.currencyCode;
 
-  const [mode, setMode] = useState(SELECTION_MODE.VENDOR);
+  // Editing a draft starts from what was saved; a new statement starts empty.
+  const [mode, setMode] = useState(
+    savedCs?.selectionMode ?? SELECTION_MODE.VENDOR
+  );
   // { [rfqItemId]: offer } - the offer each line is awarded to.
-  const [selection, setSelection] = useState({});
-  const [recommendation, setRecommendation] = useState('');
+  const [selection, setSelection] = useState(() =>
+    savedCs ? buildSavedSelection(savedCs, info) : {}
+  );
+  const [recommendation, setRecommendation] = useState(
+    savedCs?.recommendation ?? ''
+  );
   const [saving, setSaving] = useState(false);
 
   const ranks = useMemo(() => rankVendors([...vendors]), [vendors]);
@@ -63,7 +71,7 @@ const ComparativeStatementForm = ({ info, listRow }) => {
 
   const csNo = info?.existingCsNo || listRow?.csNo || '—';
   const prNo = listRow?.requisitionNos || '—';
-  const statusName = listRow?.statusName || 'Pending';
+  const statusName = savedCs?.statusName || listRow?.statusName || 'Pending';
   const submittedCount = vendors.filter(isVendorSelectable).length;
 
   // A CS that can't be created (and has none yet) is read-only.
@@ -535,6 +543,8 @@ const ComparativeStatementForm = ({ info, listRow }) => {
 const ComparativeStatementEntry = () => {
   const location = useLocation();
   const rfqId = location.state?.rfqId ?? location.state?.data?.rfqId;
+  // Set when a saved (draft) statement is being edited.
+  const csId = location.state?.csId;
 
   const { MOTHER_MENU, ACTIVE_MENU, PREPARE } =
     BREADCRUMB_TEXT.comparativeStatement;
@@ -546,7 +556,26 @@ const ComparativeStatementEntry = () => {
     // Always the server's current copy: the form starts from it.
     true
   );
-  const INFO = comparisonRes?.data;
+  const COMPARISON = comparisonRes?.data;
+
+  const { data: savedRes, isLoading: savedLoading } = useGET(
+    `${API.GET_COMPARATIVE_STATEMENT}/${csId}`,
+    null,
+    Boolean(csId),
+    true
+  );
+  const SAVED = savedRes?.data;
+
+  // The comparison says "no statement yet"; for an edit the saved one is the
+  // statement, so Save becomes Update on its id.
+  const INFO = useMemo(
+    () =>
+      COMPARISON && SAVED
+        ? { ...COMPARISON, existingCsId: SAVED.id, existingCsNo: SAVED.csNo }
+        : COMPARISON,
+    [COMPARISON, SAVED]
+  );
+  const waitingForSaved = Boolean(csId) && (savedLoading || !SAVED);
 
   return (
     <>
@@ -564,12 +593,13 @@ const ComparativeStatementEntry = () => {
               <div className="card-body">
                 Open a comparative statement from the list.
               </div>
-            ) : isLoading || !INFO ? (
+            ) : isLoading || !INFO || waitingForSaved ? (
               <div className="card-body">Loading...</div>
             ) : (
               <ComparativeStatementForm
                 info={INFO}
                 listRow={location.state?.data}
+                savedCs={SAVED}
               />
             )}
           </div>
