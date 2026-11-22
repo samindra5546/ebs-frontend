@@ -74,6 +74,7 @@ export const API = {
   DROPDOWN_DELIVERY_MODE: `${ApiPrefix}/PurchaseCommonDropdown/DeliveryModeDropdown`,
   DROPDOWN_PARTIAL_DELIVERY: `${ApiPrefix}/PurchaseCommonDropdown/PartialDeliveryDropdown`,
   DROPDOWN_PAYMENT_MODE: `${ApiPrefix}/PurchaseCommonDropdown/PaymentModeDropdown`,
+  DROPDOWN_DELIVERY_CHARGE: `${ApiPrefix}/PurchaseCommonDropdown/DeliveryChargeDropdown`,
   DROPDOWN_TRANSPORT_COST: `${ApiPrefix}/PurchaseCommonDropdown/TransportCostDropdown`,
   DROPDOWN_VAT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/VatStatusDropdown`,
   DROPDOWN_AIT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/AitStatusDropdown`,

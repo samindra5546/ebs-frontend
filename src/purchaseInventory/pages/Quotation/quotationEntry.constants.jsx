@@ -12,11 +12,6 @@ import {
   toNumber
 } from '@purchaseInventory/Utils/documentFormHelpers';
 
-// Included / Excluded are the only choices the design shows. The id the
-// backend wants for each is not known yet, so the form holds the NAME (hydrated
-// from `*StatusName`) and the payload mapping comes with the save API.
-const INCLUSION_OPTIONS = [{ name: 'Included' }, { name: 'Excluded' }];
-
 const valueOrEmpty = (value) => value ?? '';
 
 // The API sends "0.00000" for none; an empty box reads better than 0.
@@ -59,12 +54,12 @@ export const buildQuotationFormValues = (info) => ({
   technicalSpecification: valueOrEmpty(info?.technicalSpecification),
   deliveryDays: valueOrEmpty(info?.deliveryDays),
   guaranteeWarranty: valueOrEmpty(info?.guaranteeWarranty),
-  deliveryChargeStatus: valueOrEmpty(info?.deliveryChargeStatusName),
-  vatStatus: valueOrEmpty(info?.vatStatusName),
+  deliveryChargeStatus: valueOrEmpty(info?.deliveryChargeStatus),
+  vatStatus: valueOrEmpty(info?.vatStatus),
   vatPercent: numberOrEmpty(info?.vatPercent),
-  aitStatus: valueOrEmpty(info?.aitStatusName),
+  aitStatus: valueOrEmpty(info?.aitStatus),
   aitPercent: numberOrEmpty(info?.aitPercent),
-  paymentMode: valueOrEmpty(info?.paymentModeName),
+  paymentMode: valueOrEmpty(info?.paymentMode),
   paymentTerm: valueOrEmpty(info?.paymentTerm),
   offerValidity: valueOrEmpty(info?.offerValidity)
 });
@@ -76,17 +71,28 @@ const readOnlyText = (label, name) => ({
   disabled: true
 });
 
+// The date picker honours `readOnly` only (it ignores `disabled`).
 const readOnlyDate = (label, name) => ({
   label,
   name,
   type: 'datePicker',
-  disabled: true
+  readOnly: true
 });
 
-/** Everything from the RFQ / quotation record; none of it can be edited. */
-export const getQuotationHeaderFields = () => [
+/**
+ * Everything from the RFQ / quotation record is read-only except the Quotation
+ * Date, which the user sets (while the quotation is editable).
+ */
+export const getQuotationHeaderFields = ({ canEdit }) => [
   readOnlyText('Quotation No', 'quotationNo'),
-  readOnlyDate('Quotation Date', 'quotationDate'),
+  {
+    label: 'Quotation Date',
+    name: 'quotationDate',
+    type: 'datePicker',
+    required: true,
+    canEdit: true,
+    readOnly: !canEdit
+  },
   readOnlyText('Purchase Requisition No', 'requisitionNos'),
   readOnlyText('RFQ Code', 'rfqNo'),
   readOnlyText('RFQ Subject', 'rfqSubject'),
@@ -101,13 +107,14 @@ export const getQuotationHeaderFields = () => [
   readOnlyText('Entry Via', 'entryViaName')
 ];
 
-const inclusionField = (label, name, disabled) => ({
+// Every one of these dropdowns serves `{ id, name, code }`; the form holds the id.
+const dropdownField = (label, name, options, disabled) => ({
   label,
   name,
   type: 'dropdown',
-  options: INCLUSION_OPTIONS,
+  options,
   dataLabel: 'name',
-  dataValue: 'name',
+  dataValue: 'id',
   placeholder: 'Select',
   disabled
 });
@@ -117,6 +124,9 @@ export const getQuotationTermsFields = ({
   canEdit,
   vatStatus,
   aitStatus,
+  deliveryChargeOptions = [],
+  vatStatusOptions = [],
+  aitStatusOptions = [],
   paymentModeOptions = []
 }) => [
   {
@@ -152,8 +162,13 @@ export const getQuotationTermsFields = ({
     type: 'text',
     disabled: !canEdit
   },
-  inclusionField('Delivery Charge', 'deliveryChargeStatus', !canEdit),
-  inclusionField('VAT Status', 'vatStatus', !canEdit),
+  dropdownField(
+    'Delivery Charge',
+    'deliveryChargeStatus',
+    deliveryChargeOptions,
+    !canEdit
+  ),
+  dropdownField('VAT Status', 'vatStatus', vatStatusOptions, !canEdit),
   {
     label: 'VAT %',
     name: 'vatPercent',
@@ -163,7 +178,7 @@ export const getQuotationTermsFields = ({
     // A percent only means something once a VAT status is chosen.
     disabled: !canEdit || !vatStatus
   },
-  inclusionField('AIT Status', 'aitStatus', !canEdit),
+  dropdownField('AIT Status', 'aitStatus', aitStatusOptions, !canEdit),
   {
     label: 'AIT %',
     name: 'aitPercent',
@@ -172,18 +187,7 @@ export const getQuotationTermsFields = ({
     max: 100,
     disabled: !canEdit || !aitStatus
   },
-  {
-    label: 'Payment Mode',
-    name: 'paymentMode',
-    type: 'dropdown',
-    // No payment-mode endpoint is wired yet: the saved value is the only
-    // option, so a quotation still shows what it holds.
-    options: paymentModeOptions,
-    dataLabel: 'name',
-    dataValue: 'name',
-    placeholder: 'Select',
-    disabled: !canEdit
-  },
+  dropdownField('Payment Mode', 'paymentMode', paymentModeOptions, !canEdit),
   {
     label: 'Payment Terms',
     name: 'paymentTerm',

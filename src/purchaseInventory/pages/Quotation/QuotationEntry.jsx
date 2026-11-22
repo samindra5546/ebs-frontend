@@ -56,6 +56,19 @@ const QuotationEntryForm = ({ info }) => {
   // can change - and only while the backend says the quotation is editable.
   const canEdit = Boolean(info?.isEditable);
 
+  const { data: deliveryChargeRes } = useGET(
+    API.DROPDOWN_DELIVERY_CHARGE,
+    null,
+    true
+  );
+  const { data: vatStatusRes } = useGET(API.DROPDOWN_VAT_STATUS, null, true);
+  const { data: aitStatusRes } = useGET(API.DROPDOWN_AIT_STATUS, null, true);
+  const { data: paymentModeRes } = useGET(
+    API.DROPDOWN_PAYMENT_MODE,
+    null,
+    true
+  );
+
   const { control, watch, reset } = useForm({ defaultValues: initialValues });
 
   const { fields } = useFieldArray({ control, name: 'items' });
@@ -83,15 +96,16 @@ const QuotationEntryForm = ({ info }) => {
     canEdit
   });
 
-  const headerFields = getQuotationHeaderFields();
+  const headerFields = getQuotationHeaderFields({ canEdit });
 
   const termsFields = getQuotationTermsFields({
     canEdit,
     vatStatus: watch('vatStatus'),
     aitStatus: watch('aitStatus'),
-    paymentModeOptions: info?.paymentModeName
-      ? [{ name: info.paymentModeName }]
-      : []
+    deliveryChargeOptions: deliveryChargeRes?.data,
+    vatStatusOptions: vatStatusRes?.data,
+    aitStatusOptions: aitStatusRes?.data,
+    paymentModeOptions: paymentModeRes?.data
   });
 
   // Everything that can be typed goes back to what the server holds.
