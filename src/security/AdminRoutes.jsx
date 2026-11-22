@@ -17,6 +17,7 @@ import {
   SUBMODULE_PATH,
   USER_BRANCH_MAPPING,
   USER_BRANCH_PATH,
+  USER_DEPARTMENT_PATH,
   USER_PROFILE_PATH,
   USERS_PATH,
   VOUCHER_NUMBER_FORMAT_PATH,
@@ -72,6 +73,9 @@ const UserBranch = lazy(
 const UserBranchMap = lazy(
   () =>
     import('@accounting/pages/centralconfiguration/userBranchRoleMap/UserBranchMap')
+);
+const UserDepartment = lazy(
+  () => import('./pages/UserDepartment/UserDepartment')
 );
 const UserProfile = lazy(() => import('./pages/UserProfile/UserProfile'));
 //#endregion
@@ -129,6 +133,9 @@ const AdminRoutes = [
       { path: `${USER_BRANCH_PATH}/:id`, element: <UserBranchMap /> }
     ]
   },
+  // Auth backend (like Roles / Users); its user and department pickers come
+  // from accounting through accounting's useGET, which brings its own fetcher.
+  { path: USER_DEPARTMENT_PATH, element: <UserDepartment /> },
   { path: USER_PROFILE_PATH, element: <UserProfile /> }
 ];
 

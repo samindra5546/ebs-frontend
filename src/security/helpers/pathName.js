@@ -22,6 +22,7 @@ export const ROLES_PATH = 'roles';
 export const USERS_PATH = 'users';
 export const USER_BRANCH_PATH = 'user-branch';
 export const USER_BRANCH_MAPPING = 'mapping';
+export const USER_DEPARTMENT_PATH = 'user-department';
 
 // Not an admin menu: every signed-in user's own profile page, reached from the
 // header's profile menu and exempt from menu permissions in UserProvider.
