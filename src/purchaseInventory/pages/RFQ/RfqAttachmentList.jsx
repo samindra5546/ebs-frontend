@@ -2,13 +2,13 @@
 import { useState } from 'react';
 import { MdDelete, MdDownload } from 'react-icons/md';
 
-// --- @accounting module ---
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import { checkForConfirmation } from '@accounting/utils/other-text';
-
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
+
+// --- other modules ---
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
 /**
  * Files already saved on an RFQ. Each one is fetched on click from
@@ -28,7 +28,7 @@ const RfqAttachmentList = ({
   const handleDownload = async (attachment) => {
     setDownloadingId(attachment?.id);
     try {
-      const response = await accountingAxiosInstance.get(
+      const response = await purchaseInventoryAxiosInstance.get(
         `${API.DOWNLOAD_RFQ_ATTACHMENT}/${attachment?.id}`,
         { responseType: 'blob' }
       );
@@ -61,7 +61,7 @@ const RfqAttachmentList = ({
 
     setDeletingId(attachment?.id);
     try {
-      await accountingAxiosInstance.delete(
+      await purchaseInventoryAxiosInstance.delete(
         `${API.DELETE_RFQ_ATTACHMENT}/${attachment?.id}`
       );
       notifySuccess('Attachment deleted successfully');

@@ -1,30 +1,36 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { BsArrowLeft } from 'react-icons/bs';
 import { MdOutlineEmail } from 'react-icons/md';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+// --- @purchaseInventory module ---
+import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import usePost from '@purchaseInventory/hooks/use-post.hook';
+import usePut from '@purchaseInventory/hooks/use-put.hook';
+import useDocumentWorkflowAction from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+
+// --- other modules ---
+import SectionTitle from '@/common/components/SectionTitle';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import SectionTitle from '@/common/components/SectionTitle';
-import useGET from '@accounting/hooks/use-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
-import usePut from '@accounting/hooks/use-put.hook';
-import amountFormatter from '@accounting/utils/other-text';
-import formatDate from '@accounting/utils/formatDate';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import {
   allowOnlyNumber,
   handleDecimalInputs
 } from '@accounting/utils/commonFunc';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import amountFormatter from '@accounting/utils/other-text';
 
-import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import useDocumentWorkflowAction from '@purchaseInventory/hooks/useDocumentWorkflowAction';
-import { PURCHASE_ORDER_STATUS } from './purchaseOrderStatus';
+// --- local ---
 import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
 import {
   EMPTY_ITEM,
@@ -33,6 +39,7 @@ import {
   getTermsFields,
   getItemHeadings
 } from './purchaseOrderSetup.constants';
+import { PURCHASE_ORDER_STATUS } from './purchaseOrderStatus';
 
 const TAB_SECTION_TITLE = {
   products: 'Purchase Order Products',
@@ -58,10 +65,10 @@ const PurchaseOrderCreateOrModify = () => {
   );
   const INFO = poDetailRes?.data ?? {};
 
-  const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
+  const { data: supplierRes } = useAccountingGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
 
-  const { data: departmentRes } = useGET(
+  const { data: departmentRes } = useAccountingGET(
     ACCOUNTING_API.GetDropdownForDepartmentSetup,
     null,
     true
@@ -110,7 +117,7 @@ const PurchaseOrderCreateOrModify = () => {
   );
   const aitStatusOptions = aitStatusRes?.data ?? [];
 
-  const { data: currencyRes } = useGET(
+  const { data: currencyRes } = useAccountingGET(
     ACCOUNTING_API.DropdownForCurrency,
     null,
     true
@@ -134,6 +141,16 @@ const PurchaseOrderCreateOrModify = () => {
     true
   );
   const productOptions = productRes?.data ?? [];
+
+  // Fetched here rather than through the field's asyncOptionsUrl: the shared
+  // select controller fetches with accounting's hook, which would skip the
+  // purchase inventory base URL and its X-Department-Id header.
+  const { data: placeOfDeliveryRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
+    null,
+    true
+  );
+  const placeOfDeliveryOptions = placeOfDeliveryRes?.data ?? [];
 
   const {
     control,
@@ -277,14 +294,14 @@ const PurchaseOrderCreateOrModify = () => {
     }
   }, [isAitExcluded]);
 
-  const { data: financialYearRes } = useGET(
+  const { data: financialYearRes } = useAccountingGET(
     ACCOUNTING_API.GetFinancialYearByDate,
     { Date: formatDate(watchDateOrdered) },
     Boolean(watchDateOrdered)
   );
   const financialYearId = financialYearRes?.data?.id ?? '';
 
-  const { data: budgetHeadRes } = useGET(
+  const { data: budgetHeadRes } = useAccountingGET(
     ACCOUNTING_API.GET_BUDGET_HEAD_DROPDOWN,
     { FinancialYearId: financialYearId },
     Boolean(financialYearId)
@@ -517,8 +534,7 @@ const PurchaseOrderCreateOrModify = () => {
     currencyOptions,
     departmentOptions,
     budgetHeadOptions,
-    placeOfDeliveryDropdownUrl:
-      PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
+    placeOfDeliveryOptions,
     onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange,
     onCostHeadChange: handleCostHeadChange,
     minExpectedArrivalDate

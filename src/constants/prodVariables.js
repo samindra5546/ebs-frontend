@@ -14,6 +14,11 @@ export const PROD_REVENUE_BASE_URL = 'http://10.70.57.91:2004';
 
 export const PROD_ASSET_MGMT_BASE_URL = PROD_ACCOUNTING_BASE_URL;
 
+// Purchase & Inventory is served by the accounting backend today. Point this at
+// its own server once it is split out. Keep it BELOW PROD_ACCOUNTING_BASE_URL
+// (an alias above its source is a boot-time TDZ crash).
+export const PROD_PURCHASE_INVENTORY_BASE_URL = PROD_ACCOUNTING_BASE_URL;
+
 export const PROD_SOCKET_ACCOUNTING_BASE_URL = PROD_ACCOUNTING_BASE_URL;
 
 export const PROD_AI_ACCOUNTING_BASE_URL = 'http://10.70.62.2:8000';

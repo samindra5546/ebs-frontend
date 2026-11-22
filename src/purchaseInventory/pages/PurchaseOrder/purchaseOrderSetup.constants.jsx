@@ -1,9 +1,11 @@
+// --- third-party packages ---
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
+// --- other modules ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import amountFormatter from '@accounting/utils/other-text';
 import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
 
 export const EMPTY_ITEM = {
   id: null,
@@ -47,7 +49,7 @@ export const getHeaderFields = ({
   currencyOptions,
   departmentOptions,
   budgetHeadOptions,
-  placeOfDeliveryDropdownUrl,
+  placeOfDeliveryOptions,
   onPlaceOfDeliveryChange,
   onCostHeadChange,
   minExpectedArrivalDate
@@ -138,7 +140,9 @@ export const getHeaderFields = ({
     label: 'Place of Delivery',
     name: 'placeOfDeliveryId',
     type: 'searchableDropdown',
-    asyncOptionsUrl: placeOfDeliveryDropdownUrl,
+    // Fetched by the page with purchase inventory's useGET (its base URL +
+    // X-Department-Id); asyncOptionsUrl would go through accounting's hook.
+    options: placeOfDeliveryOptions,
     placeholder: 'Select Place of Delivery',
     required: true,
         isClearable: true,

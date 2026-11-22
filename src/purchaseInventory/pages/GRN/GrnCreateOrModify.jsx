@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import React, { useEffect, useRef } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
@@ -5,23 +6,15 @@ import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import SectionTitle from '@/common/components/SectionTitle';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import CommonTable from '@accounting/components/common/CommonTable';
-import useGET from '@accounting/hooks/use-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
-import usePut from '@accounting/hooks/use-put.hook';
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import amountFormatter from '@accounting/utils/other-text';
-
+// --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import usePost from '@purchaseInventory/hooks/use-post.hook';
+import usePut from '@purchaseInventory/hooks/use-put.hook';
 import useDocumentWorkflowAction, {
   isDraftDocument
 } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
   findOptionName,
@@ -29,6 +22,19 @@ import {
   toDateOrNull,
   toNumber
 } from '@purchaseInventory/Utils/documentFormHelpers';
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
+
+// --- other modules ---
+import SectionTitle from '@/common/components/SectionTitle';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- local ---
 import grnCreateSchema from './grnCreateSchema';
 import {
   buildGrnEmptyValues,
@@ -61,7 +67,7 @@ const GrnCreateOrModify = () => {
 
   const INFO = detailRes?.data ?? {};
 
-  const { data: departmentRes } = useGET(
+  const { data: departmentRes } = useAccountingGET(
     ACCOUNTING_API.GetDropdownForDepartmentSetup,
     null,
     true
@@ -256,7 +262,7 @@ const GrnCreateOrModify = () => {
 
   const { mutate: prefillFromLpo, isLoading: prefillInProgress } = useMutation(
     (lpoId) =>
-      accountingAxiosInstance.get(`${API.PREFILL_FROM_LPO_GRN}/${lpoId}`),
+      purchaseInventoryAxiosInstance.get(`${API.PREFILL_FROM_LPO_GRN}/${lpoId}`),
     {
       onSuccess: (response) => applyLpoPrefill(response?.data?.data),
       onError: (error) =>

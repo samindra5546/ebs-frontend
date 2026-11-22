@@ -1,17 +1,23 @@
+// --- third-party packages ---
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import useLazyGet from '@purchaseInventory/hooks/use-lazy-get.hook';
+import usePost from '@purchaseInventory/hooks/use-post.hook';
+import usePut from '@purchaseInventory/hooks/use-put.hook';
+
+// --- other modules ---
+import SectionTitle from '@/common/components/SectionTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
-import SectionTitle from '@/common/components/SectionTitle';
-import useGET from '@accounting/hooks/use-get.hook';
-import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
-import usePut from '@accounting/hooks/use-put.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+// --- local ---
+import productManagementAddSchema from './productManagementAddSchema';
 import {
   EMPTY_VALUES,
   FIELD_COL,
@@ -30,7 +36,6 @@ const toNumberOrNull = (value) => {
 
 const toIdOrNull = (value) =>
   value === '' || value === undefined ? null : value;
-import productManagementAddSchema from './productManagementAddSchema';
 
 const SECTION_TITLE_STYLE = {
   marginBottom: '0.5rem',

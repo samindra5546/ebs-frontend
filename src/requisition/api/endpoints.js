@@ -73,7 +73,8 @@ export const API = {
 
   // The detail rows' Unit options and product search are not on this service
   // (2026-11-19): API.DROPDOWN_UOM / API.PRODUCT_SEARCH in
-  // @purchaseInventory/api/purchaseInventoryEndPoints (accounting base URL).
+  // @purchaseInventory/api/purchaseInventoryEndPoints, called through
+  // @purchaseInventory/hooks/use-get.hook (purchase inventory base URL).
   // The requisition Unit setup page and its api/Unit/* calls were removed.
 };
 

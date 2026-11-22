@@ -5,24 +5,10 @@ import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-// --- @accounting module ---
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import CommonTable from '@accounting/components/common/CommonTable';
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import amountFormatter from '@accounting/utils/other-text';
-
-// --- other modules ---
-import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
-import { API as REQUISITION_API } from '@requisition/api/endpoints';
-import CustomAttachment from '@requisition/components/custom/CustomAttachment';
-import requisitionAPI from '@requisition/helpers/requisitionAPI';
-import useRequisitionGET from '@requisition/hooks/useGet';
-
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { isDraftDocument } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
@@ -30,8 +16,21 @@ import {
   toDateOrNull,
   toNumber
 } from '@purchaseInventory/Utils/documentFormHelpers';
-import { isDraftDocument } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
-import useGET from '@purchaseInventory/hooks/use-get.hook';
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
+
+// --- other modules ---
+import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
+import requisitionAPI from '@requisition/helpers/requisitionAPI';
+import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- local ---
 import RfqAttachmentList from './RfqAttachmentList';
@@ -129,13 +128,17 @@ const RfqCreateOrModify = () => {
   const purpose = INFO.purpose ?? location.state?.purpose ?? RFQ_PURPOSE.TRADE;
 
   // ---- dropdowns ----
-  const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
+  const { data: supplierRes } = useAccountingGET(
+    ACCOUNTING_API.SUPPLIER_DD,
+    null,
+    true
+  );
   const supplierOptions = (supplierRes?.data ?? []).map((s) => ({
     label: s?.name,
     value: s?.id
   }));
 
-  const { data: currencyRes } = useGET(
+  const { data: currencyRes } = useAccountingGET(
     ACCOUNTING_API.DropdownForCurrency,
     null,
     true
@@ -350,9 +353,9 @@ const RfqCreateOrModify = () => {
     let savedId = rowId;
     try {
       if (isUpdating) {
-        await accountingAxiosInstance.put(API.UPDATE_RFQ, payload);
+        await purchaseInventoryAxiosInstance.put(API.UPDATE_RFQ, payload);
       } else {
-        const response = await accountingAxiosInstance.post(
+        const response = await purchaseInventoryAxiosInstance.post(
           API.ADD_RFQ,
           payload
         );
@@ -375,7 +378,7 @@ const RfqCreateOrModify = () => {
         }
         const formData = new FormData();
         files.forEach((file) => formData.append('files', file));
-        await accountingAxiosInstance.post(
+        await purchaseInventoryAxiosInstance.post(
           `${API.UPLOAD_RFQ_ATTACHMENTS}/${savedId}`,
           formData,
           { headers: { 'Content-Type': 'multipart/form-data' } }

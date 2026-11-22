@@ -1,22 +1,26 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { MdEdit, MdDelete, MdRemoveRedEye } from 'react-icons/md';
 
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonTable from '@accounting/components/common/CommonTable';
-import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useGET from '@accounting/hooks/use-get.hook';
-import useDelete from '@accounting/hooks/use-delete';
-import useIsSearching from '@accounting/hooks/useIsSearching';
-import { checkForConfirmation } from '@accounting/utils/other-text';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useDelete from '@purchaseInventory/hooks/use-delete';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 
+// --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+// --- local ---
 import UomFormModal from './UomFormModal';
 import { UOM_LIST_HEADINGS, UOM_SEARCH_FIELDS } from './uomSetup.constants';
 

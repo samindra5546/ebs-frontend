@@ -1,31 +1,29 @@
 // --- third-party packages ---
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { useLocation } from 'react-router-dom';
-import pdfMake from 'pdfmake/build/pdfmake.js';
 
-// --- @accounting module ---
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import { getFormattedFileName } from '@accounting/utils/commonFunc';
-import amountFormatter from '@accounting/utils/other-text';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { getPdfCompany } from '@accounting/utilities/pdfCompanyStore';
-import { buildCompanyAddress } from '@accounting/utilities/pdfCompanyHeader';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 
 // --- other modules ---
 import { format } from '@/shared/utils/dateFns';
 import sanitizeRichText from '@/shared/utils/sanitizeRichText';
-
-// --- @purchaseInventory module ---
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import useGET from '@purchaseInventory/hooks/use-get.hook';
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { buildCompanyAddress } from '@accounting/utilities/pdfCompanyHeader';
+import { getPdfCompany } from '@accounting/utilities/pdfCompanyStore';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
+import RfqAttachmentList from './RfqAttachmentList';
 import { RFQ_QUOTATION_REQUIREMENTS } from './rfqDetails.constants';
 import { buildRfqPdfContent } from './rfqDetailsPdfContent';
-import RfqAttachmentList from './RfqAttachmentList';
 import styles from './rfqDetails.module.css';
 
 const show = (value) => (value === 0 || value ? value : '-');

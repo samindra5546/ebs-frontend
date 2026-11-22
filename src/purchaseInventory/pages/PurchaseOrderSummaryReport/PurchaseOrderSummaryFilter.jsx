@@ -1,14 +1,22 @@
+// --- @purchaseInventory module ---
+import { validateRequiredDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
+
+// --- other modules ---
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import useGET from '@accounting/hooks/use-get.hook';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { notifyError } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 
-import { validateRequiredDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
+// --- local ---
 import { getSearchFields } from './purchaseOrderSummaryReport.config';
 
 const PurchaseOrderSummaryFilter = ({ setFields, filtering = {} }) => {
-  const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
+  const { data: supplierRes } = useAccountingGET(
+    ACCOUNTING_API.SUPPLIER_DD,
+    null,
+    true
+  );
 
   const supplierOptions = supplierRes?.data ?? [];
 

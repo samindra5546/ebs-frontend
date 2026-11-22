@@ -1,24 +1,27 @@
+// --- third-party packages ---
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import { FaList } from 'react-icons/fa';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useGET from '@accounting/hooks/use-get.hook';
-import { getFormattedFileName } from '@accounting/utils/commonFunc';
-import amountFormatter from '@accounting/utils/other-text';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { exportStyledXL } from '@accounting/utils/exportXL';
-
-import pdfMake from 'pdfmake/build/pdfmake.js';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import amountFormatter from '@accounting/utils/other-text';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+// --- local ---
 import {
   getColumns,
   PDF_HEADER,

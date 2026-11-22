@@ -1,8 +1,8 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { Badge } from 'react-bootstrap';
-import { format } from '@/shared/utils/dateFns';
+import { BsEye } from 'react-icons/bs';
 import {
   MdDelete,
   MdModeEditOutline,
@@ -10,28 +10,33 @@ import {
   MdOutlineCheckCircle,
   MdOutlinePendingActions
 } from 'react-icons/md';
-import { BsEye } from 'react-icons/bs';
+import { useNavigate } from 'react-router-dom';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useDelete from '@purchaseInventory/hooks/use-delete';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { format } from '@/shared/utils/dateFns';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonTable from '@accounting/components/common/CommonTable';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useGET from '@accounting/hooks/use-get.hook';
-import useDelete from '@accounting/hooks/use-delete';
-import useIsSearching from '@accounting/hooks/useIsSearching';
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import CommonTable from '@accounting/components/common/CommonTable';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import amountFormatter, { checkForConfirmation } from '@accounting/utils/other-text';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-import { notifySuccess } from '@accounting/utils/customToast';
-
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+// --- local ---
 import {
   PURCHASE_ORDER_STATUS,
   PURCHASE_ORDER_STATUS_LABEL,
@@ -67,7 +72,7 @@ const PurchaseOrderManagementList = () => {
 
   const isSearching = useIsSearching(searchValues);
 
-  const { data: supplierRes } = useGET(
+  const { data: supplierRes } = useAccountingGET(
     ACCOUNTING_API.SUPPLIER_DD,
     null,
     hasViewPermission
@@ -145,7 +150,7 @@ const PurchaseOrderManagementList = () => {
 
   const { mutate: changePurchaseOrderStatus } = useMutation(
     ({ id, status }) =>
-      accountingAxiosInstance.post(
+      purchaseInventoryAxiosInstance.post(
         `${API.PURCHASE_ORDER_CHANGE_STATUS}/${id}`,
         { status }
       ),
