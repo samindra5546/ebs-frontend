@@ -353,7 +353,7 @@ export const buildViewPrintHtml = ({ cs, view, summary, totalLines, prNo }) => {
     <h2>Comparative Statement - ${e(cs.rfqSubject)}</h2>
     <div class="meta">CS: ${e(cs.csNo)} &nbsp; RFQ: ${e(cs.rfqNo)} &nbsp; PR: ${e(prNo)} &nbsp; Status: ${e(
       cs.statusName
-    )} &nbsp; Awarded total: ${e(cur)} ${e(amountFormatter(toNumber(cs.totalAmount)))}</div>
+    )} &nbsp; Submitted by: ${e(cs.submittedByName || '-')} ${e(fmtDate(cs.submittedDate))} &nbsp; Awarded total: ${e(cur)} ${e(amountFormatter(toNumber(cs.totalAmount)))}</div>
     <h3>Award Summary</h3>
     <table><thead><tr><th>Vendor</th><th>Quotation</th><th>Items</th><th>Amount</th></tr></thead><tbody>${summaryRows}</tbody></table>
     <h3>Item-wise Comparison</h3>

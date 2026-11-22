@@ -1,3 +1,6 @@
+// --- third-party packages ---
+import { MdRemoveRedEye } from 'react-icons/md';
+
 // --- @accounting module ---
 import { CustomOverlay } from '@accounting/components/common/DataTable/TableHelpers';
 import amountFormatter from '@accounting/utils/other-text';
@@ -180,6 +183,20 @@ export const buildApprovalCsColumns = ({ page, size, onAction }) => [
       if (isAwaitingApproval(item?.statusName)) label = 'Review';
       else if (isApprovedStatus(item?.statusName) && !item?.isPoCreated)
         label = 'Send PO';
+
+      // A plain view is the eye icon, like the other lists' View action.
+      if (label === 'View')
+        return (
+          <button
+            type="button"
+            className="btn btn-sm btn-primary"
+            title="View"
+            aria-label="View"
+            onClick={() => onAction(item)}>
+            <MdRemoveRedEye size={16} />
+          </button>
+        );
+
       return (
         <button
           type="button"

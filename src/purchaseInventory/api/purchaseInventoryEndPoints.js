@@ -112,6 +112,8 @@ export const API = {
   UPDATE_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Update`,
   // The CS id is appended: Get/{id} and SendPo/{id}.
   GET_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Get`,
+  // ASSUMED (no sample yet): the CS attachment id is appended.
+  DOWNLOAD_COMPARATIVE_STATEMENT_ATTACHMENT: `${ApiPrefix}/ComparativeStatement/DownloadAttachment`,
   SEND_PO_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/SendPo`,
   // The CS id is appended: ChangeStatus/{id}.
   CHANGE_STATUS_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/ChangeStatus`,

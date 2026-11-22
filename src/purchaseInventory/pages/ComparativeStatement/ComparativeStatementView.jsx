@@ -2,7 +2,7 @@
 import { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { MdPrint, MdSend } from 'react-icons/md';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 // --- @accounting module ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -18,6 +18,7 @@ import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import { toNumber } from '@purchaseInventory/Utils/documentFormHelpers';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
+import QuotationAttachmentList from '@purchaseInventory/pages/Quotation/QuotationAttachmentList';
 
 // --- local ---
 import styles from './ComparativeStatementView.module.css';
@@ -46,7 +47,6 @@ const pillTone = (statusName) => {
 };
 
 const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
-  const navigate = useNavigate();
   const [remarks, setRemarks] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -175,7 +175,17 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
                 ? `${submittedCount} of ${allVendors.length} vendors`
                 : '—'
             ],
-            ['Awarded Total', `${currency} ${money(cs.totalAmount)}`]
+            ['Awarded Total', `${currency} ${money(cs.totalAmount)}`],
+            ['CS Date', formatViewDate(cs.csDate)],
+            [
+              'Submitted By',
+              [cs.submittedByName, formatViewDate(cs.submittedDate)]
+                .filter(Boolean)
+                .join(' · ')
+            ],
+            ...(cs.displayCurrencyCode && cs.displayCurrencyCode !== currency
+              ? [['Display Currency', cs.displayCurrencyCode]]
+              : [])
           ].map(([label, value]) => (
             <div key={label}>
               <div className={styles.factLabel}>{label}</div>
@@ -183,6 +193,16 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
             </div>
           ))}
         </div>
+
+        {cs.isRateMissing && (
+          <div className="alert alert-warning py-2 mt-3 mb-0">
+            An exchange rate is missing for this statement
+            {cs.displayCurrencyCode
+              ? `, so amounts cannot be shown in ${cs.displayCurrencyCode}`
+              : ''}
+            .
+          </div>
+        )}
 
         <div className={styles.section}>
           <div className={styles.sectionTitle}>Award Summary</div>
@@ -217,6 +237,53 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
             </tbody>
           </table>
         </div>
+
+        {(cs.items ?? []).length > 0 && (
+          <div className={styles.section}>
+            <div className={styles.sectionTitle}>Awarded Items</div>
+            <div className="table-responsive">
+              <table className={styles.table}>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th className="text-start">Item</th>
+                    <th className="text-start">Vendor</th>
+                    <th className={styles.ctr}>Qty</th>
+                    <th className={styles.num}>Rate</th>
+                    <th className={styles.num}>Amount</th>
+                    <th className="text-start">Remarks</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {cs.items.map((item) => (
+                    <tr key={item.id}>
+                      <td className="text-muted">{item.slNo}</td>
+                      <td>
+                        {item.productName}
+                        {item.itemCode && (
+                          <span className="text-muted"> ({item.itemCode})</span>
+                        )}
+                      </td>
+                      <td>
+                        {item.supplierName}
+                        <span className="text-muted">
+                          {' '}
+                          · {item.quotationNo}
+                        </span>
+                      </td>
+                      <td className={styles.ctr}>
+                        {money(item.quantity)} {item.uomName}
+                      </td>
+                      <td className={styles.num}>{money(item.rate)}</td>
+                      <td className={styles.num}>{money(item.amount)}</td>
+                      <td className="text-muted">{item.remarks || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
 
         {view.lines.length > 0 && (
           <div className={styles.section}>
@@ -319,6 +386,16 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
           <div>{cs.recommendation || '—'}</div>
         </div>
 
+        {(cs.attachments ?? []).length > 0 && (
+          <div className={styles.section}>
+            <div className={styles.sectionTitle}>Attachments</div>
+            <QuotationAttachmentList
+              attachments={cs.attachments}
+              downloadEndpoint={API.DOWNLOAD_COMPARATIVE_STATEMENT_ATTACHMENT}
+            />
+          </div>
+        )}
+
         {(isRejected || isApproved) && (
           <div
             className={`${styles.notice} ${
@@ -392,16 +469,6 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
           </div>
         </div>
       )}
-
-      <div className={`card-body pt-0 ${styles.content} ${layout.page}`}>
-        <Button
-          type="button"
-          variant="link"
-          className="p-0"
-          onClick={() => navigate(-1)}>
-          ← Back
-        </Button>
-      </div>
     </>
   );
 };
