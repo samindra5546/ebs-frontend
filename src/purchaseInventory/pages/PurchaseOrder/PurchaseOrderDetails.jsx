@@ -1,24 +1,29 @@
+// --- third-party packages ---
 import React, { useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { format } from '@/shared/utils/dateFns';
-import { BsArrowLeft, BsFiletypePdf, BsPrinter } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { SiMicrosoftexcel } from 'react-icons/si';
+import { useLocation } from 'react-router-dom';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+
+// --- other modules ---
+import { format } from '@/shared/utils/dateFns';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import useGET from '@accounting/hooks/use-get.hook';
-import amountFormatter from '@accounting/utils/other-text';
-import { getFormattedFileName } from '@accounting/utils/commonFunc';
-import { exportStyledXL } from '@accounting/utils/exportXL';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
+import { exportStyledXL } from '@accounting/utils/exportXL';
+import amountFormatter from '@accounting/utils/other-text';
 
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import styles from './PurchaseOrderDetails.module.css';
-import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
+// --- local ---
 import { buildTermsList } from './purchaseOrderDetails.constants';
+import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
+import styles from './PurchaseOrderDetails.module.css';
 
 // Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
 const show = (value) => (value === 0 || value ? value : '-');
@@ -28,7 +33,6 @@ const dateRender = (value) =>
 
 const PurchaseOrderDetails = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const id = location.state?.data?.id;
   const [excelLoading, setExcelLoading] = useState(false);
 
@@ -286,20 +290,15 @@ const PurchaseOrderDetails = () => {
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
         subMenus={[VIEW]}
+        isBack
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
             <div
-              className={`card-header d-flex justify-content-between align-items-center ${styles['no-print']}`}>
+              className={`card-header ${styles['no-print']}`}>
               <h4 className="card-title">Purchase Order / Details</h4>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
             </div>
 
             <div

@@ -1,43 +1,70 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { BsArrowLeft } from 'react-icons/bs';
-import { MdOutlineEmail } from 'react-icons/md';
+
+// --- @purchaseInventory module ---
+import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import RfqAttachmentList from '@purchaseInventory/pages/RFQ/RfqAttachmentList';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import {
+  emptyToNull,
+  parseDateOnly,
+  toDateOrNull,
+  toNumber
+} from '@purchaseInventory/Utils/documentFormHelpers';
+
+// --- other modules ---
+import SectionTitle from '@/common/components/SectionTitle';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import SectionTitle from '@/common/components/SectionTitle';
 import useGET from '@accounting/hooks/use-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
-import usePut from '@accounting/hooks/use-put.hook';
-import amountFormatter from '@accounting/utils/other-text';
-import formatDate from '@accounting/utils/formatDate';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { resolveCurrencyCode } from '@accounting/utils/branchCurrency';
 import {
   allowOnlyNumber,
   handleDecimalInputs
 } from '@accounting/utils/commonFunc';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import formatDate from '@accounting/utils/formatDate';
+import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
+import amountFormatter from '@accounting/utils/other-text';
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
+import useRequisitionGET from '@requisition/hooks/useGet';
 
-import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import useDocumentWorkflowAction from '@purchaseInventory/hooks/useDocumentWorkflowAction';
-import { PURCHASE_ORDER_STATUS } from './purchaseOrderStatus';
+// --- local ---
 import purchaseOrderCreateSchema from './purchaseOrderCreateSchema';
 import {
   EMPTY_ITEM,
   EMPTY_TERMS,
+  TERMS_ENUM_KEYS,
+  TERMS_NUMBER_KEYS,
+  TERMS_TEXT_KEYS,
   getHeaderFields,
-  getTermsFields,
-  getItemHeadings
+  getItemHeadings,
+  getTermsFields
 } from './purchaseOrderSetup.constants';
+import { isPurchaseOrderEditable } from './purchaseOrderStatus';
 
 const TAB_SECTION_TITLE = {
   products: 'Purchase Order Products',
   terms: 'Terms & Condition'
 };
+
+const PURCHASE_REQUISITION_PARAMS = { requisitionType: 1 };
+
+const TOTALS_INPUT_STYLE = { maxWidth: '160px' };
+const TOTALS_CELL_STYLE = { maxWidth: '160px', width: '100%' };
+
+const withSavedOption = (options, savedValue, key, savedOption) =>
+  savedValue && !options.some((option) => option?.[key] === savedValue)
+    ? [...options, savedOption]
+    : options;
 
 const PurchaseOrderCreateOrModify = () => {
   const navigate = useNavigate();
@@ -51,12 +78,16 @@ const PurchaseOrderCreateOrModify = () => {
   const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE } =
     BREADCRUMB_TEXT.purchaseOrder;
 
-  const { data: poDetailRes } = useGET(
+  const { data: poDetailRes, refetch: refetchPurchaseOrder } = useGET(
     `${PURCHASE_INVENTORY_API.PURCHASE_ORDER_GET}/${rowId}`,
     null,
     isUpdating && Boolean(rowId)
   );
   const INFO = poDetailRes?.data ?? {};
+
+  const canSubmitForApproval =
+    !isUpdating ||
+    isPurchaseOrderEditable(INFO.status ?? location.state?.data?.status);
 
   const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
   const supplierOptions = supplierRes?.data ?? [];
@@ -120,20 +151,34 @@ const PurchaseOrderCreateOrModify = () => {
     displayLabel: c?.code ?? c?.name
   }));
 
-  const parseDateOnly = (value) => {
-    if (!value) return '';
-    const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
-    if (!match) return value;
-    const [, year, month, day] = match;
-    return new Date(Number(year), Number(month) - 1, Number(day));
-  };
+  const { data: uomRes } = useGET(PURCHASE_INVENTORY_API.DROPDOWN_UOM, null, true);
+  const uomOptions = uomRes?.data ?? [];
 
   const { data: productRes, isFetching: productLoading } = useGET(
     PURCHASE_INVENTORY_API.PRODUCT_DROPDOWN,
     null,
     true
   );
-  const productOptions = productRes?.data ?? [];
+  const productOptions = (productRes?.data ?? []).map((option) => ({
+    ...option,
+    displayLabel: option?.sku
+      ? `${option.sku} · ${option?.productName ?? ''}`
+      : option?.productName
+  }));
+
+  const { data: requisitionRes } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
+    queryParams: PURCHASE_REQUISITION_PARAMS
+  });
+  const requisitionOptions = withSavedOption(
+    (requisitionRes?.data ?? []).map((option) => ({
+      id: option?.id,
+      code: option?.code || option?.requisitionCode || option?.name
+    })),
+    INFO.requisitionNo,
+    'code',
+    { id: INFO.requisitionId, code: INFO.requisitionNo }
+  );
 
   const {
     control,
@@ -146,13 +191,18 @@ const PurchaseOrderCreateOrModify = () => {
     resolver: yupResolver(purchaseOrderCreateSchema),
     context: { vatStatusOptions, aitStatusOptions },
     defaultValues: {
+      poNo: '',
       placeOfDeliveryId: '',
       placeOfDeliveryCode: '',
       placeOfDelivery: '',
       deliveryAddress: '',
+      requisitionId: '',
       requisitionNo: '',
+      rfqId: '',
       rfqNo: '',
       supplierId: '',
+      csId: '',
+      contactPerson: '',
       departmentId: '',
       dateOrdered: '',
       expectedArrivalDate: '',
@@ -165,18 +215,24 @@ const PurchaseOrderCreateOrModify = () => {
       discountPercent: '',
       discountAmount: '',
       otherCost: '',
+      files: [],
       items: [EMPTY_ITEM],
       terms: EMPTY_TERMS
     },
     values: isUpdating
       ? {
+          poNo: INFO.poNo ?? '',
           placeOfDeliveryId: INFO.placeOfDeliveryId ?? '',
           placeOfDeliveryCode: INFO.placeOfDeliveryCode ?? '',
           placeOfDelivery: INFO.placeOfDelivery ?? '',
           deliveryAddress: INFO.deliveryAddress ?? '',
+          requisitionId: INFO.requisitionId ?? '',
           requisitionNo: INFO.requisitionNo ?? '',
+          rfqId: INFO.rfqId ?? '',
           rfqNo: INFO.rfqNo ?? '',
           supplierId: INFO.supplierId ?? '',
+          csId: INFO.csId ?? '',
+          contactPerson: INFO.contactPerson ?? '',
           departmentId: INFO.departmentId ?? '',
           dateOrdered: parseDateOnly(INFO.dateOrdered),
           expectedArrivalDate: parseDateOnly(INFO.expectedArrivalDate),
@@ -190,6 +246,7 @@ const PurchaseOrderCreateOrModify = () => {
             Number(INFO.discountPercent) > 0 ? INFO.discountPercent : '',
           discountAmount: INFO.discountAmount ?? '',
           otherCost: INFO.otherCost ?? '',
+          files: [],
           items:
             INFO.items?.length > 0
               ? INFO.items.map((item) => ({
@@ -205,7 +262,12 @@ const PurchaseOrderCreateOrModify = () => {
               : [EMPTY_ITEM],
           terms: {
             ...EMPTY_TERMS,
-            ...(INFO.terms ?? {})
+            ...Object.fromEntries(
+              Object.entries(INFO.terms ?? {}).map(([key, value]) => [
+                key,
+                value ?? ''
+              ])
+            )
           }
         }
       : undefined
@@ -214,6 +276,23 @@ const PurchaseOrderCreateOrModify = () => {
   const { fields, append, remove } = useFieldArray({ control, name: 'items' });
   const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
   const watchDateOrdered = watch('dateOrdered');
+  const watchSupplierId = watch('supplierId');
+  const watchCurrencyId = watch('currencyId');
+
+  const { data: csRes } = useGET(
+    PURCHASE_INVENTORY_API.PURCHASE_ORDER_CS_DROPDOWN,
+    { supplierId: watchSupplierId },
+    Boolean(watchSupplierId)
+  );
+  const csOptions = withSavedOption(
+    (csRes?.data ?? []).map((option) => ({
+      ...option,
+      displayLabel: option?.csNo ?? option?.code ?? option?.name
+    })),
+    INFO.csId,
+    'id',
+    { id: INFO.csId, displayLabel: INFO.csNo ?? INFO.csId }
+  );
 
   const getNextDay = (date) => {
     const nextDay = new Date(date);
@@ -221,17 +300,12 @@ const PurchaseOrderCreateOrModify = () => {
     return nextDay;
   };
 
-  // Expected Arrival Date must be strictly after Date of Order - the day
-  // Date of Order itself is picked on (and everything before it) is disabled.
   const minExpectedArrivalDate = watchDateOrdered
     ? getNextDay(watchDateOrdered)
     : undefined;
 
   const watchExpectedArrivalDate = watch('expectedArrivalDate');
 
-  // Expected Arrival Date is optional - it should never be auto-filled just
-  // because Date of Order was picked. Only correct it when a value already
-  // set by the user becomes invalid (on/before the new Date of Order).
   useEffect(() => {
     if (!watchDateOrdered || !watchExpectedArrivalDate) return;
 
@@ -254,27 +328,15 @@ const PurchaseOrderCreateOrModify = () => {
 
   const watchVatStatus = watch('terms.vatStatus');
   const watchAitStatus = watch('terms.aitStatus');
-  // %/Amount fields are only enabled when their status is "Excluded" -
-  // disabled for every other status (Included, Not Applicable, none selected, ...).
   const isVatExcluded = isStatusExcluded(watchVatStatus, vatStatusOptions);
   const isAitExcluded = isStatusExcluded(watchAitStatus, aitStatusOptions);
 
-  // Clear VAT %/Amount the moment they become disabled (status changed away
-  // from "Excluded") - otherwise a value carried over from a previous
-  // "Excluded" selection (or from update-mode hydration) stays visible in the
-  // now-disabled field instead of reading as empty.
   useEffect(() => {
-    if (!isVatExcluded) {
-      setValue('terms.vatPercent', '');
-      setValue('terms.vatAmount', '');
-    }
+    if (!isVatExcluded) setValue('terms.vatPercent', '');
   }, [isVatExcluded]);
 
   useEffect(() => {
-    if (!isAitExcluded) {
-      setValue('terms.aitPercent', '');
-      setValue('terms.aitAmount', '');
-    }
+    if (!isAitExcluded) setValue('terms.aitPercent', '');
   }, [isAitExcluded]);
 
   const { data: financialYearRes } = useGET(
@@ -297,10 +359,18 @@ const PurchaseOrderCreateOrModify = () => {
     setValue('budgetBalance', option?.totalAmount ?? '');
   };
 
+  const handleSupplierChange = () => setValue('csId', '');
+
+  const handleRequisitionChange = (option) =>
+    setValue('requisitionId', option?.id ?? '');
+
   const watchItems = watch('items');
   const watchDiscountPercent = watch('discountPercent');
   const watchDiscountAmount = watch('discountAmount');
   const watchOtherCost = watch('otherCost');
+  const watchVatPercent = watch('terms.vatPercent');
+  const watchAitPercent = watch('terms.aitPercent');
+  const watchDeliveryCharge = watch('terms.deliveryCharge');
 
   const isDiscountPercentGiven = Number(watchDiscountPercent) > 0;
   const isDiscountAmountGiven = Number(watchDiscountAmount) > 0;
@@ -312,22 +382,41 @@ const PurchaseOrderCreateOrModify = () => {
 
     const gross = quantity * unitPrice;
     const discountAmount = (gross * discountPercent) / 100;
-    return { discountAmount, subtotal: gross - discountAmount };
+    return { gross, discountAmount, subtotal: gross - discountAmount };
   };
 
-  const getTotalValue = () =>
+  const sumItems = (key) =>
     (watchItems ?? []).reduce(
-      (sum, _row, index) => sum + getItemSubtotal(index).subtotal,
+      (sum, _row, index) => sum + getItemSubtotal(index)[key],
       0
     );
 
-  const getOverallDiscountAmount = () =>
-    isDiscountPercentGiven
-      ? (getTotalValue() * Number(watchDiscountPercent)) / 100
-      : Number(watchDiscountAmount) || 0;
+  const totalValue = sumItems('gross');
+  const lineDiscount = sumItems('discountAmount');
+  const totalAfterLineDiscount = sumItems('subtotal');
 
-  const getGrandTotal = () =>
-    getTotalValue() - getOverallDiscountAmount() + Number(watchOtherCost ?? 0);
+  const additionalDiscount = isDiscountPercentGiven
+    ? (totalAfterLineDiscount * Number(watchDiscountPercent)) / 100
+    : toNumber(watchDiscountAmount);
+
+  const taxableAmount = totalAfterLineDiscount - additionalDiscount;
+  const vatAmount = (taxableAmount * toNumber(watchVatPercent)) / 100;
+  const aitAmount = (taxableAmount * toNumber(watchAitPercent)) / 100;
+
+  const netPayable =
+    taxableAmount +
+    vatAmount +
+    aitAmount +
+    toNumber(watchOtherCost) +
+    toNumber(watchDeliveryCharge);
+
+  const selectedCurrencyCode = currencyOptions.find(
+    (option) => option?.id === watchCurrencyId
+  )?.code;
+  const netPayableInWords = convertAmountToWords(
+    netPayable,
+    resolveCurrencyCode(selectedCurrencyCode)
+  );
 
   const handlePlaceOfDeliveryChange = (option) => {
     setValue('placeOfDeliveryCode', option?.code ?? '');
@@ -337,76 +426,21 @@ const PurchaseOrderCreateOrModify = () => {
 
   const fnClear = () => reset();
 
-  const onSaveSuccess = (message) => {
-    notifySuccess(
-      message ||
-        (isUpdating
-          ? 'Purchase Order updated successfully'
-          : 'Purchase Order created successfully')
-    );
-    navigate(-1);
-  };
+  const [saving, setSaving] = useState(false);
 
-  const onSaveError = (error) => {
-    notifyError(
-      error?.response?.data?.message ||
-        (isUpdating
-          ? 'Failed to update Purchase Order'
-          : 'Failed to create Purchase Order')
-    );
-  };
+  const buildTermsPayload = (terms = {}) => ({
+    ...Object.fromEntries(
+      TERMS_TEXT_KEYS.map((key) => [key, emptyToNull(terms?.[key])])
+    ),
+    ...Object.fromEntries(
+      TERMS_ENUM_KEYS.map((key) => [key, emptyToNull(terms?.[key])])
+    ),
+    ...Object.fromEntries(
+      TERMS_NUMBER_KEYS.map((key) => [key, toNumber(terms?.[key])])
+    )
+  });
 
-  const { mutate: addPurchaseOrder, isLoading: addInProgress } = usePost(
-    PURCHASE_INVENTORY_API.PURCHASE_ORDER_ADD,
-    onSaveSuccess,
-    onSaveError
-  );
-
-  const { mutate: updatePurchaseOrder, isLoading: updateInProgress } = usePut(
-    PURCHASE_INVENTORY_API.PURCHASE_ORDER_UPDATE,
-    onSaveSuccess,
-    false,
-    { onError: onSaveError }
-  );
-
-  const saveInProgress = addInProgress || updateInProgress;
-
-  /**
-   * POST ChangeStatus/{id} with { status: 3 } — the same endpoint the list page
-   * drives from its status chip, reached here via the "Confirm Order" button.
-   */
-  const { run: confirmOrder, isLoading: confirmInProgress } =
-    useDocumentWorkflowAction({
-      endpoint: PURCHASE_INVENTORY_API.PURCHASE_ORDER_CHANGE_STATUS,
-      actionLabel: 'confirm',
-      pastTenseLabel: 'confirmed',
-      documentLabel: 'Purchase Order',
-      body: { status: PURCHASE_ORDER_STATUS.CONFIRMED },
-      // The status shown on this screen is stale now, so go back to the list.
-      onSuccess: () => navigate(-1)
-    });
-
-  const handleConfirmOrder = () =>
-    confirmOrder({ id: rowId, documentNo: INFO?.poNo });
-
-  // Only an existing, not-yet-confirmed order can be confirmed — there is no id
-  // to act on before the first save.
-  const canConfirmOrder =
-    isUpdating &&
-    Boolean(rowId) &&
-    INFO?.status !== PURCHASE_ORDER_STATUS.CONFIRMED;
-
-  const toIsoOrNull = (value) => {
-    const formatted = formatDate(value);
-    return formatted || null;
-  };
-
-  const emptyToNull = (value) =>
-    value === '' || value === undefined ? null : value;
-
-  const onSubmit = (data) => {
-
-  
+  const submitPurchaseOrder = async (data, sendForApproval) => {
     if (!productLoading) {
       const activeProductIds = new Set(
         productOptions.map((option) => option?.id)
@@ -434,78 +468,99 @@ const PurchaseOrderCreateOrModify = () => {
       rfqId: emptyToNull(data.rfqId),
       rfqNo: emptyToNull(data.rfqNo),
       supplierId: emptyToNull(data.supplierId),
+      csId: emptyToNull(data.csId),
+      contactPerson: emptyToNull(data.contactPerson?.trim()),
       departmentId: emptyToNull(data.departmentId),
-      dateOrdered: toIsoOrNull(data.dateOrdered),
-      expectedArrivalDate: toIsoOrNull(data.expectedArrivalDate),
+      dateOrdered: toDateOrNull(data.dateOrdered),
+      expectedArrivalDate: toDateOrNull(data.expectedArrivalDate),
       currencyId: emptyToNull(data.currencyId),
       remarks: emptyToNull(data.remarks),
       costHeadId: emptyToNull(data.costHeadId),
-      budgetBalance: Number(data.budgetBalance) || 0,
+      budgetBalance: toNumber(data.budgetBalance),
       discountPercent: isDiscountPercentGiven
         ? Number(data.discountPercent)
         : 0,
-      discountAmount: getOverallDiscountAmount(),
-      otherCost: Number(data.otherCost) || 0,
-      items: (data.items ?? []).map((item, index) => {
-        const { discountAmount, subtotal } = getItemSubtotal(index);
-        return {
-          ...(isUpdating ? { id: item.id ?? null } : {}),
-          productId: emptyToNull(item.productId),
-          description: emptyToNull(item.description),
-          quantity: Number(item.quantity) || 0,
-          uomId: emptyToNull(item.uomId),
-          uomName: emptyToNull(item.uomName),
-          unitPrice: Number(item.unitPrice) || 0,
-          discountPercent: Number(item.discountPercent) || 0,
-          discountAmount,
-          subtotal
-        };
-      }),
-      terms: {
-        ...(isUpdating ? { id: data.terms?.id ?? null } : {}),
-        ...Object.fromEntries(
-          Object.entries(data.terms ?? {})
-            .filter(([key]) => key !== 'id' && key !== 'isTemplate')
-            .map(([key, value]) => [key, emptyToNull(value)])
-        ),
-        partialDelivery: emptyToNull(data.terms?.partialDelivery),
-        partialDeliveryName:
-          partialDeliveryOptions.find(
-            (o) => o?.id === data.terms?.partialDelivery
-          )?.name ?? null,
-        deliveryMode: emptyToNull(data.terms?.deliveryMode),
-        deliveryModeName:
-          deliveryModeOptions.find((o) => o?.id === data.terms?.deliveryMode)
-            ?.name ?? null,
-        transportCost: emptyToNull(data.terms?.transportCost),
-        transportCostName:
-          transportCostOptions.find((o) => o?.id === data.terms?.transportCost)
-            ?.name ?? null,
-        paymentMode: emptyToNull(data.terms?.paymentMode),
-        paymentModeName:
-          paymentModeOptions.find((o) => o?.id === data.terms?.paymentMode)
-            ?.name ?? null,
-        vatStatus: emptyToNull(data.terms?.vatStatus),
-        vatStatusName:
-          vatStatusOptions.find((o) => o?.id === data.terms?.vatStatus)?.name ??
-          null,
-        vatPercent: Number(data.terms?.vatPercent) || 0,
-        vatAmount: Number(data.terms?.vatAmount) || 0,
-        aitStatus: emptyToNull(data.terms?.aitStatus),
-        aitStatusName:
-          aitStatusOptions.find((o) => o?.id === data.terms?.aitStatus)?.name ??
-          null,
-        aitPercent: Number(data.terms?.aitPercent) || 0,
-        aitAmount: Number(data.terms?.aitAmount) || 0
-      }
+      discountAmount: additionalDiscount,
+      otherCost: toNumber(data.otherCost),
+      items: (data.items ?? []).map((item, index) => ({
+        slNo: index + 1,
+        productId: emptyToNull(item.productId),
+        description: emptyToNull(item.description),
+        quantity: toNumber(item.quantity),
+        uomId: emptyToNull(item.uomId),
+        unitPrice: toNumber(item.unitPrice),
+        discountPercent: toNumber(item.discountPercent)
+      })),
+      terms: buildTermsPayload(data.terms),
+      sendForApproval
     };
 
-    if (isUpdating) {
-      updatePurchaseOrder(payload);
-    } else {
-      addPurchaseOrder(payload);
+    setSaving(true);
+    let savedId = rowId;
+    try {
+      if (isUpdating) {
+        await accountingAxiosInstance.put(
+          PURCHASE_INVENTORY_API.PURCHASE_ORDER_UPDATE,
+          payload
+        );
+      } else {
+        const response = await accountingAxiosInstance.post(
+          PURCHASE_INVENTORY_API.PURCHASE_ORDER_ADD,
+          payload
+        );
+        savedId = response?.data?.data?.id ?? response?.data?.data;
+      }
+    } catch (error) {
+      setSaving(false);
+      notifyError(
+        error?.response?.data?.message ||
+          (isUpdating
+            ? 'Failed to update Purchase Order'
+            : 'Failed to create Purchase Order')
+      );
+      return;
     }
+
+    const files = Array.from(data?.files ?? []);
+    if (files.length > 0) {
+      try {
+        if (!savedId || typeof savedId !== 'string') {
+          throw new Error('The server did not return the Purchase Order id.');
+        }
+        const formData = new FormData();
+        files.forEach((file) => formData.append('files', file));
+        await accountingAxiosInstance.post(
+          `${PURCHASE_INVENTORY_API.UPLOAD_PURCHASE_ORDER_ATTACHMENTS}/${savedId}`,
+          formData,
+          { headers: { 'Content-Type': 'multipart/form-data' } }
+        );
+      } catch (error) {
+        notifyError(
+          `Purchase Order saved, but the attachments were not uploaded. ${
+            error?.response?.data?.message ?? error?.message ?? ''
+          }`
+        );
+        setSaving(false);
+        navigate(-1);
+        return;
+      }
+    }
+
+    setSaving(false);
+    notifySuccess(
+      sendForApproval
+        ? 'Purchase Order submitted for approval'
+        : isUpdating
+          ? 'Purchase Order updated successfully'
+          : 'Purchase Order created successfully'
+    );
+    navigate(-1);
   };
+
+  const handleSave = handleSubmit((data) => submitPurchaseOrder(data, false));
+  const handleSubmitForApproval = handleSubmit((data) =>
+    submitPurchaseOrder(data, true)
+  );
 
   const PLACE_OF_DELIVERY_DEPENDENT_FIELDS = [
     'placeOfDeliveryCode',
@@ -514,14 +569,19 @@ const PurchaseOrderCreateOrModify = () => {
 
   const headerFields = getHeaderFields({
     supplierOptions,
+    csOptions,
+    requisitionOptions,
     currencyOptions,
     departmentOptions,
     budgetHeadOptions,
     placeOfDeliveryDropdownUrl:
       PURCHASE_INVENTORY_API.DROPDOWN_PLACE_OF_DELIVERY,
+    onSupplierChange: handleSupplierChange,
+    onRequisitionChange: handleRequisitionChange,
     onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange,
     onCostHeadChange: handleCostHeadChange,
-    minExpectedArrivalDate
+    minExpectedArrivalDate,
+    hasSupplier: Boolean(watchSupplierId)
   }).filter(
     (field) =>
       watchPlaceOfDeliveryId ||
@@ -534,9 +594,7 @@ const PurchaseOrderCreateOrModify = () => {
     paymentModeOptions,
     transportCostOptions,
     vatStatusOptions,
-    aitStatusOptions,
-    isVatExcluded,
-    isAitExcluded
+    aitStatusOptions
   });
 
   const renderField = (field) => {
@@ -565,6 +623,7 @@ const PurchaseOrderCreateOrModify = () => {
     control,
     errors,
     productOptions,
+    uomOptions,
     productLoading,
     getRowIndex,
     getItemSubtotal,
@@ -575,31 +634,59 @@ const PurchaseOrderCreateOrModify = () => {
     watchItems
   });
 
+  const renderReadOnlyTotal = (label, value, bold = false) => (
+    <div className="d-flex justify-content-between align-items-center py-1 gap-3">
+      {bold ? <strong>{label}</strong> : <span>{label}</span>}
+      <input
+        type="text"
+        className={`form-control text-end${bold ? ' fw-bold' : ''}`}
+        style={TOTALS_INPUT_STYLE}
+        value={amountFormatter(value)}
+        disabled
+        readOnly
+      />
+    </div>
+  );
+
+  const renderTotalInput = (label, name, disabled = false) => (
+    <div className="d-flex justify-content-between align-items-center py-1 gap-3">
+      <span>{label}</span>
+      <div style={TOTALS_CELL_STYLE}>
+        <CommonInputFields
+          control={control}
+          errors={errors}
+          type="number"
+          name={name}
+          onKeyPress={allowOnlyNumber}
+          onChangeCustom={handleDecimalInputs}
+          nestedData={name.includes('.')}
+          noBottomMargin
+          disabled={disabled}
+        />
+      </div>
+    </div>
+  );
+
   return (
     <>
       <AccPageTitle
         motherMenu={MOTHER_MENU}
         activeMenu={ACTIVE_MENU}
         subMenus={[isUpdating ? UPDATE : CREATE]}
+        isBack
       />
 
       <div className="row">
         <div className="col-lg-12">
           <div className="card">
-            <div className="card-header d-flex justify-content-between align-items-center">
+            <div className="card-header">
               <h4 className="card-title">
                 Purchase Order / {isUpdating ? 'Update' : 'New'}
               </h4>
-              <button
-                type="button"
-                className="btn btn-primary btn-sm d-inline-flex align-items-center gap-2"
-                onClick={() => navigate(-1)}>
-                <BsArrowLeft size={18} /> Back to List
-              </button>
             </div>
 
             <div className="card-body">
-              <form onSubmit={handleSubmit(onSubmit)}>
+              <form onSubmit={(e) => e.preventDefault()}>
                 <SectionTitle>Purchase Order Information</SectionTitle>
                 <div className="row g-3 mb-4">{headerFields.map(renderField)}</div>
 
@@ -612,102 +699,54 @@ const PurchaseOrderCreateOrModify = () => {
                   className="mb-4"
                   style={{ borderBottom: 'none' }}>
                   <Tab eventKey="products" title="Products">
-                    <div >
-                      <CommonTable
-                        headings={itemHeadings}
-                        data={fields}
-                        isLoading={false}
-                        page={0}
-                        size={0}
-                        disablePagination
-                        hasScrollAnimation={false}
-                      />
-                    </div>
+                    <CommonTable
+                      headings={itemHeadings}
+                      data={fields}
+                      isLoading={false}
+                      page={0}
+                      size={0}
+                      hasScrollAnimation={false}
+                    />
 
                     <div className="d-flex justify-content-end">
                       <div style={{ minWidth: '320px' }}>
-                        <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <span>Total Value</span>
-                          <input
-                            type="text"
-                            className="form-control text-end"
-                            style={{ maxWidth: '160px' }}
-                            value={amountFormatter(getTotalValue())}
-                            disabled
-                            readOnly
-                          />
-                        </div>
-
-                        <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <span>Discount %</span>
-                          <div style={{ maxWidth: '160px', width: '100%' }}>
-                            <CommonInputFields
-                              control={control}
-                              errors={errors}
-                              type="number"
-                              name="discountPercent"
-                              onKeyPress={allowOnlyNumber}
-                              onChangeCustom={handleDecimalInputs}
-                              noBottomMargin
-                              disabled={isDiscountAmountGiven}
-                            />
-                          </div>
-                        </div>
-
-                        <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <span>Discount Amount</span>
-                          {isDiscountPercentGiven ? (
-                            <input
-                              type="text"
-                              className="form-control text-end"
-                              style={{ maxWidth: '160px' }}
-                              value={amountFormatter(
-                                getOverallDiscountAmount()
-                              )}
-                              disabled
-                              readOnly
-                            />
-                          ) : (
-                            <div style={{ maxWidth: '160px', width: '100%' }}>
-                              <CommonInputFields
-                                control={control}
-                                errors={errors}
-                                type="number"
-                                name="discountAmount"
-                                onKeyPress={allowOnlyNumber}
-                                onChangeCustom={handleDecimalInputs}
-                                noBottomMargin
-                              />
-                            </div>
-                          )}
-                        </div>
-
-                        <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <span>Other Cost</span>
-                          <div style={{ maxWidth: '160px', width: '100%' }}>
-                            <CommonInputFields
-                              control={control}
-                              errors={errors}
-                              type="number"
-                              name="otherCost"
-                              onKeyPress={allowOnlyNumber}
-                              onChangeCustom={handleDecimalInputs}
-                              noBottomMargin
-                            />
-                          </div>
-                        </div>
-
-                        <div className="d-flex justify-content-between align-items-center py-1 gap-3">
-                          <strong>Grand Total Value</strong>
-                          <input
-                            type="text"
-                            className="form-control text-end fw-bold"
-                            style={{ maxWidth: '160px' }}
-                            value={amountFormatter(getGrandTotal())}
-                            disabled
-                            readOnly
-                          />
-                        </div>
+                        {renderReadOnlyTotal('Total Value', totalValue)}
+                        {renderReadOnlyTotal('Line Discount', lineDiscount)}
+                        {renderTotalInput(
+                          'Additional Discount %',
+                          'discountPercent',
+                          isDiscountAmountGiven
+                        )}
+                        {isDiscountPercentGiven
+                          ? renderReadOnlyTotal(
+                              'Additional Discount Amount',
+                              additionalDiscount
+                            )
+                          : renderTotalInput(
+                              'Additional Discount Amount',
+                              'discountAmount'
+                            )}
+                        {renderTotalInput(
+                          'VAT %',
+                          'terms.vatPercent',
+                          !isVatExcluded
+                        )}
+                        {renderReadOnlyTotal('VAT Amount', vatAmount)}
+                        {renderTotalInput(
+                          'AIT %',
+                          'terms.aitPercent',
+                          !isAitExcluded
+                        )}
+                        {renderReadOnlyTotal('AIT Amount', aitAmount)}
+                        {renderTotalInput('Other Cost', 'otherCost')}
+                        {renderTotalInput('Delivery Charge', 'terms.deliveryCharge')}
+                        <hr className="my-2" />
+                        {renderReadOnlyTotal('Net Payable', netPayable, true)}
+                        {netPayableInWords && (
+                          <small className="d-block text-end text-muted">
+                            {netPayableInWords}
+                          </small>
+                        )}
                       </div>
                     </div>
                   </Tab>
@@ -719,31 +758,72 @@ const PurchaseOrderCreateOrModify = () => {
                   </Tab>
                 </Tabs>
 
+                <div className="row g-3 mb-4">
+                  <div className="col-12 col-lg-6">
+                    <CommonInputFields
+                      control={control}
+                      errors={errors}
+                      label="Remarks"
+                      name="remarks"
+                      type="textarea"
+                      placeholder="Enter Remarks"
+                      maxLength={255}
+                    />
+                  </div>
+                  <div className="col-12 col-lg-6">
+                    <label className="mb-2" htmlFor="files">
+                      Attachment
+                    </label>
+                    <CustomAttachment
+                      control={control}
+                      multiple
+                      registerName="files"
+                      customStyle={{
+                        width: '100%',
+                        maxHeight: 'none',
+                        aspectRatio: 'auto'
+                      }}
+                    />
+                    {isUpdating && (
+                      <RfqAttachmentList
+                        attachments={INFO.attachments}
+                        canDelete
+                        onDeleted={refetchPurchaseOrder}
+                        downloadEndpoint={
+                          PURCHASE_INVENTORY_API.DOWNLOAD_PURCHASE_ORDER_ATTACHMENT
+                        }
+                        deleteEndpoint={
+                          PURCHASE_INVENTORY_API.DELETE_PURCHASE_ORDER_ATTACHMENT
+                        }
+                      />
+                    )}
+                  </div>
+                </div>
+
                 <div className="d-flex justify-content-center gap-3 mt-4">
-                  {/* <Button
+                  <Button
                     type="button"
-                    variant="secondary"
-                    className="d-inline-flex align-items-center gap-2">
-                    <MdOutlineEmail size={18} /> Send by Email
-                  </Button> */}
-                  {canConfirmOrder && (
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      onClick={handleConfirmOrder}
-                      disabled={confirmInProgress || saveInProgress}>
-                      Confirm Order
-                    </Button>
-                  )}
-                  <Button type="button" variant="danger" onClick={fnClear}>
-                    Cancel
+                    variant="danger"
+                    onClick={fnClear}
+                    disabled={saving}>
+                    Clear
                   </Button>
                   <Button
-                    type="submit"
+                    type="button"
                     variant="success"
-                    disabled={saveInProgress}>
+                    onClick={handleSave}
+                    disabled={saving}>
                     Save
                   </Button>
+                  {canSubmitForApproval && (
+                    <Button
+                      type="button"
+                      variant="success"
+                      onClick={handleSubmitForApproval}
+                      disabled={saving}>
+                      Submit for Approval
+                    </Button>
+                  )}
                 </div>
               </form>
             </div>
