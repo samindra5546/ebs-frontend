@@ -1,0 +1,192 @@
+// --- @accounting module ---
+import { CustomOverlay } from '@accounting/components/common/DataTable/TableHelpers';
+import amountFormatter from '@accounting/utils/other-text';
+
+// --- other modules ---
+import chipStyles from '@requisition/components/requisition-dashboard/RequisitionStatusChip.module.css';
+
+const orDash = ({ getValue }) => getValue() || '-';
+
+const statusKey = (name) =>
+  String(name ?? '')
+    .trim()
+    .toLowerCase();
+
+// Status is decided by NAME, never by id. Draft and Rejected go back to the
+// preparer, so they sit on the Prepare CS tab; everything else a CS can be
+// (Pending Approval, Approved, Rejected...) is on the Approval tab.
+export const isPrepareStatus = (name) =>
+  ['draft', 'rejected'].includes(statusKey(name));
+export const isAwaitingApproval = (name) =>
+  statusKey(name).includes('pending approval');
+export const isApprovedStatus = (name) => statusKey(name) === 'approved';
+
+const money = (item, value) =>
+  `${item?.currencyCode ? `${item.currencyCode} ` : ''}${amountFormatter(value ?? 0)}`;
+
+// Chip colour by the status NAME the row carries (never by id).
+const STATUS_TONES = {
+  pending: 'orange',
+  'pending approval': 'orange',
+  draft: 'neutral',
+  submitted: 'blue',
+  approved: 'green',
+  rejected: 'red'
+};
+
+const renderStatus = ({ getValue }) => {
+  const name = getValue();
+  const tone =
+    STATUS_TONES[
+      String(name ?? '')
+        .trim()
+        .toLowerCase()
+    ] ?? 'neutral';
+
+  return (
+    <span className={`${chipStyles.chip} ${chipStyles[`chip_${tone}`]}`}>
+      {name ?? 'N/A'}
+    </span>
+  );
+};
+
+/**
+ * Columns of the ComparativeStatement/GetPending row. The response shape is
+ * ASSUMED (no sample yet): csNo, rfqId, rfqNo, requisitionNos, rfqSubject,
+ * quotesReceived, totalInvited, lowestBidderName, lowestTotal, statusName,
+ * canCreate, cannotCreateReason. Confirm against a real response.
+ * `onAction(row)` opens the CS (Prepare CS / Open).
+ */
+export const buildPendingCsColumns = ({ page, size, onAction }) => [
+  {
+    header: 'SL',
+    accessorKey: 'sl',
+    size: 50,
+    cell: ({ row }) => row.index + 1 + size * (page - 1),
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    meta: { hideInToggler: true }
+  },
+  { header: 'CS No', accessorKey: 'csNo', cell: orDash },
+  { header: 'RFQ No', accessorKey: 'rfqNo' },
+  { header: 'PR No', accessorKey: 'requisitionNos', cell: orDash },
+  {
+    header: 'Subject',
+    accessorKey: 'rfqSubject',
+    size: 220,
+    cell: ({ getValue }) => <CustomOverlay body={getValue()} maxLength={30} />
+  },
+  {
+    header: 'Quotes Received',
+    id: 'quotesReceived',
+    accessorFn: (row) =>
+      `${row?.quotesReceived ?? 0} / ${row?.totalInvited ?? 0}`,
+    meta: { align: 'center' }
+  },
+  { header: 'Lowest Bidder', accessorKey: 'lowestBidderName', cell: orDash },
+  {
+    header: 'Lowest Total',
+    accessorKey: 'lowestTotal',
+    cell: ({ getValue, row }) => money(row.original, getValue()),
+    meta: { align: 'right' }
+  },
+  { header: 'Status', accessorKey: 'statusName', cell: renderStatus },
+  {
+    header: 'Action',
+    id: 'action',
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    meta: { hideInToggler: true },
+    cell: ({ row }) => {
+      const item = row.original;
+      // A row that already has a CS is opened; otherwise it is prepared, and
+      // the button stays disabled (with the reason) until the RFQ qualifies.
+      const hasCs = Boolean(item?.csNo);
+      const disabled = !hasCs && item?.canCreate === false;
+      return (
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-primary"
+          disabled={disabled}
+          title={disabled ? item?.cannotCreateReason : undefined}
+          onClick={() => onAction(item)}>
+          {hasCs ? 'Open' : 'Prepare CS'}
+        </button>
+      );
+    }
+  }
+];
+
+export const getPendingCsSearchFields = ({ supplierOptions = [] }) => [
+  { label: 'RFQ No', name: 'rfqNo', type: 'text', placeholder: 'RFQ No' },
+  {
+    label: 'Requisition No',
+    name: 'requisitionNo',
+    type: 'text',
+    placeholder: 'Requisition No'
+  },
+  {
+    label: 'Vendor',
+    name: 'supplierId',
+    type: 'dropdown',
+    options: supplierOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Vendor',
+    isSearchable: true
+  },
+  { label: 'From Date', name: 'fromDate', type: 'datePicker' },
+  { label: 'To Date', name: 'toDate', type: 'datePicker' }
+];
+
+/**
+ * Columns of the Approval tab (ComparativeStatement/GetAll). Fields ASSUMED
+ * like the pending list's, plus awardedToNames and awardedTotal.
+ */
+export const buildApprovalCsColumns = ({ page, size, onAction }) => [
+  ...buildPendingCsColumns({ page, size, onAction }).filter((column) =>
+    [
+      'sl',
+      'csNo',
+      'rfqNo',
+      'requisitionNos',
+      'rfqSubject',
+      'quotesReceived'
+    ].includes(column.accessorKey ?? column.id)
+  ),
+  { header: 'Awarded To', accessorKey: 'awardedToNames', cell: orDash },
+  {
+    header: 'Awarded Total',
+    accessorKey: 'awardedTotal',
+    cell: ({ getValue, row }) => money(row.original, getValue()),
+    meta: { align: 'right' }
+  },
+  { header: 'Status', accessorKey: 'statusName', cell: renderStatus },
+  {
+    header: 'Action',
+    id: 'action',
+    enableSorting: false,
+    enableGlobalFilter: false,
+    enableColumnFilter: false,
+    meta: { hideInToggler: true },
+    cell: ({ row }) => {
+      const item = row.original;
+      // Review while it waits for a decision, Send PO once approved and no PO
+      // has gone out yet, otherwise just View.
+      let label = 'View';
+      if (isAwaitingApproval(item?.statusName)) label = 'Review';
+      else if (isApprovedStatus(item?.statusName) && item?.canSendPo)
+        label = 'Send PO';
+      return (
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-primary"
+          onClick={() => onAction(item)}>
+          {label}
+        </button>
+      );
+    }
+  }
+];

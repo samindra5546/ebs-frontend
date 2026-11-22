@@ -104,6 +104,10 @@ export const API = {
   DELETE_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DeleteAttachment`,
   UPLOAD_RFQ_ATTACHMENTS: `${ApiPrefix}/Rfq/UploadAttachments`,
 
+  //Comparative Statement
+  LIST_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/GetAll`,
+  PENDING_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/GetPending`,
+
   //Quotation
   LIST_QUOTATION: `${ApiPrefix}/Quotation/GetAll`,
   // The quotation id is appended: UploadAttachments/{id}.
