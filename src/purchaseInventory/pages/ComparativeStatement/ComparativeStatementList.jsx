@@ -26,12 +26,9 @@ import useGET from '@purchaseInventory/hooks/use-get.hook';
 import {
   buildApprovalCsColumns,
   buildPendingCsColumns,
-  getPendingCsSearchFields,
-  isAwaitingApproval,
-  isPrepareStatus
+  getPendingCsSearchFields
 } from './comparativeStatementSetup.constants';
 
-const ALL_ROWS = 1000;
 const TAB = { PREPARE: 'prepare', APPROVAL: 'approval' };
 
 const ComparativeStatementList = () => {
@@ -53,52 +50,25 @@ const ComparativeStatementList = () => {
     hasViewPermission
   );
 
-  // Both sources are read whole (and paged here) because each tab is a mix of
-  // them: Prepare CS = RFQs still to prepare (GetPending) + drafts / rejected
-  // statements (GetAll); Approval = every statement (GetAll) except those.
-  const {
-    data: pendingRes,
-    isLoading: pendingLoading,
-    refetch: refetchPending
-  } = useGET(
-    `${API.PENDING_COMPARATIVE_STATEMENT}?PageNumber=1&PageSize=${ALL_ROWS}`,
-    filters,
-    hasViewPermission
-  );
-
-  const {
-    data: allRes,
-    isLoading: allLoading,
-    refetch: refetchAll
-  } = useGET(
-    `${API.LIST_COMPARATIVE_STATEMENT}?PageNumber=1&PageSize=${ALL_ROWS}`,
-    filters,
-    hasViewPermission
-  );
-
-  const refetch = () => {
-    refetchPending();
-    refetchAll();
-  };
-
-  const pendingRows = useMemo(() => pendingRes?.data?.data ?? [], [pendingRes]);
-  const allRows = useMemo(() => allRes?.data?.data ?? [], [allRes]);
-
-  const prepareRows = useMemo(
-    () => [
-      ...pendingRows,
-      ...allRows.filter((row) => isPrepareStatus(row?.statusName))
-    ],
-    [pendingRows, allRows]
-  );
-  const approvalRows = useMemo(
-    () => allRows.filter((row) => !isPrepareStatus(row?.statusName)),
-    [allRows]
-  );
-
+  // One call per tab, and only the open tab's call is made: Prepare CS reads
+  // GetPending, Approval reads GetAll (every statement, whatever its status).
   const isPrepareTab = tab === TAB.PREPARE;
-  const tabRows = isPrepareTab ? prepareRows : approvalRows;
-  const pageRows = tabRows.slice((page - 1) * size, page * size);
+  const endpoint = isPrepareTab
+    ? API.PENDING_COMPARATIVE_STATEMENT
+    : API.LIST_COMPARATIVE_STATEMENT;
+
+  const {
+    data: listRes,
+    isLoading,
+    refetch
+  } = useGET(
+    `${endpoint}?PageNumber=${page}&PageSize=${size}`,
+    filters,
+    hasViewPermission
+  );
+
+  const rows = listRes?.data?.data ?? [];
+  const totalRecords = listRes?.data?.totalRecords;
 
   const handleSearchValues = (values) => {
     const rangeError = validateDateRange(values?.fromDate, values?.toDate);
@@ -139,14 +109,10 @@ const ComparativeStatementList = () => {
     [page, size, isPrepareTab]
   );
 
-  const prepareCount = prepareRows.length;
-  const approvalCount = approvalRows.filter((row) =>
-    isAwaitingApproval(row?.statusName)
-  ).length;
-
   const handleTabSelect = (key) => {
     setTab(key);
     setPage(1);
+    setFilters({});
   };
 
   return (
@@ -172,14 +138,8 @@ const ComparativeStatementList = () => {
                     activeKey={tab}
                     onSelect={handleTabSelect}
                     className="mb-0">
-                    <Tab
-                      eventKey={TAB.PREPARE}
-                      title={`Prepare CS (${prepareCount})`}
-                    />
-                    <Tab
-                      eventKey={TAB.APPROVAL}
-                      title={`Approval (${approvalCount})`}
-                    />
+                    <Tab eventKey={TAB.PREPARE} title="Prepare CS" />
+                    <Tab eventKey={TAB.APPROVAL} title="Approval" />
                   </Tabs>
                   <p className="text-muted text-end mb-0 mt-2">
                     {isPrepareTab
@@ -204,14 +164,14 @@ const ComparativeStatementList = () => {
                     <div className="card-body">
                       <DataTable
                         columns={columns}
-                        data={pageRows}
-                        isLoading={pendingLoading || allLoading}
+                        data={rows}
+                        isLoading={isLoading}
                         page={page}
                         setPage={setPage}
                         size={size}
                         setSize={setSize}
-                        totalPages={Math.ceil(tabRows.length / size)}
-                        totalRecords={tabRows.length}
+                        totalPages={listRes?.data?.totalPages}
+                        totalRecords={totalRecords}
                         isHeaderSticky={true}
                         testId={`comparative-statement-${tab}-list`}
                       />
