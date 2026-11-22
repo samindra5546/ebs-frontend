@@ -27,7 +27,8 @@ import {
   buildQuotationFormValues,
   getQuotationHeaderFields,
   getQuotationItemHeadings,
-  getQuotationTermsFields
+  getQuotationTermsFields,
+  isPercentApplicable
 } from './quotationEntry.constants';
 
 // Details editor and Attachment box share one height (as on the RFQ form).
@@ -69,7 +70,9 @@ const QuotationEntryForm = ({ info }) => {
     true
   );
 
-  const { control, watch, reset } = useForm({ defaultValues: initialValues });
+  const { control, watch, reset, setValue } = useForm({
+    defaultValues: initialValues
+  });
 
   const { fields } = useFieldArray({ control, name: 'items' });
   const watchItems = watch('items');
@@ -100,8 +103,23 @@ const QuotationEntryForm = ({ info }) => {
 
   const termsFields = getQuotationTermsFields({
     canEdit,
-    vatStatus: watch('vatStatus'),
-    aitStatus: watch('aitStatus'),
+    vatPercentEnabled: isPercentApplicable(
+      vatStatusRes?.data,
+      watch('vatStatus')
+    ),
+    aitPercentEnabled: isPercentApplicable(
+      aitStatusRes?.data,
+      watch('aitStatus')
+    ),
+    // Picking Included / Not Applicable (or clearing) drops a typed percent.
+    onVatStatusChange: (option) => {
+      if (!isPercentApplicable(vatStatusRes?.data, option?.id))
+        setValue('vatPercent', '');
+    },
+    onAitStatusChange: (option) => {
+      if (!isPercentApplicable(aitStatusRes?.data, option?.id))
+        setValue('aitPercent', '');
+    },
     deliveryChargeOptions: deliveryChargeRes?.data,
     vatStatusOptions: vatStatusRes?.data,
     aitStatusOptions: aitStatusRes?.data,

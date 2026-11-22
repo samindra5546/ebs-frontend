@@ -107,23 +107,38 @@ export const getQuotationHeaderFields = ({ canEdit }) => [
   readOnlyText('Entry Via', 'entryViaName')
 ];
 
-// Every one of these dropdowns serves `{ id, name, code }`; the form holds the id.
-const dropdownField = (label, name, options, disabled) => ({
+const dropdownField = (label, name, options, readOnly, extra = {}) => ({
   label,
   name,
-  type: 'dropdown',
+  type: 'searchableDropdown',
   options,
-  dataLabel: 'name',
-  dataValue: 'id',
+  labelKey: 'name',
+  valueKey: 'id',
   placeholder: 'Select',
-  disabled
+  // The searchable dropdown honours `readOnly`, not `disabled`.
+  readOnly,
+  ...extra
 });
+
+/**
+ * VAT / AIT carry a percent only when the status is "Excluded" (it is charged
+ * on top). Included and Not Applicable have no percent to enter. Decided by
+ * the option NAME, never its id - backend enum values are data.
+ */
+export const isPercentApplicable = (options = [], statusId) => {
+  const option = options.find((o) => String(o?.id) === String(statusId));
+  return /exclud/i.test(option?.name ?? '');
+};
 
 /** The vendor's terms. All optional; editable while the quotation is. */
 export const getQuotationTermsFields = ({
   canEdit,
-  vatStatus,
-  aitStatus,
+  vatPercentEnabled,
+  aitPercentEnabled,
+  // Called with the option picked (undefined when cleared), to reset a percent
+  // that no longer applies.
+  onVatStatusChange,
+  onAitStatusChange,
   deliveryChargeOptions = [],
   vatStatusOptions = [],
   aitStatusOptions = [],
@@ -168,24 +183,29 @@ export const getQuotationTermsFields = ({
     deliveryChargeOptions,
     !canEdit
   ),
-  dropdownField('VAT Status', 'vatStatus', vatStatusOptions, !canEdit),
+  dropdownField('VAT Status', 'vatStatus', vatStatusOptions, !canEdit, {
+    isClearable: true,
+    onChangeHandler: onVatStatusChange
+  }),
   {
     label: 'VAT %',
     name: 'vatPercent',
     type: 'number',
     min: 0,
     max: 100,
-    // A percent only means something once a VAT status is chosen.
-    disabled: !canEdit || !vatStatus
+    disabled: !canEdit || !vatPercentEnabled
   },
-  dropdownField('AIT Status', 'aitStatus', aitStatusOptions, !canEdit),
+  dropdownField('AIT Status', 'aitStatus', aitStatusOptions, !canEdit, {
+    isClearable: true,
+    onChangeHandler: onAitStatusChange
+  }),
   {
     label: 'AIT %',
     name: 'aitPercent',
     type: 'number',
     min: 0,
     max: 100,
-    disabled: !canEdit || !aitStatus
+    disabled: !canEdit || !aitPercentEnabled
   },
   dropdownField('Payment Mode', 'paymentMode', paymentModeOptions, !canEdit),
   {
