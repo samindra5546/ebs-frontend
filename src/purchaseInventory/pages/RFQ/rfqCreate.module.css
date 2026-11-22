@@ -1,0 +1,13 @@
+/* Details / Attachment row: 70% / 30% from md up, stacked (full width) below -
+   the same split as the requisition form (requisitionFormField.module.css). */
+@media (min-width: 768px) {
+  .detailsCol {
+    flex: 0 0 auto;
+    width: 70%;
+  }
+
+  .attachmentCol {
+    flex: 0 0 auto;
+    width: 30%;
+  }
+}

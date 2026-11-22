@@ -1,61 +1,109 @@
 // --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Badge } from 'react-bootstrap';
+import { Badge, Tab, Tabs } from 'react-bootstrap';
 import { BsEye } from 'react-icons/bs';
 import {
-  MdDelete,
-  MdModeEditOutline,
+  MdCancel,
   MdCheckCircle,
-  MdOutlineCheckCircle,
-  MdOutlinePendingActions
+  MdDelete,
+  MdModeEditOutline
 } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
+import Swal from 'sweetalert2';
 
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import useDelete from '@purchaseInventory/hooks/use-delete';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
 import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import { format } from '@/shared/utils/dateFns';
+import { actionTestKey } from '@/utilities/testIds';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
-import { notifySuccess } from '@accounting/utils/customToast';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
-import amountFormatter, { checkForConfirmation } from '@accounting/utils/other-text';
+import amountFormatter, {
+  checkForConfirmation
+} from '@accounting/utils/other-text';
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
+import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- local ---
 import {
   PURCHASE_ORDER_STATUS,
   PURCHASE_ORDER_STATUS_LABEL,
-  getNextPurchaseOrderStatus
+  PURCHASE_ORDER_STATUS_VARIANT,
+  isPurchaseOrderDraft,
+  isPurchaseOrderEditable,
+  isPurchaseOrderSubmitted
 } from './purchaseOrderStatus';
 
+const LIST_TAB = {
+  ALL: 'all',
+  APPROVAL: 'approval'
+};
+
+const STATUS_BY_TAB = {
+  [LIST_TAB.ALL]: null,
+  [LIST_TAB.APPROVAL]: PURCHASE_ORDER_STATUS.APPROVED
+};
+
+const PURCHASE_REQUISITION_PARAMS = { requisitionType: 1 };
+
+const withoutStatus = (values) =>
+  Object.fromEntries(
+    Object.entries(values ?? {}).filter(([key]) => key !== 'Status')
+  );
+
+const TRUNCATED_CELL_STYLE = { maxWidth: '12rem' };
+
+const buildListUrl = (pageNumber, pageSize, tab) => {
+  const status = STATUS_BY_TAB[tab];
+  return `${API.PURCHASE_ORDER_LIST}?PageNumber=${pageNumber}&PageSize=${pageSize}${
+    status ? `&Status=${status}` : ''
+  }`;
+};
+
 const PurchaseOrderManagementList = () => {
-  const { hasViewPermission, hasAddPermission } = useAccessPermission();
+  const {
+    hasViewPermission,
+    hasAddPermission,
+    hasUpdatePermission,
+    hasDeletePermission
+  } = useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.purchaseOrder;
 
   const navigate = useNavigate();
 
+  const [activeTab, setActiveTab] = useState(LIST_TAB.ALL);
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(20);
-  
+
   const handleSearchFieldsValue = (payload) => {
+    const dateRangeError = validateDateRange(payload?.FromDate, payload?.ToDate);
+    if (dateRangeError) {
+      notifyError(dateRangeError);
+      return;
+    }
+
     setSearchValues({
       ...payload,
       ...(payload?.FromDate ? { FromDate: formatDate(payload.FromDate) } : {}),
@@ -79,28 +127,82 @@ const PurchaseOrderManagementList = () => {
   );
   const supplierOptions = supplierRes?.data ?? [];
 
+  const { data: statusRes } = useGET(
+    API.DROPDOWN_LPO_STATUS,
+    null,
+    hasViewPermission
+  );
+  const statusOptions = statusRes?.data ?? [];
+
+  const { data: requisitionRes } = useRequisitionGET({
+    apiEndpoint: REQUISITION_API.GET_APPROVED_REQUISITION_DROPDOWN__URL,
+    queryParams: PURCHASE_REQUISITION_PARAMS
+  });
+  const requisitionOptions = (requisitionRes?.data ?? []).map((option) => {
+    const code = option?.code || option?.requisitionCode || option?.name;
+    return { id: code, name: code };
+  });
+
+  const approvalSearchValues = withoutStatus(searchValues);
+
   const { data, isLoading, refetch } = useGET(
-    API.PURCHASE_ORDER_LIST +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    buildListUrl(isSearching ? 1 : page, size, activeTab),
+    activeTab === LIST_TAB.APPROVAL ? approvalSearchValues : searchValues,
+    hasViewPermission
+  );
+
+  const { data: allCountRes, refetch: refetchAllCount } = useGET(
+    buildListUrl(1, 1, LIST_TAB.ALL),
     searchValues,
     hasViewPermission
   );
 
+  const { data: approvalCountRes, refetch: refetchApprovalCount } = useGET(
+    buildListUrl(1, 1, LIST_TAB.APPROVAL),
+    approvalSearchValues,
+    hasViewPermission
+  );
+
+  const tabCount = {
+    [LIST_TAB.ALL]: allCountRes?.data?.totalRecords ?? 0,
+    [LIST_TAB.APPROVAL]: approvalCountRes?.data?.totalRecords ?? 0
+  };
+
+  const refetchAll = () => {
+    refetch();
+    refetchAllCount();
+    refetchApprovalCount();
+  };
+
+  const handleTabChange = (key) => {
+    setActiveTab(key);
+    setPage(1);
+  };
+
   const dateRender = (value) =>
     value ? format(new Date(value), 'dd MMM, yyyy') : '-';
 
-  const totalValueRender = (value) => `BDT ${amountFormatter(value)}`;
+  const netAmountRender = (value, item) =>
+    `${item?.displayCurrencyCode ?? item?.currencyCode ?? ''} ${amountFormatter(
+      value
+    )}`.trim();
 
-  // Same badge convention as the voucher-list status column - a plain
-  // react-bootstrap Badge colored per status, no custom hex/inline styles.
-  const statusBadgeVariant = {
-    [PURCHASE_ORDER_STATUS.DRAFT]: 'secondary',
-    [PURCHASE_ORDER_STATUS.PENDING]: 'warning',
-    [PURCHASE_ORDER_STATUS.CONFIRMED]: 'success'
-  };
+  const textRender = (value) =>
+    value ? (
+      <span
+        className="d-inline-block text-truncate align-middle"
+        style={TRUNCATED_CELL_STYLE}
+        title={value}>
+        {value}
+      </span>
+    ) : (
+      '-'
+    );
 
   const statusRender = (value, item) => (
-    <Badge className="badge-md" bg={statusBadgeVariant[value] ?? 'secondary'}>
+    <Badge
+      className="badge-md"
+      bg={PURCHASE_ORDER_STATUS_VARIANT[value] ?? 'secondary'}>
       {item?.statusName ?? PURCHASE_ORDER_STATUS_LABEL[value] ?? value}
     </Badge>
   );
@@ -108,18 +210,15 @@ const PurchaseOrderManagementList = () => {
   const headings = [
     { label: 'PO No', key: 'poNo' },
     { label: 'PO Date', key: 'dateOrdered', render: dateRender },
-   
-    { label: 'Vendor', key: 'supplierName' },
+    { label: 'Vendor', key: 'supplierName', render: textRender },
+    { label: 'PR No', key: 'requisitionNo', render: textRender },
+    { label: 'RFQ No', key: 'rfqNo', render: textRender },
+    { label: 'CS No', key: 'csNo', render: textRender },
     {
-      label: 'Total',
-      key: 'totalValue',
+      label: 'Net Amount',
+      key: 'netPayable',
       className: 'text-end',
-      render: totalValueRender
-    },
-     {
-      label: 'Expected Arrival Date',
-      key: 'expectedArrivalDate',
-      render: dateRender
+      render: netAmountRender
     },
     {
       label: 'Status',
@@ -134,7 +233,7 @@ const PurchaseOrderManagementList = () => {
   const onDeleteSuccess = (message) => {
     notifySuccess(message);
     setDeletingId(null);
-    refetch();
+    refetchAll();
   };
 
   const onDeleteError = (error) => {
@@ -148,22 +247,23 @@ const PurchaseOrderManagementList = () => {
     onDeleteError
   );
 
-  const { mutate: changePurchaseOrderStatus } = useMutation(
-    ({ id, status }) =>
-      purchaseInventoryAxiosInstance.post(
-        `${API.PURCHASE_ORDER_CHANGE_STATUS}/${id}`,
-        { status }
-      ),
-    {
-      onSuccess: (response) => {
-        notifySuccess(
-          response?.data?.message || 'Status updated successfully'
-        );
-        refetch();
-      },
-      onError: (error) => errorMessageHandler(error)
-    }
-  );
+  const { mutate: changePurchaseOrderStatus, isLoading: statusChanging } =
+    useMutation(
+      ({ id, status, remarks }) =>
+        purchaseInventoryAxiosInstance.post(
+          `${API.PURCHASE_ORDER_CHANGE_STATUS}/${id}`,
+          { status, ...(remarks ? { remarks } : {}) }
+        ),
+      {
+        onSuccess: (response) => {
+          notifySuccess(
+            response?.data?.message || 'Status updated successfully'
+          );
+          refetchAll();
+        },
+        onError: (error) => errorMessageHandler(error)
+      }
+    );
 
   const handleAddBtn = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
@@ -188,40 +288,66 @@ const PurchaseOrderManagementList = () => {
     }
   };
 
-  const handleChangeStatus = async (item) => {
+  const handleApprove = async (item) => {
     if (!item?.id) return;
-    const nextStatus = getNextPurchaseOrderStatus(item.status);
-    if (!nextStatus) return;
 
     const confirmed = await checkForConfirmation({
-      msg: `Are you sure you want to make "${item?.poNo}" ${PURCHASE_ORDER_STATUS_LABEL[nextStatus]}?`
+      msg: `Are you sure you want to approve "${item?.poNo}"?`
     });
-    if (confirmed) changePurchaseOrderStatus({ id: item.id, status: nextStatus });
+    if (confirmed) {
+      changePurchaseOrderStatus({
+        id: item.id,
+        status: PURCHASE_ORDER_STATUS.APPROVED
+      });
+    }
   };
 
-  // Once a PO is Confirmed, Edit/Delete/Change-Status are no longer valid
-  // actions - hidden (not just disabled) via CommonTable's isShow, which
-  // swaps in a same-size blank disabled button so the Action column's width
-  // never changes across rows.
-  const isConfirmedStatus = (item) =>
-    item?.statusName?.trim().toLowerCase() === 'confirmed';
+  const handleReject = async (item) => {
+    if (!item?.id) return;
 
-  const actionIcons = [
-    {
-      icon: <BsEye color="white" size={16} />,
-      handler: handleDetails,
-      bgColor: 'btn-success',
-      tooltip: 'Details',
-      componentCode: AccountingComponentCode.View,
-      isShow: () => true
-    },
+    const { isConfirmed, value } = await Swal.fire({
+      title: 'Reject Purchase Order',
+      text: `Please enter the reason for rejecting "${item?.poNo}".`,
+      icon: 'warning',
+      input: 'textarea',
+      inputPlaceholder: 'Enter remarks',
+      inputAttributes: { maxlength: '500', 'aria-label': 'Remarks' },
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Reject',
+      reverseButtons: true,
+      inputValidator: (remarks) =>
+        remarks?.trim() ? undefined : 'Remarks are required to reject.'
+    });
+
+    if (isConfirmed) {
+      changePurchaseOrderStatus({
+        id: item.id,
+        status: PURCHASE_ORDER_STATUS.REJECTED,
+        remarks: value.trim()
+      });
+    }
+  };
+
+  const detailsAction = {
+    icon: <BsEye color="white" size={16} />,
+    handler: handleDetails,
+    bgColor: 'btn-success',
+    tooltip: 'Details',
+    componentCode: AccountingComponentCode.View,
+    isShow: () => true
+  };
+
+  const rowActions = [
+    detailsAction,
     {
       icon: <MdModeEditOutline color="white" size={16} />,
       handler: handleEdit,
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update,
-      isShow: (item) => !isConfirmedStatus(item)
+      isShow: (item) => isPurchaseOrderEditable(item?.status)
     },
     {
       icon: <MdDelete color="white" size={16} />,
@@ -230,86 +356,118 @@ const PurchaseOrderManagementList = () => {
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
       disableHandler: (item) => deletingId === item?.id,
-      isShow: (item) => !isConfirmedStatus(item)
+      isShow: (item) => isPurchaseOrderDraft(item?.status)
     },
     {
-      icon: (item) => {
-        const isConfirmed = item?.status === PURCHASE_ORDER_STATUS.CONFIRMED;
-        const isPending = item?.status === PURCHASE_ORDER_STATUS.PENDING;
-        const chipColor = isConfirmed ? '#198754' : isPending ? '#ffc107' : '#0d6efd';
-        const StatusIcon = isConfirmed
-          ? MdCheckCircle
-          : isPending
-            ? MdOutlineCheckCircle
-            : MdOutlinePendingActions;
-
-        return (
-          <span
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '100%',
-              height: '100%',
-            
-              margin: '-0.1175rem',
-              borderRadius: '0.3rem',
-              backgroundColor: chipColor
-            }}>
-            <StatusIcon color="white" size={22} />
-          </span>
-        );
-      },
-      handler: handleChangeStatus,
-      bgColor: '',
-      tooltip: 'Change Status',
+      icon: <MdCheckCircle color="white" size={16} />,
+      handler: handleApprove,
+      bgColor: 'btn-success',
+      tooltip: 'Approve',
       componentCode: AccountingComponentCode.Update,
-      disableHandler: (item) =>
-        item?.status === PURCHASE_ORDER_STATUS.CONFIRMED,
-      isShow: (item) => !isConfirmedStatus(item)
+      disableHandler: () => statusChanging,
+      isShow: (item) => isPurchaseOrderSubmitted(item?.status)
+    },
+    {
+      icon: <MdCancel color="white" size={16} />,
+      handler: handleReject,
+      bgColor: 'btn-danger',
+      tooltip: 'Reject',
+      componentCode: AccountingComponentCode.Update,
+      disableHandler: () => statusChanging,
+      isShow: (item) => isPurchaseOrderSubmitted(item?.status)
+    }
+  ];
+
+  const permissionByCode = {
+    [AccountingComponentCode.View]: hasViewPermission,
+    [AccountingComponentCode.Update]: hasUpdatePermission,
+    [AccountingComponentCode.Delete]: hasDeletePermission
+  };
+
+  const actionRender = (_value, item) => (
+    <div className="d-flex justify-content-center">
+      {rowActions
+        .filter(
+          (action) =>
+            permissionByCode[action.componentCode] !== false &&
+            action.isShow(item)
+        )
+        .map((action, index) => (
+          <CommonTooltip key={action.tooltip} text={action.tooltip}>
+            <button
+              type="button"
+              aria-label={action.tooltip}
+              data-testid={`table-action-${actionTestKey(action, index)}`}
+              className={`btn shadow btn-xs sharp me-1 ${action.bgColor}`}
+              disabled={action.disableHandler?.(item)}
+              onClick={() => action.handler(item)}>
+              {action.icon}
+            </button>
+          </CommonTooltip>
+        ))}
+    </div>
+  );
+
+  const tableHeadings = [
+    ...headings,
+    {
+      label: 'Action',
+      key: 'action',
+      className: 'text-center',
+      render: actionRender
     }
   ];
 
   const searchFields = [
     {
-      label: 'PO No',
-      name: 'PoNo',
-      type: 'text',
-      placeholder: 'Enter PO No'
+      label: 'Status',
+      name: 'Status',
+      type: 'dropdown',
+      options: statusOptions,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isSearchable: true,
+      isClearable: true
     },
     {
-      label: 'Vendor',
+      label: 'Supplier',
       name: 'SupplierId',
       type: 'dropdown',
       options: supplierOptions,
       dataLabel: 'name',
       dataValue: 'id',
-      placeholder: 'Select Vendor',
       isSearchable: true,
-    isClearable: true,
+      isClearable: true
     },
     {
       label: 'Requisition No',
       name: 'RequisitionNo',
-      type: 'text',
-      placeholder: 'Enter Requisition No'
+      type: 'dropdown',
+      options: requisitionOptions,
+      dataLabel: 'name',
+      dataValue: 'id',
+      isSearchable: true,
+      isClearable: true
     },
     {
       label: 'From Date',
       name: 'FromDate',
-      type: 'datePicker'
+      type: 'date'
     },
     {
       label: 'To Date',
       name: 'ToDate',
-      type: 'datePicker'
+      type: 'date'
     }
   ];
 
-  const rows = data?.data?.data ?? [];
-  const totalValueSum = rows.reduce(
-    (sum, row) => sum + (parseFloat(row?.totalValue) || 0),
-    0
+  const renderTabTitle = (title, count) => (
+    <span className="d-inline-flex align-items-center gap-2">
+      {title}
+      <Badge pill bg="secondary">
+        {count}
+      </Badge>
+    </span>
   );
 
   return (
@@ -324,7 +482,7 @@ const PurchaseOrderManagementList = () => {
               handleAdd={handleAddBtn}
               setSearchLayout={setSearchLayout}
               searchlayout={searchLayout}
-              refetch={refetch}
+              refetch={refetchAll}
               disabledFilter={!hasViewPermission}
               disabledAdd={!hasAddPermission}
             />
@@ -334,25 +492,41 @@ const PurchaseOrderManagementList = () => {
                 fields={searchFields}
                 getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
-                refetch={refetch}
+                refetch={refetchAll}
               />
             )}
 
             <div className="card-body">
+              <Tabs
+                activeKey={activeTab}
+                onSelect={handleTabChange}
+                className="mb-3">
+                <Tab
+                  eventKey={LIST_TAB.ALL}
+                  title={renderTabTitle('All Orders', tabCount[LIST_TAB.ALL])}
+                />
+                <Tab
+                  eventKey={LIST_TAB.APPROVAL}
+                  title={renderTabTitle(
+                    'Approval',
+                    tabCount[LIST_TAB.APPROVAL]
+                  )}
+                />
+              </Tabs>
+
               {hasViewPermission ? (
-                 <div className="dep-rules-table">
-                <CommonTable
-                  headings={headings}
-                  data={data?.data}
-                  isLoading={isLoading}
-                  actionIcons={actionIcons}
-                  page={page}
-                  setPage={setPage}
-                  size={size}
-                  setSize={setSize}
-                  refetch={refetch}
-                  checkPermission
-                  enableSearch={false}/>
+                <div className="dep-rules-table">
+                  <CommonTable
+                    headings={tableHeadings}
+                    data={data?.data}
+                    isLoading={isLoading}
+                    page={page}
+                    setPage={setPage}
+                    size={size}
+                    setSize={setSize}
+                    refetch={refetchAll}
+                    enableSearch={false}
+                  />
                 </div>
               ) : (
                 <UnauthorizedError />
