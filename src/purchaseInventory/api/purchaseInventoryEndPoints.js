@@ -110,6 +110,9 @@ export const API = {
   GET_COMPARISON: `${ApiPrefix}/ComparativeStatement/GetComparison`,
   ADD_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Add`,
   UPDATE_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Update`,
+  // The CS id is appended: Get/{id} and SendPo/{id}.
+  GET_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Get`,
+  SEND_PO_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/SendPo`,
   // The CS id is appended: ChangeStatus/{id}.
   CHANGE_STATUS_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/ChangeStatus`,
   PENDING_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/GetPending`,

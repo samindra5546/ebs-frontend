@@ -255,3 +255,128 @@ export const buildPrintHtml = ({
     <div><b>Recommendation:</b> ${e(recommendation || '-')}</div>
   </div>`;
 };
+
+/**
+ * The View page's comparison: one row per RFQ line, with the offer each vendor
+ * quoted and whether that offer is the awarded one (`items[]` of Get/{id}).
+ */
+export const buildViewComparison = (cs, comparison) => {
+  const awarded = new Set(
+    (cs?.items ?? []).map((item) => item.quotationItemId)
+  );
+  const vendors = (comparison?.vendors ?? []).filter((v) => v.isSubmitted);
+  const lines = (comparison?.lines ?? []).map((line) => ({
+    ...line,
+    cells: vendors.map((vendor) => {
+      const offer = findOffer(line, vendor.supplierId);
+      return {
+        vendor,
+        offer,
+        isAwarded: Boolean(offer && awarded.has(offer.quotationItemId))
+      };
+    })
+  }));
+  return { vendors, lines };
+};
+
+/** Award Summary: the awarded items grouped by the vendor they went to. */
+export const buildAwardSummary = (cs) => {
+  const byVendor = new Map();
+  (cs?.items ?? []).forEach((item) => {
+    const row = byVendor.get(item.supplierId) ?? {
+      supplierId: item.supplierId,
+      supplierName: item.supplierName,
+      quotationNo: item.quotationNo,
+      items: 0,
+      amount: 0
+    };
+    row.items += 1;
+    row.amount += toNumber(item.amount);
+    byVendor.set(item.supplierId, row);
+  });
+  return [...byVendor.values()];
+};
+
+const fmtDate = (value) =>
+  value
+    ? new Date(value).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      })
+    : '';
+
+export const formatViewDate = fmtDate;
+
+/** Printable markup of the View page (awarded cells marked). */
+export const buildViewPrintHtml = ({ cs, view, summary, totalLines, prNo }) => {
+  const e = escapeHtml;
+  const cur = cs.currencyCode;
+  const { vendors, lines } = view;
+
+  const summaryRows = summary
+    .map(
+      (row) =>
+        `<tr><td>${e(row.supplierName)}</td><td>${e(row.quotationNo)}</td><td class="ctr">${row.items} / ${totalLines}</td><td class="num">${e(
+          amountFormatter(row.amount)
+        )}</td></tr>`
+    )
+    .join('');
+
+  const lineRows = lines
+    .map(
+      (line) =>
+        `<tr><td class="ctr">${e(line.slNo)}</td><td>${e(line.productName)}</td><td class="ctr">${e(
+          amountFormatter(toNumber(line.rfqQuantity))
+        )} ${e(line.uomName)}</td>${line.cells
+          .map((cell) =>
+            cell.offer
+              ? `<td class="num${cell.isAwarded ? ' win' : ''}">${cell.isAwarded ? '✓ ' : ''}${e(
+                  amountFormatter(toNumber(cell.offer.unitPrice))
+                )}</td>`
+              : '<td class="ctr">-</td>'
+          )
+          .join('')}</tr>`
+    )
+    .join('');
+
+  const termRows = getTermRows(cur)
+    .map(
+      (row) =>
+        `<tr><td>${e(row.label)}</td>${vendors
+          .map((v) => `<td class="ctr">${e(row.value(v))}</td>`)
+          .join('')}</tr>`
+    )
+    .join('');
+
+  return `<div>
+    <h2>Comparative Statement - ${e(cs.rfqSubject)}</h2>
+    <div class="meta">CS: ${e(cs.csNo)} &nbsp; RFQ: ${e(cs.rfqNo)} &nbsp; PR: ${e(prNo)} &nbsp; Status: ${e(
+      cs.statusName
+    )} &nbsp; Awarded total: ${e(cur)} ${e(amountFormatter(toNumber(cs.totalAmount)))}</div>
+    <h3>Award Summary</h3>
+    <table><thead><tr><th>Vendor</th><th>Quotation</th><th>Items</th><th>Amount</th></tr></thead><tbody>${summaryRows}</tbody></table>
+    <h3>Item-wise Comparison</h3>
+    <table><thead><tr><th>#</th><th>Item</th><th>Qty</th>${vendors
+      .map((v) => `<th>${e(v.supplierName)}</th>`)
+      .join('')}</tr></thead><tbody>${lineRows}
+      <tr><td colspan="3" class="ctr"><b>Quoted Total</b></td>${vendors
+        .map(
+          (v) =>
+            `<td class="num"><b>${e(amountFormatter(toNumber(v.totalAmount)))}</b></td>`
+        )
+        .join('')}</tr></tbody></table>
+    <h3>Key Terms</h3>
+    <table><thead><tr><th>Term</th>${vendors
+      .map((v) => `<th>${e(v.supplierName)}</th>`)
+      .join('')}</tr></thead><tbody>${termRows}</tbody></table>
+    <div><b>Recommendation:</b> ${e(cs.recommendation || '-')}</div>
+    ${
+      cs.approverRemarks
+        ? `<div><b>${e(cs.statusName)} by ${e(cs.decidedByName || '-')} ${e(
+            fmtDate(cs.decidedDate)
+          )}:</b> ${e(cs.approverRemarks)}</div>`
+        : ''
+    }
+  </div>`;
+};

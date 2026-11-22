@@ -19,6 +19,7 @@ import useGET from '@purchaseInventory/hooks/use-get.hook';
 
 // --- local ---
 import styles from './ComparativeStatementEntry.module.css';
+import { isAwaitingApproval } from './comparativeStatementSetup.constants';
 import {
   PRINT_PAGE_STYLE,
   SELECTION_MODE,
@@ -69,10 +70,7 @@ const ComparativeStatementForm = ({ info, listRow }) => {
   const blocked = !info?.canCreateCs && !info?.existingCsId;
   // Reject only makes sense for a statement that is waiting for a decision.
   const canReject =
-    Boolean(info?.existingCsId) &&
-    String(listRow?.statusName ?? '')
-      .toLowerCase()
-      .includes('pending approval');
+    Boolean(info?.existingCsId) && isAwaitingApproval(listRow?.statusName);
 
   // Changing the mode starts the selection over: a per-vendor award and a
   // per-line one are different shapes.

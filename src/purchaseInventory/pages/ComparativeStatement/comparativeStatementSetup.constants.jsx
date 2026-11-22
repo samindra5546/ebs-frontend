@@ -17,8 +17,9 @@ const statusKey = (name) =>
 // (Pending Approval, Approved, Rejected...) is on the Approval tab.
 export const isPrepareStatus = (name) =>
   ['draft', 'rejected'].includes(statusKey(name));
+// The backend calls a statement waiting for a decision "Submitted".
 export const isAwaitingApproval = (name) =>
-  statusKey(name).includes('pending approval');
+  ['submitted', 'pending approval'].includes(statusKey(name));
 export const isApprovedStatus = (name) => statusKey(name) === 'approved';
 
 const money = (item, value) =>
@@ -29,7 +30,7 @@ const STATUS_TONES = {
   pending: 'orange',
   'pending approval': 'orange',
   draft: 'neutral',
-  submitted: 'blue',
+  submitted: 'orange',
   approved: 'green',
   rejected: 'red'
 };
@@ -177,7 +178,7 @@ export const buildApprovalCsColumns = ({ page, size, onAction }) => [
       // has gone out yet, otherwise just View.
       let label = 'View';
       if (isAwaitingApproval(item?.statusName)) label = 'Review';
-      else if (isApprovedStatus(item?.statusName) && item?.canSendPo)
+      else if (isApprovedStatus(item?.statusName) && !item?.isPoCreated)
         label = 'Send PO';
       return (
         <button

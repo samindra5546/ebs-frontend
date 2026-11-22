@@ -1,0 +1,137 @@
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.subline {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.85rem;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.pill_green {
+  background: color-mix(in srgb, var(--success) 18%, transparent);
+  color: var(--success);
+}
+.pill_red {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+.pill_orange {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+  color: var(--body-text, inherit);
+}
+.pill_neutral {
+  background: var(--table-row-muted-bg);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 1rem 2rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border-color, #dee2e6);
+  border-bottom: 1px solid var(--border-color, #dee2e6);
+}
+.factLabel {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+.factValue {
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 2rem;
+}
+.sectionTitle {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--bs-secondary-color, #6c757d);
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border-color, #dee2e6);
+}
+.table td {
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border-color, #dee2e6);
+}
+.num {
+  text-align: right;
+}
+.ctr {
+  text-align: center;
+}
+.totalRow td {
+  font-weight: 700;
+  border-bottom: 0;
+}
+
+.awarded {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+  font-weight: 700;
+}
+.lowest {
+  color: var(--success);
+  font-weight: 600;
+}
+.legend {
+  font-size: 0.75rem;
+  color: var(--bs-secondary-color, #6c757d);
+}
+
+.notice {
+  margin-top: 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+}
+.notice_red {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+.notice_green {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+}
+.noticeBody {
+  color: var(--body-text, inherit);
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+}
+
+.poBar {
+  margin-top: 1rem;
+  padding: 0.6rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  border: 1px solid var(--border-color, #dee2e6);
+  border-radius: 0.375rem;
+  background: var(--table-row-muted-bg);
+  font-size: 0.85rem;
+}
+
+/* The data spans the whole card. */
+.content {
+  max-width: none;
+}

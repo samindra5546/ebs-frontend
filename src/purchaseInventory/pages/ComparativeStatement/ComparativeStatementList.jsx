@@ -95,8 +95,12 @@ const ComparativeStatementList = () => {
 
   // The row travels in router state (no ids in the URL). The entry page that
   // loads GetComparison/{rfqId} is not built yet.
+  // Prepare CS opens the entry page; every Approval row opens the read-only
+  // view of that statement (its id is the CS id).
   const handleAction = (row) =>
-    navigate('entry', { state: { data: row, rfqId: row?.rfqId } });
+    isPrepareTab
+      ? navigate('entry', { state: { data: row, rfqId: row?.rfqId } })
+      : navigate('view', { state: { data: row, id: row?.id } });
 
   const columns = useMemo(
     () =>
