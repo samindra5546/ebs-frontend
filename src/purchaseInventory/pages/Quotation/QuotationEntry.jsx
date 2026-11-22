@@ -8,6 +8,8 @@ import { useLocation } from 'react-router-dom';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
+import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
 
 // --- other modules ---
@@ -19,9 +21,9 @@ import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import { toNumber } from '@purchaseInventory/Utils/documentFormHelpers';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
-import RfqAttachmentList from '@purchaseInventory/pages/RFQ/RfqAttachmentList';
 
 // --- local ---
+import QuotationAttachmentList from './QuotationAttachmentList';
 import styles from './QuotationEntry.module.css';
 import {
   buildQuotationFormValues,
@@ -50,7 +52,7 @@ const TABS = [
 
 // The form is mounted once the record is loaded, so it starts from the saved
 // values and never has to be re-hydrated.
-const QuotationEntryForm = ({ info }) => {
+const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
   const initialValues = buildQuotationFormValues(info);
 
   // Unit price, remarks, attachments and the terms are the only things a user
@@ -125,6 +127,33 @@ const QuotationEntryForm = ({ info }) => {
     aitStatusOptions: aitStatusRes?.data,
     paymentModeOptions: paymentModeRes?.data
   });
+
+  // ---- attachments: upload now, delete / download live in the list ----
+  const [uploading, setUploading] = useState(false);
+  const pickedFiles = Array.from(watch('files') ?? []);
+
+  const handleUpload = async () => {
+    const formData = new FormData();
+    pickedFiles.forEach((file) => formData.append('files', file));
+
+    setUploading(true);
+    try {
+      await accountingAxiosInstance.post(
+        `${API.UPLOAD_QUOTATION_ATTACHMENTS}/${info?.id}`,
+        formData,
+        { headers: { 'Content-Type': 'multipart/form-data' } }
+      );
+      notifySuccess('Attachments uploaded successfully');
+      setValue('files', null);
+      onAttachmentsChanged?.();
+    } catch (error) {
+      notifyError(
+        error?.response?.data?.message || 'Failed to upload attachments'
+      );
+    } finally {
+      setUploading(false);
+    }
+  };
 
   // Everything that can be typed goes back to what the server holds.
   const handleClear = () => reset(initialValues);
@@ -204,7 +233,10 @@ const QuotationEntryForm = ({ info }) => {
             isReadOnly
             sanitizeValue
           />
-          <RfqAttachmentList attachments={info?.rfqAttachments} />
+          <QuotationAttachmentList
+            attachments={info?.rfqAttachments}
+            downloadEndpoint={API.DOWNLOAD_RFQ_ATTACHMENT}
+          />
         </div>
         <div className={`col-12 ${styles.attachmentCol}`}>
           <label className="col-form-label fs-5 text-start" htmlFor="files">
@@ -223,19 +255,22 @@ const QuotationEntryForm = ({ info }) => {
               }}
             />
           </div>
-          {/* Saved quotation attachments: listed by name until their
-              download / delete endpoints are wired. */}
-          {info?.attachments?.length > 0 && (
-            <ul className="list-unstyled mt-3 mb-0">
-              {info.attachments.map((file) => (
-                <li
-                  key={file?.id ?? file?.fileName}
-                  className="border rounded px-2 py-1 mb-1 text-truncate">
-                  {file?.fileName ?? file?.name}
-                </li>
-              ))}
-            </ul>
+          {canEdit && pickedFiles.length > 0 && (
+            <Button
+              type="button"
+              variant="success"
+              size="sm"
+              className="mt-2"
+              onClick={handleUpload}
+              disabled={uploading}>
+              {uploading ? 'Uploading...' : `Upload (${pickedFiles.length})`}
+            </Button>
           )}
+          <QuotationAttachmentList
+            attachments={info?.attachments}
+            canDelete={canEdit}
+            onDeleted={onAttachmentsChanged}
+          />
         </div>
       </div>
 
@@ -281,11 +316,11 @@ const QuotationEntry = () => {
 
   const [activeTab, setActiveTab] = useState(TABS[0].key);
 
-  const { data: quotationRes, isLoading } = useGET(
-    `${API.GET_QUOTATION}/${rowId}`,
-    null,
-    Boolean(rowId)
-  );
+  const {
+    data: quotationRes,
+    isLoading,
+    refetch
+  } = useGET(`${API.GET_QUOTATION}/${rowId}`, null, Boolean(rowId));
   const INFO = quotationRes?.data;
 
   return (
@@ -333,7 +368,12 @@ const QuotationEntry = () => {
                 </p>
               )}
               {rowId && isLoading && <p className="mb-0">Loading...</p>}
-              {INFO && <QuotationEntryForm info={INFO} />}
+              {INFO && (
+                <QuotationEntryForm
+                  info={INFO}
+                  onAttachmentsChanged={refetch}
+                />
+              )}
             </div>
           </div>
         </div>

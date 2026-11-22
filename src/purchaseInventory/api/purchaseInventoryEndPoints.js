@@ -106,6 +106,11 @@ export const API = {
 
   //Quotation
   LIST_QUOTATION: `${ApiPrefix}/Quotation/GetAll`,
+  // The quotation id is appended: UploadAttachments/{id}.
+  UPLOAD_QUOTATION_ATTACHMENTS: `${ApiPrefix}/Quotation/UploadAttachments`,
+  // The attachmentId is appended to each of these two.
+  DOWNLOAD_QUOTATION_ATTACHMENT: `${ApiPrefix}/Quotation/DownloadAttachment`,
+  DELETE_QUOTATION_ATTACHMENT: `${ApiPrefix}/Quotation/DeleteAttachment`,
   QUOTATION_STATUS_COUNT: `${ApiPrefix}/Quotation/StatusCount`,
   // The quotation id is appended: Get/{id}.
   GET_QUOTATION: `${ApiPrefix}/Quotation/Get`,
