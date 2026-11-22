@@ -1,7 +1,9 @@
 // --- third-party packages ---
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { Fragment, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
-import { MdPrint, MdSend } from 'react-icons/md';
+import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { MdSend } from 'react-icons/md';
 import { useLocation } from 'react-router-dom';
 
 // --- @purchaseInventory module ---
@@ -14,21 +16,23 @@ import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInv
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter, {
   checkForConfirmation
 } from '@accounting/utils/other-text';
-import { printNode } from '@accounting/utils/printNode';
 
 // --- local ---
 import {
-  PRINT_PAGE_STYLE,
   buildAwardSummary,
   buildViewComparison,
-  buildViewPrintHtml,
   formatViewDate,
   getTermRows
 } from './comparativeStatementEntry.constants';
+import { buildCsPdfContent } from './comparativeStatementPdfContent';
 import {
   isApprovedStatus,
   isAwaitingApproval
@@ -114,20 +118,23 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
     }
   };
 
-  const handlePrint = () => {
-    const sheet = document.createElement('div');
-    sheet.innerHTML = buildViewPrintHtml({
-      cs,
-      view,
-      summary,
-      totalLines,
-      prNo
-    });
-    printNode(sheet, {
-      pageStyle: PRINT_PAGE_STYLE,
-      title: `Comparative Statement ${cs.csNo ?? ''}`
-    });
-  };
+  // Same as the RFQ details page: a pdfmake document with the company
+  // letterhead, printed or downloaded.
+  const fileName = getFormattedFileName(cs.csNo || 'Comparative Statement');
+  const buildPdf = () =>
+    pdfMake.createPdf(
+      createDocDef(
+        {
+          content: buildCsPdfContent({ cs, view, summary, totalLines, prNo })
+        },
+        fileName
+      ),
+      undefined,
+      undefined,
+      vfs_fonts
+    );
+  const handlePrint = () => buildPdf().print();
+  const handleDownloadPdf = () => buildPdf().download(`${fileName}.pdf`);
 
   const decidedLine = [
     `${cs.statusName} by ${cs.decidedByName || '—'}`,
@@ -138,6 +145,25 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
 
   return (
     <>
+      <div className="d-flex justify-content-end gap-2 mt-3 me-3">
+        <CommonTooltip text="Print">
+          <button
+            type="button"
+            className="btn btn-success shadow sharp me-1"
+            onClick={handlePrint}>
+            <BsPrinter className="fs-3" />
+          </button>
+        </CommonTooltip>
+        <CommonTooltip text="PDF">
+          <button
+            type="button"
+            className="btn btn-success shadow sharp me-1"
+            onClick={handleDownloadPdf}>
+            <BsFiletypePdf className="fs-3" />
+          </button>
+        </CommonTooltip>
+      </div>
+
       <div className={`card-body ${styles.content} ${layout.page}`}>
         <div className="d-flex justify-content-between align-items-start gap-2">
           <div>
@@ -147,19 +173,11 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
               {[cs.csNo, cs.rfqNo, prNo].filter(Boolean).join(' · ')}
             </div>
           </div>
-          <div className="d-flex flex-column align-items-end gap-2">
+          <div>
             <span
               className={`${styles.pill} ${styles[`pill_${pillTone(cs.statusName)}`]}`}>
               {cs.statusName}
             </span>
-            <Button
-              type="button"
-              variant="outline-secondary"
-              size="sm"
-              onClick={handlePrint}>
-              <MdPrint size={16} className="me-1" />
-              Print
-            </Button>
           </div>
         </div>
 

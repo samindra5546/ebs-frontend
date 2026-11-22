@@ -1,6 +1,6 @@
 // --- third-party packages ---
 import { useState } from 'react';
-import { Button } from 'react-bootstrap';
+import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -36,13 +36,11 @@ import styles from './QuotationEntry.module.css';
 const TABS = [
   {
     key: 'admin',
-    title: 'Admin Entry',
-    hint: "Procurement enters a vendor's quote"
+    title: 'Admin Entry'
   },
   {
     key: 'vendor',
-    title: 'Vendor Portal',
-    hint: 'What the vendor sees after login'
+    title: 'Vendor Portal'
   }
 ];
 
@@ -416,24 +414,16 @@ const QuotationEntry = () => {
               </h4>
             </div>
 
-            <div className={styles.tabs} role="tablist">
-              {TABS.map((tab) => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === tab.key}
-                  className={`${styles.tab} ${
-                    activeTab === tab.key ? styles.tabActive : ''
-                  }`}
-                  onClick={() => setActiveTab(tab.key)}>
-                  <span className={styles.tabTitle}>{tab.title}</span>
-                  <span className={styles.tabHint}>{tab.hint}</span>
-                </button>
-              ))}
-            </div>
-
             <div className="card-body">
+              <Tabs
+                activeKey={activeTab}
+                onSelect={setActiveTab}
+                className="mb-3">
+                {TABS.map((tab) => (
+                  <Tab key={tab.key} eventKey={tab.key} title={tab.title} />
+                ))}
+              </Tabs>
+
               {!rowId && (
                 <p className="text-danger mb-0">
                   No quotation was selected. Open one from the Quotation list.
