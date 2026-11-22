@@ -307,3 +307,22 @@ const fmtDate = (value) =>
     : '';
 
 export const formatViewDate = fmtDate;
+
+/**
+ * The saved awards of a statement (Get/{id}) as the entry page's selection:
+ * { [rfqItemId]: offer }, the offers taken from the RFQ's comparison. An award
+ * whose offer is no longer in the comparison (removed since) is left out.
+ */
+export const buildSavedSelection = (cs, comparison) => {
+  const selection = {};
+  (cs?.items ?? []).forEach((item) => {
+    const line = (comparison?.lines ?? []).find(
+      (l) => l.rfqItemId === item.rfqItemId
+    );
+    const offer = (line?.offers ?? []).find(
+      (o) => o.quotationItemId === item.quotationItemId && !o.isRemoved
+    );
+    if (offer) selection[item.rfqItemId] = offer;
+  });
+  return selection;
+};
