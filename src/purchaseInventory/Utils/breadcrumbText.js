@@ -83,6 +83,13 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   },
 
+  // Comparative Statement
+  comparativeStatement: {
+    MOTHER_MENU: PURCHASE,
+    ACTIVE_MENU: 'Comparative Statement',
+    LIST: 'Comparative Statement'
+  },
+
   // Stock Requisition
   stockRequisition: {
     MOTHER_MENU: PURCHASE_INVENTORY,
@@ -144,4 +151,3 @@ export const BREADCRUMB_TEXT = {
     VIEW: VIEW
   }
 };
-
