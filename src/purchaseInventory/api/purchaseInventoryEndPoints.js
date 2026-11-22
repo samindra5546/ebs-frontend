@@ -33,6 +33,10 @@ export const API = {
   PURCHASE_ORDER_GET_FOR_PRINT: `${ApiPrefix}/LocalPurchaseOrder/GetForPrint`,
   PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
   PURCHASE_ORDER_CHANGE_STATUS: `${ApiPrefix}/LocalPurchaseOrder/ChangeStatus`,
+  PURCHASE_ORDER_CS_DROPDOWN: `${ApiPrefix}/LocalPurchaseOrder/CsDropdown`,
+  UPLOAD_PURCHASE_ORDER_ATTACHMENTS: `${ApiPrefix}/LocalPurchaseOrder/UploadAttachments`,
+  DOWNLOAD_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DownloadAttachment`,
+  DELETE_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DeleteAttachment`,
 
   // Warehouse
   ADD_WAREHOUSE: `${ApiPrefix}/Warehouse/Add`,
@@ -79,6 +83,7 @@ export const API = {
   DROPDOWN_VAT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/VatStatusDropdown`,
   DROPDOWN_AIT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/AitStatusDropdown`,
   DROPDOWN_RFQ_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/RfqStatusDropdown`,
+  DROPDOWN_LPO_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/LpoStatusDropdown`,
 
   //Stock Requisition
   LIST_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/GetAll`,

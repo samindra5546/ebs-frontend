@@ -1,12 +1,9 @@
+// --- other modules ---
 import { format } from '@/shared/utils/dateFns';
-
 import amountFormatter from '@accounting/utils/other-text';
 
-// Show '-' for null/undefined/empty values (0 is a valid value, not "empty").
-const show = (value) => (value === 0 || value ? value : '-');
-
-const dateRender = (value) =>
-  value ? format(new Date(value), 'dd/MM/yyyy') : '-';
+// --- local ---
+import { show } from './purchaseOrderDetails.constants';
 
 // Matches PurchaseOrderDetails.module.css's `.section-header` (#f0f0f0) and
 // `1px solid #000` table borders, so the PDF/print output reads identically
@@ -45,40 +42,19 @@ const totalsRow = (label, value, extra = {}) => [
 ];
 
 export const buildPurchaseOrderPdfContent = ({
-  INFO,
   items,
   supplier = {},
   issuingAuthority = {},
   termsList = [],
-  totalValue,
-  otherCost,
-  overallDiscount,
-  vatAmount,
-  aitAmount,
-  grandTotal,
+  headerInfo = { left: [], right: [] },
+  totalsRows = [],
   amountInWords
 }) => [
   { text: 'Purchase Order', style: 'header', alignment: 'center' },
   {
     columns: [
-      [
-        { text: `Purchased Order Reference : ${show(INFO.poNo)}` },
-        { text: `Cost Head : ${show(INFO.costHead)}` },
-        { text: `Requisition No : ${show(INFO.requisitionNo)}` },
-        { text: `RFQ No : ${show(INFO.rfqNo)}` },
-        { text: `Delivery Address : ${show(INFO.deliveryAddress)}` },
-        { text: `Remarks : ${show(INFO.remarks)}` }
-      ],
-      [
-        { text: `Date : ${dateRender(INFO.dateOrdered)}` },
-        {
-          text: `Expected Arrival Date : ${dateRender(INFO.expectedArrivalDate)}`
-        },
-        { text: `Status : ${show(INFO.statusName)}` },
-        { text: `Place of Delivery : ${show(INFO.placeOfDelivery)}` },
-        { text: `Currency : ${show(INFO.currencyName)}` },
-        { text: `Budget Balance : ${amountFormatter(INFO.budgetBalance)}` }
-      ]
+      headerInfo.left.map(({ label, value }) => ({ text: `${label} : ${value}` })),
+      headerInfo.right.map(({ label, value }) => ({ text: `${label} : ${value}` }))
     ],
     margin: [0, 10, 0, 10]
   },
@@ -148,12 +124,9 @@ export const buildPurchaseOrderPdfContent = ({
               rightCell(amountFormatter(item.subtotal))
             ])
           : [[{ text: 'No items', colSpan: 8, alignment: 'center' }, ...filler(7)]]),
-        totalsRow('Total Price', amountFormatter(totalValue)),
-        totalsRow('Other Cost', amountFormatter(otherCost)),
-        totalsRow('Discount', amountFormatter(overallDiscount)),
-        totalsRow('VAT', amountFormatter(vatAmount)),
-        totalsRow('AIT', amountFormatter(aitAmount)),
-        totalsRow('Grand Total Price', amountFormatter(grandTotal), { bold: true })
+        ...totalsRows.map(({ label, value, bold }) =>
+          totalsRow(label, amountFormatter(value), bold ? { bold: true } : {})
+        )
       ]
     },
     layout: BORDER_LAYOUT,
