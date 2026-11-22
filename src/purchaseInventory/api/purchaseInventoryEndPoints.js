@@ -113,6 +113,7 @@ export const API = {
   DELETE_QUOTATION_ATTACHMENT: `${ApiPrefix}/Quotation/DeleteAttachment`,
   QUOTATION_STATUS_COUNT: `${ApiPrefix}/Quotation/StatusCount`,
   // The quotation id is appended: Get/{id}.
+  UPDATE_QUOTATION: `${ApiPrefix}/Quotation/Update`,
   GET_QUOTATION: `${ApiPrefix}/Quotation/Get`,
 
   //GRN

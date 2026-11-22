@@ -8,8 +8,10 @@ import { formatGroupedAmountInput } from '@requisition/components/requisition-cr
 
 // --- @purchaseInventory module ---
 import {
+  emptyToNull,
   parseDateOnly,
-  toNumber
+  toNumber,
+  toNumericId
 } from '@purchaseInventory/Utils/documentFormHelpers';
 
 const valueOrEmpty = (value) => value ?? '';
@@ -322,3 +324,45 @@ export const getQuotationItemHeadings = ({
     )
   }
 ];
+
+/**
+ * Body of `PUT Quotation/Update`. `submit` false = Save (stays a draft), true =
+ * Submit Quotation. Fields this screen has no input for (transport, delivery
+ * charge amount, remarks) go back as the server holds them, so an update never
+ * blanks them. A VAT / AIT percent that no longer applies is sent as 0.
+ */
+export const buildQuotationPayload = ({
+  info,
+  data,
+  submit,
+  vatPercentEnabled,
+  aitPercentEnabled
+}) => ({
+  id: info?.id,
+  paymentTerm: emptyToNull(data?.paymentTerm?.trim()),
+  deliveryDays: emptyToNull(data?.deliveryDays?.trim()),
+  offerValidity: emptyToNull(data?.offerValidity?.trim()),
+  guaranteeWarranty: emptyToNull(data?.guaranteeWarranty?.trim()),
+  transportMode: emptyToNull(info?.transportMode),
+  brand: emptyToNull(data?.brand?.trim()),
+  countryOfOrigin: emptyToNull(data?.countryOfOrigin?.trim()),
+  technicalSpecification: emptyToNull(data?.technicalSpecification?.trim()),
+  paymentMode: toNumericId(data?.paymentMode),
+  transportCostStatus: toNumericId(info?.transportCostStatus),
+  transportCost: toNumber(info?.transportCost),
+  deliveryChargeStatus: toNumericId(data?.deliveryChargeStatus),
+  deliveryCharge: toNumber(info?.deliveryCharge),
+  vatStatus: toNumericId(data?.vatStatus),
+  vatPercent: vatPercentEnabled ? toNumber(data?.vatPercent) : 0,
+  aitStatus: toNumericId(data?.aitStatus),
+  aitPercent: aitPercentEnabled ? toNumber(data?.aitPercent) : 0,
+  remarks: emptyToNull(info?.remarks),
+  items: (data?.items ?? []).map((item) => ({
+    id: item?.id,
+    quantity: toNumber(item?.quantity),
+    unitPrice: toNumber(item?.unitPrice),
+    isRemoved: false,
+    remarks: emptyToNull(item?.remarks?.trim())
+  })),
+  submit
+});

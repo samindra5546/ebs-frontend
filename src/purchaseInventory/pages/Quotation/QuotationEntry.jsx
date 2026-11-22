@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @accounting module ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -27,6 +27,7 @@ import QuotationAttachmentList from './QuotationAttachmentList';
 import styles from './QuotationEntry.module.css';
 import {
   buildQuotationFormValues,
+  buildQuotationPayload,
   getQuotationHeaderFields,
   getQuotationItemHeadings,
   getQuotationTermsFields,
@@ -53,11 +54,20 @@ const TABS = [
 // The form is mounted once the record is loaded, so it starts from the saved
 // values and never has to be re-hydrated.
 const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
+  const navigate = useNavigate();
   const initialValues = buildQuotationFormValues(info);
 
   // Unit price, remarks, attachments and the terms are the only things a user
   // can change - and only while the backend says the quotation is editable.
   const canEdit = Boolean(info?.isEditable);
+
+  // A submitted quotation is final here: no Clear / Save / Submit. Decided by
+  // the status NAME, never its number.
+  const isSubmitted =
+    String(info?.statusName ?? '')
+      .trim()
+      .toLowerCase() === 'submitted';
+  const showActions = canEdit && !isSubmitted;
 
   const { data: deliveryChargeRes } = useGET(
     API.DROPDOWN_DELIVERY_CHARGE,
@@ -72,7 +82,7 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
     true
   );
 
-  const { control, watch, reset, setValue } = useForm({
+  const { control, watch, reset, setValue, handleSubmit } = useForm({
     defaultValues: initialValues
   });
 
@@ -103,16 +113,19 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
 
   const headerFields = getQuotationHeaderFields({ canEdit });
 
+  const vatPercentEnabled = isPercentApplicable(
+    vatStatusRes?.data,
+    watch('vatStatus')
+  );
+  const aitPercentEnabled = isPercentApplicable(
+    aitStatusRes?.data,
+    watch('aitStatus')
+  );
+
   const termsFields = getQuotationTermsFields({
     canEdit,
-    vatPercentEnabled: isPercentApplicable(
-      vatStatusRes?.data,
-      watch('vatStatus')
-    ),
-    aitPercentEnabled: isPercentApplicable(
-      aitStatusRes?.data,
-      watch('aitStatus')
-    ),
+    vatPercentEnabled,
+    aitPercentEnabled,
     // Picking Included / Not Applicable (or clearing) drops a typed percent.
     onVatStatusChange: (option) => {
       if (!isPercentApplicable(vatStatusRes?.data, option?.id))
@@ -132,17 +145,21 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
   const [uploading, setUploading] = useState(false);
   const pickedFiles = Array.from(watch('files') ?? []);
 
-  const handleUpload = async () => {
+  // Throws on failure; callers say what that means for them.
+  const uploadFiles = async (files) => {
     const formData = new FormData();
-    pickedFiles.forEach((file) => formData.append('files', file));
+    files.forEach((file) => formData.append('files', file));
+    await accountingAxiosInstance.post(
+      `${API.UPLOAD_QUOTATION_ATTACHMENTS}/${info?.id}`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+  };
 
+  const handleUpload = async () => {
     setUploading(true);
     try {
-      await accountingAxiosInstance.post(
-        `${API.UPLOAD_QUOTATION_ATTACHMENTS}/${info?.id}`,
-        formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
-      );
+      await uploadFiles(pickedFiles);
       notifySuccess('Attachments uploaded successfully');
       setValue('files', null);
       onAttachmentsChanged?.();
@@ -154,6 +171,69 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
       setUploading(false);
     }
   };
+
+  // ---- save / submit: one PUT, `submit` tells the two apart ----
+  const [saving, setSaving] = useState(false);
+
+  const saveQuotation = async (data, submit) => {
+    // A quotation cannot be submitted without a price on every line.
+    if (submit && (data?.items ?? []).some((i) => !toNumber(i?.unitPrice))) {
+      notifyError('Enter a unit price for every item before submitting');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await accountingAxiosInstance.put(
+        API.UPDATE_QUOTATION,
+        buildQuotationPayload({
+          info,
+          data,
+          submit,
+          vatPercentEnabled,
+          aitPercentEnabled
+        })
+      );
+    } catch (error) {
+      setSaving(false);
+      notifyError(
+        error?.response?.data?.message ||
+          (submit ? 'Failed to submit quotation' : 'Failed to save quotation')
+      );
+      return;
+    }
+
+    const files = Array.from(data?.files ?? []);
+    if (files.length > 0) {
+      try {
+        await uploadFiles(files);
+      } catch (error) {
+        // The quotation itself is saved - say so rather than inviting a
+        // duplicate save.
+        notifyError(
+          `Quotation saved, but the attachments were not uploaded. ${
+            error?.response?.data?.message ?? error?.message ?? ''
+          }`
+        );
+        setSaving(false);
+        navigate(-1);
+        return;
+      }
+    }
+
+    setSaving(false);
+    notifySuccess(
+      submit
+        ? 'Quotation submitted successfully'
+        : 'Quotation saved successfully'
+    );
+    navigate(-1);
+  };
+
+  const handleSave = handleSubmit((data) => saveQuotation(data, false));
+  const handleSubmitQuotation = handleSubmit((data) =>
+    saveQuotation(data, true)
+  );
 
   // Everything that can be typed goes back to what the server holds.
   const handleClear = () => reset(initialValues);
@@ -288,22 +368,31 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
         ))}
       </div>
 
-      <div className="d-flex justify-content-center gap-3">
-        <Button
-          type="button"
-          variant="danger"
-          onClick={handleClear}
-          disabled={!canEdit}>
-          Clear
-        </Button>
-        {/* Save and Submit are wired with their APIs. */}
-        <Button type="button" variant="success" disabled>
-          Save
-        </Button>
-        <Button type="button" variant="success" disabled>
-          Submit Quotation
-        </Button>
-      </div>
+      {showActions && (
+        <div className="d-flex justify-content-center gap-3">
+          <Button
+            type="button"
+            variant="danger"
+            onClick={handleClear}
+            disabled={saving}>
+            Clear
+          </Button>
+          <Button
+            type="button"
+            variant="success"
+            onClick={handleSave}
+            disabled={saving}>
+            Save
+          </Button>
+          <Button
+            type="button"
+            variant="success"
+            onClick={handleSubmitQuotation}
+            disabled={saving}>
+            Submit Quotation
+          </Button>
+        </div>
+      )}
     </form>
   );
 };
