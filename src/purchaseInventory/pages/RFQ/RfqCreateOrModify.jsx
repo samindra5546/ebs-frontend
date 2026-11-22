@@ -455,9 +455,12 @@ const RfqCreateOrModify = () => {
                 <div className="row g-3 mb-4">
                   {headerFields.map((field) => (
                     <div className="col-12 col-lg-6" key={field.name}>
+                      {/* The row's g-3 gutter already spaces the rows; the field's
+                          own bottom margin would double it. */}
                       <CommonInputFields
                         control={control}
                         errors={errors}
+                        noBottomMargin
                         {...field}
                       />
                     </div>
