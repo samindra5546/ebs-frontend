@@ -148,7 +148,9 @@ export const API = {
   // GET_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Get`,
   UPDATE_GRN: `${ApiPrefix}/GoodsReceiptNote/Update`,
   GET_GRN: `${ApiPrefix}/GoodsReceiptNote/Get`,
-  DEL_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Delete`,
+  // DEL_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Delete`,
+  // The GRN id is appended: Delete/{id}.
+  DEL_GRN: `${ApiPrefix}/GoodsReceiptNote/Delete`,
   // VENDOR_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/VendorDropdown`,
   // LPO_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/LpoDropdown`,
   VENDOR_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/VendorDropdown`,

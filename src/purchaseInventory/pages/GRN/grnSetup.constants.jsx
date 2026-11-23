@@ -11,7 +11,7 @@ import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers'
 import {
   renderAmount,
   renderDate,
-  renderStatusBadge
+  renderQuantity
 } from '@purchaseInventory/Utils/listRenderers';
 
 export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
@@ -70,16 +70,38 @@ const iconCenterStyle = {
 };
 
 /**
- * Column order/keys mirror the MaterialReceiveRequisition/GetAll row exactly.
- * That response resolves `statusName` itself, so no dropdown lookup is needed
- * here and the headings can stay a plain constant.
+ * Column keys mirror the GoodsReceiptNote/GetAll row. That response resolves
+ * `statusName` itself, so no dropdown lookup is needed here.
  */
+const renderGrnStatus = (value, item) => {
+  const status = item?.statusName ?? value;
+  const tone =
+    String(status ?? '').toLowerCase() === 'posted'
+      ? 'bg-success'
+      : 'bg-secondary';
+  return <span className={`badge ${tone}`}>{status ?? '-'}</span>;
+};
+
 export const GRN_LIST_HEADINGS = [
-  { label: 'MRR No', key: 'mrrNo' },
+  { label: 'GRN No', key: 'grnNo' },
   { label: 'Receive Date', key: 'receiveDate', render: renderDate },
   { label: 'LPO No', key: 'lpoNo' },
   { label: 'Vendor', key: 'vendorName' },
+  { label: 'Challan No', key: 'challanNo' },
+  { label: 'Branch', key: 'branchName' },
   { label: 'Receiving Warehouse', key: 'receivingWarehouseName' },
+  {
+    label: 'Accepted Qty',
+    key: 'acceptedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
+  {
+    label: 'Rejected Qty',
+    key: 'rejectedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
   {
     label: 'Total Amount',
     key: 'totalAmount',
@@ -90,7 +112,7 @@ export const GRN_LIST_HEADINGS = [
     label: 'Status',
     key: 'statusName',
     className: 'text-center',
-    render: renderStatusBadge
+    render: renderGrnStatus
   },
   // Populated once the GRN is posted; null while it is still a draft.
   { label: 'Journal Entry No', key: 'journalEntryNo' }
@@ -153,6 +175,8 @@ export const getHeaderFields = ({
   warehouseOptions = [],
   lpoOptions = [],
   qaByOptions = [],
+  vendorDisabled = false,
+  warehouseDisabled = false,
   onLpoChange,
   onReceivingWarehouseChange
 }) => [
@@ -195,7 +219,9 @@ export const getHeaderFields = ({
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Vendor',
-    required: true
+    required: true,
+    // Locked while a PO is selected - the PO decides the vendor.
+    disabled: vendorDisabled
   },
   {
     // Scopes the per-row Bin dropdown — changing it invalidates any bin already
@@ -209,6 +235,8 @@ export const getHeaderFields = ({
     isClearable: true,
     placeholder: 'Select Receiving Warehouse',
     required: true,
+    // Locked when the selected PO supplied it.
+    disabled: warehouseDisabled,
     onChangeHandler: onReceivingWarehouseChange
   },
   {

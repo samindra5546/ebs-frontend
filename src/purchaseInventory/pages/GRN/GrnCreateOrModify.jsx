@@ -65,6 +65,13 @@ const GrnCreateOrModify = () => {
 
   const INFO = detailRes?.data ?? {};
 
+  // Attachments deleted on this screen. Dropped from the list at once; refetching
+  // the record instead would reset whatever has been edited in the form.
+  const [deletedAttachmentIds, setDeletedAttachmentIds] = useState([]);
+  const visibleAttachments = (INFO?.attachments ?? []).filter(
+    (attachment) => !deletedAttachmentIds.includes(attachment?.id)
+  );
+
   const { data: vendorRes } = useGET(API.VENDOR_DROPDOWN_GRN, null, true);
   const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
   const { data: productRes } = useGET(API.PRODUCT_DROPDOWN, null, true);
@@ -177,6 +184,10 @@ const GrnCreateOrModify = () => {
    * Disabled until a warehouse is chosen, so the query never fires with an
    * undefined id.
    */
+  const selectedLpoId = useWatch({ control, name: 'lpoId' });
+  // True once the selected PO has filled the receiving warehouse.
+  const [warehouseFromPo, setWarehouseFromPo] = useState(false);
+
   const receivingWarehouseId = useWatch({
     control,
     name: 'receivingWarehouseId'
@@ -230,6 +241,7 @@ const GrnCreateOrModify = () => {
       setValue('receivingWarehouseId', prefill.receivingWarehouseId, {
         shouldValidate: true
       });
+      setWarehouseFromPo(true);
     }
 
     // The response lists its lines under `details`.
@@ -278,6 +290,7 @@ const GrnCreateOrModify = () => {
   // `lpoNo` is a read-only mirror of the picked LPO — the payload carries both.
   const handleLpoChange = (option) => {
     setValue('lpoNo', option?.poNo ?? '');
+    if (!option?.id) setWarehouseFromPo(false);
 
     // A GRN raised against an LPO has to come from that LPO's vendor, so the
     // LPO wins over whatever was selected. Guarded on `supplierId` being
@@ -342,7 +355,7 @@ const GrnCreateOrModify = () => {
     }
   );
 
-  const handlePostGrn = () => postGrn({ id: rowId, documentNo: INFO?.mrrNo });
+  const handlePostGrn = () => postGrn({ id: rowId, documentNo: INFO?.grnNo });
 
   // Files picked on a new GRN go up after the GRN exists, with the id the Add
   // response returns. Throws on failure; the caller says what that means.
@@ -452,6 +465,9 @@ const GrnCreateOrModify = () => {
     warehouseOptions,
     lpoOptions,
     qaByOptions,
+    vendorDisabled: Boolean(selectedLpoId),
+    warehouseDisabled:
+      Boolean(selectedLpoId) && (warehouseFromPo || isUpdating),
     onLpoChange: handleLpoChange,
     onReceivingWarehouseChange: handleReceivingWarehouseChange
   });
@@ -595,10 +611,17 @@ const GrnCreateOrModify = () => {
                       />
                     )}
                     <QuotationAttachmentList
-                      attachments={INFO?.attachments}
+                      attachments={visibleAttachments}
+                      onAttachmentDeleted={(attachment) =>
+                        setDeletedAttachmentIds((ids) => [
+                          ...ids,
+                          attachment?.id
+                        ])
+                      }
                       downloadEndpoint={API.DOWNLOAD_GRN_ATTACHMENT}
                       deleteEndpoint={API.DELETE_GRN_ATTACHMENT}
                       canDelete={isUpdating}
+                      canDownload={false}
                     />
                   </div>
                 </div>

@@ -128,7 +128,7 @@ const GrnList = () => {
     if (!row?.id) return;
 
     const confirmed = await checkForConfirmation({
-      msg: `Deleting "${row?.mrrNo}", you won't be able to revert this!`,
+      msg: `Deleting "${row?.grnNo}", you won't be able to revert this!`,
       isWarning: true
     });
 
@@ -146,7 +146,8 @@ const GrnList = () => {
       bgColor: 'btn-primary',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
-      isShow: (row) => hasViewPermission && isDraft(row)
+      // Always available - the only action a posted GRN keeps.
+      isShow: () => hasViewPermission
     },
     {
       icon: <MdEdit color="white" size={16} />,
@@ -205,6 +206,8 @@ const GrnList = () => {
                   data={data?.data}
                   isLoading={isLoading}
                   actionIcons={actionIcons}
+                  // Without this the table ignores every action's `isShow`.
+                  checkPermission
                   page={page}
                   setPage={setPage}
                   size={size}
