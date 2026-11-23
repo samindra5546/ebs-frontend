@@ -81,6 +81,12 @@ const GrnList = () => {
     hasViewPermission
   );
 
+  const { data: lpoRes } = useGET(
+    API.LPO_DROPDOWN_GRN,
+    null,
+    hasViewPermission
+  );
+
   const { data: statusRes } = useGET(
     API.STATUS_DROPDOWN_GRN,
     null,
@@ -89,6 +95,7 @@ const GrnList = () => {
 
   const warehouseOptions = warehouseRes?.data ?? [];
   const vendorOptions = vendorRes?.data ?? [];
+  const lpoOptions = lpoRes?.data ?? [];
   const statusOptions = statusRes?.data ?? [];
 
   const { data, isLoading, refetch } = useGET(
@@ -102,7 +109,7 @@ const GrnList = () => {
   };
 
   const handleView = (row) => {
-    navigate('update', { state: { data: row, mode: 'view' } });
+    navigate('view', { state: { data: row } });
   };
 
   const handleEdit = (row) => {
@@ -170,6 +177,7 @@ const GrnList = () => {
   const searchFields = getGrnSearchFields({
     warehouseOptions,
     vendorOptions,
+    lpoOptions,
     statusOptions
   });
 

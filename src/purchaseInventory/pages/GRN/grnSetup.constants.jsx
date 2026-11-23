@@ -121,6 +121,7 @@ export const GRN_LIST_HEADINGS = [
 export const getGrnSearchFields = ({
   warehouseOptions = [],
   vendorOptions = [],
+  lpoOptions = [],
   statusOptions = []
 }) => [
   {
@@ -137,6 +138,17 @@ export const getGrnSearchFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Vendor',
+    isSearchable: true
+  },
+  {
+    // LpoDropdown serves { id, poNo, supplierId } - labelled by `poNo`.
+    label: 'PO',
+    name: 'lpoId',
+    type: 'dropdown',
+    options: lpoOptions,
+    dataLabel: 'poNo',
+    dataValue: 'id',
+    placeholder: 'Select PO',
     isSearchable: true
   },
   {

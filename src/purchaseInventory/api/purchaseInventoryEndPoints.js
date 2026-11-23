@@ -156,7 +156,8 @@ export const API = {
   VENDOR_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/VendorDropdown`,
   LPO_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/LpoDropdown`,
   QA_BY_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/QaByDropdown`,
-  STATUS_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/StatusDropdown`,
+  // STATUS_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/StatusDropdown`,
+  STATUS_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/StatusDropdown`,
   POST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Post`,
   // Seeds the GRN header + item rows from an LPO — the lpoId is appended.
   // PREFILL_FROM_LPO_GRN: `${ApiPrefix}/MaterialReceiveRequisition/PrefillFromLpo`,

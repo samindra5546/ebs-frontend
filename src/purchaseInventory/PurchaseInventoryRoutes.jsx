@@ -57,6 +57,7 @@ const StockRequisitionCreateOrModify = lazy(
 );
 const GrnList = lazy(() => import('./pages/GRN/GrnList'));
 const GrnCreateOrModify = lazy(() => import('./pages/GRN/GrnCreateOrModify'));
+const GrnView = lazy(() => import('./pages/GRN/GrnView'));
 const StockIssueList = lazy(() => import('./pages/StockIssue/StockIssueList'));
 const StockRequisitionDetails = lazy(
   () => import('./pages/StockIssue/StockRequisitionDetails')
@@ -192,6 +193,10 @@ const PurchaseInventoryRoutes = [
   {
     path: 'grn/create',
     element: <GrnCreateOrModify />
+  },
+  {
+    path: 'grn/view',
+    element: <GrnView />
   },
   {
     path: 'grn/update',
