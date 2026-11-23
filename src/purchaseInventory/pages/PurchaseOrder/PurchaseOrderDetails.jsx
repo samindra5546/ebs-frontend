@@ -1,7 +1,9 @@
 // --- third-party packages ---
 import React, { useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
+import { Button } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
+import { MdSend } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation } from 'react-router-dom';
 
@@ -9,17 +11,22 @@ import { useLocation } from 'react-router-dom';
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
 
 // --- other modules ---
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { buildCompanyAddress } from '@accounting/utilities/pdfCompanyHeader';
 import { getPdfCompany } from '@accounting/utilities/pdfCompanyStore';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import { exportStyledXL } from '@accounting/utils/exportXL';
-import amountFormatter from '@accounting/utils/other-text';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter, {
+  checkForConfirmation
+} from '@accounting/utils/other-text';
 
 // --- local ---
 import {
@@ -32,6 +39,10 @@ import {
 } from './purchaseOrderDetails.constants';
 import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
 import styles from './PurchaseOrderDetails.module.css';
+import {
+  PURCHASE_ORDER_STATUS,
+  resolvePurchaseOrderStatus
+} from './purchaseOrderStatus';
 
 const InfoRow = ({ label, value }) => (
   <div className={styles.infoRow}>
@@ -57,12 +68,54 @@ const PurchaseOrderDetails = () => {
 
   const { MOTHER_MENU, ACTIVE_MENU, VIEW } = BREADCRUMB_TEXT.purchaseOrder;
 
-  const { data: poRes, isLoading } = useGET(
-    `${API.PURCHASE_ORDER_GET_FOR_PRINT}/${id}`,
-    null,
-    Boolean(id)
-  );
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const { hasUpdatePermission } = useAccessPermission();
+
+  const {
+    data: poRes,
+    isLoading,
+    refetch
+  } = useGET(`${API.PURCHASE_ORDER_GET_FOR_PRINT}/${id}`, null, Boolean(id));
   const INFO = poRes?.data ?? {};
+
+  const status = resolvePurchaseOrderStatus(
+    INFO.status ?? location.state?.data?.status,
+    INFO.statusName
+  );
+  const isSentToVendor = status === PURCHASE_ORDER_STATUS.SENT_TO_VENDOR;
+  const canSendToVendor =
+    hasUpdatePermission &&
+    (status === PURCHASE_ORDER_STATUS.APPROVED || isSentToVendor);
+  const sendLabel = isSentToVendor ? 'Resend E-mail' : 'Send to Vendor';
+
+  const handleSendToVendor = async () => {
+    const confirmed = await checkForConfirmation({
+      msg: isSentToVendor
+        ? 'The purchase order will be e-mailed to the vendor again.'
+        : 'The purchase order will be e-mailed to the vendor and marked as Sent to Vendor.'
+    });
+    if (!confirmed) return;
+
+    setSendingEmail(true);
+    try {
+      const response = await purchaseInventoryAxiosInstance.post(
+        `${API.PURCHASE_ORDER_SEND_EMAIL}/${id}`
+      );
+      notifySuccess(
+        response?.data?.message ||
+          (isSentToVendor
+            ? 'E-mail sent to the vendor again'
+            : 'Purchase Order sent to the vendor')
+      );
+      refetch();
+    } catch (error) {
+      notifyError(
+        error?.response?.data?.message || 'Failed to send the e-mail'
+      );
+    } finally {
+      setSendingEmail(false);
+    }
+  };
 
   const items = INFO.items ?? [];
   const info = buildInfoColumns(INFO);
@@ -173,6 +226,17 @@ const PurchaseOrderDetails = () => {
           <div className="card">
             <div
               className={`d-flex justify-content-end gap-2 mt-3 me-3 ${styles.noPrint}`}>
+              {canSendToVendor && (
+                <Button
+                  type="button"
+                  variant="primary"
+                  className="me-1"
+                  onClick={handleSendToVendor}
+                  disabled={isLoading || sendingEmail}>
+                  <MdSend className="me-1" />
+                  {sendingEmail ? 'Sending...' : sendLabel}
+                </Button>
+              )}
               <CommonTooltip text="Print">
                 <button
                   type="button"

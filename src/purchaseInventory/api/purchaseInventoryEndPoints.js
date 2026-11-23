@@ -35,6 +35,7 @@ export const API = {
   PURCHASE_ORDER_CHANGE_STATUS: `${ApiPrefix}/LocalPurchaseOrder/ChangeStatus`,
   PURCHASE_ORDER_CS_DROPDOWN: `${ApiPrefix}/LocalPurchaseOrder/CsDropdown`,
   PURCHASE_ORDER_PREFILL_FROM_CS: `${ApiPrefix}/LocalPurchaseOrder/PrefillFromCs`,
+  PURCHASE_ORDER_SEND_EMAIL: `${ApiPrefix}/LocalPurchaseOrder/SendEmail`,
   UPLOAD_PURCHASE_ORDER_ATTACHMENTS: `${ApiPrefix}/LocalPurchaseOrder/UploadAttachments`,
   DOWNLOAD_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DownloadAttachment`,
   DELETE_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DeleteAttachment`,
