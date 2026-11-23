@@ -1,13 +1,16 @@
 // --- third-party packages ---
-import { forwardRef, useMemo } from 'react';
+import { forwardRef, useMemo, useState } from 'react';
 import { Button } from 'react-bootstrap';
 import {
   MdCancel,
   MdCheckCircle,
+  MdCloseFullscreen,
   MdErrorOutline,
   MdLightbulbOutline,
+  MdOpenInFull,
   MdSync
 } from 'react-icons/md';
+import Select from 'react-select';
 
 // --- @reconciliation module ---
 import { noteStyle } from '@reconciliation/Utils/cancelBlocked';
@@ -27,7 +30,65 @@ const PANEL_STYLE = {
   overflow: 'auto'
 };
 
-const ColumnState = ({ role, column, value, onApply }) => {
+const PICKER_STYLES = {
+  menuPortal: (base) => ({ ...base, zIndex: 9999 }),
+  control: (base, state) => ({
+    ...base,
+    minHeight: '2rem',
+    boxShadow: 'none',
+    borderColor: state.isFocused ? 'var(--focus-highlight)' : base.borderColor
+  }),
+  valueContainer: (base) => ({ ...base, padding: '0 0.5rem' }),
+  indicatorsContainer: (base) => ({ ...base, height: '2rem' })
+};
+
+const headerOptionsOf = (grid, values) => {
+  const headerRowNumber = Number(values?.headerRowNumber);
+  const headerRow = grid.rows.find((row) => row.rowNumber === headerRowNumber);
+  return (headerRow?.cells ?? [])
+    .map((cell, index) => ({
+      value: cell.trim(),
+      label: `${grid.letters[index]} · ${cell.trim()}`
+    }))
+    .filter((option) => option.value);
+};
+
+const ColumnPicker = ({ role, options, usedBy, value, onApply }) => {
+  const names = headerNames(value);
+  const selected =
+    options.find((option) => names.includes(option.value.toLowerCase())) ??
+    null;
+
+  return (
+    <div data-testid={`topup-format-column-${role.key}`}>
+      <Select
+        classNamePrefix="select"
+        className="fs-12 mt-1"
+        aria-label={`File column for ${role.label}`}
+        placeholder="Pick the file column..."
+        isClearable={true}
+        options={options}
+        value={selected}
+        isOptionDisabled={(option) => {
+          const owner = usedBy.get(option.value.toLowerCase());
+          return Boolean(owner) && owner !== role.key;
+        }}
+        formatOptionLabel={(option, { context }) => {
+          const owner = usedBy.get(option.value.toLowerCase());
+          return context === 'menu' && owner && owner !== role.key
+            ? `${option.label} (used)`
+            : option.label;
+        }}
+        onChange={(option) => onApply(role.key, option?.value ?? '')}
+        menuPortalTarget={document.body}
+        menuPosition="fixed"
+        styles={PICKER_STYLES}
+      />
+    </div>
+  );
+};
+
+const ColumnState = ({ role, column, value, onApply, picker }) => {
   const configured = String(value ?? '').trim();
   const status = column ? Number(column.status) : null;
   const suggestion = column?.matchedHeader;
@@ -78,6 +139,7 @@ const ColumnState = ({ role, column, value, onApply }) => {
           {role.required && <span className="text-danger ms-1">*</span>}
         </div>
         <div className="text-break">{detail}</div>
+        {picker}
         {isSuggestion && (status === MATCH_STATUS.CLOSE || !configured) && (
           <div className="d-flex align-items-center gap-2 mt-1">
             <span>
@@ -121,10 +183,20 @@ const FormatPreviewPanel = forwardRef(
     const { names: fileKindNames } = useTopUpEnum('FileKinds', Boolean(result));
     const data = result?.data;
     const grid = useMemo(() => toGrid(data), [data]);
+    const [isWide, setIsWide] = useState(false);
+    const headerOptions = useMemo(
+      () => headerOptionsOf(grid, values),
+      [grid, values]
+    );
 
     if (!result) return null;
 
     const columns = Array.isArray(data?.columns) ? data.columns : [];
+    const usedBy = new Map(
+      roles.flatMap((role) =>
+        headerNames(readValue(role.key)).map((name) => [name, role.key])
+      )
+    );
     const columnOf = (role) =>
       columns.find(
         (column) =>
@@ -185,10 +257,12 @@ const FormatPreviewPanel = forwardRef(
               and a header to say which column it is.
             </div>
           </div>
-          {sheetNames.length > 1 && (
-            <div className="d-flex flex-wrap align-items-center gap-2">
+          <div className="d-flex flex-wrap align-items-center gap-2">
+            {sheetNames.length > 1 && (
               <span className="text-muted fs-12">Sheet</span>
-              {sheetNames.map((name, index) => (
+            )}
+            {sheetNames.length > 1 &&
+              sheetNames.map((name, index) => (
                 <Button
                   key={`${index}-${name}`}
                   type="button"
@@ -200,12 +274,22 @@ const FormatPreviewPanel = forwardRef(
                   {name}
                 </Button>
               ))}
-            </div>
-          )}
+            <Button
+              type="button"
+              size="sm"
+              variant="outline-secondary"
+              className="d-none d-xl-inline-flex align-items-center gap-1"
+              aria-pressed={isWide}
+              onClick={() => setIsWide((wide) => !wide)}
+              data-testid="topup-format-grid-width">
+              {isWide ? <MdCloseFullscreen /> : <MdOpenInFull />}
+              {isWide ? 'Side by side' : 'Full width'}
+            </Button>
+          </div>
         </div>
 
         <div className="row g-3">
-          <div className="col-12 col-xl-8">
+          <div className={isWide ? 'col-12' : 'col-12 col-xl-8'}>
             {grid.rows.length > 0 ? (
               <FormatFileGrid
                 grid={grid}
@@ -225,8 +309,12 @@ const FormatPreviewPanel = forwardRef(
             )}
           </div>
 
-          <div className="col-12 col-xl-4">
-            <div className="p-3" style={PANEL_STYLE}>
+          <div className={isWide ? 'col-12' : 'col-12 col-xl-4'}>
+            <div
+              className="p-3"
+              style={
+                isWide ? { ...PANEL_STYLE, maxHeight: 'none' } : PANEL_STYLE
+              }>
               <div
                 className="d-flex align-items-start gap-2 rounded py-2 px-3 mb-3"
                 style={noteStyle(verdict.tone)}
@@ -264,7 +352,9 @@ const FormatPreviewPanel = forwardRef(
               {figures.length > 0 && (
                 <div className="row g-2 mb-3">
                   {figures.map((figure) => (
-                    <div className="col-6" key={figure.label}>
+                    <div
+                      className={isWide ? 'col-6 col-md-3 col-xxl-2' : 'col-6'}
+                      key={figure.label}>
                       <div className="text-muted fs-12">{figure.label}</div>
                       <div className="fw-semibold">{figure.value ?? '-'}</div>
                     </div>
@@ -273,15 +363,33 @@ const FormatPreviewPanel = forwardRef(
               )}
 
               <div className="fw-bold mb-1">Columns</div>
-              {roles.map((role) => (
-                <ColumnState
-                  key={role.key}
-                  role={role}
-                  column={isStale ? null : columnOf(role)}
-                  value={readValue(role.key)}
-                  onApply={onApply}
-                />
-              ))}
+              <div className={isWide ? 'row gx-4' : undefined}>
+                {roles.map((role) => (
+                  <div
+                    key={role.key}
+                    className={
+                      isWide ? 'col-12 col-md-6 col-xxl-4' : undefined
+                    }>
+                    <ColumnState
+                      role={role}
+                      column={isStale ? null : columnOf(role)}
+                      value={readValue(role.key)}
+                      onApply={onApply}
+                      picker={
+                        headerOptions.length > 0 && (
+                          <ColumnPicker
+                            role={role}
+                            options={headerOptions}
+                            usedBy={usedBy}
+                            value={readValue(role.key)}
+                            onApply={onApply}
+                          />
+                        )
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

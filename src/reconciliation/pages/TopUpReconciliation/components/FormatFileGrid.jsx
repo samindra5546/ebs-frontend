@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Overlay, Popover } from 'react-bootstrap';
 import { MdCheck } from 'react-icons/md';
 
@@ -23,7 +23,23 @@ const STICKY_HEAD = {
   boxShadow: 'inset 0 -1px 0 var(--border-color)',
   verticalAlign: 'bottom'
 };
-const ROW_NUMBER_STYLE = { width: '1%', whiteSpace: 'nowrap' };
+const ROW_NUMBER_STYLE = {
+  width: '1%',
+  whiteSpace: 'nowrap',
+  position: 'sticky',
+  left: 0,
+  zIndex: 1,
+  backgroundColor: 'var(--card-bg)',
+  boxShadow: 'inset -1px 0 0 var(--border-color)'
+};
+const CORNER_STYLE = { ...STICKY_HEAD, ...ROW_NUMBER_STYLE, zIndex: 3 };
+const HEAD_NAME_STYLE = {
+  maxWidth: '14rem',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap'
+};
+const ROWS_ABOVE_HEADER = 1;
 const CELL_STYLE = {
   maxWidth: '16rem',
   overflow: 'hidden',
@@ -55,10 +71,28 @@ const FormatFileGrid = ({
   onSetDataStart
 }) => {
   const [menu, setMenu] = useState(null);
+  const wrapRef = useRef(null);
+  const headerRowNumber = Number(values?.headerRowNumber) || null;
+  const headerRowRef = useRef(headerRowNumber);
+  headerRowRef.current = headerRowNumber;
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || !headerRowRef.current) return;
+    const target =
+      wrap.querySelector(
+        `[data-row-number="${headerRowRef.current - ROWS_ABOVE_HEADER}"]`
+      ) ?? wrap.querySelector(`[data-row-number="${headerRowRef.current}"]`);
+    const head = wrap.querySelector('thead');
+    if (target)
+      wrap.scrollTop = Math.max(
+        0,
+        target.offsetTop - (head?.offsetHeight ?? 0)
+      );
+  }, [grid]);
 
   if (!grid?.rows?.length) return null;
 
-  const headerRowNumber = Number(values?.headerRowNumber) || null;
   const dataStartRowNumber = Number(values?.dataStartRowNumber) || null;
   const headerRow = grid.rows.find((row) => row.rowNumber === headerRowNumber);
 
@@ -92,11 +126,11 @@ const FormatFileGrid = ({
 
   return (
     <>
-      <div style={WRAP_STYLE} data-testid="topup-format-grid">
+      <div ref={wrapRef} style={WRAP_STYLE} data-testid="topup-format-grid">
         <table className="table table-sm mb-0 fs-12">
           <thead>
             <tr>
-              <th style={{ ...STICKY_HEAD, ...ROW_NUMBER_STYLE }}>Row</th>
+              <th style={CORNER_STYLE}>Row</th>
               {grid.letters.map((letter, index) => (
                 <th
                   key={letter}
@@ -107,6 +141,14 @@ const FormatFileGrid = ({
                     })
                   }}>
                   <div className="text-muted">{letter}</div>
+                  {headerRow?.cells[index]?.trim() && (
+                    <div
+                      className="fw-semibold"
+                      style={HEAD_NAME_STYLE}
+                      title={headerRow.cells[index]}>
+                      {headerRow.cells[index]}
+                    </div>
+                  )}
                   {tags[index]?.map((role) => (
                     <span
                       key={role.key}
@@ -123,8 +165,15 @@ const FormatFileGrid = ({
               const isHeader = row.rowNumber === headerRowNumber;
               const isDataStart = row.rowNumber === dataStartRowNumber;
               return (
-                <tr key={row.rowNumber} style={rowStyle(row.rowNumber)}>
-                  <td style={ROW_NUMBER_STYLE}>
+                <tr
+                  key={row.rowNumber}
+                  data-row-number={row.rowNumber}
+                  style={rowStyle(row.rowNumber)}>
+                  <td
+                    style={{
+                      ...ROW_NUMBER_STYLE,
+                      ...(isHeader && { backgroundColor: tint('info', 16) })
+                    }}>
                     <button
                       type="button"
                       className="btn btn-link btn-sm p-0 fs-12"
