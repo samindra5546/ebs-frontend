@@ -1,11 +1,6 @@
 // --- third-party packages ---
 import { Button } from 'react-bootstrap';
-import {
-  MdAddCircle,
-  MdAttachFile,
-  MdContentCopy,
-  MdRemoveCircle
-} from 'react-icons/md';
+import { MdAddCircle, MdAttachFile, MdRemoveCircle } from 'react-icons/md';
 
 // --- @accounting module ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
@@ -14,7 +9,6 @@ import { allowOnlyNumber } from '@accounting/utils/commonFunc';
 
 // --- local ---
 import CurrentBalance from './CurrentBalance';
-import { isBankReconRow } from '../../logic/bankReference';
 
 // limit amount inputs to 13 integer + 2 decimal digits (one decimal point)
 const formatAmountInput = (e) => {
@@ -57,7 +51,6 @@ export default function EntryRow({
   scePool = [],
   addToScePool = () => {},
   remove,
-  onCopyReference = () => {},
   openAttachment,
   isLastRow,
   onAddRow,
@@ -69,8 +62,6 @@ export default function EntryRow({
   const rowScbDropdown = watch(`${base}.scbDropdown`);
   const isReconRow = Array.isArray(rowScbDropdown) && rowScbDropdown.length > 0;
   const sceOptions = isReconRow ? rowScbDropdown : scePool;
-
-  const isBankRow = isBankReconRow(watch(base));
 
   // The icon was already greyed below 3 rows, but the click handler ignored it
   // and would happily delete down to nothing. Honour what the colour promised.
@@ -274,41 +265,19 @@ export default function EntryRow({
 
       {/*------------- Reference -------------*/}
       <td className="p-1">
-        <div
-          className="d-flex align-items-center gap-1"
-          style={{ minWidth: '140px' }}>
-          <div className="flex-grow-1" style={{ minWidth: 0 }}>
-            <CommonInputFields
-              errors={errors}
-              type={'htmlTextarea'}
-              name={`${base}.reference`}
-              control={control}
-              noBottomMargin
-              rows={1}
-              placeholder="Reference"
-            />
-          </div>
-          <Button
-            type="button"
-            className="p-0 m-0 border-0 voucher-focusable"
-            variant="none"
-            aria-disabled={!isBankRow}
-            aria-label="Copy reference"
-            title={
-              isBankRow
-                ? 'Copy this bank reference to the non-bank rows'
-                : 'Available on a bank account row'
-            }
-            data-testid="voucher-row-copy-reference"
-            onClick={() => isBankRow && onCopyReference(index)}>
-            <MdContentCopy
-              style={{
-                fontSize: '20px',
-                color: isBankRow ? 'var(--primary)' : 'gray',
-                cursor: isBankRow ? 'pointer' : 'not-allowed'
-              }}
-            />
-          </Button>
+        <div style={{ minWidth: '110px' }}>
+          {/* nestedData: the name is a path, and a bank account row's
+              "Bank reference is required" lands on it (bankReference.js). */}
+          <CommonInputFields
+            errors={errors}
+            nestedData
+            type={'htmlTextarea'}
+            name={`${base}.reference`}
+            control={control}
+            noBottomMargin
+            rows={1}
+            placeholder="Reference"
+          />
         </div>
       </td>
 

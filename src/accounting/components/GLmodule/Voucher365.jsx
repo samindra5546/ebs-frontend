@@ -30,6 +30,8 @@ import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import CommonInputFields from '../common/CommonInputFields';
 import CommonTooltip from '../common/CommonTooltip';
 import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
+import { countBatchBankLedgers } from './Helpers365/bankReference';
+import BankReferenceNote from './Helpers365/BankReferenceNote';
 import { singleTransaction } from './Helpers365/initialConfiguration';
 import { VOUCHER_RULE_ERROR_KEY } from './Helpers365/multiVoucherValidation';
 import OverlayInput from './Helpers365/OverlayInput';
@@ -108,6 +110,21 @@ function Voucher365({
   // Does a dotted field path currently hold an error? Used to keep the
   // S/C/E revalidation clear-only (see handleCOA_detail).
   const getRowError = (path) => get(errors, path);
+
+  // The account handlers below write with bare setValue, which re-validates
+  // nothing, yet two rules depend on the account while reporting on another
+  // field: that side's S/C/E party (`scbId` / `offset_scbId`) and the row's
+  // bank reference (`reference`, one per row for both sides - formIndex ends
+  // in `offset_` on the Cr side). CLEAR-ONLY: re-checks just the fields already
+  // showing an error, so a stale message drops but none is raised before
+  // submit - see the note at the end of handleCOA_detail.
+  const revalidateShownAccountErrors = (formIndex) => {
+    const rowPath = formIndex.replace(/offset_$/, '');
+    const shown = [`${formIndex}scbId`, `${rowPath}reference`].filter((path) =>
+      getRowError(path)
+    );
+    if (shown.length) trigger(shown);
+  };
 
   const [reconGLdropDownURL, setReconGLdropDownURL] = useState(null);
   const [attachmentModalRow, setAttachmentModalRow] = useState(null);
@@ -548,7 +565,7 @@ function Voucher365({
     // screen. Re-validating only when an error is ALREADY on that path still
     // drops the stale error when switching to a non-recon account, but never
     // invents one. Submit raises it normally.
-    if (getRowError(`${formIndex}scbId`)) trigger(`${formIndex}scbId`);
+    revalidateShownAccountErrors(formIndex);
   };
 
   const handleCOAfromSearchModal = async (selectedItem, field) => {
@@ -599,7 +616,7 @@ function Voucher365({
     reconTypeHandler(`${formIndex}scbId`);
 
     // Clear-only - see handleCOA_detail.
-    if (getRowError(`${formIndex}scbId`)) trigger(`${formIndex}scbId`);
+    revalidateShownAccountErrors(formIndex);
   };
 
   /**
@@ -1063,11 +1080,14 @@ function Voucher365({
                         // either side, and `chartofAccountId` becomes required
                         // the moment a Dr amount exists. RHF runs deps AFTER the
                         // value is committed, which is what makes this correct
-                        // where an onChangeCustom trigger was not.
+                        // where an onChangeCustom trigger was not. `reference`
+                        // too: typing an amount clears the other side's
+                        // account, which can change the bank reference rule.
                         rules={{
                           deps: [
                             `${accessor(index)}.crAmount`,
-                            `${accessor(index)}.chartofAccountId`
+                            `${accessor(index)}.chartofAccountId`,
+                            `${accessor(index)}.reference`
                           ]
                         }}
                         disabled={drDisabled}
@@ -1100,7 +1120,8 @@ function Voucher365({
                         rules={{
                           deps: [
                             `${accessor(index)}.drAmount`,
-                            `${accessor(index)}.offset_chartofAccountId`
+                            `${accessor(index)}.offset_chartofAccountId`,
+                            `${accessor(index)}.reference`
                           ]
                         }}
                         disabled={crDisabled}
@@ -1230,8 +1251,11 @@ function Voucher365({
                       style={{
                         minWidth: '7rem'
                       }}>
+                      {/* nestedData: the name is a path, and the bank
+                          reference rules land on it (bankReference.js). */}
                       <CommonInputFields
                         errors={errors}
+                        nestedData
                         type={'htmlTextarea'}
                         name={`${accessor(index)}.reference`}
                         control={control}
@@ -1621,6 +1645,13 @@ function Voucher365({
           )}
         </tbody>
       </Table>
+
+      <BankReferenceNote
+        control={control}
+        name={`${rowIndexKey}.moduleWiseTransactionDetails`}
+        countBankLedgers={countBatchBankLedgers}
+        trigger={trigger}
+      />
 
       {attachmentModalRow !== null && (
         <RowAttachmentModal

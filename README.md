@@ -790,7 +790,7 @@ text, because labels get renamed and a text locator breaks silently.
 | `login-email`, `login-password`, `login-submit`, `login-otp` | Login |
 | `voucher` (+`data-voucher-index`), `voucher-title`, `voucher-toggle`, `voucher-exclude-tax`, `voucher-delete`, `voucher-add`, `voucher-toggle-all`, `voucher-submit`, `voucher-clear` | Batch voucher |
 | `voucher-rows`, `voucher-row` (+`data-row-index`), `voucher-row-add`, `voucher-row-remove`, `voucher-row-attachment`, `voucher-row-attachment-count`, `voucher-balance-error` | Batch **and** single voucher (same IDs, so one set of helpers drives both) |
-| `voucher-row-copy-reference`, `bank-reference-modal` (+`-title`, `-body`), `bank-reference-option` (+`data-row-index`), `bank-reference-select`, `bank-reference-input`, `bank-reference-no-target`, `bank-reference-apply`, `bank-reference-cancel` | Single voucher: Copy Ref button on a row and the bank reference modal |
+| `bank-reference-note` | Batch **and** single voucher: the line under the row table saying whether the bank reference will be copied on submit (one per voucher in batch) |
 | `account-details`, `offset-account-details`, `…-error`, `…-popup`, `…-popup-confirm` | `OverlayInput` + its portalled popup |
 | `attachment-dropzone`, `attachment-input`, `attachment-upload`, `attachment-row` (+`data-attachment-kind`), `attachment-remove`, `attachment-extax` | Row attachment modal |
 

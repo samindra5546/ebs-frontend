@@ -1,5 +1,15 @@
+// --- third-party packages ---
 import * as yup from 'yup';
-import { postingKeyTypes } from '../../../utils/constants';
+
+// --- @accounting module ---
+import { postingKeyTypes } from '@accounting/utils/constants';
+
+// --- local ---
+import {
+  bankReferenceTest,
+  countSingleBankLedgers,
+  uniqueBankReferenceTest
+} from './bankReference';
 import { chequeAllOrNoneTest } from './chequeAllOrNone';
 import { ratesSchema } from './ratesValidation';
 import { voucherDateAllowed } from './voucherDateAllowed';
@@ -118,6 +128,8 @@ export const singleVoucherValidation = yup
           }
           return true;
         })
+        // A bank account row needs a reference - see bankReference.js.
+        .test(bankReferenceTest(countSingleBankLedgers))
     )
     // Balance was enforced only by toasts in useVoucherSubmit.js, i.e. after
     // pressing Submit/Update, while batch voucher showed it inline on the
@@ -140,6 +152,9 @@ export const singleVoucherValidation = yup
         return true;
       return voucherRuleError(this, M.excludedDrCrMustBeEqual);
     })
+    // No two bank rows share a reference - reported on each row's own
+    // `reference`, not on this array (see bankReference.js).
+    .test(uniqueBankReferenceTest(countSingleBankLedgers))
   })
   .test(chequeAllOrNoneTest(M.requiredField))
   .required();

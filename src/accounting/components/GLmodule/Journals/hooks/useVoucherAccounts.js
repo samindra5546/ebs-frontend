@@ -33,6 +33,20 @@ export default function useVoucherAccounts({
 
   const canFetchGL = !!watch('transDate') && !!watch('voucherCategoryId');
 
+  // Two rules depend on the row's ACCOUNT but report on another field: the
+  // S/C/E party on `scbId` and the bank reference on `reference`
+  // (bankReference.js). The account handlers below write with bare setValue,
+  // which re-validates nothing, so they call this. CLEAR-ONLY: it re-checks
+  // only a field that already shows an error, so it can drop a stale message
+  // but never raise a new one before submit - see the note at the end of
+  // getSelectedValueGlName.
+  const revalidateShownAccountErrors = (base) => {
+    const shown = ['scbId', 'reference']
+      .map((field) => `${base}.${field}`)
+      .filter((path) => get(errors, path));
+    if (shown.length) trigger(shown);
+  };
+
   const { data: { data: allGL } = {}, isSuccess: coaLoaded } =
     useGET(
       `${API.GetGlForVoucherEntry}?transDate=${formatDate(
@@ -61,9 +75,10 @@ export default function useVoucherAccounts({
       setValue(`${index}.scbDropdown`, [], { shouldDirty: true });
       setReqUrl(null);
       // Clear-only, same as the trigger at the end of this handler: clearing
-      // the account drops the S/C/E requirement, but the error sits on scbId
-      // while the field the user changed is the account number.
-      if (get(errors, `${index}.scbId`)) trigger(`${index}.scbId`);
+      // the account drops the S/C/E and bank reference requirements, but those
+      // errors sit on scbId / reference while the field the user changed is
+      // the account number.
+      revalidateShownAccountErrors(index);
       return;
     }
 
@@ -169,9 +184,9 @@ export default function useVoucherAccounts({
     // when an error is ALREADY on that path keeps the intent - switching to a
     // non-recon account drops the stale error - without ever inventing one.
     // Submit still raises it normally. Also gated on reconChanged so a
-    // hydration replay cannot re-run the resolver once per row.
-    if (reconChanged && get(errors, `${index}.scbId`))
-      trigger(`${index}.scbId`);
+    // hydration replay cannot re-run the resolver once per row. The bank
+    // reference rule rides along: it only changes when the recon type does.
+    if (reconChanged) revalidateShownAccountErrors(index);
   };
 
   const getItemFromParentGlTable = (item) => {
@@ -232,7 +247,7 @@ export default function useVoucherAccounts({
 
     clearErrors([`${modalName}.accountNo`, `${modalName}.accName`]);
     // Clear-only - see getSelectedValueGlName.
-    if (get(errors, `${modalName}.scbId`)) trigger(`${modalName}.scbId`);
+    revalidateShownAccountErrors(modalName);
   };
 
   return {

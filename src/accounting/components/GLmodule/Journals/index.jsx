@@ -31,7 +31,6 @@ import requisitionAPI from '@requisition/helpers/requisitionAPI';
 
 // --- local ---
 import BankChequeSection from './components/BankChequeSection';
-import BankReferenceModal from './components/BankReferenceModal';
 import CurrencyRateSection from './components/CurrencyRateSection';
 import EntryTable from './components/EntryTable/EntryTable';
 import FormActions from './components/FormActions';
@@ -39,7 +38,6 @@ import RequisitionViewAction from './components/RequisitionViewAction';
 import TemplateSelect from './components/TemplateSelect';
 import VoucherHeaderForm from './components/VoucherHeaderForm';
 import { buildVoucherSections } from './config/voucherSections';
-import useBankReference from './hooks/useBankReference';
 import useDimensionsField from './hooks/useDimensionsField';
 import useJournalForm from './hooks/useJournalForm';
 import useReconDropdown from './hooks/useReconDropdown';
@@ -48,7 +46,6 @@ import useVoucherAccounts from './hooks/useVoucherAccounts';
 import useVoucherSubmit from './hooks/useVoucherSubmit';
 import useVoucherTemplates from './hooks/useVoucherTemplates';
 import useVoucherTotals from './hooks/useVoucherTotals';
-import { BANK_REFERENCE_MODE } from './logic/bankReference';
 import headerStyles from './components/VoucherHeader.module.css';
 import styles from '../Journals.module.css';
 
@@ -414,31 +411,6 @@ const Journals = ({
     invoiceDataRefetch
   });
 
-  const {
-    bankReferenceDialog,
-    openCopyReference,
-    requestBankReference,
-    applyBankReference,
-    closeBankReference
-  } = useBankReference({
-    getValues,
-    setValue,
-    savedRows: hasInvoiceId
-      ? (invoiceEditData?.moduleWiseTransactionDetails ?? [])
-      : null
-  });
-
-  const submitWithBankReference = (data) => {
-    if (requestBankReference(getValues('transactionDetailsGlobals'))) return;
-    return submitJournal(data);
-  };
-
-  const handleBankReferenceApply = (choice) => {
-    const mode = applyBankReference(choice);
-    if (mode === BANK_REFERENCE_MODE.SUBMIT)
-      handleSubmit(submitJournal, onInvalidSubmit)();
-  };
-
   // const getCurrentBalance = (index) => {
   //   const currentDrAmount =
   //     transactionDetailsGlobalsList?.[index]?.drAmount ?? 0;
@@ -594,7 +566,7 @@ const Journals = ({
   return (
     <div className="p-3">
       <form
-        onSubmit={handleSubmit(submitWithBankReference, onInvalidSubmit)}
+        onSubmit={handleSubmit(submitJournal, onInvalidSubmit)}
         onKeyDown={blockImplicitSubmit}>
         {hasSingleVoucherExcludePermission && (
           <div className="d-flex justify-content-end mb-2">
@@ -700,6 +672,7 @@ const Journals = ({
                   watch={watch}
                   getValues={getValues}
                   setValue={setValue}
+                  trigger={trigger}
                   allGlFiltered={allGlFiltered}
                   getSelectedValueGlName={getSelectedValueGlName}
                   activeOverlay={activeOverlay}
@@ -714,7 +687,6 @@ const Journals = ({
                   transactionRow={transactionRow}
                   append={append}
                   remove={handleRemoveRow}
-                  onCopyReference={openCopyReference}
                   totalAmounts={totalAmounts}
                   remainingAmounts={remainingAmounts}
                   exRemainingAmounts={exRemainingAmounts}
@@ -785,17 +757,6 @@ const Journals = ({
           handleTemplateAdd={handleTemplateAdd}
         />
       </form>
-
-      {bankReferenceDialog && (
-        <BankReferenceModal
-          mode={bankReferenceDialog.mode}
-          bankRows={bankReferenceDialog.bankRows}
-          targetRows={bankReferenceDialog.targetRows}
-          initialSelectedIndex={bankReferenceDialog.selectedIndex}
-          onApply={handleBankReferenceApply}
-          onClose={closeBankReference}
-        />
-      )}
 
       {/* <SearchModal
         show={showModal}
