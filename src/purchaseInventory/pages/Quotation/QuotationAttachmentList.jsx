@@ -23,8 +23,12 @@ import { checkForConfirmation } from '@accounting/utils/other-text';
 const QuotationAttachmentList = ({
   attachments = [],
   canDelete = false,
+  canDownload = true,
   onDeleted,
-  downloadEndpoint = API.DOWNLOAD_QUOTATION_ATTACHMENT
+  // Receives the deleted attachment, for pages that drop it from their own list.
+  onAttachmentDeleted,
+  downloadEndpoint = API.DOWNLOAD_QUOTATION_ATTACHMENT,
+  deleteEndpoint = API.DELETE_QUOTATION_ATTACHMENT
 }) => {
   const [downloadingId, setDownloadingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -67,9 +71,10 @@ const QuotationAttachmentList = ({
     setDeletingId(attachment?.id);
     try {
       await purchaseInventoryAxiosInstance.delete(
-        `${API.DELETE_QUOTATION_ATTACHMENT}/${attachment?.id}`
+        `${deleteEndpoint}/${attachment?.id}`
       );
       notifySuccess('Attachment deleted successfully');
+      onAttachmentDeleted?.(attachment);
       onDeleted?.();
     } catch (error) {
       notifyError(
@@ -90,14 +95,16 @@ const QuotationAttachmentList = ({
             {attachment?.fileName ?? attachment?.name ?? attachment?.id}
           </span>
           <div className="d-flex align-items-center flex-shrink-0 ms-2">
-            <button
-              type="button"
-              className="bg-transparent border-0 p-0"
-              title="Download"
-              disabled={downloadingId === attachment?.id}
-              onClick={() => handleDownload(attachment)}>
-              <MdDownload size={22} />
-            </button>
+            {canDownload && (
+              <button
+                type="button"
+                className="bg-transparent border-0 p-0"
+                title="Download"
+                disabled={downloadingId === attachment?.id}
+                onClick={() => handleDownload(attachment)}>
+                <MdDownload size={22} />
+              </button>
+            )}
             {canDelete && (
               <button
                 type="button"

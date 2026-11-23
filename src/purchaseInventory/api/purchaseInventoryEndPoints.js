@@ -139,17 +139,33 @@ export const API = {
   GET_QUOTATION: `${ApiPrefix}/Quotation/Get`,
 
   //GRN
-  LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,
-  ADD_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Add`,
-  UPDATE_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Update`,
-  GET_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Get`,
-  DEL_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Delete`,
-  VENDOR_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/VendorDropdown`,
-  LPO_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/LpoDropdown`,
-  STATUS_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/StatusDropdown`,
+  // Previous list API, replaced by GoodsReceiptNote/GetAll.
+  // LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,
+  LIST_GRN: `${ApiPrefix}/GoodsReceiptNote/GetAll`,
+  // ADD_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Add`,
+  ADD_GRN: `${ApiPrefix}/GoodsReceiptNote/Add`,
+  // UPDATE_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Update`,
+  // GET_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Get`,
+  UPDATE_GRN: `${ApiPrefix}/GoodsReceiptNote/Update`,
+  GET_GRN: `${ApiPrefix}/GoodsReceiptNote/Get`,
+  // DEL_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Delete`,
+  // The GRN id is appended: Delete/{id}.
+  DEL_GRN: `${ApiPrefix}/GoodsReceiptNote/Delete`,
+  // VENDOR_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/VendorDropdown`,
+  // LPO_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/LpoDropdown`,
+  VENDOR_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/VendorDropdown`,
+  LPO_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/LpoDropdown`,
+  QA_BY_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/QaByDropdown`,
+  // STATUS_DROPDOWN_GRN: `${ApiPrefix}/MaterialReceiveRequisition/StatusDropdown`,
+  STATUS_DROPDOWN_GRN: `${ApiPrefix}/GoodsReceiptNote/StatusDropdown`,
   POST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Post`,
   // Seeds the GRN header + item rows from an LPO — the lpoId is appended.
-  PREFILL_FROM_LPO_GRN: `${ApiPrefix}/MaterialReceiveRequisition/PrefillFromLpo`,
+  // PREFILL_FROM_LPO_GRN: `${ApiPrefix}/MaterialReceiveRequisition/PrefillFromLpo`,
+  PREFILL_FROM_LPO_GRN: `${ApiPrefix}/GoodsReceiptNote/PrefillFromLpo`,
+  // The GRN id / attachmentId is appended to each of these.
+  UPLOAD_GRN_ATTACHMENTS: `${ApiPrefix}/GoodsReceiptNote/UploadAttachments`,
+  DOWNLOAD_GRN_ATTACHMENT: `${ApiPrefix}/GoodsReceiptNote/DownloadAttachment`,
+  DELETE_GRN_ATTACHMENT: `${ApiPrefix}/GoodsReceiptNote/DeleteAttachment`,
 
   //Stock Issue
   // Replaced by the two tab lists below (Pending / Issued).

@@ -1,20 +1,13 @@
 // --- third-party packages ---
 import React, { useEffect, useState } from 'react';
-import {
-  MdDelete,
-  MdEdit,
-  MdRemoveRedEye,
-  MdPublishedWithChanges
-} from 'react-icons/md';
+import { MdDelete, MdEdit, MdRemoveRedEye } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import useDelete from '@purchaseInventory/hooks/use-delete';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
-import useDocumentWorkflowAction, {
-  isDraftDocument
-} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import { isDraftDocument } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
 
@@ -88,6 +81,12 @@ const GrnList = () => {
     hasViewPermission
   );
 
+  const { data: lpoRes } = useGET(
+    API.LPO_DROPDOWN_GRN,
+    null,
+    hasViewPermission
+  );
+
   const { data: statusRes } = useGET(
     API.STATUS_DROPDOWN_GRN,
     null,
@@ -96,6 +95,7 @@ const GrnList = () => {
 
   const warehouseOptions = warehouseRes?.data ?? [];
   const vendorOptions = vendorRes?.data ?? [];
+  const lpoOptions = lpoRes?.data ?? [];
   const statusOptions = statusRes?.data ?? [];
 
   const { data, isLoading, refetch } = useGET(
@@ -109,7 +109,7 @@ const GrnList = () => {
   };
 
   const handleView = (row) => {
-    navigate('update', { state: { data: row, mode: 'view' } });
+    navigate('view', { state: { data: row } });
   };
 
   const handleEdit = (row) => {
@@ -135,22 +135,16 @@ const GrnList = () => {
     if (!row?.id) return;
 
     const confirmed = await checkForConfirmation({
-      msg: `Deleting "${row?.mrrNo}", you won't be able to revert this!`,
+      msg: `Deleting "${row?.grnNo}", you won't be able to revert this!`,
       isWarning: true
     });
 
     if (confirmed) deleteGrn(row.id);
   };
 
-  const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction({
-    endpoint: API.POST_GRN,
-    actionLabel: 'Post',
-    pastTenseLabel: 'posted',
-    documentLabel: 'GRN',
-    onSuccess: refetch
-  });
-
-  const handlePost = (row) => postGrn({ id: row?.id, documentNo: row?.mrrNo });
+  // Actions are offered on drafts only.
+  const isDraft = (row) =>
+    isDraftDocument(row?.statusName ?? row?.original?.statusName);
 
   const actionIcons = [
     {
@@ -159,6 +153,7 @@ const GrnList = () => {
       bgColor: 'btn-primary',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
+      // Always available - the only action a posted GRN keeps.
       isShow: () => hasViewPermission
     },
     {
@@ -167,7 +162,7 @@ const GrnList = () => {
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update,
-      isShow: () => hasUpdatePermission
+      isShow: (row) => hasUpdatePermission && isDraft(row)
     },
     {
       icon: <MdDelete color="white" size={16} />,
@@ -175,24 +170,14 @@ const GrnList = () => {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
-      isShow: () => hasDeletePermission
-    },
-    {
-      icon: <MdPublishedWithChanges color="white" size={16} />,
-      handler: handlePost,
-      bgColor: 'btn-info',
-      tooltip: 'Post',
-      componentCode: AccountingComponentCode.Update,
-      isShow: () => hasUpdatePermission,
-      // Only a draft can be posted, and never twice concurrently.
-      disableHandler: (row) =>
-        postInProgress || !isDraftDocument(row?.statusName)
+      isShow: (row) => hasDeletePermission && isDraft(row)
     }
   ];
 
   const searchFields = getGrnSearchFields({
     warehouseOptions,
     vendorOptions,
+    lpoOptions,
     statusOptions
   });
 
@@ -229,6 +214,8 @@ const GrnList = () => {
                   data={data?.data}
                   isLoading={isLoading}
                   actionIcons={actionIcons}
+                  // Without this the table ignores every action's `isShow`.
+                  checkPermission
                   page={page}
                   setPage={setPage}
                   size={size}

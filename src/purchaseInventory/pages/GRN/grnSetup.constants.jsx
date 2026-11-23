@@ -11,7 +11,7 @@ import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers'
 import {
   renderAmount,
   renderDate,
-  renderStatusBadge
+  renderQuantity
 } from '@purchaseInventory/Utils/listRenderers';
 
 export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
@@ -28,6 +28,7 @@ export const EMPTY_ITEM = {
   acceptedQty: 1,
   unitRate: '',
   batchSerial: '',
+  bin: '',
   warehouseLocationId: '',
   // Carried through from the linked LPO line; there is no picker for it.
   lpoItemId: null
@@ -42,11 +43,10 @@ export const EMPTY_VALUES = {
   invoiceDate: '',
   challanNo: '',
   receivingWarehouseId: '',
-  departmentId: '',
-  qaReference: '',
-  receivedBy: '',
+  qaById: '',
   remarks: '',
   notes: '',
+  files: [],
   items: [EMPTY_ITEM]
 };
 
@@ -70,16 +70,38 @@ const iconCenterStyle = {
 };
 
 /**
- * Column order/keys mirror the MaterialReceiveRequisition/GetAll row exactly.
- * That response resolves `statusName` itself, so no dropdown lookup is needed
- * here and the headings can stay a plain constant.
+ * Column keys mirror the GoodsReceiptNote/GetAll row. That response resolves
+ * `statusName` itself, so no dropdown lookup is needed here.
  */
+const renderGrnStatus = (value, item) => {
+  const status = item?.statusName ?? value;
+  const tone =
+    String(status ?? '').toLowerCase() === 'posted'
+      ? 'bg-success'
+      : 'bg-secondary';
+  return <span className={`badge ${tone}`}>{status ?? '-'}</span>;
+};
+
 export const GRN_LIST_HEADINGS = [
-  { label: 'MRR No', key: 'mrrNo' },
+  { label: 'GRN No', key: 'grnNo' },
   { label: 'Receive Date', key: 'receiveDate', render: renderDate },
   { label: 'LPO No', key: 'lpoNo' },
   { label: 'Vendor', key: 'vendorName' },
+  { label: 'Challan No', key: 'challanNo' },
+  { label: 'Branch', key: 'branchName' },
   { label: 'Receiving Warehouse', key: 'receivingWarehouseName' },
+  {
+    label: 'Accepted Qty',
+    key: 'acceptedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
+  {
+    label: 'Rejected Qty',
+    key: 'rejectedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
   {
     label: 'Total Amount',
     key: 'totalAmount',
@@ -90,7 +112,7 @@ export const GRN_LIST_HEADINGS = [
     label: 'Status',
     key: 'statusName',
     className: 'text-center',
-    render: renderStatusBadge
+    render: renderGrnStatus
   },
   // Populated once the GRN is posted; null while it is still a draft.
   { label: 'Journal Entry No', key: 'journalEntryNo' }
@@ -99,6 +121,7 @@ export const GRN_LIST_HEADINGS = [
 export const getGrnSearchFields = ({
   warehouseOptions = [],
   vendorOptions = [],
+  lpoOptions = [],
   statusOptions = []
 }) => [
   {
@@ -115,6 +138,17 @@ export const getGrnSearchFields = ({
     dataLabel: 'name',
     dataValue: 'id',
     placeholder: 'Select Vendor',
+    isSearchable: true
+  },
+  {
+    // LpoDropdown serves { id, poNo, supplierId } - labelled by `poNo`.
+    label: 'PO',
+    name: 'lpoId',
+    type: 'dropdown',
+    options: lpoOptions,
+    dataLabel: 'poNo',
+    dataValue: 'id',
+    placeholder: 'Select PO',
     isSearchable: true
   },
   {
@@ -152,7 +186,9 @@ export const getHeaderFields = ({
   vendorOptions = [],
   warehouseOptions = [],
   lpoOptions = [],
-  departmentOptions = [],
+  qaByOptions = [],
+  vendorDisabled = false,
+  warehouseDisabled = false,
   onLpoChange,
   onReceivingWarehouseChange
 }) => [
@@ -195,7 +231,9 @@ export const getHeaderFields = ({
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Vendor',
-    required: true
+    required: true,
+    // Locked while a PO is selected - the PO decides the vendor.
+    disabled: vendorDisabled
   },
   {
     // Scopes the per-row Bin dropdown — changing it invalidates any bin already
@@ -209,17 +247,9 @@ export const getHeaderFields = ({
     isClearable: true,
     placeholder: 'Select Receiving Warehouse',
     required: true,
+    // Locked when the selected PO supplied it.
+    disabled: warehouseDisabled,
     onChangeHandler: onReceivingWarehouseChange
-  },
-  {
-    label: 'Department',
-    name: 'departmentId',
-    type: 'searchableDropdown',
-    options: departmentOptions,
-    labelKey: 'name',
-    valueKey: 'id',
-    isClearable: true,
-    placeholder: 'Select Department'
   },
   {
     label: 'Vendor Invoice No',
@@ -239,35 +269,15 @@ export const getHeaderFields = ({
     placeholder: 'Enter Challan No'
   },
   {
-    label: 'QA Reference',
-    name: 'qaReference',
-    type: 'text',
-    placeholder: 'Enter QA Reference'
-  },
-  {
-    label: 'Received By',
-    name: 'receivedBy',
-    type: 'text',
-    placeholder: 'Enter Received By',
+    label: 'QA By',
+    name: 'qaById',
+    type: 'searchableDropdown',
+    options: qaByOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select QA By',
     required: true
-  },
-  {
-    label: 'Remarks',
-    name: 'remarks',
-    type: 'textarea',
-    placeholder: 'Enter Remarks',
-    rows: 2,
-    maxLength: 255,
-    fullWidth: true
-  },
-  {
-    label: 'Notes',
-    name: 'notes',
-    type: 'textarea',
-    placeholder: 'Enter Notes',
-    rows: 2,
-    maxLength: 500,
-    fullWidth: true
   }
 ];
 
@@ -303,9 +313,10 @@ export const getItemHeadings = ({
           required
           isClearable
           nestedData
-          disabled={disabled}
+          // The rows come from the PO, so the product is never editable.
+          disabled
           // react-select gates on `readOnly` here, not `disabled`.
-          readOnly={disabled}
+          readOnly
           onChangeHandler={(option) =>
             applyProductToRow({ setValue, rowPath: `items.${index}`, option })
           }
@@ -339,7 +350,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.description`}
         nestedData
-        disabled={disabled}
+        disabled
       />
     )
   },
@@ -451,25 +462,20 @@ export const getItemHeadings = ({
     )
   },
   {
+    // Free text. The Add schema has no text field for a bin (only a location
+    // id), so this value is not part of the payload.
     label: 'Bin',
-    key: 'warehouseLocationId',
-    style: { minWidth: '170px' },
+    key: 'bin',
+    style: { minWidth: '140px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
         errors={errors}
-        type="searchableDropdown"
-        name={`items.${getRowIndex(row)}.warehouseLocationId`}
-        options={warehouseLocationOptions}
-        labelKey="name"
-        valueKey="id"
-        placeholder={
-          hasReceivingWarehouse ? 'Select Bin' : 'Select a warehouse first'
-        }
-        isClearable
+        type="text"
+        name={`items.${getRowIndex(row)}.bin`}
+        placeholder="Enter Bin"
         nestedData
-        disabled={disabled || !hasReceivingWarehouse}
-        readOnly={disabled || !hasReceivingWarehouse}
+        disabled={disabled}
       />
     )
   }

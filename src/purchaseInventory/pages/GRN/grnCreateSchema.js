@@ -20,7 +20,7 @@ const grnCreateSchema = yup
       .trim()
       .required('Receiving Warehouse is required'),
 
-    receivedBy: yup.string().trim().required('Received By is required'),
+    qaById: yup.string().trim().required('QA By is required'),
 
     vendorInvoiceNo: yup
       .string()
