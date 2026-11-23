@@ -85,9 +85,12 @@ const buildFormValues = (info, supplierOptions) => {
       ? info.items.map((item) => ({
           ...EMPTY_ITEM,
           productId: item?.productId ?? '',
-          // The picker shows the product's name; `description` is what is sent.
+          // Same split as picking a product: Item Description is the product's
+          // name, Specification is the saved description (`specification` has
+          // no RFQ API field, so the saved description fills it).
           productLabel: item?.productName ?? item?.description ?? '',
           description: item?.productName ?? item?.description ?? '',
+          specification: item?.productName ? (item?.description ?? '') : '',
           unit: item?.uomName ?? '',
           uomId: item?.uomId ?? '',
           quantity: item?.quantity ?? 1,
