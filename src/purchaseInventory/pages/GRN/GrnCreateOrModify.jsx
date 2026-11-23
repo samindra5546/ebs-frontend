@@ -10,7 +10,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
 import usePost from '@purchaseInventory/hooks/use-post.hook';
-import usePut from '@purchaseInventory/hooks/use-put.hook';
 import useDocumentWorkflowAction, {
   isDraftDocument
 } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
@@ -330,14 +329,7 @@ const GrnCreateOrModify = () => {
 
   const [addInProgress, setAddInProgress] = useState(false);
 
-  const { mutate: updateGrn, isLoading: updateInProgress } = usePut(
-    API.UPDATE_GRN,
-    onSaveSuccess,
-    false,
-    { onError: onSaveError }
-  );
-
-  const saveInProgress = addInProgress || updateInProgress;
+  const saveInProgress = addInProgress;
 
   const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction(
     {
@@ -369,7 +361,7 @@ const GrnCreateOrModify = () => {
     const payload = {
       // Backend-generated: the key stays in the contract, the value is always
       // null — there is no input for it.
-      grnNo: null,
+      grnNo: isUpdating ? (INFO?.grnNo ?? null) : null,
       receiveDate: toDateOrNull(data.receiveDate),
       lpoId: emptyToNull(data.lpoId),
       lpoNo: emptyToNull(data.lpoNo?.trim()),
@@ -385,7 +377,6 @@ const GrnCreateOrModify = () => {
         const receivedQty = toNumber(item?.receivedQty);
         const acceptedQty = toNumber(item?.acceptedQty);
         return {
-          ...(isUpdating ? { id: item?.id ?? null } : {}),
           productId: emptyToNull(item?.productId),
           itemCode: emptyToNull(item?.itemCode),
           description: emptyToNull(item?.description),
@@ -404,20 +395,21 @@ const GrnCreateOrModify = () => {
       ...(isUpdating ? { id: rowId } : {})
     };
 
-    if (isUpdating) {
-      updateGrn(payload);
-      return;
-    }
-
+    // Update: post false only saves; post true saves, then posts (the backend
+    // does both on the one request).
     setAddInProgress(true);
-    let grnId;
+    let grnId = isUpdating ? rowId : null;
     try {
-      const response = await purchaseInventoryAxiosInstance.post(
-        API.ADD_GRN,
-        payload
-      );
-      const result = response?.data?.data;
-      grnId = result?.id ?? (typeof result === 'string' ? result : null);
+      if (isUpdating) {
+        await purchaseInventoryAxiosInstance.put(API.UPDATE_GRN, payload);
+      } else {
+        const response = await purchaseInventoryAxiosInstance.post(
+          API.ADD_GRN,
+          payload
+        );
+        const result = response?.data?.data;
+        grnId = result?.id ?? (typeof result === 'string' ? result : null);
+      }
     } catch (error) {
       setAddInProgress(false);
       onSaveError(error);
@@ -443,7 +435,13 @@ const GrnCreateOrModify = () => {
     }
 
     setAddInProgress(false);
-    onSaveSuccess(post ? 'GRN received and posted successfully' : null);
+    onSaveSuccess(
+      post
+        ? 'GRN received and posted successfully'
+        : isUpdating
+          ? 'GRN updated successfully'
+          : null
+    );
   };
 
   const submitSave = handleSubmit((data) => onSubmit(data, false), onInvalid);
@@ -586,7 +584,7 @@ const GrnCreateOrModify = () => {
                     <label className="col-form-label fw-semibold">
                       Attachment
                     </label>
-                    {!isViewMode && !isUpdating && (
+                    {!isViewMode && (
                       <CustomAttachment
                         control={control}
                         multiple
@@ -636,15 +634,13 @@ const GrnCreateOrModify = () => {
                         disabled={saveInProgress || prefillInProgress}>
                         {isUpdating ? 'Update' : 'Save'}
                       </Button>
-                      {!isUpdating && (
-                        <Button
-                          type="button"
-                          variant="primary"
-                          onClick={submitPost}
-                          disabled={saveInProgress || prefillInProgress}>
-                          Receive &amp; Post
-                        </Button>
-                      )}
+                      <Button
+                        type="button"
+                        variant="primary"
+                        onClick={submitPost}
+                        disabled={saveInProgress || prefillInProgress}>
+                        Receive &amp; Post
+                      </Button>
                     </>
                   )}
                 </div>

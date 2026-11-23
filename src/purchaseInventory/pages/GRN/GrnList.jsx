@@ -1,20 +1,13 @@
 // --- third-party packages ---
 import React, { useEffect, useState } from 'react';
-import {
-  MdDelete,
-  MdEdit,
-  MdRemoveRedEye,
-  MdPublishedWithChanges
-} from 'react-icons/md';
+import { MdDelete, MdEdit, MdRemoveRedEye } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
 import useDelete from '@purchaseInventory/hooks/use-delete';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
-import useDocumentWorkflowAction, {
-  isDraftDocument
-} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import { isDraftDocument } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
 
@@ -142,15 +135,9 @@ const GrnList = () => {
     if (confirmed) deleteGrn(row.id);
   };
 
-  const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction({
-    endpoint: API.POST_GRN,
-    actionLabel: 'Post',
-    pastTenseLabel: 'posted',
-    documentLabel: 'GRN',
-    onSuccess: refetch
-  });
-
-  const handlePost = (row) => postGrn({ id: row?.id, documentNo: row?.mrrNo });
+  // Actions are offered on drafts only.
+  const isDraft = (row) =>
+    isDraftDocument(row?.statusName ?? row?.original?.statusName);
 
   const actionIcons = [
     {
@@ -159,7 +146,7 @@ const GrnList = () => {
       bgColor: 'btn-primary',
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
-      isShow: () => hasViewPermission
+      isShow: (row) => hasViewPermission && isDraft(row)
     },
     {
       icon: <MdEdit color="white" size={16} />,
@@ -167,7 +154,7 @@ const GrnList = () => {
       bgColor: 'btn-warning',
       tooltip: 'Edit',
       componentCode: AccountingComponentCode.Update,
-      isShow: () => hasUpdatePermission
+      isShow: (row) => hasUpdatePermission && isDraft(row)
     },
     {
       icon: <MdDelete color="white" size={16} />,
@@ -175,18 +162,7 @@ const GrnList = () => {
       bgColor: 'btn-danger',
       tooltip: 'Delete',
       componentCode: AccountingComponentCode.Delete,
-      isShow: () => hasDeletePermission
-    },
-    {
-      icon: <MdPublishedWithChanges color="white" size={16} />,
-      handler: handlePost,
-      bgColor: 'btn-info',
-      tooltip: 'Post',
-      componentCode: AccountingComponentCode.Update,
-      isShow: () => hasUpdatePermission,
-      // Only a draft can be posted, and never twice concurrently.
-      disableHandler: (row) =>
-        postInProgress || !isDraftDocument(row?.statusName)
+      isShow: (row) => hasDeletePermission && isDraft(row)
     }
   ];
 
