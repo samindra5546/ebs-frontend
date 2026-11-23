@@ -382,7 +382,11 @@ const PurchaseOrderCreateOrModify = () => {
     setValue('budgetBalance', option?.totalAmount ?? '');
   };
 
-  const isFilledFromCsRef = useRef(Boolean(isUpdating && INFO.csId));
+  const isFilledFromCsRef = useRef(false);
+
+  useEffect(() => {
+    if (isUpdating && INFO.csId) isFilledFromCsRef.current = true;
+  }, [isUpdating, INFO.csId]);
 
   const resetCsFilledForm = (csId = '') => {
     reset(
@@ -484,7 +488,12 @@ const PurchaseOrderCreateOrModify = () => {
         { params }
       ),
     {
-      onSuccess: (response) => applyCsPrefill(response?.data?.data),
+      onSuccess: (response, params) => {
+        const isStillSelected =
+          getValues('csId') === params.csId &&
+          getValues('supplierId') === params.supplierId;
+        if (isStillSelected) applyCsPrefill(response?.data?.data);
+      },
       onError: (error) =>
         notifyError(
           error?.response?.data?.message || 'Failed to load items from the CS'
