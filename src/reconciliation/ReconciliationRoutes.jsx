@@ -43,6 +43,32 @@ const BankStatementFormat = lazy(
 const BankStatementFormatForm = lazy(
   () => import('./pages/BankStatementFormat/BankStatementFormatForm')
 );
+const BankMfsFormat = lazy(
+  () => import('./pages/TopUpReconciliation/BankMfsFormat/BankMfsFormat')
+);
+const BankMfsFormatForm = lazy(
+  () => import('./pages/TopUpReconciliation/BankMfsFormat/BankMfsFormatForm')
+);
+const TopUpListFormat = lazy(
+  () => import('./pages/TopUpReconciliation/TopUpListFormat/TopUpListFormat')
+);
+const TopUpListFormatForm = lazy(
+  () =>
+    import('./pages/TopUpReconciliation/TopUpListFormat/TopUpListFormatForm')
+);
+const TopUpReconciliationSettings = lazy(
+  () =>
+    import('./pages/TopUpReconciliation/Settings/TopUpReconciliationSettings')
+);
+const TopUpReconciliation = lazy(
+  () => import('./pages/TopUpReconciliation/Upload/TopUpReconciliation')
+);
+const TopUpReconciliationList = lazy(
+  () => import('./pages/TopUpReconciliation/List/TopUpReconciliationList')
+);
+const TopUpReconciliationDetails = lazy(
+  () => import('./pages/TopUpReconciliation/List/TopUpReconciliationDetails')
+);
 
 const ReconciliationRoutes = [
   {
@@ -108,6 +134,34 @@ const ReconciliationRoutes = [
   {
     path: 'bank-statement-format/:id/edit',
     element: <BankStatementFormatForm />
+  },
+  { path: 'topup-bank-statement-format', element: <BankMfsFormat /> },
+  {
+    path: 'topup-bank-statement-format/create',
+    element: <BankMfsFormatForm />
+  },
+  {
+    path: 'topup-bank-statement-format/:id/edit',
+    element: <BankMfsFormatForm />
+  },
+  { path: 'topup-reconciliation-format', element: <TopUpListFormat /> },
+  {
+    path: 'topup-reconciliation-format/create',
+    element: <TopUpListFormatForm />
+  },
+  {
+    path: 'topup-reconciliation-format/:id/edit',
+    element: <TopUpListFormatForm />
+  },
+  {
+    path: 'topup-reconciliation-settings',
+    element: <TopUpReconciliationSettings />
+  },
+  { path: 'topup-reconciliation', element: <TopUpReconciliation /> },
+  { path: 'topup-run-history', element: <TopUpReconciliationList /> },
+  {
+    path: 'topup-run-history/:id/details',
+    element: <TopUpReconciliationDetails />
   }
 ];
 

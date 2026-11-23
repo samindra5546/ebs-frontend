@@ -62,5 +62,40 @@ export const BREADCRUMB_TEXT = {
     SUPPLIER_UPLOADED_LIST: 'Uploaded Statement List',
     SUPPLIER_UPLOADED_DETAILS: 'Statement Details',
     SUPPLIER_UPLOADED_LINES: 'Imported Lines'
+  },
+
+  topUpBankMfsFormat: {
+    TITLE_TEXT: 'Reconciliation',
+    PAGE_TITLE: 'Bank / MFS Statement Format',
+    LIST: 'Bank / MFS Statement Format List',
+    CREATE: 'New Bank / MFS Statement Format',
+    UPDATE: 'Edit Bank / MFS Statement Format'
+  },
+
+  topUpListFormat: {
+    TITLE_TEXT: 'Reconciliation',
+    PAGE_TITLE: 'Top-up List Format',
+    LIST: 'Top-up List Format List',
+    CREATE: 'New Top-up List Format',
+    UPDATE: 'Edit Top-up List Format'
+  },
+
+  topUpSettings: {
+    TITLE_TEXT: 'Reconciliation',
+    PAGE_TITLE: 'Top-up Reconciliation Settings',
+    CARD_TITLE: 'Accounts and Voucher Category'
+  },
+
+  topUpReconciliation: {
+    TITLE_TEXT: 'Reconciliation',
+    PAGE_TITLE: 'Top-up Reconciliation',
+    UPLOAD: 'Upload Top-up List and Statements'
+  },
+
+  topUpReconciliationList: {
+    TITLE_TEXT: 'Reconciliation',
+    PAGE_TITLE: 'Top-up Reconciliation List',
+    LIST: 'Top-up Reconciliations',
+    DETAILS: 'Top-up Reconciliation Details'
   }
 };
