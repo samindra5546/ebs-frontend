@@ -11,22 +11,15 @@ const stockIssueCreateSchema = yup
       .nullable()
       .test('required', 'Issue Date is required', isFilled),
 
-    againstMrId: yup.string().trim().required('Against MR is required'),
+    // Optional - an issue can be raised without a material requisition.
+    againstMrId: yup.string().trim().nullable(),
 
-    fromWarehouseId: yup
-      .string()
-      .trim()
-      .required('From Warehouse is required'),
+    fromWarehouseId: yup.string().trim().required('From Warehouse is required'),
 
-    issuedBy: yup
-      .string()
-      .trim()
-      .max(100, 'Issued By cannot exceed 100 characters'),
+    // Employee pickers: the id is validated here, the name is resolved on submit.
+    issuedById: yup.string().trim().nullable(),
 
-    receivedBy: yup
-      .string()
-      .trim()
-      .max(100, 'Received By cannot exceed 100 characters'),
+    receivedById: yup.string().trim().nullable(),
 
     aircraftReg: yup
       .string()
@@ -38,7 +31,10 @@ const stockIssueCreateSchema = yup
       .trim()
       .max(50, 'Work Order No cannot exceed 50 characters'),
 
-    remarks: yup.string().trim().max(255, 'Remarks cannot exceed 255 characters'),
+    remarks: yup
+      .string()
+      .trim()
+      .max(255, 'Remarks cannot exceed 255 characters'),
 
     notes: yup.string().trim().max(500, 'Notes cannot exceed 500 characters'),
 

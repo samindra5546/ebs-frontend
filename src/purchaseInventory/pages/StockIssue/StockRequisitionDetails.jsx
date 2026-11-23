@@ -103,11 +103,26 @@ const StockRequisitionDetails = () => {
 
   // Starts from what the server holds; memoised so the form is not reset on
   // every render.
+  // `requestedById` is the USER's id, not an employee id, so it can never match
+  // the employee dropdown. The employee code in the response is what links them.
+  const requestedEmployeeId = useMemo(() => {
+    const code = String(info?.requestedByEmployeeCode ?? '').toLowerCase();
+    const match = employeeOptions.find(
+      (employee) =>
+        (code &&
+          String(
+            employee?.employeeCode ?? employee?.code ?? ''
+          ).toLowerCase() === code) ||
+        employee?.employeeId === info?.requestedById
+    );
+    return match?.employeeId ?? '';
+  }, [employeeOptions, info]);
+
   const formValues = useMemo(
     () => ({
       fromWarehouseId: '',
       departmentId: info?.departmentId ?? '',
-      requestedById: info?.requestedById ?? '',
+      requestedById: requestedEmployeeId,
       remarks: info?.remarks ?? '',
       items: (info?.items ?? []).map((item) => ({
         ...item,
@@ -115,7 +130,7 @@ const StockRequisitionDetails = () => {
       })),
       files: []
     }),
-    [info]
+    [info, requestedEmployeeId]
   );
   const { control, handleSubmit } = useForm({ values: formValues });
 
@@ -151,8 +166,8 @@ const StockRequisitionDetails = () => {
       requisitionId,
       fromWarehouseId: data.fromWarehouseId,
       toDepartmentId: data.departmentId || null,
-      receivedById: requester?.employeeId || null,
-      receivedBy: requester?.displayLabel || info?.requestedByName || null,
+      issuedById: requester?.employeeId || null,
+      issuedBy: requester?.displayLabel || info?.requestedByName || null,
       remarks: data.remarks?.trim() || null,
       items: (data.items ?? []).map((item, index) => ({
         productId: item?.productId || null,

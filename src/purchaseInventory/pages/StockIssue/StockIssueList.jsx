@@ -109,7 +109,7 @@ const StockIssueList = () => {
   );
 
   const { data: departmentRes } = useAccountingGET(
-    ACCOUNTING_API.GetDropdownForDepartmentSetup,
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN,
     null,
     hasViewPermission
   );

@@ -36,12 +36,13 @@ export const EMPTY_VALUES = {
   againstMrId: '',
   fromWarehouseId: '',
   toDepartmentId: '',
-  issuedBy: '',
-  receivedBy: '',
+  issuedById: '',
+  receivedById: '',
   aircraftReg: '',
   workOrderNo: '',
   remarks: '',
   notes: '',
+  files: [],
   items: [EMPTY_ITEM]
 };
 
@@ -236,6 +237,7 @@ export const getHeaderFields = ({
   warehouseOptions = [],
   departmentOptions = [],
   requisitionOptions = [],
+  employeeOptions = [],
   onMrChange
 }) => [
   // `miNo` has no field here — the backend generates it. The payload still
@@ -257,7 +259,7 @@ export const getHeaderFields = ({
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Requisition',
-    required: true,
+    // Optional: an issue can be raised without a material requisition.
     onChangeHandler: onMrChange
   },
   {
@@ -283,15 +285,23 @@ export const getHeaderFields = ({
   },
   {
     label: 'Issued By',
-    name: 'issuedBy',
-    type: 'text',
-    placeholder: 'Enter Issued By'
+    name: 'issuedById',
+    type: 'searchableDropdown',
+    options: employeeOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'employeeId',
+    isClearable: true,
+    placeholder: 'Select Employee'
   },
   {
     label: 'Received By',
-    name: 'receivedBy',
-    type: 'text',
-    placeholder: 'Enter Received By'
+    name: 'receivedById',
+    type: 'searchableDropdown',
+    options: employeeOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'employeeId',
+    isClearable: true,
+    placeholder: 'Select Employee'
   },
   {
     label: 'Aircraft Reg',
