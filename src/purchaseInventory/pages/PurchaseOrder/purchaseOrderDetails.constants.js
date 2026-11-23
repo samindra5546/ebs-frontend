@@ -2,10 +2,13 @@
 import { format } from '@/shared/utils/dateFns';
 import amountFormatter from '@accounting/utils/other-text';
 
+// --- local ---
+import { PURCHASE_ORDER_STATUS } from './purchaseOrderStatus';
+
 export const show = (value) => (value === 0 || value ? value : '-');
 
 export const dateRender = (value) =>
-  value ? format(new Date(value), 'dd/MM/yyyy') : '-';
+  value ? format(new Date(value), 'dd-MMM-yyyy') : '-';
 
 const toAmount = (value) => parseFloat(value) || 0;
 
@@ -16,15 +19,11 @@ export const TERMS_FIELDS = [
   { label: 'Delivery Time', key: 'deliveryDays' },
   { label: 'Warranty', key: 'guaranteeWarranty' },
   { label: 'Transport Cost', key: 'transportCost' },
-  { label: 'Transport Cost Amount', key: 'transportCostAmount', type: 'amount' },
   { label: 'Transport Mode', key: 'transportMode' },
   { label: 'Offer Validity', key: 'offerValidity' },
-  { label: 'AIT', key: 'aitStatus' },
-  { label: 'AIT %', key: 'aitPercent', type: 'percent' },
-  { label: 'VAT', key: 'vatStatus' },
-  { label: 'VAT %', key: 'vatPercent', type: 'percent' },
+  { label: 'AIT', key: 'aitStatus', percentKey: 'aitPercent' },
+  { label: 'VAT', key: 'vatStatus', percentKey: 'vatPercent' },
   { label: 'Delivery Charge', key: 'deliveryChargeStatus' },
-  { label: 'Delivery Charge Amount', key: 'deliveryCharge', type: 'amount' },
   { label: 'Partial Delivery', key: 'partialDelivery' },
   { label: 'Delivery Mode', key: 'deliveryMode' },
   { label: 'Payment Mode', key: 'paymentMode' },
@@ -45,56 +44,93 @@ const formatTermValue = (raw, type) => {
 };
 
 export const buildTermsList = (terms = {}) =>
-  TERMS_FIELDS.map(({ label, key, type }) => {
+  TERMS_FIELDS.map(({ label, key, type, percentKey }) => {
     const raw = terms?.[key];
     if (raw === null || raw === undefined || raw === '') return null;
     if (type && toAmount(raw) === 0) return null;
-    return { label, value: formatTermValue(raw, type) };
+    const value = formatTermValue(raw, type);
+    const percent = percentKey ? terms?.[percentKey] : null;
+    return {
+      label,
+      value:
+        toAmount(percent) > 0 ? `${value} (${formatPercent(percent)})` : value
+    };
   }).filter(Boolean);
 
-export const buildHeaderInfo = (info = {}) => ({
-  left: [
-    { label: 'PO No', value: show(info.poNo) },
-    { label: 'PO Date', value: dateRender(info.dateOrdered) },
-    { label: 'Requisition No', value: show(info.requisitionNo) },
-    { label: 'RFQ No', value: show(info.rfqNo) },
-    { label: 'CS No', value: show(info.csNo) },
-    { label: 'Cost Head', value: show(info.costHead) },
-    { label: 'Remarks', value: show(info.remarks) }
-  ],
-  right: [
-    { label: 'Status', value: show(info.statusName) },
-    {
-      label: 'Expected Arrival Date',
-      value: dateRender(info.expectedArrivalDate)
-    },
-    { label: 'Delivery Location', value: show(info.placeOfDelivery) },
-    { label: 'Delivery Address', value: show(info.deliveryAddress) },
-    { label: 'Currency', value: show(info.currencyName) },
-    { label: 'Budget Balance', value: amountFormatter(info.budgetBalance) }
-  ]
-});
+export const itemDescription = (item = {}) =>
+  item.description && item.description !== item.productName
+    ? item.description
+    : null;
+
+export const isEmptyValue = (value) =>
+  value === null ||
+  value === undefined ||
+  String(value).trim() === '' ||
+  value === '-';
+
+export const buildInfoColumns = (info = {}) => {
+  const supplier = info.supplier ?? {};
+  return {
+    left: [
+      ['PO No', info.poNo],
+      ['Status', info.statusName],
+      ['PO Date', dateRender(info.dateOrdered)],
+      ['Expected Arrival', dateRender(info.expectedArrivalDate)],
+      ['Requisition No', info.requisitionNo],
+      ['RFQ No', info.rfqNo],
+      ['CS No', info.csNo],
+      ['Currency', info.currencyCode ?? info.currencyName]
+    ].filter(([, value]) => !isEmptyValue(value)),
+    right: [
+      ['Supplier', supplier.companyName ?? info.supplierName],
+      ['Representative', supplier.representative],
+      ['Contact Number', supplier.contactNumber],
+      ['Email', supplier.email],
+      ['Supplier Address', supplier.address],
+      ['Department', info.departmentName],
+      ['Delivery Location', info.placeOfDelivery],
+      ['Delivery Address', info.deliveryAddress]
+    ].filter(([, value]) => !isEmptyValue(value))
+  };
+};
 
 const withPercent = (label, percent) =>
   toAmount(percent) > 0 ? `${label} (${formatPercent(percent)})` : label;
 
 export const buildTotalsRows = (info = {}) => {
   const terms = info.terms ?? {};
+  const optional = (label, value) =>
+    toAmount(value) > 0 ? { label, value: toAmount(value) } : null;
+
   return [
-    { label: 'Total Price', value: toAmount(info.totalValue) },
+    { label: 'Total Value', value: toAmount(info.totalValue) },
     { label: 'Discount', value: toAmount(info.discountAmount) },
-    { label: 'Other Cost', value: toAmount(info.otherCost) },
     {
       label: withPercent('VAT', terms.vatPercent),
       value: toAmount(info.vatAmount)
     },
-    {
-      label: withPercent('AIT', terms.aitPercent),
-      value: toAmount(info.aitAmount)
-    },
-    { label: 'Grand Total Price', value: toAmount(info.grandTotal), bold: true },
-    { label: 'Transport Cost', value: toAmount(info.transportCostAmount) },
-    { label: 'Delivery Charge', value: toAmount(info.deliveryCharge) },
+    optional(withPercent('AIT', terms.aitPercent), info.aitAmount),
+    optional('Other Cost', info.otherCost),
+    optional('Transport Cost', info.transportCostAmount),
+    optional('Delivery Charge', info.deliveryCharge),
     { label: 'Net Payable', value: toAmount(info.netPayable), bold: true }
-  ];
+  ].filter(Boolean);
 };
+
+export const isRejectedPurchaseOrder = (info = {}) =>
+  Number(info.status) === PURCHASE_ORDER_STATUS.REJECTED ||
+  info.statusName?.trim().toLowerCase() === 'rejected';
+
+export const buildRejection = (info = {}) =>
+  isRejectedPurchaseOrder(info)
+    ? {
+        title: [
+          'Rejected',
+          info.decidedByName && `by ${info.decidedByName}`,
+          info.decidedDate && `on ${dateRender(info.decidedDate)}`
+        ]
+          .filter(Boolean)
+          .join(' '),
+        reason: show(info.approverRemarks)
+      }
+    : null;

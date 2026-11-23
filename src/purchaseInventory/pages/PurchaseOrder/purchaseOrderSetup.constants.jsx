@@ -88,6 +88,7 @@ export const getHeaderFields = ({
   budgetHeadOptions,
   placeOfDeliveryOptions,
   onSupplierChange,
+  onCsChange,
   onRequisitionChange,
   onPlaceOfDeliveryChange,
   onCostHeadChange,
@@ -134,7 +135,8 @@ export const getHeaderFields = ({
     valueKey: 'id',
     placeholder: hasSupplier ? 'No approved CS (optional)' : 'Select Supplier first',
     isClearable: true,
-    disabled: !hasSupplier
+    disabled: !hasSupplier,
+    onChangeHandler: onCsChange
   },
   {
     label: 'RFQ No',
