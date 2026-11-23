@@ -89,7 +89,7 @@ export const BREADCRUMB_TEXT = {
   topUpReconciliation: {
     TITLE_TEXT: 'Reconciliation',
     PAGE_TITLE: 'Top-up Reconciliation',
-    UPLOAD: 'Upload Top-up List and Statements'
+    UPLOAD: 'Top-up Reconciliation'
   },
 
   topUpReconciliationList: {
@@ -97,5 +97,10 @@ export const BREADCRUMB_TEXT = {
     PAGE_TITLE: 'Top-up Reconciliation List',
     LIST: 'Top-up Reconciliations',
     DETAILS: 'Top-up Reconciliation Details'
+  },
+  topUpUploaded: {
+    TITLE_TEXT: 'Reconciliation',
+    PAGE_TITLE: 'Top-up Uploaded Statements',
+    LIST: 'Uploaded, not started yet'
   }
 };

@@ -11,7 +11,6 @@ import get from 'lodash/get';
 import useLazyGet from '@reconciliation/hooks/use-lazy-get.hook';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import { suggestDateFormats } from '@reconciliation/pages/BankStatementFormat/dateFormats';
-import { detectedHeaderRowNumber } from '@reconciliation/pages/BankStatementFormat/formatPreview';
 import { noteStyle } from '@reconciliation/Utils/cancelBlocked';
 
 // --- other modules ---
@@ -253,32 +252,6 @@ const FormatFormPage = ({
     return null;
   })();
 
-  const dismissedRef = useRef(new Set());
-
-  const adoptMatchedColumns = (data, sent, detectRows) => {
-    const adopted = {};
-    const headerRow = detectRows ? detectedHeaderRowNumber(data) : null;
-    if (headerRow) {
-      adopted.headerRowNumber = String(headerRow);
-      adopted.dataStartRowNumber = String(headerRow + 1);
-    }
-    (data?.columns ?? []).forEach((column) => {
-      const role = roles.find(
-        (item) =>
-          String(item.previewField).toLowerCase() ===
-          String(column?.field ?? '').toLowerCase()
-      );
-      if (!role || hasValue(get(sent, role.key))) return;
-      if (dismissedRef.current.has(role.key)) return;
-      if (hasValue(column?.matchedHeader))
-        adopted[role.key] = String(column.matchedHeader).trim();
-    });
-    Object.entries(adopted).forEach(([name, value]) =>
-      setValue(name, value, { shouldDirty: true })
-    );
-    return Object.keys(adopted).length ? getValues() : null;
-  };
-
   const fetchPreview = async (file, current) => {
     const body = toPreviewBody(current);
     body.append('file', file);
@@ -307,7 +280,7 @@ const FormatFormPage = ({
     }
   };
 
-  const runPreview = async ({ detectRows = false } = {}) => {
+  const handlePreview = handleSubmit(async () => {
     const current = getValues();
     const file = current?.file?.[0]?.file;
     if (!file) return;
@@ -319,25 +292,10 @@ const FormatFormPage = ({
 
     setPreviewing(true);
     try {
-      const sent = detectRows
-        ? { ...current, headerRowNumber: '', dataStartRowNumber: '' }
-        : current;
-      let outcome = await fetchPreview(file, sent);
-      const adopted = adoptMatchedColumns(outcome.data, sent, detectRows);
-      if (adopted || detectRows)
-        outcome = await fetchPreview(file, adopted ?? getValues());
-      setPreviewResult(outcome);
+      setPreviewResult(await fetchPreview(file, current));
     } finally {
       setPreviewing(false);
     }
-  };
-
-  const previewedFileRef = useRef(null);
-  const handlePreview = handleSubmit(() => {
-    const isFirstForFile = previewedFileRef.current !== fileKey;
-    previewedFileRef.current = fileKey;
-    if (isFirstForFile) dismissedRef.current = new Set();
-    return runPreview({ detectRows: isFirstForFile && !isEdit });
   });
 
   const handleSave = () => {
@@ -348,14 +306,6 @@ const FormatFormPage = ({
 
   const setField = (name, value) =>
     setValue(name, value, { shouldDirty: true });
-
-  const applyFromPreview = (name, value) => {
-    if (roles.some((role) => role.key === name)) {
-      if (hasValue(value)) dismissedRef.current.delete(name);
-      else dismissedRef.current.add(name);
-    }
-    setField(name, value);
-  };
 
   const setHeaderRow = (rowNumber) => {
     setField('headerRowNumber', String(rowNumber));
@@ -487,7 +437,7 @@ const FormatFormPage = ({
                     sampleColumns={sampleColumns}
                     sampleFlagKey={sampleFlagKey}
                     sampleFlagLabel={sampleFlagLabel}
-                    onApply={applyFromPreview}
+                    onApply={setField}
                     onSetHeaderRow={setHeaderRow}
                     onSetDataStart={(rowNumber) =>
                       setField('dataStartRowNumber', String(rowNumber))

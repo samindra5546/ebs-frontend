@@ -27,8 +27,9 @@ const FormatSettingsSections = ({
     <div className="mt-4 mb-2">
       <h5 className="fw-bold mb-0">Reading</h5>
       <div className="text-muted fs-12">
-        Preview reads the header row and matches the columns from the file - map
-        the rest by clicking a header in the file.
+        Preview reads the file with row 1 as the header and row 2 as the first
+        data row. Click a row number in the file to change them, and a header to
+        say which column it is.
       </div>
     </div>
     <div className="row g-3">

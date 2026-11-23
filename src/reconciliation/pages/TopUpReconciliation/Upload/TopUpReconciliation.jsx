@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
-import { MdAddCircleOutline, MdDelete } from 'react-icons/md';
+import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
@@ -13,6 +13,7 @@ import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert'
 import useGET from '@reconciliation/hooks/use-get.hook';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import { BREADCRUMB_TEXT } from '@reconciliation/Utils/breadcrumbText';
+import { noteStyle } from '@reconciliation/Utils/cancelBlocked';
 
 // --- other modules ---
 import MultiVoucherAttachment from '@accounting/components/GLmodule/Helpers365/MultiVoucherAttachment';
@@ -37,6 +38,7 @@ import {
 } from '../utils/topUpFormat';
 import { LIST_PATH, failureDetailsOf } from '../utils/topUpRun';
 import TopUpUploadSummaryCard from './TopUpUploadSummaryCard';
+import styles from './TopUpUpload.module.css';
 
 const NEW_STATEMENT = {
   bankAccountId: '',
@@ -45,15 +47,77 @@ const NEW_STATEMENT = {
   file: []
 };
 const INITIAL_VALUES = {
+  topUpDateFrom: null,
+  topUpDateTo: null,
   topUpFile: [],
-  statements: [NEW_STATEMENT],
-  remarks: ''
+  statements: [NEW_STATEMENT]
 };
 
-const STATEMENT_ROW_STYLE = {
+const isDayRangeValid = (from, to) =>
+  !(from && to) || formatDate(from) <= formatDate(to);
+
+const PANEL_STYLE = {
   border: '1px solid var(--border-color)',
   backgroundColor: 'var(--card-bg)'
 };
+
+const STATEMENT_COLS = {
+  sl: 'col-auto',
+  account: 'col-12 col-lg-3',
+  period: 'col-12 col-lg-4',
+  file: 'col-10 col-lg',
+  actions: 'col-2 col-lg-auto'
+};
+
+const ROW_ICON_SIZE = '1.75rem';
+const ROW_ICON_SLOT_STYLE = { width: ROW_ICON_SIZE, display: 'inline-block' };
+
+const RowIconButton = ({
+  icon: Icon,
+  color,
+  enabled,
+  title,
+  testId,
+  onClick
+}) => (
+  <Button
+    type="button"
+    className="p-0"
+    variant="none"
+    title={title}
+    aria-label={title}
+    aria-disabled={!enabled}
+    data-testid={testId}
+    style={{ cursor: enabled ? 'pointer' : 'not-allowed' }}
+    onClick={() => enabled && onClick()}>
+    <Icon
+      style={{
+        width: ROW_ICON_SIZE,
+        height: ROW_ICON_SIZE,
+        color: enabled ? color : 'gray'
+      }}
+    />
+  </Button>
+);
+
+const STEP_NUMBER_STYLE = {
+  width: '1.5rem',
+  height: '1.5rem',
+  backgroundColor: 'var(--primary)',
+  color: 'var(--on-primary)'
+};
+
+const StepTitle = ({ number, title, note }) => (
+  <div className="d-flex align-items-center gap-2 mb-3">
+    <span
+      className="rounded-circle d-inline-flex align-items-center justify-content-center fs-12 fw-bold"
+      style={STEP_NUMBER_STYLE}>
+      {number}
+    </span>
+    <h5 className="mb-0">{title}</h5>
+    {note && <span className="text-muted fs-12">{note}</span>}
+  </div>
+);
 
 const toBankAccountOption = (item) => ({
   id: item?.id,
@@ -68,10 +132,17 @@ const uploadSchema = yup.object().shape({
     .array()
     .min(1, 'Top-up list file is required')
     .required('Top-up list file is required'),
-  remarks: yup
-    .string()
-    .trim()
-    .max(500, 'Remarks must be at most 500 characters'),
+  topUpDateFrom: yup.mixed().required('From Date is required'),
+  topUpDateTo: yup
+    .mixed()
+    .required('To Date is required')
+    .test(
+      'topUpRange',
+      '"From Date" is later than "To Date"',
+      function check(value) {
+        return isDayRangeValid(this.parent.topUpDateFrom, value);
+      }
+    ),
   statements: yup
     .array()
     .of(
@@ -89,12 +160,8 @@ const uploadSchema = yup.object().shape({
             .min(1, 'Statement file is required')
             .required('Statement file is required')
         })
-        .test(
-          'dateRange',
-          '"From Date" is later than "To Date"',
-          (values) =>
-            !(values?.dateFrom && values?.dateTo) ||
-            formatDate(values.dateFrom) <= formatDate(values.dateTo)
+        .test('dateRange', '"From Date" is later than "To Date"', (values) =>
+          isDayRangeValid(values?.dateFrom, values?.dateTo)
         )
     )
     .min(1, 'Add at least one statement')
@@ -213,6 +280,8 @@ const TopUpReconciliation = () => {
   const onSubmit = (values) => {
     clearResult();
     const body = new FormData();
+    body.append('topUpDateFrom', formatDate(values.topUpDateFrom));
+    body.append('topUpDateTo', formatDate(values.topUpDateTo));
     body.append('topUpFile', values.topUpFile[0].file);
     values.statements.forEach((statement) => {
       body.append('statementFiles', statement.file[0].file);
@@ -220,7 +289,6 @@ const TopUpReconciliation = () => {
       body.append('dateFroms', formatDate(statement.dateFrom));
       body.append('dateTos', formatDate(statement.dateTo));
     });
-    if (values.remarks?.trim()) body.append('remarks', values.remarks.trim());
     upload(body);
   };
 
@@ -247,187 +315,258 @@ const TopUpReconciliation = () => {
             <div className="card-body">
               {!summary && (
                 <form onSubmit={handleSubmit(onSubmit)}>
-                  <div className="row g-2">
-                    <div className="col-12 col-md-6">
-                      <Label label="Top-up List" required={true} />
-                      <MultiVoucherAttachment
-                        control={control}
-                        name="topUpFile"
-                        fileType={EXCEL_FILE_TYPES}
-                        isMultipleFileUploadAllowed={false}
-                        maxFiles={1}
-                        fileTypeLabel={EXCEL_FILE_TYPE_LABEL}
-                        customStyle={DROPZONE_STYLE}
-                      />
-                      {errors?.topUpFile?.message && (
-                        <small className="text-danger">
-                          {errors.topUpFile.message}
-                        </small>
-                      )}
-                      <FileFailures
-                        failures={fileFailures.get(
-                          fileNameOf(watch('topUpFile'))
-                        )}
-                      />
-                    </div>
-                    <div className="col-12 col-md-6">
-                      <CommonInputFields
-                        name="remarks"
-                        label="Remarks"
-                        type="textarea"
-                        rows={4}
-                        placeholder="Optional"
-                        floatingLabel
-                        noBottomMargin
-                        errors={errors}
-                        control={control}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 mb-2">
-                    <h5 className="mb-0">Bank / MFS Statements</h5>
-                    <Button
-                      data-testid="topup-upload-add-statement"
-                      type="button"
-                      size="sm"
-                      variant="outline-primary"
-                      onClick={() => append({ ...NEW_STATEMENT })}>
-                      <MdAddCircleOutline className="me-1" size="1.1em" />
-                      Add Statement
-                    </Button>
-                  </div>
-
-                  {fields.map((field, index) => {
-                    const rowErrors = errors?.statements?.[index];
-                    return (
-                      <div
-                        key={field.id}
-                        className="rounded p-2 mb-2"
-                        style={STATEMENT_ROW_STYLE}>
-                        <div className="row g-2 align-items-start">
-                          <div className="col-12 col-lg-4">
+                  <div className="row g-3">
+                    <div className="col-12 col-xl-4">
+                      <div className="h-100 rounded p-3" style={PANEL_STYLE}>
+                        <StepTitle number={1} title="Approved Top-up" />
+                        <Label
+                          label="Top-up Approval Date Range"
+                          required={true}
+                        />
+                        <div className="d-flex align-items-start gap-2 mb-3">
+                          <div className="flex-grow-1">
                             <CommonInputFields
-                              name={`statements.${index}.bankAccountId`}
-                              label="Bank / MFS Account"
-                              type="searchableDropdown"
-                              options={bankAccountOptions}
-                              labelKey="name"
-                              valueKey="id"
-                              isLoading={bankAccountsLoading}
-                              isClearable={true}
-                              optionMaxWidth="400px"
-                              required={true}
-                              nestedData
-                              floatingLabel
-                              noBottomMargin
-                              errors={errors}
-                              control={control}
-                            />
-                          </div>
-                          <div className="col-6 col-lg-2">
-                            <CommonInputFields
-                              name={`statements.${index}.dateFrom`}
-                              label="From Date"
+                              name="topUpDateFrom"
                               type="datePicker"
                               canEdit
                               max={new Date()}
-                              required={true}
-                              nestedData
-                              floatingLabel
                               noBottomMargin
                               errors={errors}
                               control={control}
                             />
                           </div>
-                          <div className="col-6 col-lg-2">
+                          <span className="text-muted pt-2">to</span>
+                          <div className="flex-grow-1">
                             <CommonInputFields
-                              name={`statements.${index}.dateTo`}
-                              label="To Date"
+                              name="topUpDateTo"
                               type="datePicker"
                               canEdit
-                              min={statements?.[index]?.dateFrom ?? undefined}
+                              min={watch('topUpDateFrom') ?? undefined}
                               max={new Date()}
-                              required={true}
-                              nestedData
-                              floatingLabel
                               noBottomMargin
                               errors={errors}
                               control={control}
                             />
-                          </div>
-                          <div className="col-10 col-lg-3">
-                            <MultiVoucherAttachment
-                              control={control}
-                              name={`statements.${index}.file`}
-                              fileType={EXCEL_FILE_TYPES}
-                              isMultipleFileUploadAllowed={false}
-                              maxFiles={1}
-                              fileTypeLabel={EXCEL_FILE_TYPE_LABEL}
-                              customStyle={DROPZONE_STYLE}
-                            />
-                            {rowErrors?.file?.message && (
-                              <small className="text-danger">
-                                {rowErrors.file.message}
-                              </small>
-                            )}
-                          </div>
-                          <div className="col-2 col-lg-1 d-flex justify-content-end">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline-danger"
-                              title="Remove this statement"
-                              disabled={fields.length === 1}
-                              onClick={() => remove(index)}>
-                              <MdDelete size="1.1em" />
-                            </Button>
                           </div>
                         </div>
-                        {rowErrors?.message && (
-                          <p className="text-danger fs-12 m-0 mt-1">
-                            {rowErrors.message}
-                          </p>
+                        <Label label="Approved Top-up List" required={true} />
+                        <MultiVoucherAttachment
+                          control={control}
+                          name="topUpFile"
+                          fileType={EXCEL_FILE_TYPES}
+                          isMultipleFileUploadAllowed={false}
+                          maxFiles={1}
+                          fileTypeLabel={EXCEL_FILE_TYPE_LABEL}
+                          customStyle={DROPZONE_STYLE}
+                        />
+                        {errors?.topUpFile?.message && (
+                          <small className="text-danger">
+                            {errors.topUpFile.message}
+                          </small>
                         )}
                         <FileFailures
                           failures={fileFailures.get(
-                            fileNameOf(statements?.[index]?.file)
+                            fileNameOf(watch('topUpFile'))
                           )}
                         />
                       </div>
-                    );
-                  })}
-                  {errors?.statements?.message && (
-                    <p className="text-danger m-0">
-                      {errors.statements.message}
-                    </p>
-                  )}
-                  {errors?.statements?.root?.message && (
-                    <p className="text-danger m-0">
-                      {errors.statements.root.message}
-                    </p>
-                  )}
+                    </div>
+
+                    <div className="col-12 col-xl-8">
+                      <div className="h-100 rounded p-3" style={PANEL_STYLE}>
+                        <StepTitle
+                          number={2}
+                          title="All Statements"
+                          note="Bank & MFS · one row per statement"
+                        />
+                        <div className="d-none d-lg-flex row g-2 mb-1">
+                          <div className={STATEMENT_COLS.sl}>
+                            <Label label="SL" />
+                          </div>
+                          <div className={STATEMENT_COLS.account}>
+                            <Label label="Bank / MFS" required={true} />
+                          </div>
+                          <div className={STATEMENT_COLS.period}>
+                            <Label
+                              label="Statement Date Range"
+                              required={true}
+                            />
+                          </div>
+                          <div className={STATEMENT_COLS.file}>
+                            <Label label="Statement File" required={true} />
+                          </div>
+                        </div>
+
+                        {fields.map((field, index) => {
+                          const rowErrors = errors?.statements?.[index];
+                          return (
+                            <div
+                              key={field.id}
+                              className="mb-1"
+                              data-testid={`topup-upload-statement-${index}`}>
+                              <div className="row g-2 align-items-start flex-lg-nowrap">
+                                <div
+                                  className={`${STATEMENT_COLS.sl} pt-lg-2 fw-semibold`}>
+                                  {index + 1}
+                                </div>
+                                <div className={STATEMENT_COLS.account}>
+                                  <CommonInputFields
+                                    name={`statements.${index}.bankAccountId`}
+                                    type="searchableDropdown"
+                                    placeholder="Select bank / MFS"
+                                    options={bankAccountOptions}
+                                    labelKey="name"
+                                    valueKey="id"
+                                    isLoading={bankAccountsLoading}
+                                    isClearable={true}
+                                    optionMaxWidth="400px"
+                                    nestedData
+                                    noBottomMargin
+                                    errors={errors}
+                                    control={control}
+                                  />
+                                </div>
+                                <div className={STATEMENT_COLS.period}>
+                                  <div className="d-flex align-items-start gap-2">
+                                    <div className="flex-grow-1">
+                                      <CommonInputFields
+                                        name={`statements.${index}.dateFrom`}
+                                        type="datePicker"
+                                        canEdit
+                                        max={new Date()}
+                                        nestedData
+                                        noBottomMargin
+                                        errors={errors}
+                                        control={control}
+                                      />
+                                    </div>
+                                    <span className="text-muted pt-2">to</span>
+                                    <div className="flex-grow-1">
+                                      <CommonInputFields
+                                        name={`statements.${index}.dateTo`}
+                                        type="datePicker"
+                                        canEdit
+                                        min={
+                                          statements?.[index]?.dateFrom ??
+                                          undefined
+                                        }
+                                        max={new Date()}
+                                        nestedData
+                                        noBottomMargin
+                                        errors={errors}
+                                        control={control}
+                                      />
+                                    </div>
+                                  </div>
+                                </div>
+                                <div
+                                  className={`${STATEMENT_COLS.file} ${styles.compactUploader}`}>
+                                  <MultiVoucherAttachment
+                                    control={control}
+                                    name={`statements.${index}.file`}
+                                    fileType={EXCEL_FILE_TYPES}
+                                    isMultipleFileUploadAllowed={false}
+                                    maxFiles={1}
+                                    fileTypeLabel={EXCEL_FILE_TYPE_LABEL}
+                                  />
+                                  {rowErrors?.file?.message && (
+                                    <small className="text-danger">
+                                      {rowErrors.file.message}
+                                    </small>
+                                  )}
+                                </div>
+                                <div
+                                  className={`${STATEMENT_COLS.actions} d-flex align-items-center flex-shrink-0 gap-1`}>
+                                  <RowIconButton
+                                    icon={MdRemoveCircle}
+                                    color="red"
+                                    enabled={fields.length > 1}
+                                    title={
+                                      fields.length > 1
+                                        ? 'Remove this statement'
+                                        : 'Keep at least one statement'
+                                    }
+                                    testId="topup-upload-remove-statement"
+                                    onClick={() => remove(index)}
+                                  />
+                                  {index === fields.length - 1 ? (
+                                    <RowIconButton
+                                      icon={MdAddCircle}
+                                      color="green"
+                                      enabled={true}
+                                      title="Add a statement"
+                                      testId="topup-upload-add-statement"
+                                      onClick={() =>
+                                        append({ ...NEW_STATEMENT })
+                                      }
+                                    />
+                                  ) : (
+                                    <span
+                                      aria-hidden="true"
+                                      style={ROW_ICON_SLOT_STYLE}
+                                    />
+                                  )}
+                                </div>
+                              </div>
+                              {rowErrors?.message && (
+                                <p className="text-danger fs-12 m-0 mt-1">
+                                  {rowErrors.message}
+                                </p>
+                              )}
+                              <FileFailures
+                                failures={fileFailures.get(
+                                  fileNameOf(statements?.[index]?.file)
+                                )}
+                              />
+                            </div>
+                          );
+                        })}
+                        {errors?.statements?.message && (
+                          <p className="text-danger fs-12 m-0">
+                            {errors.statements.message}
+                          </p>
+                        )}
+                        {errors?.statements?.root?.message && (
+                          <p className="text-danger fs-12 m-0">
+                            {errors.statements.root.message}
+                          </p>
+                        )}
+                        <div className="text-muted fs-12 mt-2">
+                          Only {EXCEL_FILE_TYPE_LABEL} - drop a file on a row or
+                          click Upload.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
                   <ResolveFailureAlert
                     failure={failure}
                     fallback="Nothing was uploaded."
                   />
 
-                  <div className="d-flex flex-wrap justify-content-end gap-3 mt-3">
-                    <Button
-                      type="button"
-                      variant="danger"
-                      disabled={uploading}
-                      onClick={resetForm}>
-                      Clear
-                    </Button>
-                    <Button
-                      type="submit"
-                      data-testid="topup-upload-submit"
-                      variant="primary"
-                      disabled={uploading}>
-                      {uploading ? 'Uploading...' : 'Upload'}
-                    </Button>
+                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-3 mt-3">
+                    <div
+                      className="rounded py-1 px-2 fs-12"
+                      style={noteStyle('info')}>
+                      Uploading starts a reconciliation. Vouchers are posted
+                      only when you click Process on it.
+                    </div>
+                    <div className="d-flex gap-3 ms-auto">
+                      <Button
+                        type="button"
+                        variant="danger"
+                        disabled={uploading}
+                        onClick={resetForm}>
+                        Clear
+                      </Button>
+                      <Button
+                        type="submit"
+                        data-testid="topup-upload-submit"
+                        variant="primary"
+                        disabled={uploading}>
+                        {uploading ? 'Uploading...' : 'Upload'}
+                      </Button>
+                    </div>
                   </div>
                 </form>
               )}

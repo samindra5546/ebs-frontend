@@ -73,14 +73,15 @@ const RunToCancel = ({ run }) => (
   </>
 );
 
-const TopUpReconciliationList = () => {
+const TopUpReconciliationList = ({ uploadedOnly = false }) => {
   const navigate = useNavigate();
   const { hasViewPermission } = useAccessPermission();
   const { hasPermission: hasRunPermission } = useAccessPermission(
     AccountingComponentCode.RunReconciliation
   );
-  const { TITLE_TEXT, PAGE_TITLE, LIST } =
-    BREADCRUMB_TEXT.topUpReconciliationList;
+  const { TITLE_TEXT, PAGE_TITLE, LIST } = uploadedOnly
+    ? BREADCRUMB_TEXT.topUpUploaded
+    : BREADCRUMB_TEXT.topUpReconciliationList;
 
   const [searchLayout, setSearchLayout] = useState(false);
   const [searchValues, setSearchValues] = useState({});
@@ -90,7 +91,9 @@ const TopUpReconciliationList = () => {
 
   const { data, isFetching, refetch } = useGET(
     `${API.TOPUP_RUN_LIST}?pageNumber=${page}&pageSize=${size}`,
-    searchValues,
+    uploadedOnly
+      ? { ...searchValues, status: RUN_STATUS.UPLOADED }
+      : searchValues,
     hasViewPermission
   );
 
@@ -198,14 +201,18 @@ const TopUpReconciliationList = () => {
 
   const searchFields = useMemo(
     () => [
-      {
-        label: 'Status',
-        name: 'status',
-        isSearchable: true,
-        options: statusOptions,
-        dataLabel: 'name',
-        dataValue: 'id'
-      },
+      ...(uploadedOnly
+        ? []
+        : [
+            {
+              label: 'Status',
+              name: 'status',
+              isSearchable: true,
+              options: statusOptions,
+              dataLabel: 'name',
+              dataValue: 'id'
+            }
+          ]),
       {
         label: 'From Date',
         name: 'dateFrom',
@@ -220,7 +227,7 @@ const TopUpReconciliationList = () => {
         placeholder: 'Search reconciliations'
       }
     ],
-    [statusOptions]
+    [statusOptions, uploadedOnly]
   );
 
   const dateParamKeys = useMemo(

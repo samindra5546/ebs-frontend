@@ -66,6 +66,9 @@ const TopUpReconciliation = lazy(
 const TopUpReconciliationList = lazy(
   () => import('./pages/TopUpReconciliation/List/TopUpReconciliationList')
 );
+const TopUpUploadedList = lazy(
+  () => import('./pages/TopUpReconciliation/List/TopUpUploadedList')
+);
 const TopUpReconciliationDetails = lazy(
   () => import('./pages/TopUpReconciliation/List/TopUpReconciliationDetails')
 );
@@ -158,6 +161,7 @@ const ReconciliationRoutes = [
     element: <TopUpReconciliationSettings />
   },
   { path: 'topup-reconciliation', element: <TopUpReconciliation /> },
+  { path: 'topup-uploaded', element: <TopUpUploadedList /> },
   { path: 'topup-run-history', element: <TopUpReconciliationList /> },
   {
     path: 'topup-run-history/:id/details',
