@@ -7,7 +7,8 @@ import {
   MdDelete,
   MdEdit,
   MdRemoveRedEye,
-  MdOutlineOutbox
+  MdOutlineOutbox,
+  MdPendingActions
 } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate } from 'react-router-dom';
@@ -224,11 +225,10 @@ const StockIssueList = () => {
 
   const pendingActionIcons = [
     {
-      icon: <MdRemoveRedEye color="white" size={16} />,
-      // Button only for now - no action wired yet.
-      handler: () => {},
-      bgColor: 'btn-primary',
-      tooltip: 'View',
+      icon: <MdPendingActions color="white" size={16} />,
+      handler: (row) => navigate(`requisition/${row?.requisitionId}`),
+      bgColor: 'btn-warning',
+      tooltip: 'Pending',
       componentCode: AccountingComponentCode.View,
       isShow: () => hasViewPermission
     }
