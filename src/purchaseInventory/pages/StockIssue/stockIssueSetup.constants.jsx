@@ -7,6 +7,7 @@ import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers'
 import {
   renderAmount,
   renderDate,
+  renderQuantity,
   renderStatusBadge
 } from '@purchaseInventory/Utils/listRenderers';
 
@@ -74,6 +75,48 @@ export const STOCK_ISSUE_LIST_HEADINGS = [
     key: 'statusName',
     className: 'text-center',
     render: renderStatusBadge
+  }
+];
+
+/**
+ * Pending tab - one row per approved stock requisition still to be issued
+ * (MaterialIssue/PendingStockRequisitions).
+ */
+export const PENDING_REQUISITION_HEADINGS = [
+  { label: 'Requisition Code', key: 'requisitionCode' },
+  { label: 'Date', key: 'requisitionDate', render: renderDate },
+  { label: 'Subject', key: 'subject' },
+  { label: 'Department', key: 'departmentName' },
+  {
+    label: 'Requested By',
+    key: 'requestedByName',
+    render: (value, item) => item?.requestedByEmployeeName || value || '-'
+  },
+  { label: 'Required Date', key: 'requiredDate', render: renderDate },
+  { label: 'Approved Date', key: 'approvedDate', render: renderDate },
+  {
+    label: 'Items',
+    key: 'items',
+    render: (value, item) => {
+      const names = (value ?? []).map((line) => line?.productName);
+      return names.length
+        ? `${item?.itemCount ?? names.length}: ${names.join(', ')}`
+        : '-';
+    }
+  },
+  {
+    label: 'Total Requested Qty',
+    key: 'totalRequestedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
+  {
+    label: 'Issue Status',
+    key: 'issueStatusName',
+    className: 'text-center',
+    render: (value) => (
+      <span className="badge bg-secondary">{value ?? '-'}</span>
+    )
   }
 ];
 

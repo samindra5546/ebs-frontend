@@ -297,7 +297,9 @@ const StockIssueCreateOrModify = () => {
 
     return (
       <div
-        className={fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3'}
+        className={
+          fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3'
+        }
         key={field.name}>
         <CommonInputFields
           control={control}
