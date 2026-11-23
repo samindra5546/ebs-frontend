@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React from 'react';
+import React, { useMemo } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from 'react-bootstrap';
@@ -32,6 +32,7 @@ import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
 // --- local ---
 import stockIssueCreateSchema from './stockIssueCreateSchema';
@@ -67,7 +68,7 @@ const StockIssueCreateOrModify = () => {
   const INFO = detailRes?.data ?? {};
 
   const { data: departmentRes } = useAccountingGET(
-    ACCOUNTING_API.GetDropdownForDepartmentSetup,
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN,
     null,
     true
   );
@@ -85,6 +86,24 @@ const StockIssueCreateOrModify = () => {
     true
   );
 
+  const { data: employeeRes } = useAccountingGET(
+    ACCOUNTING_API.EMPLOYEE_DD,
+    null,
+    true
+  );
+  const employeeOptions = useMemo(
+    () =>
+      (employeeRes?.data ?? []).map((employee) => {
+        const name = employee?.employeeName ?? employee?.name ?? '';
+        const code = employee?.employeeCode ?? employee?.code ?? '';
+        return {
+          ...employee,
+          employeeId: employee?.employeeId ?? employee?.id ?? '',
+          displayLabel: [name, code].filter(Boolean).join(' · ')
+        };
+      }),
+    [employeeRes]
+  );
   const departmentOptions = departmentRes?.data ?? [];
   const warehouseOptions = warehouseRes?.data ?? [];
   const productOptions = productRes?.data ?? [];
@@ -106,8 +125,8 @@ const StockIssueCreateOrModify = () => {
           againstMrId: INFO?.againstMrId ?? '',
           fromWarehouseId: INFO?.fromWarehouseId ?? '',
           toDepartmentId: INFO?.toDepartmentId ?? '',
-          issuedBy: INFO?.issuedBy ?? '',
-          receivedBy: INFO?.receivedBy ?? '',
+          issuedById: INFO?.issuedById ?? '',
+          receivedById: INFO?.receivedById ?? '',
           aircraftReg: INFO?.aircraftReg ?? '',
           workOrderNo: INFO?.workOrderNo ?? '',
           remarks: INFO?.remarks ?? '',
@@ -117,6 +136,7 @@ const StockIssueCreateOrModify = () => {
               ? INFO.items.map((item) => ({
                   id: item?.id ?? null,
                   productId: item?.productId ?? '',
+                  productLabel: item?.productName ?? item?.description ?? '',
                   itemCode: item?.itemCode ?? '',
                   description: item?.description ?? '',
                   uomId: item?.uomId ?? '',
@@ -164,6 +184,7 @@ const StockIssueCreateOrModify = () => {
       prefill.items.map((item) => ({
         ...EMPTY_ITEM,
         productId: item?.productId ?? '',
+        productLabel: item?.productName ?? item?.description ?? '',
         itemCode: item?.itemCode ?? '',
         description: item?.description ?? '',
         uomId: item?.uomId ?? '',
@@ -245,6 +266,12 @@ const StockIssueCreateOrModify = () => {
   const handleIssueStock = () =>
     issueStockIssue({ id: rowId, documentNo: INFO?.miNo });
 
+  const findEmployeeName = (id) =>
+    id
+      ? (employeeOptions.find((employee) => employee?.employeeId === id)
+          ?.displayLabel ?? null)
+      : null;
+
   const onSubmit = (data) => {
     const payload = {
       // Backend-generated: the key stays in the contract, the value is always
@@ -256,8 +283,10 @@ const StockIssueCreateOrModify = () => {
       toDepartmentId: emptyToNull(data.toDepartmentId),
       // Denormalised on the payload — resolved from the selected option.
       // toDepartmentName: findOptionName(departmentOptions, data.toDepartmentId),
-      issuedBy: emptyToNull(data.issuedBy?.trim()),
-      receivedBy: emptyToNull(data.receivedBy?.trim()),
+      issuedById: emptyToNull(data.issuedById),
+      issuedBy: findEmployeeName(data.issuedById),
+      receivedById: emptyToNull(data.receivedById),
+      receivedBy: findEmployeeName(data.receivedById),
       aircraftReg: emptyToNull(data.aircraftReg?.trim()),
       workOrderNo: emptyToNull(data.workOrderNo?.trim()),
       remarks: emptyToNull(data.remarks?.trim()),
@@ -286,6 +315,7 @@ const StockIssueCreateOrModify = () => {
     warehouseOptions,
     departmentOptions,
     requisitionOptions,
+    employeeOptions,
     onMrChange: handleMrChange
   });
 
@@ -297,7 +327,9 @@ const StockIssueCreateOrModify = () => {
 
     return (
       <div
-        className={fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3'}
+        className={
+          fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3'
+        }
         key={field.name}>
         <CommonInputFields
           control={control}
@@ -374,6 +406,24 @@ const StockIssueCreateOrModify = () => {
 
                 {typeof errors?.items?.message === 'string' && (
                   <p className="text-danger mt-2">{errors.items.message}</p>
+                )}
+
+                {!isViewMode && (
+                  <>
+                    <SectionTitle>Attachment</SectionTitle>
+                    <div className="row mb-3">
+                      <div className="col-12 col-lg-6">
+                        <CustomAttachment
+                          control={control}
+                          multiple
+                          lengthInfo="(Width: 250px X Height: 250px)"
+                          aspectRatioInfo="100/100"
+                          registerName="files"
+                          customStyle={{ width: '100%' }}
+                        />
+                      </div>
+                    </div>
+                  </>
                 )}
 
                 <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">

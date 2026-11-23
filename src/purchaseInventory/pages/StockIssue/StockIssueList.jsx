@@ -1,12 +1,14 @@
 // --- third-party packages ---
 import React, { useEffect, useState } from 'react';
+import { Tab, Tabs } from 'react-bootstrap';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
 import {
   MdDelete,
   MdEdit,
   MdRemoveRedEye,
-  MdOutlineOutbox
+  MdOutlineOutbox,
+  MdPendingActions
 } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate } from 'react-router-dom';
@@ -43,6 +45,7 @@ import { checkForConfirmation } from '@accounting/utils/other-text';
 
 // --- local ---
 import {
+  PENDING_REQUISITION_HEADINGS,
   STOCK_ISSUE_EXCEL_COLUMNS,
   STOCK_ISSUE_LIST_HEADINGS,
   STOCK_ISSUE_PDF_COLUMN_WIDTHS,
@@ -51,8 +54,12 @@ import {
   toStockIssuePdfRow
 } from './stockIssueSetup.constants';
 
+const TAB = { PENDING: 'pending', ISSUED: 'issued' };
+
 const StockIssueList = () => {
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState(TAB.PENDING);
+  const isPendingTab = activeTab === TAB.PENDING;
 
   const {
     hasViewPermission,
@@ -102,7 +109,7 @@ const StockIssueList = () => {
   );
 
   const { data: departmentRes } = useAccountingGET(
-    ACCOUNTING_API.GetDropdownForDepartmentSetup,
+    ACCOUNTING_API.DEPARTMENT_INFO_DROPDOWN,
     null,
     hasViewPermission
   );
@@ -124,11 +131,45 @@ const StockIssueList = () => {
   const requisitionOptions = requisitionRes?.data ?? [];
   const statusOptions = statusRes?.data ?? [];
 
-  const { data, isLoading, refetch } = useGET(
-    `${API.LIST_STOCK_ISSUE}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+  // Previous single list (MaterialIssue/GetAll), replaced by the two tabs below.
+  // const { data, isLoading, refetch } = useGET(
+  //   `${API.LIST_STOCK_ISSUE}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+  //   searchValues,
+  //   hasViewPermission
+  // );
+
+  const pageQuery = `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`;
+
+  const {
+    data: pendingData,
+    isLoading: pendingLoading,
+    refetch: refetchPending
+  } = useGET(
+    `${API.PENDING_STOCK_REQUISITIONS_STOCK_ISSUE}${pageQuery}`,
     searchValues,
-    hasViewPermission
+    hasViewPermission && isPendingTab
   );
+
+  const {
+    data: issuedData,
+    isLoading: issuedLoading,
+    refetch: refetchIssued
+  } = useGET(
+    `${API.ISSUED_STOCK_ISSUES_STOCK_ISSUE}${pageQuery}`,
+    searchValues,
+    hasViewPermission && !isPendingTab
+  );
+
+  const data = isPendingTab ? pendingData : issuedData;
+  // A disabled query reports isLoading while it has no data, so only the
+  // active tab's flag counts.
+  const isLoading = isPendingTab ? pendingLoading : issuedLoading;
+  const refetch = isPendingTab ? refetchPending : refetchIssued;
+
+  const handleTabChange = (key) => {
+    setActiveTab(key);
+    setPage(1);
+  };
 
   const handleAddBtn = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
@@ -181,6 +222,17 @@ const StockIssueList = () => {
 
   const handleIssue = (row) =>
     issueStockIssue({ id: row?.id, documentNo: row?.miNo });
+
+  const pendingActionIcons = [
+    {
+      icon: <MdPendingActions color="white" size={16} />,
+      handler: (row) => navigate(`requisition/${row?.requisitionId}`),
+      bgColor: 'btn-warning',
+      tooltip: 'Pending',
+      componentCode: AccountingComponentCode.View,
+      isShow: () => hasViewPermission
+    }
+  ];
 
   const actionIcons = [
     {
@@ -274,7 +326,9 @@ const StockIssueList = () => {
       issueDate: renderDate(row?.issueDate),
       ...Object.fromEntries(
         numericKeys.map((key) => {
-          const numeric = parseFloat(String(row?.[key] ?? '').replace(/,/g, ''));
+          const numeric = parseFloat(
+            String(row?.[key] ?? '').replace(/,/g, '')
+          );
           return [key, Number.isFinite(numeric) ? numeric : 0];
         })
       )
@@ -317,7 +371,7 @@ const StockIssueList = () => {
               disabledAdd={!hasAddPermission}
             />
 
-            {hasDownloadPermission && (
+            {hasDownloadPermission && !isPendingTab && (
               <div className="d-flex justify-content-end gap-2 mt-3 me-3">
                 <CommonTooltip text={'PDF'}>
                   <button
@@ -353,12 +407,24 @@ const StockIssueList = () => {
             )}
 
             <div className="card-body">
+              <Tabs
+                activeKey={activeTab}
+                onSelect={handleTabChange}
+                className="mb-3">
+                <Tab eventKey={TAB.PENDING} title="Pending" />
+                <Tab eventKey={TAB.ISSUED} title="Issued" />
+              </Tabs>
+
               {hasViewPermission ? (
                 <CommonTable
-                  headings={STOCK_ISSUE_LIST_HEADINGS}
+                  headings={
+                    isPendingTab
+                      ? PENDING_REQUISITION_HEADINGS
+                      : STOCK_ISSUE_LIST_HEADINGS
+                  }
                   data={data?.data}
                   isLoading={isLoading}
-                  actionIcons={actionIcons}
+                  actionIcons={isPendingTab ? pendingActionIcons : actionIcons}
                   page={page}
                   setPage={setPage}
                   size={size}
