@@ -136,6 +136,7 @@ const StockIssueCreateOrModify = () => {
               ? INFO.items.map((item) => ({
                   id: item?.id ?? null,
                   productId: item?.productId ?? '',
+                  productLabel: item?.productName ?? item?.description ?? '',
                   itemCode: item?.itemCode ?? '',
                   description: item?.description ?? '',
                   uomId: item?.uomId ?? '',
@@ -183,6 +184,7 @@ const StockIssueCreateOrModify = () => {
       prefill.items.map((item) => ({
         ...EMPTY_ITEM,
         productId: item?.productId ?? '',
+        productLabel: item?.productName ?? item?.description ?? '',
         itemCode: item?.itemCode ?? '',
         description: item?.description ?? '',
         uomId: item?.uomId ?? '',

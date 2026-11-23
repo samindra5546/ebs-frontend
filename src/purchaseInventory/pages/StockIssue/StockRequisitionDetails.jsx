@@ -29,16 +29,29 @@ const buildItemHeadings = ({ control, getRowIndex }) => [
   { label: 'Specification', key: 'specification' },
   { label: 'Unit', key: 'unit' },
   {
-    // The only column that can be changed in the table.
     label: 'Requested Qty',
     key: 'requestedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
+  {
+    label: 'Available Qty',
+    key: 'availableQty',
+    className: 'text-end',
+    render: (value) =>
+      value === null || value === undefined ? '-' : renderQuantity(value)
+  },
+  {
+    // The only column that can be changed in the table.
+    label: 'Issue Qty',
+    key: 'issueQty',
     style: { width: '130px', minWidth: '130px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
         errors={{}}
         type="quantityStepper"
-        name={`items.${getRowIndex(row)}.requestedQty`}
+        name={`items.${getRowIndex(row)}.issueQty`}
         min={0}
         allowDecimal
         nestedData
@@ -106,6 +119,8 @@ const StockRequisitionDetails = () => {
   // `requestedById` is the USER's id, not an employee id, so it can never match
   // the employee dropdown. The employee code in the response is what links them.
   const requestedEmployeeId = useMemo(() => {
+    // The response now names the employee directly.
+    if (info?.requestedByEmployeeId) return info.requestedByEmployeeId;
     const code = String(info?.requestedByEmployeeCode ?? '').toLowerCase();
     const match = employeeOptions.find(
       (employee) =>
@@ -126,7 +141,10 @@ const StockRequisitionDetails = () => {
       remarks: info?.remarks ?? '',
       items: (info?.items ?? []).map((item) => ({
         ...item,
-        requestedQty: Number(item?.requestedQty ?? 0)
+        requestedQty: Number(item?.requestedQty ?? 0),
+        // Starts from what the server has already recorded to issue, else the
+        // full requested quantity.
+        issueQty: Number(item?.issueQty ?? item?.requestedQty ?? 0)
       })),
       files: []
     }),
@@ -175,7 +193,7 @@ const StockRequisitionDetails = () => {
         description: item?.itemDescription || null,
         uomId: item?.uomId || null,
         requestedQty: Number(savedItems[index]?.requestedQty) || 0,
-        issuedQty: Number(item?.requestedQty) || 0,
+        issuedQty: Number(item?.issueQty) || 0,
         requisitionDetailId: item?.requisitionDetailId
       }))
     });

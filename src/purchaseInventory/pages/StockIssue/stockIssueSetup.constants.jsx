@@ -3,7 +3,6 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import amountFormatter from '@accounting/utils/other-text';
 
-import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers';
 import {
   renderAmount,
   renderDate,
@@ -11,11 +10,16 @@ import {
   renderStatusBadge
 } from '@purchaseInventory/Utils/listRenderers';
 
+import StockIssueProductCell from './StockIssueProductCell';
+
 export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
 
 export const EMPTY_ITEM = {
   id: null,
   productId: '',
+  // UI-only: what the product search box shows / is typing. Never submitted.
+  productLabel: '',
+  productSearch: '',
   itemCode: '',
   description: '',
   uomId: '',
@@ -348,30 +352,16 @@ export const getItemHeadings = ({
     label: 'Product',
     key: 'productId',
     style: { minWidth: '200px' },
-    render: (_value, row) => {
-      const index = getRowIndex(row);
-      return (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="searchableDropdown"
-          name={`items.${index}.productId`}
-          options={productOptions}
-          labelKey="productName"
-          valueKey="id"
-          placeholder="Select Product"
-          required
-          isClearable
-          nestedData
-          disabled={disabled}
-          // react-select gates on `readOnly` here, not `disabled`.
-          readOnly={disabled}
-          onChangeHandler={(option) =>
-            applyProductToRow({ setValue, rowPath: `items.${index}`, option })
-          }
-        />
-      );
-    }
+    render: (_value, row) => (
+      <StockIssueProductCell
+        control={control}
+        index={getRowIndex(row)}
+        errors={errors}
+        setValue={setValue}
+        productOptions={productOptions}
+        disabled={disabled}
+      />
+    )
   },
   {
     label: 'Item Code',
