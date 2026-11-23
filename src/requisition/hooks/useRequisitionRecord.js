@@ -4,13 +4,10 @@ import { useMemo } from 'react';
 // --- @requisition module ---
 import { API } from '@requisition/api/endpoints';
 import useGET from '@requisition/hooks/useGet';
-
-const toUserOptions = (users) =>
-  (users ?? []).map((user) => ({
-    ...user,
-    label: `${user?.name} <${user?.email}>`,
-    value: user?.id
-  }));
+import {
+  pickRequisitionApprovers,
+  pickRequisitionNotifiers
+} from '@requisition/utils/requisitionPeople';
 
 /**
  * One saved requisition plus the lists its read-only screens (View, Approval)
@@ -41,24 +38,15 @@ export default function useRequisitionRecord(requisitionId) {
 
   const requisition = requisitionRes?.data;
 
-  // Picked users, in the user list's own order - same as both screens did.
+  // Picked users, read from the record; the dropdowns only fill in a missing
+  // name or email (see requisitionPeople.js for why).
   const approvers = useMemo(
-    () =>
-      toUserOptions(approverRes?.data).filter((user) =>
-        requisition?.requisitionApproverRemarks?.some(
-          (ap) => ap?.approverId === user?.id
-        )
-      ),
+    () => pickRequisitionApprovers(requisition, approverRes?.data),
     [approverRes, requisition]
   );
 
   const notifyTo = useMemo(
-    () =>
-      toUserOptions(notifyToRes?.data).filter((user) =>
-        requisition?.requisitionNotifiers?.some(
-          (ap) => ap?.notifierId === user?.id
-        )
-      ),
+    () => pickRequisitionNotifiers(requisition, notifyToRes?.data),
     [notifyToRes, requisition]
   );
 

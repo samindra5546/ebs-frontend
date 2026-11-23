@@ -34,6 +34,8 @@ export const API = {
   PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
   PURCHASE_ORDER_CHANGE_STATUS: `${ApiPrefix}/LocalPurchaseOrder/ChangeStatus`,
   PURCHASE_ORDER_CS_DROPDOWN: `${ApiPrefix}/LocalPurchaseOrder/CsDropdown`,
+  PURCHASE_ORDER_PREFILL_FROM_CS: `${ApiPrefix}/LocalPurchaseOrder/PrefillFromCs`,
+  PURCHASE_ORDER_SEND_EMAIL: `${ApiPrefix}/LocalPurchaseOrder/SendEmail`,
   UPLOAD_PURCHASE_ORDER_ATTACHMENTS: `${ApiPrefix}/LocalPurchaseOrder/UploadAttachments`,
   DOWNLOAD_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DownloadAttachment`,
   DELETE_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DeleteAttachment`,
@@ -150,7 +152,12 @@ export const API = {
   PREFILL_FROM_LPO_GRN: `${ApiPrefix}/MaterialReceiveRequisition/PrefillFromLpo`,
 
   //Stock Issue
-  LIST_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/GetAll`,
+  // Replaced by the two tab lists below (Pending / Issued).
+  // LIST_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/GetAll`,
+  PENDING_STOCK_REQUISITIONS_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PendingStockRequisitions`,
+  // The requisitionId is appended: StockRequisitionDetails/{requisitionId}.
+  STOCK_REQUISITION_DETAILS_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StockRequisitionDetails`,
+  ISSUED_STOCK_ISSUES_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/IssuedStockIssues`,
   ADD_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Add`,
   UPDATE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Update`,
   GET_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Get`,

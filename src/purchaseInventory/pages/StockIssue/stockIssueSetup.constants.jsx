@@ -3,18 +3,23 @@ import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import amountFormatter from '@accounting/utils/other-text';
 
-import { applyProductToRow } from '@purchaseInventory/Utils/documentFormHelpers';
 import {
   renderAmount,
   renderDate,
+  renderQuantity,
   renderStatusBadge
 } from '@purchaseInventory/Utils/listRenderers';
+
+import StockIssueProductCell from './StockIssueProductCell';
 
 export const FIELD_COL = 'col-12 col-sm-6 col-lg-4';
 
 export const EMPTY_ITEM = {
   id: null,
   productId: '',
+  // UI-only: what the product search box shows / is typing. Never submitted.
+  productLabel: '',
+  productSearch: '',
   itemCode: '',
   description: '',
   uomId: '',
@@ -35,12 +40,13 @@ export const EMPTY_VALUES = {
   againstMrId: '',
   fromWarehouseId: '',
   toDepartmentId: '',
-  issuedBy: '',
-  receivedBy: '',
+  issuedById: '',
+  receivedById: '',
   aircraftReg: '',
   workOrderNo: '',
   remarks: '',
   notes: '',
+  files: [],
   items: [EMPTY_ITEM]
 };
 
@@ -74,6 +80,48 @@ export const STOCK_ISSUE_LIST_HEADINGS = [
     key: 'statusName',
     className: 'text-center',
     render: renderStatusBadge
+  }
+];
+
+/**
+ * Pending tab - one row per approved stock requisition still to be issued
+ * (MaterialIssue/PendingStockRequisitions).
+ */
+export const PENDING_REQUISITION_HEADINGS = [
+  { label: 'Requisition Code', key: 'requisitionCode' },
+  { label: 'Date', key: 'requisitionDate', render: renderDate },
+  { label: 'Subject', key: 'subject' },
+  { label: 'Department', key: 'departmentName' },
+  {
+    label: 'Requested By',
+    key: 'requestedByName',
+    render: (value, item) => item?.requestedByEmployeeName || value || '-'
+  },
+  { label: 'Required Date', key: 'requiredDate', render: renderDate },
+  { label: 'Approved Date', key: 'approvedDate', render: renderDate },
+  {
+    label: 'Items',
+    key: 'items',
+    render: (value, item) => {
+      const names = (value ?? []).map((line) => line?.productName);
+      return names.length
+        ? `${item?.itemCount ?? names.length}: ${names.join(', ')}`
+        : '-';
+    }
+  },
+  {
+    label: 'Total Requested Qty',
+    key: 'totalRequestedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
+  {
+    label: 'Issue Status',
+    key: 'issueStatusName',
+    className: 'text-center',
+    render: (value) => (
+      <span className="badge bg-secondary">{value ?? '-'}</span>
+    )
   }
 ];
 
@@ -193,6 +241,7 @@ export const getHeaderFields = ({
   warehouseOptions = [],
   departmentOptions = [],
   requisitionOptions = [],
+  employeeOptions = [],
   onMrChange
 }) => [
   // `miNo` has no field here — the backend generates it. The payload still
@@ -214,7 +263,7 @@ export const getHeaderFields = ({
     valueKey: 'id',
     isClearable: true,
     placeholder: 'Select Requisition',
-    required: true,
+    // Optional: an issue can be raised without a material requisition.
     onChangeHandler: onMrChange
   },
   {
@@ -240,15 +289,23 @@ export const getHeaderFields = ({
   },
   {
     label: 'Issued By',
-    name: 'issuedBy',
-    type: 'text',
-    placeholder: 'Enter Issued By'
+    name: 'issuedById',
+    type: 'searchableDropdown',
+    options: employeeOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'employeeId',
+    isClearable: true,
+    placeholder: 'Select Employee'
   },
   {
     label: 'Received By',
-    name: 'receivedBy',
-    type: 'text',
-    placeholder: 'Enter Received By'
+    name: 'receivedById',
+    type: 'searchableDropdown',
+    options: employeeOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'employeeId',
+    isClearable: true,
+    placeholder: 'Select Employee'
   },
   {
     label: 'Aircraft Reg',
@@ -295,30 +352,16 @@ export const getItemHeadings = ({
     label: 'Product',
     key: 'productId',
     style: { minWidth: '200px' },
-    render: (_value, row) => {
-      const index = getRowIndex(row);
-      return (
-        <CommonInputFields
-          control={control}
-          errors={errors}
-          type="searchableDropdown"
-          name={`items.${index}.productId`}
-          options={productOptions}
-          labelKey="productName"
-          valueKey="id"
-          placeholder="Select Product"
-          required
-          isClearable
-          nestedData
-          disabled={disabled}
-          // react-select gates on `readOnly` here, not `disabled`.
-          readOnly={disabled}
-          onChangeHandler={(option) =>
-            applyProductToRow({ setValue, rowPath: `items.${index}`, option })
-          }
-        />
-      );
-    }
+    render: (_value, row) => (
+      <StockIssueProductCell
+        control={control}
+        index={getRowIndex(row)}
+        errors={errors}
+        setValue={setValue}
+        productOptions={productOptions}
+        disabled={disabled}
+      />
+    )
   },
   {
     label: 'Item Code',

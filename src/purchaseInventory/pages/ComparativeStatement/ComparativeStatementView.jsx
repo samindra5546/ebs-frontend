@@ -32,7 +32,10 @@ import {
   formatViewDate,
   getTermRows
 } from './comparativeStatementEntry.constants';
-import { buildCsPdfContent } from './comparativeStatementPdfContent';
+import {
+  buildCsPdfContent,
+  getCsPdfFontSize
+} from './comparativeStatementPdfContent';
 import {
   isApprovedStatus,
   isAwaitingApproval
@@ -125,7 +128,17 @@ const ComparativeStatementViewBody = ({ cs, comparison, listRow, refetch }) => {
     pdfMake.createPdf(
       createDocDef(
         {
-          content: buildCsPdfContent({ cs, view, summary, totalLines, prNo })
+          // One A4 page: tighter side margins, font sized to the row count.
+          sideMargin: 28,
+          defaultStyle: { fontSize: getCsPdfFontSize({ cs, view, summary }) },
+          content: buildCsPdfContent({
+            cs,
+            view,
+            summary,
+            totalLines,
+            prNo,
+            vendorCount: allVendors.length
+          })
         },
         fileName
       ),

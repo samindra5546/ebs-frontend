@@ -54,6 +54,12 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
   // can change - and only while the backend says the quotation is editable.
   const canEdit = Boolean(info?.isEditable);
 
+  // Files the response lists under `rfqAttachments` are shown in the Attachment
+  // box and the upload is locked. Empty: the usual upload + the quotation's own
+  // files below it.
+  const rfqFiles = info?.rfqAttachments ?? [];
+  const hasRfqFiles = rfqFiles.length > 0;
+
   // A submitted quotation is final here: no Clear / Save / Submit. Decided by
   // the status NAME, never its number.
   const isSubmitted =
@@ -297,31 +303,39 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
           </div>
         </div>
         <div className={`col-12 ${styles.attachmentCol}`}>
-          <div
-            className={`form-group mb-3 row ${
-              canEdit ? '' : styles.attachmentLocked
-            }`}
-            style={{ isolation: 'isolate' }}>
+          <div className="form-group mb-3 row" style={{ isolation: 'isolate' }}>
             <label
               className="col-12 col-form-label mt-0 fs-5 text-start"
               htmlFor="files">
               Attachment
             </label>
             <div className="col-12 overflow-hidden">
-              <CustomAttachment
-                control={control}
-                multiple
-                lengthInfo="(Width: 250px X Height: 250px)"
-                aspectRatioInfo="100/100"
-                registerName="files"
-                // Fills the column's width, as on the requisition form.
-                customStyle={{ width: '100%' }}
-              />
-              <QuotationAttachmentList
-                attachments={info?.attachments}
-                canDelete={canEdit}
-                onDeleted={onAttachmentsChanged}
-              />
+              <div
+                className={
+                  canEdit && !hasRfqFiles ? '' : styles.attachmentLocked
+                }>
+                <CustomAttachment
+                  control={control}
+                  multiple
+                  lengthInfo="(Width: 250px X Height: 250px)"
+                  aspectRatioInfo="100/100"
+                  registerName="files"
+                  // Fills the column's width, as on the requisition form.
+                  customStyle={{ width: '100%' }}
+                />
+              </div>
+              {hasRfqFiles ? (
+                <QuotationAttachmentList
+                  attachments={rfqFiles}
+                  downloadEndpoint={API.DOWNLOAD_RFQ_ATTACHMENT}
+                />
+              ) : (
+                <QuotationAttachmentList
+                  attachments={info?.attachments}
+                  canDelete={canEdit}
+                  onDeleted={onAttachmentsChanged}
+                />
+              )}
             </div>
           </div>
         </div>

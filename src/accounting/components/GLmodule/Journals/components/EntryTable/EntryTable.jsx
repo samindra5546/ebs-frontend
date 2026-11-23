@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Table } from 'react-bootstrap';
 
 // --- @accounting module ---
+import { countSingleBankLedgers } from '@accounting/components/GLmodule/Helpers365/bankReference';
+import BankReferenceNote from '@accounting/components/GLmodule/Helpers365/BankReferenceNote';
 import { defaultRowIsIgnore } from '@accounting/components/GLmodule/Helpers365/initialConfiguration';
 import RowAttachmentModal from '@accounting/components/GLmodule/Helpers365/RowAttachmentModal';
 import styles from '@accounting/components/GLmodule/Journals.module.css';
@@ -28,6 +30,7 @@ export default function EntryTable({
   watch,
   getValues,
   setValue,
+  trigger,
   allGlFiltered,
   getSelectedValueGlName,
   activeOverlay,
@@ -189,6 +192,13 @@ export default function EntryTable({
           />
         </tbody>
       </Table>
+
+      <BankReferenceNote
+        control={control}
+        name="transactionDetailsGlobals"
+        countBankLedgers={countSingleBankLedgers}
+        trigger={trigger}
+      />
 
       {attachmentModalRow !== null && (
         <RowAttachmentModal

@@ -266,8 +266,11 @@ export default function EntryRow({
       {/*------------- Reference -------------*/}
       <td className="p-1">
         <div style={{ minWidth: '110px' }}>
+          {/* nestedData: the name is a path, and a bank account row's
+              "Bank reference is required" lands on it (bankReference.js). */}
           <CommonInputFields
             errors={errors}
+            nestedData
             type={'htmlTextarea'}
             name={`${base}.reference`}
             control={control}

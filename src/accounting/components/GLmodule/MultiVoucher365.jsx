@@ -38,6 +38,10 @@ import InputLoaderSkeleton from '../common/InputLoaderSkeleton';
 // import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import useCompanyDimensions from '../DynamicDimensions/useCompanyDimensions';
 import {
+  copyBankReferenceForSubmit,
+  countBatchBankLedgers
+} from './Helpers365/bankReference';
+import {
   MAX_VOUCHERS_PER_BATCH,
   MAX_VOUCHER_ATTACHMENT_SIZE_MB,
   MAX_BATCH_ATTACHMENT_SIZE_MB,
@@ -294,6 +298,30 @@ const MultiVoucher365 = () => {
     });
 
     if (confirmation) {
+      // The bank reference copy (bankReference.js), per voucher: with exactly
+      // one bank account in a voucher, its reference fills that voucher's
+      // other rows whose Reference is empty. Last step before the payload, as
+      // in single voucher; written to the form too so the screen matches what
+      // was sent. Each voucher's BankReferenceNote told the user beforehand.
+      const vouchersToSend = (data?.moduleWiseTransactions ?? []).map(
+        (item, voucherIndex) => {
+          const rows = item?.moduleWiseTransactionDetails ?? [];
+          const copiedRows = copyBankReferenceForSubmit(
+            rows,
+            countBatchBankLedgers,
+            (rowIndex, reference) =>
+              setValue(
+                `moduleWiseTransactions.${voucherIndex}.moduleWiseTransactionDetails.${rowIndex}.reference`,
+                reference,
+                { shouldDirty: true }
+              )
+          );
+          return copiedRows === rows
+            ? item
+            : { ...item, moduleWiseTransactionDetails: copiedRows };
+        }
+      );
+
       const formattedPayload = {
         ...data,
         // Required by VoucherEntry/Save - see useIdempotencyKey above.
@@ -308,7 +336,7 @@ const MultiVoucher365 = () => {
         //   companyInfo?.reportingCurrencies
         // ),
 
-        moduleWiseTransactions: data?.moduleWiseTransactions?.map(
+        moduleWiseTransactions: vouchersToSend.map(
           (item = {}, voucherIndex) => {
             // The cheque section renders (and is required) for Bank-payment
             // vouchers - mirrors the single-voucher isBankPath gate in
