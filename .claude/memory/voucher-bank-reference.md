@@ -31,11 +31,20 @@ reference typed on the bank row must also sit on the voucher's other rows.
      different banks"; the user widened it to ANY two bank rows (2026-11-23),
      so the rule does not need to know which bank a row is (the Sub Ledger bank
      account was agreed as "the bank" before that).
-   - The requirement's "if only one reference is entered, apply it to all
-     ledgers" was confirmed WRONG as written: only the one bank ledger's
-     reference is copied; a voucher without a bank ledger copies nothing.
-5. **Edit mode follows the same rules** (single voucher; batch is create-only).
-6. **Batch: a row may not hold two bank accounts.** A batch row has a Dr
+5. **A voucher with NO bank ledger** (added 2026-11-23, after first deciding
+   the opposite): when every filled Reference holds the same text - one row,
+   or several rows with identical text (user accepted "same text counts as
+   one") - it is copied into the empty rows. Two or more DIFFERENT references
+   (trimmed, case-sensitive) change nothing and show no note.
+   - **Precedence: the bank rule wins.** One bank row "CHQ-1" + a cash row
+     with its own "INV-9" + an empty row -> the empty row gets "CHQ-1", the
+     cash row keeps "INV-9" (user, 2026-11-23). So rule 5 only ever applies
+     when there is no bank row. With 2+ bank rows the rules agree anyway: their
+     references must differ (rule 4), so there are always several references.
+   - A non-bank reference can never land in a bank row: an empty bank
+     Reference fails validation, which runs before the copy.
+6. **Edit mode follows the same rules** (single voucher; batch is create-only).
+7. **Batch: a row may not hold two bank accounts.** A batch row has a Dr
    account and a Cr (offset) account but ONE Reference, sent on both legs
    (`mapTransactionsForApi`). Both slots bank -> error on the row's Reference:
    "Both accounts can't be bank accounts - use separate rows". Only possible
@@ -43,7 +52,7 @@ reference typed on the bank row must also sit on the voucher's other rows.
    for this to be TOLD, not resolved under the hood by looking at which side has
    an amount. One bank side + one non-bank side is fine: the single Reference
    already goes on both legs, it just has to be filled.
-7. **The user is told before submitting** by one line under the row table
+8. **The user is told before submitting** by one line under the row table
    (`BankReferenceNote`, `data-testid="bank-reference-note"`), e.g. "On
    submit, the bank reference of row 2 ("CHQ-77") will be copied to rows 1 and
    4, whose Reference fields are empty." With several bank accounts it says the
@@ -60,7 +69,7 @@ NOT one - it is an ordinary copy target. The user's vouchers use that shape.
 | `GLmodule/Helpers365/BankReferenceNote.jsx` | the note; watches its own rows (`useWatch`) so only it re-renders |
 | `Helpers365/SingleVoucherValidation.js` / `multiVoucherValidation.js` | `.test(bankReferenceTest(counter))` on the row object, `.test(uniqueBankReferenceTest(counter))` on the row array |
 | `GLmodule/Helpers365/useBankReferenceSync.js` | keeps the duplicate error current on BOTH rows; called from `BankReferenceNote` |
-| `Journals/hooks/useVoucherSubmit.js` | `withBankReferenceCopy` inside `submitHandler` |
+| `Journals/hooks/useVoucherSubmit.js` | `withReferenceCopy` inside `submitHandler` |
 | `MultiVoucher365.jsx` | `vouchersToSend`, after the "submit all entries?" confirm |
 | `Journals/components/EntryTable/EntryTable.jsx` / `Voucher365.jsx` | render the note under the table |
 | `Journals/hooks/useVoucherAccounts.js` / `Voucher365.jsx` | `revalidateShownAccountErrors` |
@@ -99,7 +108,12 @@ amounts). Everything else (plan, apply, the yup test, the note) is shared.
   the form untouched; batch after "Do you really want to submit all entries?".
   The payload is built from the copied rows, and the copied values are written
   into the form with `setValue`, so the screen shows what was sent.
-  `copyBankReferenceForSubmit` returns the SAME array when nothing changes.
+  `copyReferenceForSubmit` returns the SAME array when nothing changes.
+  `planReferenceCopy` decides all three cases (one bank / several banks / no
+  bank) and marks the result `isBank`, which the note uses for its wording
+  ("the bank reference of row 2" vs "the reference of rows 1 and 2"). The
+  plan/apply/submit helpers dropped "Bank" from their names when rule 5 was
+  added; the component and `data-testid="bank-reference-note"` kept theirs.
 - The payload shape is unchanged - `reference` was already a row key.
 
 ## Verified (2026-11-23)
@@ -120,4 +134,8 @@ duplicate hidden before submit, shown on both rows at submit, cleared from
 BOTH when either row changes, re-shown, cash row ignored, no early
 "required" on a new bank row - 11/11. With the sync hook switched off, the
 two "other row clears" checks fail, so the hook is load-bearing.
+Rule 5 (same day): 16 node checks - one ref / same text twice / trimmed /
+case-different / all filled, bank-wins precedence (incl. an empty bank ref
+never receiving a non-bank one), two banks + a non-bank ref, batch counter,
+submit helper; earlier suites and the form harness re-run green.
 **Not run:** a real browser, `npm run e2e`.

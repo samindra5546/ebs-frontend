@@ -8,7 +8,7 @@ import { reconGlTypes } from '@accounting/utils/constants';
 import { getReconPartyFromRow } from './reconDropdownUrl';
 
 /**
- * Bank reference rules - shared by single voucher and batch voucher.
+ * Voucher reference rules - shared by single voucher and batch voucher.
  *
  * Bank reconciliation matches a statement line on the row `reference`, so
  * (user rules, 2026-11-23):
@@ -16,13 +16,18 @@ import { getReconPartyFromRow } from './reconDropdownUrl';
  *      row's Reference field (`bankReferenceTest`, in both schemas);
  *   2. a voucher with exactly ONE bank ledger copies its reference, on submit,
  *      into every other row whose Reference is EMPTY. A row that already has
- *      text - of any type - is never overwritten;
+ *      text - of any type - is never overwritten, and this holds even when a
+ *      non-bank row carries a reference of its own (the bank rule wins);
  *   3. two or more bank ledgers copy nothing, even when they are the same bank
  *      account twice; each keeps its own reference.
  *   4. no two bank rows in a voucher may share a reference - different bank
  *      accounts or the same one split over two rows alike
  *      (`uniqueBankReferenceTest`). Compared trimmed and case-sensitive:
  *      "CHQ-1" and "chq-1" are different references.
+ *   5. a voucher with NO bank ledger: when every filled Reference holds the
+ *      same text (one row, or several rows with identical text), that text is
+ *      copied into the empty rows. Two or more different references - nothing
+ *      changes. Same trimmed, case-sensitive comparison as rule 4.
  *
  * The copy is silent (no dialog); `BankReferenceNote` tells the user about it
  * under the row table before they submit.
@@ -166,15 +171,19 @@ export const uniqueBankReferenceTest = (countBankLedgers) => ({
 /**
  * What submit will do with the references of one voucher's rows.
  *
- * null - nothing to say: no bank ledger, or no other row has an empty
- *        Reference.
- * { canCopy: true, sourceIndex, reference, emptyRowIndexes } - one bank ledger;
- *        its reference goes into `emptyRowIndexes`. `reference` can still be
- *        '' before submit (validation then stops the submit).
- * { canCopy: false, bankRowIndexes, emptyRowIndexes } - more than one bank
- *        ledger, so nothing is copied.
+ * null - nothing to say: no empty Reference to fill, or (no bank ledger) zero
+ *        or several different references.
+ * { canCopy: true, isBank: true, sourceIndexes: [i], reference, emptyRowIndexes }
+ *        - rule 2, one bank ledger: its reference goes into `emptyRowIndexes`.
+ *        `reference` can still be '' before submit (validation then stops the
+ *        submit, so a non-bank reference is never copied INTO a bank row).
+ * { canCopy: false, isBank: true, bankRowIndexes, emptyRowIndexes } - rule 3,
+ *        more than one bank ledger, so nothing is copied.
+ * { canCopy: true, isBank: false, sourceIndexes, reference, emptyRowIndexes }
+ *        - rule 5, no bank ledger and one reference text (on one row or on
+ *        several rows with the same text, all listed in `sourceIndexes`).
  */
-export const planBankReferenceCopy = (rows, countBankLedgers) => {
+export const planReferenceCopy = (rows, countBankLedgers) => {
   const list = rows ?? [];
   const bankRowIndexes = [];
   let bankLedgerCount = 0;
@@ -184,7 +193,6 @@ export const planBankReferenceCopy = (rows, countBankLedgers) => {
     if (count > 0) bankRowIndexes.push(index);
     bankLedgerCount += count;
   });
-  if (!bankLedgerCount) return null;
 
   const emptyRowIndexes = list
     .map((row, index) => ({ row, index }))
@@ -195,20 +203,39 @@ export const planBankReferenceCopy = (rows, countBankLedgers) => {
     .map(({ index }) => index);
   if (!emptyRowIndexes.length) return null;
 
-  if (bankLedgerCount > 1)
-    return { canCopy: false, bankRowIndexes, emptyRowIndexes };
+  // Rule 5 - no bank ledger.
+  if (!bankLedgerCount) {
+    const sourceIndexes = list
+      .map((row, index) => ({ index, reference: cleanReference(row?.reference) }))
+      .filter(({ reference }) => reference);
+    const distinct = new Set(sourceIndexes.map(({ reference }) => reference));
+    if (distinct.size !== 1) return null;
+    return {
+      canCopy: true,
+      isBank: false,
+      sourceIndexes: sourceIndexes.map(({ index }) => index),
+      reference: [...distinct][0],
+      emptyRowIndexes
+    };
+  }
 
+  // Rule 3.
+  if (bankLedgerCount > 1)
+    return { canCopy: false, isBank: true, bankRowIndexes, emptyRowIndexes };
+
+  // Rule 2 - wins over any non-bank references in the voucher.
   const [sourceIndex] = bankRowIndexes;
   return {
     canCopy: true,
-    sourceIndex,
+    isBank: true,
+    sourceIndexes: [sourceIndex],
     reference: cleanReference(list[sourceIndex]?.reference),
     emptyRowIndexes
   };
 };
 
 /** The rows with the plan's copy applied; `rows` itself is left untouched. */
-export const applyBankReferenceCopy = (rows, plan) => {
+export const applyReferenceCopy = (rows, plan) => {
   if (!plan?.canCopy || !plan.reference) return rows;
   const targets = new Set(plan.emptyRowIndexes);
   return (rows ?? []).map((row, index) =>
@@ -221,13 +248,13 @@ export const applyBankReferenceCopy = (rows, plan) => {
  * into the form through `writeReference(index, reference)`, so the screen
  * shows what was sent.
  */
-export const copyBankReferenceForSubmit = (
+export const copyReferenceForSubmit = (
   rows,
   countBankLedgers,
   writeReference
 ) => {
-  const plan = planBankReferenceCopy(rows, countBankLedgers);
-  const copied = applyBankReferenceCopy(rows, plan);
+  const plan = planReferenceCopy(rows, countBankLedgers);
+  const copied = applyReferenceCopy(rows, plan);
   if (copied !== rows)
     plan.emptyRowIndexes.forEach((index) =>
       writeReference(index, plan.reference)

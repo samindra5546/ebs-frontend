@@ -3,7 +3,7 @@ import { useWatch } from 'react-hook-form';
 import { MdInfoOutline } from 'react-icons/md';
 
 // --- local ---
-import { describeRows, planBankReferenceCopy } from './bankReference';
+import { describeRows, planReferenceCopy } from './bankReference';
 import useBankReferenceSync from './useBankReferenceSync';
 
 const noteText = (plan) => {
@@ -12,9 +12,11 @@ const noteText = (plan) => {
       plan.bankRowIndexes
     )}), so each keeps its own reference.`;
 
+  const kind = plan.isBank ? 'the bank reference' : 'the reference';
+  const where = describeRows(plan.sourceIndexes);
   const source = plan.reference
-    ? `the bank reference of row ${plan.sourceIndex + 1} ("${plan.reference}")`
-    : `the bank reference of row ${plan.sourceIndex + 1}`;
+    ? `${kind} of ${where} ("${plan.reference}")`
+    : `${kind} of ${where}`;
   const targets = describeRows(plan.emptyRowIndexes);
   const emptyField =
     plan.emptyRowIndexes.length === 1
@@ -25,8 +27,9 @@ const noteText = (plan) => {
 
 /**
  * One line under a voucher's row table saying what submit will do with the
- * bank reference (see bankReference.js). Renders nothing when there is nothing
- * to copy.
+ * references (see bankReference.js) - the bank reference copy, or, in a voucher
+ * with no bank account, the copy of its one reference. Renders nothing when
+ * there is nothing to copy.
  *
  * Also keeps the duplicate-reference errors current on both rows
  * (useBankReferenceSync) - it lives here because this is the one component
@@ -41,7 +44,7 @@ export default function BankReferenceNote({
 }) {
   const rows = useWatch({ control, name });
   useBankReferenceSync({ control, name, rows, countBankLedgers, trigger });
-  const plan = planBankReferenceCopy(rows, countBankLedgers);
+  const plan = planReferenceCopy(rows, countBankLedgers);
   if (!plan) return null;
 
   return (
