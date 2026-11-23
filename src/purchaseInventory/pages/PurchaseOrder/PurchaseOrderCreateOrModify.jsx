@@ -1,6 +1,7 @@
 // --- third-party packages ---
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation } from '@tanstack/react-query';
 import { Button, Tab, Tabs } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -34,7 +35,9 @@ import {
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import { convertAmountToWords } from '@accounting/utils/numberToWordsBD';
-import amountFormatter from '@accounting/utils/other-text';
+import amountFormatter, {
+  checkForConfirmation
+} from '@accounting/utils/other-text';
 import { API as REQUISITION_API } from '@requisition/api/endpoints';
 import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 import useRequisitionGET from '@requisition/hooks/useGet';
@@ -53,6 +56,35 @@ import {
   getTermsFields
 } from './purchaseOrderSetup.constants';
 import { isPurchaseOrderEditable } from './purchaseOrderStatus';
+
+const buildEmptyForm = () => ({
+  poNo: '',
+  placeOfDeliveryId: '',
+  placeOfDeliveryCode: '',
+  placeOfDelivery: '',
+  deliveryAddress: '',
+  requisitionId: '',
+  requisitionNo: '',
+  rfqId: '',
+  rfqNo: '',
+  supplierId: '',
+  csId: '',
+  contactPerson: '',
+  dateOrdered: '',
+  expectedArrivalDate: '',
+  currencyId: '',
+  remarks: '',
+  costHeadId: '',
+  costHeadCode: '',
+  costHead: '',
+  budgetBalance: '',
+  discountPercent: '',
+  discountAmount: '',
+  otherCost: '',
+  files: [],
+  items: [EMPTY_ITEM],
+  terms: EMPTY_TERMS
+});
 
 const TAB_SECTION_TITLE = {
   products: 'Purchase Order Products',
@@ -94,7 +126,11 @@ const PurchaseOrderCreateOrModify = () => {
     !isUpdating ||
     isPurchaseOrderEditable(INFO.status ?? location.state?.data?.status);
 
-  const { data: supplierRes } = useAccountingGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
+  const { data: supplierRes } = useAccountingGET(
+    ACCOUNTING_API.SUPPLIER_DD,
+    null,
+    true
+  );
   const supplierOptions = supplierRes?.data ?? [];
 
   const { data: deliveryModeRes } = useGET(
@@ -149,7 +185,11 @@ const PurchaseOrderCreateOrModify = () => {
     displayLabel: c?.code ?? c?.name
   }));
 
-  const { data: uomRes } = useGET(PURCHASE_INVENTORY_API.DROPDOWN_UOM, null, true);
+  const { data: uomRes } = useGET(
+    PURCHASE_INVENTORY_API.DROPDOWN_UOM,
+    null,
+    true
+  );
   const uomOptions = uomRes?.data ?? [];
 
   const { data: productRes, isFetching: productLoading } = useGET(
@@ -192,40 +232,14 @@ const PurchaseOrderCreateOrModify = () => {
     control,
     handleSubmit,
     reset,
+    getValues,
     watch,
     setValue,
     formState: { errors }
   } = useForm({
     resolver: yupResolver(purchaseOrderCreateSchema),
     context: { vatStatusOptions, aitStatusOptions },
-    defaultValues: {
-      poNo: '',
-      placeOfDeliveryId: '',
-      placeOfDeliveryCode: '',
-      placeOfDelivery: '',
-      deliveryAddress: '',
-      requisitionId: '',
-      requisitionNo: '',
-      rfqId: '',
-      rfqNo: '',
-      supplierId: '',
-      csId: '',
-      contactPerson: '',
-      dateOrdered: '',
-      expectedArrivalDate: '',
-      currencyId: '',
-      remarks: '',
-      costHeadId: '',
-      costHeadCode: '',
-      costHead: '',
-      budgetBalance: '',
-      discountPercent: '',
-      discountAmount: '',
-      otherCost: '',
-      files: [],
-      items: [EMPTY_ITEM],
-      terms: EMPTY_TERMS
-    },
+    defaultValues: buildEmptyForm(),
     values: isUpdating
       ? {
           poNo: INFO.poNo ?? '',
@@ -279,7 +293,10 @@ const PurchaseOrderCreateOrModify = () => {
       : undefined
   });
 
-  const { fields, append, remove } = useFieldArray({ control, name: 'items' });
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: 'items'
+  });
   const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
   const watchDateOrdered = watch('dateOrdered');
   const watchSupplierId = watch('supplierId');
@@ -365,7 +382,135 @@ const PurchaseOrderCreateOrModify = () => {
     setValue('budgetBalance', option?.totalAmount ?? '');
   };
 
-  const handleSupplierChange = () => setValue('csId', '');
+  const isFilledFromCsRef = useRef(Boolean(isUpdating && INFO.csId));
+
+  const resetCsFilledForm = (csId = '') => {
+    reset(
+      {
+        ...buildEmptyForm(),
+        poNo: getValues('poNo'),
+        supplierId: getValues('supplierId'),
+        dateOrdered: getValues('dateOrdered'),
+        files: getValues('files'),
+        csId,
+        terms: { ...EMPTY_TERMS, id: getValues('terms.id') ?? null }
+      },
+      { keepDefaultValues: true }
+    );
+    isFilledFromCsRef.current = false;
+  };
+
+  const handleSupplierChange = () => {
+    if (isFilledFromCsRef.current) resetCsFilledForm();
+    else setValue('csId', '');
+  };
+
+  const setIfPresent = (name, value) => {
+    if (value !== null && value !== undefined && value !== '') {
+      setValue(name, value);
+    }
+  };
+
+  const positiveOrEmpty = (value) =>
+    toNumber(value) > 0 ? toNumber(value) : '';
+
+  const TERMS_PREFILL_KEYS = [
+    ...TERMS_TEXT_KEYS,
+    ...TERMS_ENUM_KEYS,
+    ...TERMS_NUMBER_KEYS
+  ];
+
+  const applyCsPrefill = (prefill) => {
+    if (!prefill) return;
+
+    isFilledFromCsRef.current = true;
+
+    setIfPresent('placeOfDeliveryId', prefill.placeOfDeliveryId);
+    setIfPresent('placeOfDeliveryCode', prefill.placeOfDeliveryCode);
+    setIfPresent('placeOfDelivery', prefill.placeOfDelivery);
+    setIfPresent('deliveryAddress', prefill.deliveryAddress);
+    setValue('rfqId', prefill.rfqId ?? '');
+    setValue('rfqNo', prefill.rfqNo ?? '');
+    setIfPresent('requisitionId', prefill.requisitionId);
+    setIfPresent('requisitionNo', prefill.requisitionNo);
+    setIfPresent('currencyId', prefill.currencyId);
+    setIfPresent('contactPerson', prefill.contactPerson);
+    setIfPresent('remarks', prefill.remarks);
+    setIfPresent('costHeadId', prefill.costHeadId);
+    setIfPresent('costHeadCode', prefill.costHeadCode);
+    setIfPresent('costHead', prefill.costHead);
+    if (prefill.expectedArrivalDate) {
+      setValue(
+        'expectedArrivalDate',
+        parseDateOnly(prefill.expectedArrivalDate)
+      );
+    }
+    setValue('discountPercent', positiveOrEmpty(prefill.discountPercent));
+    setValue('discountAmount', positiveOrEmpty(prefill.discountAmount));
+    setValue('otherCost', positiveOrEmpty(prefill.otherCost));
+
+    if (prefill.terms) {
+      TERMS_PREFILL_KEYS.forEach((key) => {
+        const value = prefill.terms[key];
+        setValue(
+          `terms.${key}`,
+          TERMS_NUMBER_KEYS.includes(key)
+            ? positiveOrEmpty(value)
+            : (value ?? '')
+        );
+      });
+    }
+
+    if (!prefill.items?.length) return;
+
+    replace(
+      prefill.items.map((item) => ({
+        ...EMPTY_ITEM,
+        productId: item?.productId ?? '',
+        description: item?.description ?? item?.productName ?? '',
+        quantity: toNumber(item?.quantity) || 1,
+        uomId: item?.uomId ?? '',
+        uomName: item?.uomName ?? '',
+        unitPrice: toNumber(item?.unitPrice),
+        discountPercent: positiveOrEmpty(item?.discountPercent)
+      }))
+    );
+  };
+
+  const { mutate: prefillFromCs, isLoading: prefillInProgress } = useMutation(
+    (params) =>
+      purchaseInventoryAxiosInstance.get(
+        PURCHASE_INVENTORY_API.PURCHASE_ORDER_PREFILL_FROM_CS,
+        { params }
+      ),
+    {
+      onSuccess: (response) => applyCsPrefill(response?.data?.data),
+      onError: (error) =>
+        notifyError(
+          error?.response?.data?.message || 'Failed to load items from the CS'
+        )
+    }
+  );
+
+  const handleCsChange = async (option) => {
+    if (isFilledFromCsRef.current) resetCsFilledForm(option?.id ?? '');
+
+    const supplierId = watch('supplierId');
+    if (!option?.id || !supplierId) return;
+
+    const hasEnteredItems = (watch('items') ?? []).some(
+      (item) => item?.productId
+    );
+    if (hasEnteredItems) {
+      const confirmed = await checkForConfirmation({
+        msg: 'The items already entered will be replaced by the items of the selected CS.',
+        isWarning: true
+      });
+      if (!confirmed) return;
+    }
+
+    prefillFromCs({ csId: option.id, supplierId });
+  };
 
   const handleRequisitionChange = (option) =>
     setValue('requisitionId', option?.id ?? '');
@@ -430,7 +575,10 @@ const PurchaseOrderCreateOrModify = () => {
     setValue('deliveryAddress', option?.address ?? '');
   };
 
-  const fnClear = () => reset();
+  const fnClear = () => {
+    reset();
+    isFilledFromCsRef.current = Boolean(isUpdating && INFO.csId);
+  };
 
   const [saving, setSaving] = useState(false);
 
@@ -562,9 +710,31 @@ const PurchaseOrderCreateOrModify = () => {
     navigate(-1);
   };
 
-  const handleSave = handleSubmit((data) => submitPurchaseOrder(data, false));
-  const handleSubmitForApproval = handleSubmit((data) =>
-    submitPurchaseOrder(data, true)
+  const collectErrorMessages = (node) => {
+    if (!node || typeof node !== 'object') return [];
+    if (typeof node.message === 'string' && node.message) return [node.message];
+    return Object.entries(node)
+      .filter(([key]) => key !== 'ref')
+      .flatMap(([, value]) => collectErrorMessages(value));
+  };
+
+  const handleInvalid = (formErrors) => {
+    if (formErrors?.terms && !formErrors?.items) setActiveItemTab('terms');
+    else if (formErrors?.items) setActiveItemTab('products');
+
+    const messages = [...new Set(collectErrorMessages(formErrors))];
+    if (messages.length > 0) {
+      notifyError(`Please fix the following: ${messages.join(', ')}`);
+    }
+  };
+
+  const handleSave = handleSubmit(
+    (data) => submitPurchaseOrder(data, false),
+    handleInvalid
+  );
+  const handleSubmitForApproval = handleSubmit(
+    (data) => submitPurchaseOrder(data, true),
+    handleInvalid
   );
 
   const PLACE_OF_DELIVERY_DEPENDENT_FIELDS = [
@@ -580,6 +750,7 @@ const PurchaseOrderCreateOrModify = () => {
     budgetHeadOptions,
     placeOfDeliveryOptions,
     onSupplierChange: handleSupplierChange,
+    onCsChange: handleCsChange,
     onRequisitionChange: handleRequisitionChange,
     onPlaceOfDeliveryChange: handlePlaceOfDeliveryChange,
     onCostHeadChange: handleCostHeadChange,
@@ -691,7 +862,9 @@ const PurchaseOrderCreateOrModify = () => {
             <div className="card-body">
               <form onSubmit={(e) => e.preventDefault()}>
                 <SectionTitle>Purchase Order Information</SectionTitle>
-                <div className="row g-3 mb-4">{headerFields.map(renderField)}</div>
+                <div className="row g-3 mb-4">
+                  {headerFields.map(renderField)}
+                </div>
 
                 <SectionTitle className="mt-4">
                   {TAB_SECTION_TITLE[activeItemTab]}
@@ -742,7 +915,10 @@ const PurchaseOrderCreateOrModify = () => {
                         )}
                         {renderReadOnlyTotal('AIT Amount', aitAmount)}
                         {renderTotalInput('Other Cost', 'otherCost')}
-                        {renderTotalInput('Delivery Charge', 'terms.deliveryCharge')}
+                        {renderTotalInput(
+                          'Delivery Charge',
+                          'terms.deliveryCharge'
+                        )}
                         <hr className="my-2" />
                         {renderReadOnlyTotal('Net Payable', netPayable, true)}
                         {netPayableInWords && (
@@ -807,14 +983,14 @@ const PurchaseOrderCreateOrModify = () => {
                     type="button"
                     variant="danger"
                     onClick={fnClear}
-                    disabled={saving}>
+                    disabled={saving || prefillInProgress}>
                     Clear
                   </Button>
                   <Button
                     type="button"
                     variant="success"
                     onClick={handleSave}
-                    disabled={saving}>
+                    disabled={saving || prefillInProgress}>
                     Save
                   </Button>
                   {canSubmitForApproval && (
@@ -822,7 +998,7 @@ const PurchaseOrderCreateOrModify = () => {
                       type="button"
                       variant="success"
                       onClick={handleSubmitForApproval}
-                      disabled={saving}>
+                      disabled={saving || prefillInProgress}>
                       Submit for Approval
                     </Button>
                   )}

@@ -25,9 +25,7 @@ export const isPurchaseOrderDraft = (status) =>
   toStatus(status) === PURCHASE_ORDER_STATUS.DRAFT;
 
 export const isPurchaseOrderEditable = (status) =>
-  [PURCHASE_ORDER_STATUS.DRAFT, PURCHASE_ORDER_STATUS.REJECTED].includes(
-    toStatus(status)
-  );
+  toStatus(status) === PURCHASE_ORDER_STATUS.DRAFT;
 
 export const isPurchaseOrderSubmitted = (status) =>
   toStatus(status) === PURCHASE_ORDER_STATUS.SUBMITTED;
