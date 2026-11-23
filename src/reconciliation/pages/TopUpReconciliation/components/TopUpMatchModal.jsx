@@ -312,8 +312,7 @@ const CandidateList = ({
           opacity: isFetching && pageData ? 0.6 : 1
         }}
         aria-busy={isFetching}>
-        {isFetching &&
-          !pageData &&
+        {!pageData &&
           Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
             <PickRowSkeleton key={index} />
           ))}
