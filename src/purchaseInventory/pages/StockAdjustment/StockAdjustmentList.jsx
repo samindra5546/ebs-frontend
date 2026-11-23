@@ -1,29 +1,32 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { MdCheckCircle, MdDelete, MdEdit, MdRemoveRedEye } from 'react-icons/md';
+import { useNavigate } from 'react-router-dom';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useDelete from '@purchaseInventory/hooks/use-delete';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import useDocumentWorkflowAction, {
+  isDraftDocument
+} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import useDelete from '@accounting/hooks/use-delete';
-import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import formatDate from '@accounting/utils/formatDate';
 import { checkForConfirmation } from '@accounting/utils/other-text';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
-import useDocumentWorkflowAction, {
-  isDraftDocument
-} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
-
+// --- local ---
 import {
   STOCK_ADJUSTMENT_LIST_HEADINGS,
   STOCK_ADJUSTMENT_STATUS_OPTIONS,

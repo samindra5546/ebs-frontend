@@ -9,14 +9,14 @@ All application routes by module, with suggested menu names.
 
 | Metric | Count |
 |---|---:|
-| Routes total | 225 |
-| Menu candidates | 185 |
+| Routes total | 214 |
+| Menu candidates | 174 |
 | Child screens | 40 |
 | Modules | 6 |
 
 ## Contents
 
-- [Accounting](#accounting) — 110 routes
+- [Accounting](#accounting) — 99 routes
 - [Admin Panel](#admin-panel) — 57 routes
 - [Asset Management](#asset-management) — 12 routes
 - [Purchase Inventory](#purchase-inventory) — 28 routes
@@ -29,7 +29,7 @@ All application routes by module, with suggested menu names.
 
 ## Accounting
 
-110 routes · 96 menu candidates · 14 child screens
+99 routes · 85 menu candidates · 14 child screens
 
 ### Menu candidates
 
@@ -42,7 +42,6 @@ All application routes by module, with suggested menu names.
 | `/company-setup` | Company Setup | `CompanySetup` |
 | `/general-ledger-settings` | General Ledger Settings | `GLSettings` |
 | `/amount-separator` | Amount Separator | `AmountSeparator` |
-| `/center-setup` | Center Setup | `OtherConfig` |
 | `/dimension-setup` | Dimension Setup | `DimensionSetup` |
 | `/dimension-item-setup` | Dimension Item Setup | `DimensionItemSetup` |
 | `/dimension-item-mapping` | Dimension Item Mapping | `DimensionItemMapping` |
@@ -59,12 +58,6 @@ All application routes by module, with suggested menu names.
 | `/branch-setup` | Branch Setup | `BranchSetup` |
 | `/currency-setup` | Currency Setup | `CurrencySetup` |
 | `/currency-rate` | Currency Rate | `CurrencyRate` |
-| `/sbu` | SBU | `BusinessCenter` |
-| `/airport-setup` | Airport Setup | `AirportSetup` |
-| `/pos-setup` | POS Setup | `POSsetup` |
-| `/financial-center` | Financial Center | `FinancialCenter` |
-| `/service-line` | Service Line | `ProfitCenter` |
-| `/department` | Department | `Department` |
 | `/policy` | Policy | `PolicySetup` |
 | `/branch-wise-gl-code-mapping` | Branch Wise GL Code Mapping | `BranchGLCodeMap` |
 | `/cash-flow-caption` | Cash Flow Caption | `CashFlowStatement` |
@@ -73,10 +66,7 @@ All application routes by module, with suggested menu names.
 | `/cfs-coa-map` | CFS COA Map | `CFScoaMap` |
 | `/posting-key` | Posting Key | `PostingKey` |
 | `/gl-indicator` | GL Indicator | `GLindicator` |
-| `/account-category` | Account Category | `AccountCategory` |
 | `/voucher-category` | Voucher Category | `VoucherCategory` |
-| `/group-wise-customer-code-range` | Group Wise Customer Code Range | `GroupWiseCustomerCodeRange` |
-| `/group-wise-supplier-code-range` | Group Wise Supplier Code Range | `GroupWiseSupplierCodeRange` |
 | `/periods` | Periods | `CreateOrUpdatePeriod` |
 | `/consumer-user-map` | Consumer User Map | `ConsumerUserMap` |
 | `/operation` | Operation | `Operation` |
@@ -129,7 +119,6 @@ All application routes by module, with suggested menu names.
 | `/bank-account-wise-summary-report` | Bank Account Wise Summary Report | `AccountWiseSummaryReport` |
 | `/gateway-bank-account-map` | Gateway Bank Account Map | `GatewayBankAccountMap` |
 | `/payment-gateway` | Payment Gateway | `PaymentGateway` |
-| `/center-configuration-setup` | Center Configuration Setup | `CenterConfigurationSetup` |
 | `/voucher-operation-map` | Voucher Operation Map | `VoucherOperationMap` |
 
 ### Child screens

@@ -1,3 +1,4 @@
+// --- third-party packages ---
 import * as yup from 'yup';
 
 const hasValue = (value) => value !== '' && value !== null && value !== undefined;
@@ -52,24 +53,28 @@ const requiredWhenStatusExcluded = (statusField, label, optionsContextKey) =>
 
 const purchaseOrderCreateSchema = yup
   .object({
-    supplierId: yup.string().trim().required('Vendor Name is required'),
+    supplierId: yup.string().trim().required('Supplier is required'),
     placeOfDeliveryId: yup
       .string()
       .trim()
-      .required('Place of Delivery is required'),
+      .required('Delivery Location is required'),
+    contactPerson: yup
+      .string()
+      .trim()
+      .max(200, 'Contact Person cannot exceed 200 characters'),
     currencyId: yup.string().trim().required('Currency is required'),
     dateOrdered: yup
       .mixed()
       .nullable()
       .test(
         'required',
-        'Date Ordered is required',
+        'PO Date is required',
         (value) => value !== null && value !== undefined && value !== ''
       )
       // Compared against the END of today so a date picked for today always
       // passes — the picker returns local midnight, but a value carrying a
       // time-of-day would otherwise fail against a plain `new Date()`.
-      .test('not-in-future', 'Date Ordered cannot be in the future', (value) => {
+      .test('not-in-future', 'PO Date cannot be in the future', (value) => {
         if (!hasValue(value)) return true;
 
         const endOfToday = new Date();
@@ -83,8 +88,13 @@ const purchaseOrderCreateSchema = yup
       .mixed()
       .nullable()
       .test(
+        'required',
+        'Expected Arrival Date is required',
+        (value) => hasValue(value)
+      )
+      .test(
         'after-date-ordered',
-        'Expected Arrival Date must be after Date of Order',
+        'Expected Arrival Date must be after PO Date',
         function (value) {
           if (!hasValue(value)) return true;
 
@@ -108,7 +118,7 @@ const purchaseOrderCreateSchema = yup
       .array()
       .of(
         yup.object({
-          productId: yup.string().trim().required('Product is required'),
+          productId: yup.string().trim().required('Item Code is required'),
           unitPrice: yup
             .number()
             .typeError('Unit Price is required')
@@ -125,14 +135,20 @@ const purchaseOrderCreateSchema = yup
         'VAT %',
         'vatStatusOptions'
       ),
-      vatAmount: yup.mixed().notRequired(),
       aitPercent: requiredWhenStatusExcluded(
         'aitStatus',
         'AIT %',
         'aitStatusOptions'
       ),
-      aitAmount: yup.mixed().notRequired(),
-      paymentMode: requiredWhenStatusGiven('paymentTerm', 'Payment Mode')
+      paymentMode: requiredWhenStatusGiven('paymentTerm', 'Payment Mode'),
+      offerValidity: yup
+        .string()
+        .nullable()
+        .max(100, 'Offer Validity cannot exceed 100 characters'),
+      transportMode: yup
+        .string()
+        .nullable()
+        .max(100, 'Transport Mode cannot exceed 100 characters')
     })
   })
   .required();

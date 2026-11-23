@@ -1,7 +1,12 @@
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
+// --- third-party packages ---
+import { useMutation } from '@tanstack/react-query';
+
+// --- @purchaseInventory module ---
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
+
+// --- other modules ---
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { checkForConfirmation } from '@accounting/utils/other-text';
-import { useMutation } from '@tanstack/react-query';
 
 /**
  * The workflow transition each purchase/inventory document has once it has been
@@ -10,7 +15,7 @@ import { useMutation } from '@tanstack/react-query';
  *
  * `usePost` can't serve these: it binds its URL when the hook is created, and
  * the id is only known per row. So this mirrors the `useMutation` +
- * `accountingAxiosInstance` shape already used for PURCHASE_ORDER_CHANGE_STATUS.
+ * `purchaseInventoryAxiosInstance` shape already used for PURCHASE_ORDER_CHANGE_STATUS.
  *
  * `body` is optional — the three inventory documents send none, while
  * ChangeStatus needs `{ status }`.
@@ -27,7 +32,7 @@ const useDocumentWorkflowAction = ({
   onSuccess
 }) => {
   const { mutate, isLoading } = useMutation(
-    (id) => accountingAxiosInstance.post(`${endpoint}/${id}`, body),
+    (id) => purchaseInventoryAxiosInstance.post(`${endpoint}/${id}`, body),
     {
       onSuccess: (response) => {
         notifySuccess(

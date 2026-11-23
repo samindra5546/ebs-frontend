@@ -3,7 +3,6 @@ import { lazy } from '@loadable/component';
 
 // --- @accounting module ---
 import {
-  account_category_route__path,
   ACCOUNTING_DASHBOARD_PATH,
   CASH_FLOW_REPORT_PATH,
   CHEQUE_BANK_ACCOUNT,
@@ -24,8 +23,6 @@ import {
   FEEDER_WISE_BALANCE,
   general_entry_path,
   general_list_path,
-  group_wise_customer_code_range_route__path,
-  group_wise_supplier_code_range_route__path,
   INTEGRATED_DATA_LIST,
   NOTIFICATION_GROUP,
   OPERATION,
@@ -88,9 +85,6 @@ const ReleaseDetails = lazy(
 const DeploymentStatus = lazy(
   () => import('./pages/ReleasedVersions/DeploymentStatus')
 );
-const OtherConfig = lazy(
-  () => import('./pages/centralconfiguration/OtherConfig')
-);
 const DimensionSetup = lazy(
   () => import('./pages/centralconfiguration/DimensionSetup')
 );
@@ -127,24 +121,6 @@ const CreateOrUpdateCurrencyRate = lazy(
     import('./components/centralconfiguration/currencyrate/create-or-update-currencyrate.component')
 );
 
-const ProfitCenter = lazy(
-  () => import('./pages/centralconfiguration/centerSetup/profitCenter')
-);
-const FinancialCenter = lazy(
-  () => import('./pages/centralconfiguration/centerSetup/financialCenter')
-);
-const BusinessCenter = lazy(
-  () => import('./pages/centralconfiguration/centerSetup/businessCenter')
-);
-const AirportSetup = lazy(
-  () => import('./pages/centralconfiguration/centerSetup/AirportSetup')
-);
-const POSsetup = lazy(
-  () => import('./pages/centralconfiguration/centerSetup/POSsetup')
-);
-const Department = lazy(
-  () => import('./pages/centralconfiguration/centerSetup/department')
-);
 const DepartmentInfo = lazy(
   () => import('./pages/centralconfiguration/DepartmentInfo')
 );
@@ -183,17 +159,8 @@ const PostingKey = lazy(
 const GLindicator = lazy(
   () => import('./pages/centralconfiguration/GLindicator')
 );
-const AccountCategory = lazy(
-  () => import('./pages/centralconfiguration/AccountCategory')
-);
 const VoucherCategory = lazy(
   () => import('./pages/centralconfiguration/VoucherCategory')
-);
-const GroupWiseCustomerCodeRange = lazy(
-  () => import('./pages/centralconfiguration/GroupWiseCustomerCodeRange')
-);
-const GroupWiseSupplierCodeRange = lazy(
-  () => import('./pages/centralconfiguration/GroupWiseSupplierCodeRange')
 );
 const CreateOrUpdatePeriod = lazy(
   () => import('./components/centralconfiguration/periods/createOrUpdatePeriod')
@@ -431,11 +398,6 @@ const AccountWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/AccountWiseSummaryReport')
 );
 
-const CenterConfigurationSetup = lazy(
-  () =>
-    import('./pages/centralconfiguration/centerSetup/centerConfigurationSetup')
-);
-
 const BudgetHeadGlMappings = lazy(
   () => import('./components/budgetManagement/BudgetHeadGlMappings')
 );
@@ -539,10 +501,6 @@ const AccountingRoutes = [
     element: <DeploymentStatus />
   },
   {
-    path: 'center-setup',
-    element: <OtherConfig />
-  },
-  {
     path: 'dimension-setup',
     element: <DimensionSetup />
   },
@@ -627,30 +585,6 @@ const AccountingRoutes = [
     element: <CreateOrUpdateCurrencyRate />
   },
   {
-    path: 'sbu',
-    element: <BusinessCenter />
-  },
-  {
-    path: 'airport-setup',
-    element: <AirportSetup />
-  },
-  {
-    path: 'pos-setup',
-    element: <POSsetup />
-  },
-  {
-    path: 'financial-center',
-    element: <FinancialCenter />
-  },
-  {
-    path: 'service-line',
-    element: <ProfitCenter />
-  },
-  {
-    path: 'department',
-    element: <Department />
-  },
-  {
     // api/Department, moved from RequisitionRoutes 2026-11-16.
     path: DEPARTMENT_INFO_PATH,
     element: <DepartmentInfo />
@@ -698,20 +632,8 @@ const AccountingRoutes = [
     element: <GLindicator />
   },
   {
-    path: account_category_route__path,
-    element: <AccountCategory />
-  },
-  {
     path: voucher_category_route__path,
     element: <VoucherCategory />
-  },
-  {
-    path: group_wise_customer_code_range_route__path,
-    element: <GroupWiseCustomerCodeRange />
-  },
-  {
-    path: group_wise_supplier_code_range_route__path,
-    element: <GroupWiseSupplierCodeRange />
   },
   {
     path: periods_route__path,
@@ -1101,10 +1023,6 @@ const AccountingRoutes = [
   {
     path: 'payment-gateway',
     element: <PaymentGateway />
-  },
-  {
-    path: 'center-configuration-setup',
-    element: <CenterConfigurationSetup />
   },
   {
     path: 'voucher-operation-map',

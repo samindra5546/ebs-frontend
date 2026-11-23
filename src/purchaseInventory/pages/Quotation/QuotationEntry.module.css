@@ -1,0 +1,31 @@
+.statusPill {
+  display: inline-block;
+  margin-left: 0.75rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--table-row-muted-bg);
+  color: var(--table-body-text);
+  vertical-align: middle;
+}
+
+/* Attachments cannot be added while the quotation is read-only. */
+.attachmentLocked {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+/* Details / Attachment row: 70% / 30% from md up, stacked below - the same
+   split as the requisition form (requisitionFormField.module.css). */
+@media (min-width: 768px) {
+  .detailsCol {
+    flex: 0 0 auto;
+    width: 70%;
+  }
+
+  .attachmentCol {
+    flex: 0 0 auto;
+    width: 30%;
+  }
+}

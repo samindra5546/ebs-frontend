@@ -33,6 +33,12 @@ export const API = {
   PURCHASE_ORDER_GET_FOR_PRINT: `${ApiPrefix}/LocalPurchaseOrder/GetForPrint`,
   PURCHASE_ORDER_DEL: `${ApiPrefix}/LocalPurchaseOrder/Delete`,
   PURCHASE_ORDER_CHANGE_STATUS: `${ApiPrefix}/LocalPurchaseOrder/ChangeStatus`,
+  PURCHASE_ORDER_CS_DROPDOWN: `${ApiPrefix}/LocalPurchaseOrder/CsDropdown`,
+  PURCHASE_ORDER_PREFILL_FROM_CS: `${ApiPrefix}/LocalPurchaseOrder/PrefillFromCs`,
+  PURCHASE_ORDER_SEND_EMAIL: `${ApiPrefix}/LocalPurchaseOrder/SendEmail`,
+  UPLOAD_PURCHASE_ORDER_ATTACHMENTS: `${ApiPrefix}/LocalPurchaseOrder/UploadAttachments`,
+  DOWNLOAD_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DownloadAttachment`,
+  DELETE_PURCHASE_ORDER_ATTACHMENT: `${ApiPrefix}/LocalPurchaseOrder/DeleteAttachment`,
 
   // Warehouse
   ADD_WAREHOUSE: `${ApiPrefix}/Warehouse/Add`,
@@ -74,10 +80,12 @@ export const API = {
   DROPDOWN_DELIVERY_MODE: `${ApiPrefix}/PurchaseCommonDropdown/DeliveryModeDropdown`,
   DROPDOWN_PARTIAL_DELIVERY: `${ApiPrefix}/PurchaseCommonDropdown/PartialDeliveryDropdown`,
   DROPDOWN_PAYMENT_MODE: `${ApiPrefix}/PurchaseCommonDropdown/PaymentModeDropdown`,
+  DROPDOWN_DELIVERY_CHARGE: `${ApiPrefix}/PurchaseCommonDropdown/DeliveryChargeDropdown`,
   DROPDOWN_TRANSPORT_COST: `${ApiPrefix}/PurchaseCommonDropdown/TransportCostDropdown`,
   DROPDOWN_VAT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/VatStatusDropdown`,
   DROPDOWN_AIT_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/AitStatusDropdown`,
   DROPDOWN_RFQ_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/RfqStatusDropdown`,
+  DROPDOWN_LPO_STATUS: `${ApiPrefix}/PurchaseCommonDropdown/LpoStatusDropdown`,
 
   //Stock Requisition
   LIST_STOCK_REQUISITION: `${ApiPrefix}/MaterialRequisition/GetAll`,
@@ -102,6 +110,33 @@ export const API = {
   // The attachmentId is appended: DeleteAttachment/{attachmentId}.
   DELETE_RFQ_ATTACHMENT: `${ApiPrefix}/Rfq/DeleteAttachment`,
   UPLOAD_RFQ_ATTACHMENTS: `${ApiPrefix}/Rfq/UploadAttachments`,
+
+  //Comparative Statement
+  LIST_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/GetAll`,
+  // The RFQ id is appended: GetComparison/{rfqId}.
+  GET_COMPARISON: `${ApiPrefix}/ComparativeStatement/GetComparison`,
+  ADD_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Add`,
+  UPDATE_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Update`,
+  // The CS id is appended: Get/{id} and SendPo/{id}.
+  GET_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/Get`,
+  // ASSUMED (no sample yet): the CS attachment id is appended.
+  DOWNLOAD_COMPARATIVE_STATEMENT_ATTACHMENT: `${ApiPrefix}/ComparativeStatement/DownloadAttachment`,
+  SEND_PO_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/SendPo`,
+  // The CS id is appended: ChangeStatus/{id}.
+  CHANGE_STATUS_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/ChangeStatus`,
+  PENDING_COMPARATIVE_STATEMENT: `${ApiPrefix}/ComparativeStatement/GetPending`,
+
+  //Quotation
+  LIST_QUOTATION: `${ApiPrefix}/Quotation/GetAll`,
+  // The quotation id is appended: UploadAttachments/{id}.
+  UPLOAD_QUOTATION_ATTACHMENTS: `${ApiPrefix}/Quotation/UploadAttachments`,
+  // The attachmentId is appended to each of these two.
+  DOWNLOAD_QUOTATION_ATTACHMENT: `${ApiPrefix}/Quotation/DownloadAttachment`,
+  DELETE_QUOTATION_ATTACHMENT: `${ApiPrefix}/Quotation/DeleteAttachment`,
+  QUOTATION_STATUS_COUNT: `${ApiPrefix}/Quotation/StatusCount`,
+  // The quotation id is appended: Get/{id}.
+  UPDATE_QUOTATION: `${ApiPrefix}/Quotation/Update`,
+  GET_QUOTATION: `${ApiPrefix}/Quotation/Get`,
 
   //GRN
   LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,

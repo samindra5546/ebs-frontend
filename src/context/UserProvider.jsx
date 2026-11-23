@@ -16,6 +16,7 @@ import { SYSTEM_SETUP_CONFIG } from '@accounting/systemSetup/systemSetupConfig';
 import { getActiveBranch, setActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
+import { USER_INFO_QUERY_KEY } from './userInfoQuery';
 import useSyncAmountSeparator from './useSyncAmountSeparator';
 import useSyncPdfCompany from './useSyncPdfCompany';
 
@@ -38,7 +39,7 @@ const UserProvider = ({ children }) => {
     data: { data: userData = {} } = {},
     isLoading: userLoading = true,
     refetch: userRefetch
-  } = useQuery(['/api/User/GetUserInfobyToken'], {
+  } = useQuery(USER_INFO_QUERY_KEY, {
     retry: false,
     refetchOnWindowFocus: false,
     cacheTime: 0

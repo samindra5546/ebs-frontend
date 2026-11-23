@@ -1,19 +1,24 @@
+// --- third-party packages ---
 import React, { Fragment, useState } from 'react';
 import { MdDelete, MdEdit } from 'react-icons/md';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useDelete from '@purchaseInventory/hooks/use-delete';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useGET from '@accounting/hooks/use-get.hook';
-import useDelete from '@accounting/hooks/use-delete';
-import { checkForConfirmation } from '@accounting/utils/other-text';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+// --- local ---
 import ProductCategoryFormModal from './ProductCategoryFormModal';
 import { PRODUCT_CATEGORY_COLUMNS } from './productCategorySetup.constants';
 

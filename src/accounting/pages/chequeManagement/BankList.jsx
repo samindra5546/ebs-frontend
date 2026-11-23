@@ -22,6 +22,10 @@ import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import {
+  CHEQUE_BANK_ACCOUNT,
+  CHEQUE_BANK_LIST
+} from '@accounting/utilities/pathName';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
@@ -177,12 +181,12 @@ const BankList = () => {
   // };
 
   const navigateWithFilter = (item) => {
-    navigate('/cheque-bank-acc', {
+    navigate(`/${CHEQUE_BANK_ACCOUNT}`, {
       state: {
         filtering: {
           bankId: item?.id
         },
-        route: 'cheque-bank-info'
+        route: CHEQUE_BANK_LIST
       }
     });
   };

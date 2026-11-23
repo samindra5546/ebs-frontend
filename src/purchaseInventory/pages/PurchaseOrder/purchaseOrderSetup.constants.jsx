@@ -1,9 +1,11 @@
+// --- third-party packages ---
 import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
+// --- other modules ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import amountFormatter from '@accounting/utils/other-text';
 import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import amountFormatter from '@accounting/utils/other-text';
 
 export const EMPTY_ITEM = {
   id: null,
@@ -31,70 +33,172 @@ export const EMPTY_TERMS = {
   serviceLocation: '',
   vatStatus: '',
   vatPercent: '',
-  vatAmount: '',
   aitStatus: '',
   aitPercent: '',
-  aitAmount: '',
   guaranteeWarranty: '',
   liquidatedDamages: '',
   replacementPolicy: '',
   poCancellationRights: '',
-  othersTerms: ''
+  othersTerms: '',
+  offerValidity: '',
+  transportMode: '',
+  transportCostAmount: '',
+  deliveryChargeStatus: '',
+  deliveryCharge: ''
 };
+
+export const TERMS_TEXT_KEYS = [
+  'deliveryDays',
+  'contactPersonPlant',
+  'paymentTerm',
+  'workCompletionPeriod',
+  'scopeOfService',
+  'serviceLocation',
+  'guaranteeWarranty',
+  'liquidatedDamages',
+  'replacementPolicy',
+  'poCancellationRights',
+  'othersTerms',
+  'offerValidity',
+  'transportMode'
+];
+
+export const TERMS_ENUM_KEYS = [
+  'partialDelivery',
+  'deliveryMode',
+  'transportCost',
+  'paymentMode',
+  'vatStatus',
+  'aitStatus',
+  'deliveryChargeStatus'
+];
+
+export const TERMS_NUMBER_KEYS = [
+  'vatPercent',
+  'aitPercent',
+  'transportCostAmount',
+  'deliveryCharge'
+];
 
 export const getHeaderFields = ({
   supplierOptions,
+  csOptions,
+  requisitionOptions,
   currencyOptions,
-  departmentOptions,
   budgetHeadOptions,
-  placeOfDeliveryDropdownUrl,
+  placeOfDeliveryOptions,
+  onSupplierChange,
+  onCsChange,
+  onRequisitionChange,
   onPlaceOfDeliveryChange,
   onCostHeadChange,
-  minExpectedArrivalDate
+  minExpectedArrivalDate,
+  hasSupplier
 }) => [
   {
-    label: 'Vendor Name',
+    label: 'PO No',
+    name: 'poNo',
+    type: 'text',
+    placeholder: 'System Generated Code',
+    disabled: true
+  },
+  {
+    label: 'PO Date',
+    name: 'dateOrdered',
+    type: 'datePicker',
+    required: true,
+    max: new Date()
+  },
+  {
+    label: 'Supplier',
     name: 'supplierId',
     type: 'searchableDropdown',
     options: supplierOptions,
-    placeholder: 'Select Vendor',
+    placeholder: 'Select Supplier',
     required: true,
-    isClearable: true
+    isClearable: true,
+    onChangeHandler: onSupplierChange
   },
- 
   {
-    label: 'Requisition No',
-    name: 'requisitionNo',
+    label: 'Contact Person',
+    name: 'contactPerson',
     type: 'text',
-    placeholder: 'Enter Requisition No',
-    maxLength: 255
+    placeholder: 'Enter Contact Person',
+    maxLength: 200
   },
   {
-    label: 'RFQ',
+    label: 'CS Code',
+    name: 'csId',
+    type: 'searchableDropdown',
+    options: csOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    placeholder: hasSupplier ? 'No approved CS (optional)' : 'Select Supplier first',
+    isClearable: true,
+    disabled: !hasSupplier,
+    onChangeHandler: onCsChange
+  },
+  {
+    label: 'RFQ No',
     name: 'rfqNo',
     type: 'text',
     placeholder: 'Enter RFQ No',
     maxLength: 255
   },
   {
-    label: 'Department',
-    name: 'departmentId',
+    label: 'Requisition No',
+    name: 'requisitionNo',
     type: 'searchableDropdown',
-    options: departmentOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
+    options: requisitionOptions,
+    labelKey: 'code',
+    valueKey: 'code',
+    placeholder: 'Select Requisition',
     isClearable: true,
-    placeholder: 'Select Department'
+    onChangeHandler: onRequisitionChange
   },
-  
   {
-    label: 'Date of Order',
-    name: 'dateOrdered',
+    label: 'Delivery Location',
+    name: 'placeOfDeliveryId',
+    type: 'searchableDropdown',
+    // Fetched by the page with purchase inventory's useGET (its base URL +
+    // X-Department-Id); asyncOptionsUrl would go through accounting's hook.
+    options: placeOfDeliveryOptions,
+    placeholder: 'Select Delivery Location',
+    required: true,
+    isClearable: true,
+    onChangeHandler: onPlaceOfDeliveryChange
+  },
+  {
+    label: 'Delivery Location Code',
+    name: 'placeOfDeliveryCode',
+    type: 'text',
+    disabled: true
+  },
+  {
+    label: 'Delivery Address',
+    name: 'deliveryAddress',
+    type: 'text',
+    placeholder: 'Enter Delivery Address',
+    maxLength: 255
+  },
+  {
+    label: 'Currency',
+    name: 'currencyId',
+    type: 'searchableDropdown',
+    options: currencyOptions,
+    labelKey: 'displayLabel',
+    valueKey: 'id',
+    placeholder: 'Select Currency',
+    required: true,
+    isClearable: true
+  },
+  {
+    label: 'Expected Arrival Date',
+    name: 'expectedArrivalDate',
     type: 'datePicker',
     required: true,
-    max: new Date()
+    min: minExpectedArrivalDate
   },
-  
   {
     label: 'Cost Head',
     name: 'costHeadId',
@@ -115,76 +219,84 @@ export const getHeaderFields = ({
     onKeyPress: allowOnlyNumber,
     onChangeCustom: handleDecimalInputs,
     disabled: true
-  },
-  
-  {
-    label: 'Expected Arrival Date',
-    name: 'expectedArrivalDate',
-    type: 'datePicker',
-    min: minExpectedArrivalDate
-  },
-  {
-    label: 'Currency',
-    name: 'currencyId',
-    type: 'searchableDropdown',
-    options: currencyOptions,
-    labelKey: 'displayLabel',
-    valueKey: 'id',
-    placeholder: 'Select Currency',
-    required: true,
-    isClearable: true
-  },
-   {
-    label: 'Place of Delivery',
-    name: 'placeOfDeliveryId',
-    type: 'searchableDropdown',
-    asyncOptionsUrl: placeOfDeliveryDropdownUrl,
-    placeholder: 'Select Place of Delivery',
-    required: true,
-        isClearable: true,
-
-    onChangeHandler: onPlaceOfDeliveryChange
-  },
-  {
-    label: 'Place of Delivery Code',
-    name: 'placeOfDeliveryCode',
-    type: 'text',
-    disabled: true
-  },
-  {
-    label: 'Delivery Address',
-    name: 'deliveryAddress',
-    type: 'text',
-    placeholder: 'Enter Delivery Address',
-    maxLength: 255
-  },
-  {
-    label: 'Remarks',
-    name: 'remarks',
-    type: 'textarea',
-    placeholder: 'Enter Remarks',
-    maxLength: 255,
-    fullWidth: true
   }
 ];
 
-// Order/types match the "Terms & Condition for Local Purchase" reference layout.
 export const getTermsFields = ({
   deliveryModeOptions = [],
   partialDeliveryOptions = [],
   paymentModeOptions = [],
   transportCostOptions = [],
   vatStatusOptions = [],
-  aitStatusOptions = [],
-  isVatExcluded = false,
-  isAitExcluded = false
+  aitStatusOptions = []
 } = {}) => [
   {
-    label: 'Delivery Days',
+    label: 'Payment Terms',
+    name: 'terms.paymentTerm',
+    type: 'text',
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'Delivery Time',
     name: 'terms.deliveryDays',
     type: 'text',
     maxLength: 255,
-    colClassName: 'col-12 col-md-6 col-lg-4'
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'Warranty',
+    name: 'terms.guaranteeWarranty',
+    type: 'text',
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'Transport Cost',
+    name: 'terms.transportCost',
+    type: 'searchableDropdown',
+    options: transportCostOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select Transport Cost',
+    isClearable: true,
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'Transport Mode',
+    name: 'terms.transportMode',
+    type: 'text',
+    maxLength: 100,
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'Offer Validity',
+    name: 'terms.offerValidity',
+    type: 'text',
+    maxLength: 100,
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'AIT',
+    name: 'terms.aitStatus',
+    type: 'searchableDropdown',
+    options: aitStatusOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select AIT Status',
+    isClearable: true,
+    colClassName: 'col-12 col-md-6'
+  },
+  {
+    label: 'VAT',
+    name: 'terms.vatStatus',
+    type: 'searchableDropdown',
+    options: vatStatusOptions,
+    dataLabel: 'name',
+    dataValue: 'id',
+    placeholder: 'Select VAT Status',
+    isClearable: true,
+    colClassName: 'col-12 col-md-6'
   },
   {
     label: 'Partial Delivery',
@@ -209,24 +321,6 @@ export const getTermsFields = ({
     colClassName: 'col-12 col-md-6 col-lg-4'
   },
   {
-    label: 'Contact Person at the Plant',
-    name: 'terms.contactPersonPlant',
-    type: 'text',
-    maxLength: 255,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
-    label: 'Transport Cost',
-    name: 'terms.transportCost',
-    type: 'searchableDropdown',
-    options: transportCostOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select Transport Cost',
-    isClearable: true,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
     label: 'Payment Mode',
     name: 'terms.paymentMode',
     type: 'searchableDropdown',
@@ -238,11 +332,11 @@ export const getTermsFields = ({
     colClassName: 'col-12 col-md-6 col-lg-4'
   },
   {
-    label: 'Payment Term',
-    name: 'terms.paymentTerm',
-    type: 'textarea',
-    fullWidth: true,
-    maxLength: 255
+    label: 'Contact Person at the Plant',
+    name: 'terms.contactPersonPlant',
+    type: 'text',
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6 col-lg-4'
   },
   {
     label: 'Work Completion Period',
@@ -266,77 +360,8 @@ export const getTermsFields = ({
     colClassName: 'col-12 col-md-6 col-lg-4'
   },
   {
-    label: 'VAT Status',
-    name: 'terms.vatStatus',
-    type: 'searchableDropdown',
-    options: vatStatusOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select VAT Status',
-    isClearable: true,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
-    label: 'VAT %',
-    name: 'terms.vatPercent',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs,
-    nestedData: true,
-    disabled: !isVatExcluded,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
-    label: 'VAT Amount',
-    name: 'terms.vatAmount',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs,
-    nestedData: true,
-    disabled: !isVatExcluded,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
-    label: 'AIT Status',
-    name: 'terms.aitStatus',
-    type: 'searchableDropdown',
-    options: aitStatusOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select AIT Status',
-    isClearable: true,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
-    label: 'AIT %',
-    name: 'terms.aitPercent',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs,
-    nestedData: true,
-    disabled: !isAitExcluded,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
-    label: 'AIT Amount',
-    name: 'terms.aitAmount',
-    type: 'number',
-    onKeyPress: allowOnlyNumber,
-    onChangeCustom: handleDecimalInputs,
-    nestedData: true,
-    disabled: !isAitExcluded,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
     label: 'Replacement Policy',
     name: 'terms.replacementPolicy',
-    type: 'textarea',
-    maxLength: 255,
-    colClassName: 'col-12 col-md-6 col-lg-4'
-  },
-  {
-    label: 'Guarantee / Warranty',
-    name: 'terms.guaranteeWarranty',
     type: 'textarea',
     maxLength: 255,
     colClassName: 'col-12 col-md-6 col-lg-4'
@@ -351,12 +376,12 @@ export const getTermsFields = ({
   {
     label: 'PO Cancellation Rights',
     name: 'terms.poCancellationRights',
-    type: 'text',
-    fullWidth: true,
-    maxLength: 255
+    type: 'textarea',
+    maxLength: 255,
+    colClassName: 'col-12 col-md-6 col-lg-4'
   },
   {
-    label: 'Other Terms',
+    label: 'Other Conditions',
     name: 'terms.othersTerms',
     type: 'textarea',
     fullWidth: true,
@@ -368,6 +393,7 @@ export const getItemHeadings = ({
   control,
   errors,
   productOptions,
+  uomOptions,
   productLoading,
   getRowIndex,
   getItemSubtotal,
@@ -378,7 +404,7 @@ export const getItemHeadings = ({
   watchItems
 }) => [
   {
-    label: 'Product',
+    label: 'Item Code',
     key: 'productId',
     style: { minWidth: '180px' },
     render: (_value, row) => {
@@ -404,22 +430,23 @@ export const getItemHeadings = ({
           type="searchableDropdown"
           name={`items.${index}.productId`}
           options={rowProductOptions}
-          labelKey="productName"
+          labelKey="displayLabel"
           valueKey="id"
-          placeholder="Select Product"
+          placeholder="Select Item"
           required
           nestedData
           isClearable
           onChangeHandler={(option) => {
             setValue(`items.${index}.uomId`, option?.uomId ?? '');
             setValue(`items.${index}.uomName`, option?.uomName ?? '');
+            setValue(`items.${index}.description`, option?.productName ?? '');
           }}
         />
       );
     }
   },
   {
-    label: 'Description',
+    label: 'Item Description',
     key: 'description',
     style: { minWidth: '160px', maxWidth: '160px' },
     render: (_value, row) => (
@@ -448,15 +475,19 @@ export const getItemHeadings = ({
   },
   {
     label: 'UOM',
-    key: 'uomName',
-    style: { minWidth: '90px', maxWidth: '120px' },
+    key: 'uomId',
+    style: { minWidth: '110px', maxWidth: '140px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
         errors={errors}
-        type="text"
-        name={`items.${getRowIndex(row)}.uomName`}
-        disabled
+        type="searchableDropdown"
+        name={`items.${getRowIndex(row)}.uomId`}
+        options={uomOptions}
+        labelKey="name"
+        valueKey="id"
+        placeholder="UOM"
+        nestedData
       />
     )
   },

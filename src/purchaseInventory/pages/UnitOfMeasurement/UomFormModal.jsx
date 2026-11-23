@@ -1,16 +1,21 @@
+// --- third-party packages ---
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useLazyGet from '@purchaseInventory/hooks/use-lazy-get.hook';
+import usePost from '@purchaseInventory/hooks/use-post.hook';
+import usePut from '@purchaseInventory/hooks/use-put.hook';
+
+// --- other modules ---
+import SectionTitle from '@/common/components/SectionTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
-import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
-import usePut from '@accounting/hooks/use-put.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 
-import SectionTitle from '@/common/components/SectionTitle';
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+// --- local ---
 import uomManagementAddSchema from './uomManagementAddSchema';
 import {
   EMPTY_VALUES,

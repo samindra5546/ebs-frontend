@@ -1,0 +1,26 @@
+/*
+ * No column lines and no table border anywhere on this page: only the row lines
+ * drawn by ComparativeStatementView.module.css remain.
+ *
+ * A global stylesheet (TableHelpers.css, from the TanStack table example) gives
+ * EVERY td/th `box-shadow: inset 0 0 0 1px #d3d3d3` and every table
+ * `border: 1px solid lightgray`; that is the second, doubled line on all four
+ * sides of each cell. `!important` is deliberate - it has to beat that rule.
+ * The width / centring of the page is `.content` in the View module.
+ */
+.page table,
+.page thead,
+.page tbody,
+.page tr,
+.page th,
+.page td {
+  border-left: 0 !important;
+  border-right: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.page table {
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}

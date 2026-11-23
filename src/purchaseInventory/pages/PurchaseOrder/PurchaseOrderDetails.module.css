@@ -1,68 +1,69 @@
-.print-area {
-  font-size: 0.9rem;
+.printArea {
+  font-size: 0.85rem;
   color: #000;
 }
 
-/* Dark theme's own background (via .bg-white's dark override in
-   _dark-global.scss) is left as-is - only the text color needs to flip to
-   stay legible on it. */
-[data-theme-version='dark'] .print-area {
+[data-theme-version='dark'] .printArea {
   color: #fff;
 }
 
-/* Bootstrap's `.table td` dark-mode rule already sets a readable color here,
-   but `th` isn't covered by that rule - force both explicitly so header cells
-   don't stay stuck at the light-mode black. */
-[data-theme-version='dark'] .print-area table th,
-[data-theme-version='dark'] .print-area table td {
-  color: #fff !important;
+.companyHeader {
+  text-align: center;
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
 }
 
-[data-theme-version='dark'] .print-area table,
-[data-theme-version='dark'] .print-area.print-area th,
-[data-theme-version='dark'] .print-area.print-area td {
-  border-color: #fff !important;
+.infoRow {
+  display: flex;
+  gap: 0.5rem;
+  line-height: 1.6;
 }
 
-.print-area table {
+.infoLabel {
+  flex: 0 0 11rem;
+  font-weight: 600;
+}
+
+.infoValue {
+  flex: 1 1 auto;
+  word-break: break-word;
+}
+
+.grid {
+  width: 100%;
   border-collapse: collapse;
+  margin-bottom: 1rem;
 }
 
-.print-area table,
-.print-area.print-area th,
-.print-area.print-area td {
-  border: 1px solid #000 !important;
+.grid th,
+.grid td {
+  border: 1px solid #444;
+  padding: 3px 8px;
 }
 
-.print-area th,
-.print-area td {
-  padding: 3px 8px !important;
+.grid th {
+  text-align: center;
+  background: #f0f0f0;
 }
 
-/* Section-title cells (Supplier's Information / Issuing Authority, Supply of
-   Items, table column headers, Terms and Conditions) - light gray so they
-   stand out from the plain data rows. */
-.print-area .section-header {
-  background-color: #f0f0f0 !important;
+[data-theme-version='dark'] .grid th {
+  background: #2b2b2b;
 }
 
-[data-theme-version='dark'] .print-area .section-header {
-  background-color: #2b2b2b !important;
+[data-theme-version='dark'] .grid th,
+[data-theme-version='dark'] .grid td {
+  border-color: #888;
+  color: #fff;
+}
+
+.rejectTitle {
+  color: var(--danger) !important;
+  text-align: left !important;
 }
 
 @media print {
-  #main-wrapper > *:not(.print-area) {
-    display: none !important;
-  }
-
-  .print-area {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-  }
-
-  .no-print {
+  .noPrint {
     display: none !important;
   }
 }

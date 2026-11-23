@@ -5,24 +5,10 @@ import { Button } from 'react-bootstrap';
 import { useFieldArray, useForm } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-// --- @accounting module ---
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import CommonTable from '@accounting/components/common/CommonTable';
-import accountingAxiosInstance from '@accounting/utils/accountingAxiosInstance';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import amountFormatter from '@accounting/utils/other-text';
-
-// --- other modules ---
-import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
-import { API as REQUISITION_API } from '@requisition/api/endpoints';
-import CustomAttachment from '@requisition/components/custom/CustomAttachment';
-import requisitionAPI from '@requisition/helpers/requisitionAPI';
-import useRequisitionGET from '@requisition/hooks/useGet';
-
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { isDraftDocument } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
@@ -30,8 +16,21 @@ import {
   toDateOrNull,
   toNumber
 } from '@purchaseInventory/Utils/documentFormHelpers';
-import { isDraftDocument } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
-import useGET from '@purchaseInventory/hooks/use-get.hook';
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
+
+// --- other modules ---
+import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import amountFormatter from '@accounting/utils/other-text';
+import { API as REQUISITION_API } from '@requisition/api/endpoints';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
+import requisitionAPI from '@requisition/helpers/requisitionAPI';
+import useRequisitionGET from '@requisition/hooks/useGet';
 
 // --- local ---
 import RfqAttachmentList from './RfqAttachmentList';
@@ -43,9 +42,7 @@ import {
   getRfqHeaderFields,
   getRfqItemHeadings
 } from './rfqSetup.constants';
-
-// Details editor and Attachment box share one height.
-const DETAILS_HEIGHT = 350;
+import styles from './rfqCreate.module.css';
 
 // Purchase Requisition No: approved requisitions of the Purchase type
 // (`requisitionType` = 1 is the backend's id for Purchase) - the same request
@@ -88,9 +85,12 @@ const buildFormValues = (info, supplierOptions) => {
       ? info.items.map((item) => ({
           ...EMPTY_ITEM,
           productId: item?.productId ?? '',
-          // The picker shows the product's name; `description` is what is sent.
+          // Same split as picking a product: Item Description is the product's
+          // name, Specification is the saved description (`specification` has
+          // no RFQ API field, so the saved description fills it).
           productLabel: item?.productName ?? item?.description ?? '',
           description: item?.productName ?? item?.description ?? '',
+          specification: item?.productName ? (item?.description ?? '') : '',
           unit: item?.uomName ?? '',
           uomId: item?.uomId ?? '',
           quantity: item?.quantity ?? 1,
@@ -129,13 +129,17 @@ const RfqCreateOrModify = () => {
   const purpose = INFO.purpose ?? location.state?.purpose ?? RFQ_PURPOSE.TRADE;
 
   // ---- dropdowns ----
-  const { data: supplierRes } = useGET(ACCOUNTING_API.SUPPLIER_DD, null, true);
+  const { data: supplierRes } = useAccountingGET(
+    ACCOUNTING_API.SUPPLIER_DD,
+    null,
+    true
+  );
   const supplierOptions = (supplierRes?.data ?? []).map((s) => ({
     label: s?.name,
     value: s?.id
   }));
 
-  const { data: currencyRes } = useGET(
+  const { data: currencyRes } = useAccountingGET(
     ACCOUNTING_API.DropdownForCurrency,
     null,
     true
@@ -350,9 +354,9 @@ const RfqCreateOrModify = () => {
     let savedId = rowId;
     try {
       if (isUpdating) {
-        await accountingAxiosInstance.put(API.UPDATE_RFQ, payload);
+        await purchaseInventoryAxiosInstance.put(API.UPDATE_RFQ, payload);
       } else {
-        const response = await accountingAxiosInstance.post(
+        const response = await purchaseInventoryAxiosInstance.post(
           API.ADD_RFQ,
           payload
         );
@@ -375,7 +379,7 @@ const RfqCreateOrModify = () => {
         }
         const formData = new FormData();
         files.forEach((file) => formData.append('files', file));
-        await accountingAxiosInstance.post(
+        await purchaseInventoryAxiosInstance.post(
           `${API.UPLOAD_RFQ_ATTACHMENTS}/${savedId}`,
           formData,
           { headers: { 'Content-Type': 'multipart/form-data' } }
@@ -455,9 +459,12 @@ const RfqCreateOrModify = () => {
                 <div className="row g-3 mb-4">
                   {headerFields.map((field) => (
                     <div className="col-12 col-lg-6" key={field.name}>
+                      {/* The row's g-3 gutter already spaces the rows; the field's
+                          own bottom margin would double it. */}
                       <CommonInputFields
                         control={control}
                         errors={errors}
+                        noBottomMargin
                         {...field}
                       />
                     </div>
@@ -522,41 +529,52 @@ const RfqCreateOrModify = () => {
                   <small className="text-danger">{errors.items.message}</small>
                 )}
 
-                <div className="row g-3 mb-4">
-                  <div className="col-12 col-lg-8">
-                    <label className="mb-2" htmlFor="details">
-                      Details
-                    </label>
-                    <RichTextEditorController
-                      control={control}
-                      name="details"
-                      minHeight={DETAILS_HEIGHT}
-                    />
+                <div className="row p-0 m-0 mt-3">
+                  <div className={`col-12 ${styles.detailsCol}`}>
+                    <div
+                      className="form-group mb-3 row"
+                      style={{ isolation: 'isolate' }}>
+                      <label
+                        className="col-12 col-form-label fs-5 text-start"
+                        htmlFor="details">
+                        Details
+                      </label>
+                      <div className="col-12">
+                        <RichTextEditorController
+                          control={control}
+                          name="details"
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div className="col-12 col-lg-4">
-                    <label className="mb-2" htmlFor="files">
-                      Attachment
-                    </label>
-                    <CustomAttachment
-                      control={control}
-                      multiple
-                      registerName="files"
-                      // Same height as the Details editor; the dropzone's own
-                      // 150px cap and aspect ratio are lifted.
-                      customStyle={{
-                        width: '100%',
-                        height: DETAILS_HEIGHT,
-                        maxHeight: 'none',
-                        aspectRatio: 'auto'
-                      }}
-                    />
-                    {isUpdating && (
-                      <RfqAttachmentList
-                        attachments={INFO.attachments}
-                        canDelete
-                        onDeleted={refetchRfq}
-                      />
-                    )}
+                  <div className={`col-12 ${styles.attachmentCol}`}>
+                    <div
+                      className="form-group mb-3 row"
+                      style={{ isolation: 'isolate' }}>
+                      <label
+                        className="col-12 col-form-label mt-0 fs-5 text-start"
+                        htmlFor="files">
+                        Attachment
+                      </label>
+                      <div className="col-12 overflow-hidden">
+                        <CustomAttachment
+                          control={control}
+                          multiple
+                          lengthInfo="(Width: 250px X Height: 250px)"
+                          aspectRatioInfo="100/100"
+                          registerName="files"
+                          // Fills the column's width, as on the requisition form.
+                          customStyle={{ width: '100%' }}
+                        />
+                        {isUpdating && (
+                          <RfqAttachmentList
+                            attachments={INFO.attachments}
+                            canDelete
+                            onDeleted={refetchRfq}
+                          />
+                        )}
+                      </div>
+                    </div>
                   </div>
                 </div>
 

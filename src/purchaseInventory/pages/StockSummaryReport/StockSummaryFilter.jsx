@@ -1,7 +1,11 @@
-import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import useGET from '@accounting/hooks/use-get.hook';
-
+// --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+
+// --- other modules ---
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+
+// --- local ---
 import { getSearchFields } from './stockSummaryReport.config';
 
 const StockSummaryFilter = ({ setFields, filtering = {} }) => {

@@ -11,11 +11,20 @@ const PurchaseOrderCreateOrModify = lazy(
 const PurchaseOrderDetails = lazy(
   () => import('./pages/PurchaseOrder/PurchaseOrderDetails')
 );
+const QuotationList = lazy(() => import('./pages/Quotation/QuotationList'));
+const QuotationEntry = lazy(() => import('./pages/Quotation/QuotationEntry'));
+const ComparativeStatementList = lazy(
+  () => import('./pages/ComparativeStatement/ComparativeStatementList')
+);
+const ComparativeStatementEntry = lazy(
+  () => import('./pages/ComparativeStatement/ComparativeStatementEntry')
+);
+const ComparativeStatementView = lazy(
+  () => import('./pages/ComparativeStatement/ComparativeStatementView')
+);
 const RfqList = lazy(() => import('./pages/RFQ/RfqList'));
 const RfqDetails = lazy(() => import('./pages/RFQ/RfqDetails'));
-const RfqCreateOrModify = lazy(
-  () => import('./pages/RFQ/RfqCreateOrModify')
-);
+const RfqCreateOrModify = lazy(() => import('./pages/RFQ/RfqCreateOrModify'));
 const ProductCategorySetup = lazy(
   () => import('./pages/ProductCategory/ProductCategorySetup')
 );
@@ -78,19 +87,39 @@ const PurchaseInventoryRoutes = [
     element: <PurchaseOrderDetails />
   },
   {
-    path: 'rfq',
+    path: 'quotation',
+    element: <QuotationList />
+  },
+  {
+    path: 'quotation/entry',
+    element: <QuotationEntry />
+  },
+  {
+    path: 'comparative-statement',
+    element: <ComparativeStatementList />
+  },
+  {
+    path: 'comparative-statement/entry',
+    element: <ComparativeStatementEntry />
+  },
+  {
+    path: 'comparative-statement/view',
+    element: <ComparativeStatementView />
+  },
+  {
+    path: 'rfq-master',
     element: <RfqList />
   },
   {
-    path: 'rfq/create',
+    path: 'rfq-master/create',
     element: <RfqCreateOrModify />
   },
   {
-    path: 'rfq/details',
+    path: 'rfq-master/details',
     element: <RfqDetails />
   },
   {
-    path: 'rfq/update',
+    path: 'rfq-master/update',
     element: <RfqCreateOrModify />
   },
   {

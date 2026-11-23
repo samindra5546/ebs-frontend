@@ -1,36 +1,40 @@
+// --- third-party packages ---
 import React, { useEffect, useMemo, useState } from 'react';
-import { MdEdit, MdDelete, MdRemoveRedEye } from 'react-icons/md';
-import { BsFiletypePdf, BsGrid3X3GapFill, BsListUl } from 'react-icons/bs';
-import { SiMicrosoftexcel } from 'react-icons/si';
 import pdfMake from 'pdfmake/build/pdfmake.js';
+import { BsFiletypePdf, BsGrid3X3GapFill, BsListUl } from 'react-icons/bs';
+import { MdEdit, MdDelete, MdRemoveRedEye } from 'react-icons/md';
+import { SiMicrosoftexcel } from 'react-icons/si';
 
-import AccPageTitle from '@accounting/components/common/AccPageTitle';
-import CommonTable from '@accounting/components/common/CommonTable';
-import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
-import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
-import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useGET from '@accounting/hooks/use-get.hook';
-import useDelete from '@accounting/hooks/use-delete';
-import useIsSearching from '@accounting/hooks/useIsSearching';
-import { checkForConfirmation } from '@accounting/utils/other-text';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import { exportToExcel } from '@accounting/utils/exportToExcel';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useDelete from '@purchaseInventory/hooks/use-delete';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 
+// --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
+import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
+import CommonTable from '@accounting/components/common/CommonTable';
+import CommonTooltip from '@accounting/components/common/CommonTooltip';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useIsSearching from '@accounting/hooks/useIsSearching';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
+import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { exportToExcel } from '@accounting/utils/exportToExcel';
+import { checkForConfirmation } from '@accounting/utils/other-text';
 
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+// --- local ---
 import ProductFormModal from './ProductFormModal';
-import ProductTiles from './ProductTiles';
 import {
   getProductExportColumns,
   getProductListHeadings,
   getProductSearchFields
 } from './productSetup.constants';
+import ProductTiles from './ProductTiles';
 
 const VIEW_MODE = { LIST: 'list', TILES: 'tiles' };
 

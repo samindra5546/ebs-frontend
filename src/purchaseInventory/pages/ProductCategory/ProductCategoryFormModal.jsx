@@ -1,26 +1,32 @@
+// --- third-party packages ---
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Button } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import useLazyGet from '@purchaseInventory/hooks/use-lazy-get.hook';
+import usePost from '@purchaseInventory/hooks/use-post.hook';
+import usePut from '@purchaseInventory/hooks/use-put.hook';
+
+// --- other modules ---
+import SectionTitle from '@/common/components/SectionTitle';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import InputLoaderSkeleton from '@accounting/components/common/InputLoaderSkeleton';
-import useGET from '@accounting/hooks/use-get.hook';
-import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
-import usePost from '@accounting/hooks/use-post.hook';
-import usePut from '@accounting/hooks/use-put.hook';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
-import SectionTitle from '@/common/components/SectionTitle';
 
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+// --- local ---
+import productCategoryManagementAddSchema from './productCategoryManagementAddSchema';
 import {
   ACCOUNT_FIELD_NAMES,
   EMPTY_VALUES,
   FIELD_COL,
   getProductCategoryInfoFields
 } from './productCategorySetup.constants';
-import productCategoryManagementAddSchema from './productCategoryManagementAddSchema';
 
 const ProductCategoryFormModal = ({ show, mode, record, onClose, onSaved }) => {
   const isViewMode = mode === 'view';
@@ -51,7 +57,11 @@ const ProductCategoryFormModal = ({ show, mode, record, onClose, onSaved }) => {
   // GL account picker shared by all 4 account fields — fetched once, on the
   // accounting instance (cross-module, same pattern as AssetGroupCreate.jsx).
   const { data: { data: glCodeList = [] } = {}, isLoading: glAccountsLoading } =
-    useGET(`${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`, null, show);
+    useAccountingGET(
+      `${ACCOUNTING_API.GlCode}?getAll=true&isActive=true`,
+      null,
+      show
+    );
   const glAccountOptions = glCodeList.map((item) => ({
     id: item?.id,
     name: `${item?.accName} (${item?.accountNo})`

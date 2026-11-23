@@ -1,5 +1,6 @@
+// --- third-party packages ---
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
 import {
   MdDelete,
@@ -8,35 +9,39 @@ import {
   MdOutlineOutbox
 } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
-import pdfMake from 'pdfmake/build/pdfmake.js';
+import { useNavigate } from 'react-router-dom';
 
+// --- @purchaseInventory module ---
+import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import useDelete from '@purchaseInventory/hooks/use-delete';
+import useGET from '@purchaseInventory/hooks/use-get.hook';
+import useDocumentWorkflowAction, {
+  isDraftDocument
+} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
+import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
+import { renderDate } from '@purchaseInventory/Utils/listRenderers';
+
+// --- other modules ---
+import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
+import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
+import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
-import useDelete from '@accounting/hooks/use-delete';
-import useGET from '@accounting/hooks/use-get.hook';
+import useAccountingGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
+import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 import formatDate from '@accounting/utils/formatDate';
 import { checkForConfirmation } from '@accounting/utils/other-text';
-import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
-import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 
-import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
-import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
-
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
-import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
-import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
-import { renderDate } from '@purchaseInventory/Utils/listRenderers';
-import useDocumentWorkflowAction, {
-  isDraftDocument
-} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+// --- local ---
 import {
   STOCK_ISSUE_EXCEL_COLUMNS,
   STOCK_ISSUE_LIST_HEADINGS,
@@ -96,7 +101,7 @@ const StockIssueList = () => {
     hasViewPermission
   );
 
-  const { data: departmentRes } = useGET(
+  const { data: departmentRes } = useAccountingGET(
     ACCOUNTING_API.GetDropdownForDepartmentSetup,
     null,
     hasViewPermission

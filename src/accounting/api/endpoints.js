@@ -464,9 +464,7 @@ export const API = {
   UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
   DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
 
-  GET_PROFIT_CENTERS: `${ApiPrefix}/ProfitCenter/GetDropdownForProfitCenters`,
   GET_DEPARTMENTS: `${ApiPrefix}/DepartmentSetup/GetDropdownForDepartmentSetup`,
-  GET_FINANCIAL_CENTERS: `${ApiPrefix}/FinancialCenter/GetDropdownForFinancialSetups`,
 
   // Particular wise GL Map
   PARTICULAR_WISE_GL: `${ApiPrefix}/ChartOfAccountAndParticularMap/GetChartOfAccountAndParticularMap`,
@@ -481,22 +479,6 @@ export const API = {
   UpdateBranch: `${ApiPrefix}/Branch/Update`,
   DeleteBranch: `${ApiPrefix}/Branch/Delete`,
   GetAllBranches: `${ApiPrefix}/Branch/GetAll`,
-
-  // Airport Setup
-  CreateAirport: `${ApiPrefix}/Airport/Add`,
-  UpdateAirport: `${ApiPrefix}/Airport/Update`,
-  DeleteAirport: `${ApiPrefix}/Airport/Delete`,
-  GetAllAirport: `${ApiPrefix}/Airport/GetAll`,
-  ExportExcelAirport: `${ApiPrefix}/Airport/ExportExcel`,
-  DropdownForAirport: `${ApiPrefix}/Airport/DropdownForAirport`,
-
-  // POS Setup
-  CreatePOS: `${ApiPrefix}/POS/Add`,
-  UpdatePOS: `${ApiPrefix}/POS/Update`,
-  DeletePOS: `${ApiPrefix}/POS/Delete`,
-  GetAllPOS: `${ApiPrefix}/POS/GetAll`,
-  ExportExcelPOS: `${ApiPrefix}/POS/ExportExcel`,
-  DropdownForPOS: `${ApiPrefix}/POS/DropdownForPOS`,
 
   //User Branch
   ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
@@ -525,24 +507,6 @@ export const API = {
   create_voucher_category__api: `${ApiPrefix}/VoucherCategory/Add`,
   update_voucher_category__api: `${ApiPrefix}/VoucherCategory/Update`,
   delete_voucher_category__api: `${ApiPrefix}/VoucherCategory/Delete`,
-  //-account-category
-  get_all_account_category__api: `${ApiPrefix}/AccountCategory/GetAll`,
-  get_account_category__api: `${ApiPrefix}/AccountCategory/Get`,
-  create_account_category__api: `${ApiPrefix}/AccountCategory/Add`,
-  update_account_category__api: `${ApiPrefix}/AccountCategory/Update`,
-  delete_account_category__api: `${ApiPrefix}/AccountCategory/Delete`,
-  //-group-wise-customer-code-range
-  get_all_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/GetAll`,
-  get_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Get`,
-  create_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Add`,
-  update_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Update`,
-  delete_group_wise_customer_code_range__api: `${ApiPrefix}/GroupWiseCustomerCodeRange/Delete`,
-  //-group-wise-supplier-code-range
-  get_all_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/GetAll`,
-  get_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Get`,
-  create_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Add`,
-  update_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Update`,
-  delete_group_wise_supplier_code_range__api: `${ApiPrefix}/GroupWiseSupplierCodeRange/Delete`,
   //Consumer User Map
   ADD_CONSUMER_USER: `${ApiPrefix}/ApiConsumerWithUserMap/Add`,
   CONSUMER_USER_LIST: `${ApiPrefix}/ApiConsumerWithUserMap/GetAll`,
@@ -644,7 +608,6 @@ export const API = {
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
   Country_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForCountry`,
   GetDropdownForBranchTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForBranchTypes`,
-  GetDropdownForPosTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForPosTypes`,
   GetDropdownForAccountSubTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountSubTypes`,
   GetDropdownForRateTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForRateTypes`,
   GetDropdownForAccountComboFormat: `${ApiPrefix}/CommonDropdown/GetDropdownForAccountComboFormat`,
@@ -671,27 +634,6 @@ export const API = {
   CACHE_REMOVE_BY_KEY: `${ApiPrefix}/Cache/RemoveByKey`, // delete ?key=&isPrefix=
   CACHE_REMOVE_ALL: `${ApiPrefix}/Cache/RemoveAll`, // delete
 
-  //-------------------------------- Profit Center --------------------------------
-  getallProfitCenter: `${ApiPrefix}/ProfitCenter/GetAll`,
-  AddProfitCenter: `${ApiPrefix}/ProfitCenter/Add`,
-  UpdateProfitCenter: `${ApiPrefix}/ProfitCenter/Update`,
-  DeleteProfitCenter: `${ApiPrefix}/ProfitCenter/Delete`,
-  GetDropdownForProfitCenters: `${ApiPrefix}/ProfitCenter/GetDropdownForProfitCenters`,
-
-  //-------------------------------- Financial Center --------------------------------
-  getallFinancialCenter: `${ApiPrefix}/FinancialCenter/GetAll`,
-  AddFinancialCenter: `${ApiPrefix}/FinancialCenter/Add`,
-  UpdateFinancialCenter: `${ApiPrefix}/FinancialCenter/Update`,
-  DeleteFinancialCenter: `${ApiPrefix}/FinancialCenter/Delete`,
-  GetDropdownForFinancialSetups: `${ApiPrefix}/FinancialCenter/GetDropdownForFinancialSetups`,
-
-  //-------------------------------- Business Center --------------------------------
-  getallBusinessCenter: `${ApiPrefix}/BusinessCenter/GetAll`,
-  AddBusinessCenter: `${ApiPrefix}/BusinessCenter/Add`,
-  UpdateBusinessCenter: `${ApiPrefix}/BusinessCenter/Update`,
-  DeleteBusinessCenter: `${ApiPrefix}/BusinessCenter/Delete`,
-  GetDropdownForBusinessCenters: `${ApiPrefix}/BusinessCenter/GetDropdownForBusinessCenters`,
-
   //-------------------------------- Department Info (api/Department) --------------------------------
   // Moved from the requisition service 2026-11-16 (requisition API.DEPARTMENT_*
   // / DROPDOWN_FOR_DEP). A different controller from DepartmentSetup below.
@@ -702,18 +644,8 @@ export const API = {
   DEPARTMENT_INFO_DROPDOWN: `${ApiPrefix}/Department/DropdownForDepartments`, // get
   DEPARTMENT_INFO_EXPORT: `${ApiPrefix}/Department/DepartmentExportExcel`, // post DepartmentFilterDto
 
-  //-------------------------------- Department --------------------------------
-  getallDepartment: `${ApiPrefix}/DepartmentSetup/GetAll`,
-  AddDepartment: `${ApiPrefix}/DepartmentSetup/Add`,
-  UpdateDepartment: `${ApiPrefix}/DepartmentSetup/Update`,
-  DeleteDepartment: `${ApiPrefix}/DepartmentSetup/Delete`,
+  //-------------------------------- Department Setup --------------------------------
   GetDropdownForDepartmentSetup: `${ApiPrefix}/DepartmentSetup/GetDropdownForDepartmentSetup`,
-
-  CENTER_CONFIGURATION_LIST: `${ApiPrefix}/CenterConfigurationSetup/GetAll`,
-  ADD_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Add`,
-  UPDATE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Update`,
-  DELETE_CENTER_CONFIGURATION: `${ApiPrefix}/CenterConfigurationSetup/Delete`,
-  GET_CENTER_CONFIGURATION_BY_ID: `${ApiPrefix}/CenterConfigurationSetup/Get`,
 
   VOUCHER_TYPE_OPERATION_MAP_LIST: `${ApiPrefix}/OperationVoucherTypeMap/GetAll`,
   VOUCHER_TYPE_WISE_OPERATION: `${ApiPrefix}/OperationVoucherTypeMap/VoucherTypeWiseOperations`,

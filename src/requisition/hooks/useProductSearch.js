@@ -10,18 +10,18 @@ import {
 
 // --- other modules ---
 import { useDebounce } from '@/shared/hooks/useDebounce';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { API as PURCHASE_INVENTORY_API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import usePurchaseInventoryGET from '@purchaseInventory/hooks/use-get.hook';
 
 const SEARCH_DEBOUNCE_MS = 500;
 
 /**
  * Server-side product search for one detail row's Item Description picker.
  *
- * `api/Product/Search` is a purchase-inventory endpoint served on the
- * ACCOUNTING base URL (moved off the requisition service 2026-11-19), so it
- * goes through accounting's `useGET`, as purchase inventory's own pages and
- * the requisition Partner dropdowns do. The field still feeds the shared
+ * `api/Product/Search` is a purchase-inventory endpoint (moved off the
+ * requisition service 2026-11-19), so it goes through purchase inventory's
+ * `useGET`: its own base URL (the accounting server today) and the user's
+ * X-Department-Id header, like the module's own pages. The field still feeds the shared
  * AutoComplete through `options` rather than its own `asyncOptionsUrl`: this
  * hook owns the debounce, the paging params and the "search in flight" flag
  * the Enter-picks-the-single-result behaviour waits on.
@@ -36,7 +36,7 @@ export default function useProductSearch(searchText) {
     .slice(0, PRODUCT_KEYWORD_MAX_LENGTH);
   const debouncedKeyword = useDebounce(keyword, SEARCH_DEBOUNCE_MS);
 
-  const { data, isFetching } = useAccountingGET(
+  const { data, isFetching } = usePurchaseInventoryGET(
     PURCHASE_INVENTORY_API.PRODUCT_SEARCH,
     {
       Keyword: debouncedKeyword,

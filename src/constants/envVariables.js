@@ -19,6 +19,11 @@ export const DEV_ACCOUNTING_BASE_URL = import.meta.env.VITE_ACCOUNTING_BASE_URL;
 
 export const DEV_ASSET_MGMT_BASE_URL = import.meta.env.VITE_ASSET_MGMT_BASE_URL;
 
+// Optional: unset -> ServerEndpoints uses the prod value. It does NOT follow
+// VITE_ACCOUNTING_BASE_URL, so set both when pointing at a local backend.
+export const DEV_PURCHASE_INVENTORY_BASE_URL = import.meta.env
+  .VITE_PURCHASE_INVENTORY_BASE_URL;
+
 export const DEV_REQUISITION_BASE_URL = import.meta.env
   .VITE_REQUISITION_BASE_URL;
 

@@ -1,0 +1,125 @@
+.statusPill {
+  display: inline-block;
+  margin-left: 0.75rem;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--warning) 20%, transparent);
+  color: var(--body-text, inherit);
+}
+
+.subline {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.85rem;
+}
+
+.meta {
+  font-size: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.modeSwitch button {
+  min-width: 7rem;
+}
+
+.hint {
+  color: var(--bs-secondary-color, #6c757d);
+  font-size: 0.85rem;
+}
+
+.grid {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.grid th,
+.grid td {
+  border: 1px solid var(--border-color, #dee2e6);
+  padding: 0.35rem 0.6rem;
+  white-space: nowrap;
+}
+
+.grid thead th {
+  background: var(--primary);
+  color: var(--on-primary);
+  text-align: center;
+}
+
+.grid thead .subHead th {
+  background: var(--table-row-muted-bg);
+  color: var(--table-body-text);
+  font-size: 0.8rem;
+}
+
+.grid .suggested {
+  background: var(--success);
+  color: #fff;
+}
+
+.grid .muted {
+  opacity: 0.55;
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 0.15rem;
+  padding: 0 0.5rem;
+  border-radius: 1rem;
+  background: #fff;
+  color: var(--success);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.vendorSub {
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.num {
+  text-align: right;
+}
+
+.ctr {
+  text-align: center;
+}
+
+.lowestRate {
+  color: var(--success);
+  font-weight: 600;
+}
+
+.lowestCol {
+  background: color-mix(in srgb, var(--success) 12%, transparent);
+}
+
+.awarded {
+  background: color-mix(in srgb, var(--success) 22%, transparent);
+  font-weight: 600;
+}
+
+.pickCell {
+  cursor: pointer;
+}
+
+.pickCell input {
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+.sectionRow td {
+  background: var(--table-row-muted-bg);
+  font-weight: 600;
+}
+
+.termLabel {
+  font-weight: 500;
+}
+
+.summary {
+  font-size: 0.9rem;
+}
