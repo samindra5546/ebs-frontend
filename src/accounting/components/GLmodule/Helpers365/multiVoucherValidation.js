@@ -1,4 +1,12 @@
+// --- third-party packages ---
 import * as yup from 'yup';
+
+// --- local ---
+import {
+  bankReferenceTest,
+  countBatchBankLedgers,
+  uniqueBankReferenceTest
+} from './bankReference';
 import { chequeAllOrNoneTest } from './chequeAllOrNone';
 import { ratesSchema } from './ratesValidation';
 import { voucherDateAllowed } from './voucherDateAllowed';
@@ -233,6 +241,11 @@ export const multiVoucherValidation = yup.object({
                     );
                   return true;
                 })
+
+                // A bank account needs a reference, and a row may hold only
+                // one bank account (its Dr and Cr legs share one Reference) -
+                // see bankReference.js. Reported on `reference`.
+                .test(bankReferenceTest(countBatchBankLedgers))
             )
 
             // Only the first row may carry both Dr and Cr (the "single
@@ -309,6 +322,10 @@ export const multiVoucherValidation = yup.object({
                 'Excluded Debit and Credit amounts must be equal'
               );
             })
+
+            // No two bank rows share a reference - reported on each row's own
+            // `reference`, not on this array (see bankReference.js).
+            .test(uniqueBankReferenceTest(countBatchBankLedgers))
         })
         .test(
           'balanced-voucher',

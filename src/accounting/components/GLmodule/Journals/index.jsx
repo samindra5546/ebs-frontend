@@ -672,6 +672,7 @@ const Journals = ({
                   watch={watch}
                   getValues={getValues}
                   setValue={setValue}
+                  trigger={trigger}
                   allGlFiltered={allGlFiltered}
                   getSelectedValueGlName={getSelectedValueGlName}
                   activeOverlay={activeOverlay}

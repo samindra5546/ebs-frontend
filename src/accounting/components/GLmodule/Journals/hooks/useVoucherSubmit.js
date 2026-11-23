@@ -7,6 +7,10 @@ import Swal from 'sweetalert2';
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import {
+  copyReferenceForSubmit,
+  countSingleBankLedgers
+} from '@accounting/components/GLmodule/Helpers365/bankReference';
+import {
   buildAttachmentFileKey,
   buildAttachmentsPayload,
   buildDimensionItem,
@@ -345,9 +349,32 @@ export default function useVoucherSubmit({
     }
   };
 
-  const submitJournal = async (data) => {
-    function submitHandler(data) {
-      if (!checkAccountNames(data)) return;
+  // The reference copy (bankReference.js): with exactly one bank account row,
+  // its reference fills every other row whose Reference is empty; with no bank
+  // row, a single reference text does the same. Runs here, as the LAST step -
+  // after validation and after the "proceed without attachment" confirm - so
+  // cancelling that confirm leaves the form as the user typed it. Written to
+  // the form too, so the screen shows what was sent; the note under the row
+  // table told the user beforehand.
+  const withReferenceCopy = (formData) => {
+    const rows = formData?.transactionDetailsGlobals ?? [];
+    const copiedRows = copyReferenceForSubmit(
+      rows,
+      countSingleBankLedgers,
+      (index, reference) =>
+        setValue(`transactionDetailsGlobals.${index}.reference`, reference, {
+          shouldDirty: true
+        })
+    );
+    return copiedRows === rows
+      ? formData
+      : { ...formData, transactionDetailsGlobals: copiedRows };
+  };
+
+  const submitJournal = async (formData) => {
+    function submitHandler(validData) {
+      if (!checkAccountNames(validData)) return;
+      const data = withReferenceCopy(validData);
 
       // The three balance checks that used to live here (total must be
       // positive, Dr === Cr, excluded Dr === excluded Cr) are yup rules now -
@@ -530,7 +557,7 @@ export default function useVoucherSubmit({
     }
 
     setActiveOverlay(null);
-    const hasRowAttachments = data?.transactionDetailsGlobals?.some(
+    const hasRowAttachments = formData?.transactionDetailsGlobals?.some(
       (row) => (row?.attachment?.length ?? 0) > 0
     );
     const noFilesUploaded = !files?.length && !hasRowAttachments;
@@ -545,9 +572,9 @@ export default function useVoucherSubmit({
           isWarning: true
         })
       ) {
-        return submitHandler(data);
+        return submitHandler(formData);
       }
-    } else return submitHandler(data);
+    } else return submitHandler(formData);
   };
 
   const storeDeletedIds = (newDeletId) => {
