@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from 'react-bootstrap';
@@ -17,22 +17,21 @@ import useDocumentWorkflowAction, {
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
-  findOptionName,
   parseDateOnly,
   toDateOrNull,
   toNumber
 } from '@purchaseInventory/Utils/documentFormHelpers';
+import QuotationAttachmentList from '@purchaseInventory/pages/Quotation/QuotationAttachmentList';
 import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
 
 // --- other modules ---
 import SectionTitle from '@/common/components/SectionTitle';
-import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
+import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
 // --- local ---
 import grnCreateSchema from './grnCreateSchema';
@@ -67,17 +66,13 @@ const GrnCreateOrModify = () => {
 
   const INFO = detailRes?.data ?? {};
 
-  const { data: departmentRes } = useAccountingGET(
-    ACCOUNTING_API.GetDropdownForDepartmentSetup,
-    null,
-    true
-  );
   const { data: vendorRes } = useGET(API.VENDOR_DROPDOWN_GRN, null, true);
   const { data: warehouseRes } = useGET(API.DROPDOWN_WAREHOUSE, null, true);
   const { data: productRes } = useGET(API.PRODUCT_DROPDOWN, null, true);
   const { data: lpoRes } = useGET(API.LPO_DROPDOWN_GRN, null, true);
+  const { data: qaByRes } = useGET(API.QA_BY_DROPDOWN_GRN, null, true);
 
-  const departmentOptions = departmentRes?.data ?? [];
+  const qaByOptions = qaByRes?.data ?? [];
   const vendorOptions = vendorRes?.data ?? [];
   const warehouseOptions = warehouseRes?.data ?? [];
   const productOptions = productRes?.data ?? [];
@@ -104,14 +99,12 @@ const GrnCreateOrModify = () => {
           invoiceDate: parseDateOnly(INFO?.invoiceDate),
           challanNo: INFO?.challanNo ?? '',
           receivingWarehouseId: INFO?.receivingWarehouseId ?? '',
-          departmentId: INFO?.departmentId ?? '',
-          qaReference: INFO?.qaReference ?? '',
-          receivedBy: INFO?.receivedBy ?? '',
+          qaById: INFO?.qaById ?? '',
           remarks: INFO?.remarks ?? '',
           notes: INFO?.notes ?? '',
           items:
-            INFO?.items?.length > 0
-              ? INFO.items.map((item) => ({
+            (INFO?.details ?? INFO?.items)?.length > 0
+              ? (INFO.details ?? INFO.items).map((item) => ({
                   id: item?.id ?? null,
                   productId: item?.productId ?? '',
                   itemCode: item?.itemCode ?? '',
@@ -233,14 +226,22 @@ const GrnCreateOrModify = () => {
     if (prefill?.vendorId) {
       setValue('vendorId', prefill.vendorId, { shouldValidate: true });
     }
+    // Filled from the PO whenever it carries one.
+    if (prefill?.receivingWarehouseId) {
+      setValue('receivingWarehouseId', prefill.receivingWarehouseId, {
+        shouldValidate: true
+      });
+    }
 
-    if (!prefill?.items?.length) return;
+    // The response lists its lines under `details`.
+    const lines = prefill?.details ?? prefill?.items ?? [];
+    if (!lines.length) return;
 
     // `replace`, not `setValue('items', …)` — only the field-array API
     // regenerates the row keys that `getRowIndex` matches on, so a plain
     // setValue would leave the rendered rows pointing at stale indexes.
     replace(
-      prefill.items.map((item) => {
+      lines.map((item) => {
         const product = productOptions.find((p) => p?.id === item?.productId);
 
         return {
@@ -251,8 +252,9 @@ const GrnCreateOrModify = () => {
           uomId: item?.uomId ?? product?.uomId ?? '',
           uomName: item?.uomName ?? product?.uomName ?? '',
           orderedQty: toNumber(item?.orderedQty),
-          receivedQty: 1,
-          acceptedQty: 1,
+          // The PO suggests the receipt; only these two can be changed.
+          receivedQty: toNumber(item?.receivedQty ?? item?.remainingQty),
+          acceptedQty: toNumber(item?.acceptedQty ?? item?.remainingQty),
           unitRate: toNumber(item?.unitRate),
           lpoItemId: item?.lpoItemId ?? null
         };
@@ -262,7 +264,9 @@ const GrnCreateOrModify = () => {
 
   const { mutate: prefillFromLpo, isLoading: prefillInProgress } = useMutation(
     (lpoId) =>
-      purchaseInventoryAxiosInstance.get(`${API.PREFILL_FROM_LPO_GRN}/${lpoId}`),
+      purchaseInventoryAxiosInstance.get(
+        `${API.PREFILL_FROM_LPO_GRN}/${lpoId}`
+      ),
     {
       onSuccess: (response) => applyLpoPrefill(response?.data?.data),
       onError: (error) =>
@@ -324,11 +328,7 @@ const GrnCreateOrModify = () => {
     );
   };
 
-  const { mutate: addGrn, isLoading: addInProgress } = usePost(
-    API.ADD_GRN,
-    onSaveSuccess,
-    onSaveError
-  );
+  const [addInProgress, setAddInProgress] = useState(false);
 
   const { mutate: updateGrn, isLoading: updateInProgress } = usePut(
     API.UPDATE_GRN,
@@ -339,22 +339,37 @@ const GrnCreateOrModify = () => {
 
   const saveInProgress = addInProgress || updateInProgress;
 
-  const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction({
-    endpoint: API.POST_GRN,
-    actionLabel: 'Post',
-    pastTenseLabel: 'posted',
-    documentLabel: 'GRN',
-    // Status is now stale on this screen, so return to the refreshed list.
-    onSuccess: goBack
-  });
+  const { run: postGrn, isLoading: postInProgress } = useDocumentWorkflowAction(
+    {
+      endpoint: API.POST_GRN,
+      actionLabel: 'Post',
+      pastTenseLabel: 'posted',
+      documentLabel: 'GRN',
+      // Status is now stale on this screen, so return to the refreshed list.
+      onSuccess: goBack
+    }
+  );
 
   const handlePostGrn = () => postGrn({ id: rowId, documentNo: INFO?.mrrNo });
 
-  const onSubmit = (data) => {
+  // Files picked on a new GRN go up after the GRN exists, with the id the Add
+  // response returns. Throws on failure; the caller says what that means.
+  const uploadFiles = async (grnId, files) => {
+    const formData = new FormData();
+    files.forEach((file) => formData.append('files', file));
+    await purchaseInventoryAxiosInstance.post(
+      `${API.UPLOAD_GRN_ATTACHMENTS}/${grnId}`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+  };
+
+  // `post` false = Save (draft); true = Receive & Post.
+  const onSubmit = async (data, post) => {
     const payload = {
       // Backend-generated: the key stays in the contract, the value is always
       // null — there is no input for it.
-      mrrNo: null,
+      grnNo: null,
       receiveDate: toDateOrNull(data.receiveDate),
       lpoId: emptyToNull(data.lpoId),
       lpoNo: emptyToNull(data.lpoNo?.trim()),
@@ -363,40 +378,82 @@ const GrnCreateOrModify = () => {
       invoiceDate: toDateOrNull(data.invoiceDate),
       challanNo: emptyToNull(data.challanNo?.trim()),
       receivingWarehouseId: emptyToNull(data.receivingWarehouseId),
-      departmentId: emptyToNull(data.departmentId),
-      // Denormalised on the payload — resolved from the selected option.
-      // departmentName: findOptionName(departmentOptions, data.departmentId),
-      qaReference: emptyToNull(data.qaReference?.trim()),
-      receivedBy: emptyToNull(data.receivedBy?.trim()),
+      qaById: emptyToNull(data.qaById),
       remarks: emptyToNull(data.remarks?.trim()),
       notes: emptyToNull(data.notes?.trim()),
-      items: (data.items ?? []).map((item) => ({
-        ...(isUpdating ? { id: item?.id ?? null } : {}),
-        productId: emptyToNull(item?.productId),
-        itemCode: emptyToNull(item?.itemCode),
-        description: emptyToNull(item?.description),
-        uomId: emptyToNull(item?.uomId),
-        // uomName: emptyToNull(item?.uomName),
-        orderedQty: toNumber(item?.orderedQty),
-        receivedQty: toNumber(item?.receivedQty),
-        acceptedQty: toNumber(item?.acceptedQty),
-        unitRate: toNumber(item?.unitRate),
-        batchSerial: emptyToNull(item?.batchSerial),
-        warehouseLocationId: emptyToNull(item?.warehouseLocationId),
-        lpoItemId: emptyToNull(item?.lpoItemId)
-      })),
+      details: (data.items ?? []).map((item) => {
+        const receivedQty = toNumber(item?.receivedQty);
+        const acceptedQty = toNumber(item?.acceptedQty);
+        return {
+          ...(isUpdating ? { id: item?.id ?? null } : {}),
+          productId: emptyToNull(item?.productId),
+          itemCode: emptyToNull(item?.itemCode),
+          description: emptyToNull(item?.description),
+          uomId: emptyToNull(item?.uomId),
+          orderedQty: toNumber(item?.orderedQty),
+          receivedQty,
+          acceptedQty,
+          rejectedQty: Math.max(receivedQty - acceptedQty, 0),
+          unitRate: toNumber(item?.unitRate),
+          batchSerial: emptyToNull(item?.batchSerial),
+          warehouseLocationId: emptyToNull(item?.warehouseLocationId),
+          lpoItemId: emptyToNull(item?.lpoItemId)
+        };
+      }),
+      post,
       ...(isUpdating ? { id: rowId } : {})
     };
 
-    if (isUpdating) updateGrn(payload);
-    else addGrn(payload);
+    if (isUpdating) {
+      updateGrn(payload);
+      return;
+    }
+
+    setAddInProgress(true);
+    let grnId;
+    try {
+      const response = await purchaseInventoryAxiosInstance.post(
+        API.ADD_GRN,
+        payload
+      );
+      const result = response?.data?.data;
+      grnId = result?.id ?? (typeof result === 'string' ? result : null);
+    } catch (error) {
+      setAddInProgress(false);
+      onSaveError(error);
+      return;
+    }
+
+    const files = Array.from(data?.files ?? []);
+    if (files.length > 0) {
+      try {
+        if (!grnId) throw new Error('The GRN id was not returned');
+        await uploadFiles(grnId, files);
+      } catch (error) {
+        // The GRN itself is saved - say so rather than inviting a duplicate.
+        notifyError(
+          `GRN saved, but the attachments were not uploaded. ${
+            error?.response?.data?.message ?? error?.message ?? ''
+          }`
+        );
+        setAddInProgress(false);
+        goBack();
+        return;
+      }
+    }
+
+    setAddInProgress(false);
+    onSaveSuccess(post ? 'GRN received and posted successfully' : null);
   };
+
+  const submitSave = handleSubmit((data) => onSubmit(data, false), onInvalid);
+  const submitPost = handleSubmit((data) => onSubmit(data, true), onInvalid);
 
   const headerFields = getHeaderFields({
     vendorOptions,
     warehouseOptions,
     lpoOptions,
-    departmentOptions,
+    qaByOptions,
     onLpoChange: handleLpoChange,
     onReceivingWarehouseChange: handleReceivingWarehouseChange
   });
@@ -409,7 +466,9 @@ const GrnCreateOrModify = () => {
 
     return (
       <div
-        className={fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3'}
+        className={
+          fullWidth ? 'col-lg-12' : 'col-12 col-md-6 col-lg-4 col-xl-3'
+        }
         key={field.name}>
         <CommonInputFields
           control={control}
@@ -437,9 +496,8 @@ const GrnCreateOrModify = () => {
     hasReceivingWarehouse: Boolean(receivingWarehouseId)
   });
 
-  const itemActionIcons = isViewMode
-    ? []
-    : getItemActionIcons({ append, remove, getRowIndex, fields });
+  // Rows come from the PO, so none can be added or removed.
+  const itemActionIcons = [];
 
   let pageTitle = 'GRN / New';
   let breadcrumbSubMenu = CREATE;
@@ -468,7 +526,7 @@ const GrnCreateOrModify = () => {
             </div>
 
             <div className="card-body">
-              <form onSubmit={handleSubmit(onSubmit, onInvalid)}>
+              <form onSubmit={(e) => e.preventDefault()}>
                 <SectionTitle>Receive Information</SectionTitle>
                 <div className="row g-3 mb-4">
                   {headerFields.map(renderField)}
@@ -506,6 +564,47 @@ const GrnCreateOrModify = () => {
                   </div>
                 </div>
 
+                <div className="row mt-4 align-items-start">
+                  <div className="col-12 col-lg-8">
+                    <label className="col-form-label fw-semibold">
+                      Remarks
+                    </label>
+                    <CommonInputFields
+                      control={control}
+                      errors={errors}
+                      name="remarks"
+                      type="textarea"
+                      placeholder="Enter Remarks"
+                      rows={3}
+                      maxLength={255}
+                      noBottomMargin
+                      disabled={isViewMode}
+                      readOnly={isViewMode}
+                    />
+                  </div>
+                  <div className="col-12 col-lg-4">
+                    <label className="col-form-label fw-semibold">
+                      Attachment
+                    </label>
+                    {!isViewMode && !isUpdating && (
+                      <CustomAttachment
+                        control={control}
+                        multiple
+                        lengthInfo="(Width: 250px X Height: 250px)"
+                        aspectRatioInfo="100/100"
+                        registerName="files"
+                        customStyle={{ width: '100%' }}
+                      />
+                    )}
+                    <QuotationAttachmentList
+                      attachments={INFO?.attachments}
+                      downloadEndpoint={API.DOWNLOAD_GRN_ATTACHMENT}
+                      deleteEndpoint={API.DELETE_GRN_ATTACHMENT}
+                      canDelete={isUpdating}
+                    />
+                  </div>
+                </div>
+
                 <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
                   <Button
                     type="button"
@@ -528,13 +627,25 @@ const GrnCreateOrModify = () => {
                   )}
 
                   {!isViewMode && (
-                    <Button
-                      type="submit"
-                      variant="success"
-                      // Rows are mid-replacement while the LPO prefill is in flight.
-                      disabled={saveInProgress || prefillInProgress}>
-                      {isUpdating ? 'Update' : 'Save'}
-                    </Button>
+                    <>
+                      <Button
+                        type="button"
+                        variant="success"
+                        onClick={submitSave}
+                        // Rows are mid-replacement while the LPO prefill is in flight.
+                        disabled={saveInProgress || prefillInProgress}>
+                        {isUpdating ? 'Update' : 'Save'}
+                      </Button>
+                      {!isUpdating && (
+                        <Button
+                          type="button"
+                          variant="primary"
+                          onClick={submitPost}
+                          disabled={saveInProgress || prefillInProgress}>
+                          Receive &amp; Post
+                        </Button>
+                      )}
+                    </>
                   )}
                 </div>
               </form>

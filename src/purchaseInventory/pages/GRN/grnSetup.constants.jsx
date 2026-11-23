@@ -28,6 +28,7 @@ export const EMPTY_ITEM = {
   acceptedQty: 1,
   unitRate: '',
   batchSerial: '',
+  bin: '',
   warehouseLocationId: '',
   // Carried through from the linked LPO line; there is no picker for it.
   lpoItemId: null
@@ -42,11 +43,10 @@ export const EMPTY_VALUES = {
   invoiceDate: '',
   challanNo: '',
   receivingWarehouseId: '',
-  departmentId: '',
-  qaReference: '',
-  receivedBy: '',
+  qaById: '',
   remarks: '',
   notes: '',
+  files: [],
   items: [EMPTY_ITEM]
 };
 
@@ -152,7 +152,7 @@ export const getHeaderFields = ({
   vendorOptions = [],
   warehouseOptions = [],
   lpoOptions = [],
-  departmentOptions = [],
+  qaByOptions = [],
   onLpoChange,
   onReceivingWarehouseChange
 }) => [
@@ -212,16 +212,6 @@ export const getHeaderFields = ({
     onChangeHandler: onReceivingWarehouseChange
   },
   {
-    label: 'Department',
-    name: 'departmentId',
-    type: 'searchableDropdown',
-    options: departmentOptions,
-    labelKey: 'name',
-    valueKey: 'id',
-    isClearable: true,
-    placeholder: 'Select Department'
-  },
-  {
     label: 'Vendor Invoice No',
     name: 'vendorInvoiceNo',
     type: 'text',
@@ -239,35 +229,15 @@ export const getHeaderFields = ({
     placeholder: 'Enter Challan No'
   },
   {
-    label: 'QA Reference',
-    name: 'qaReference',
-    type: 'text',
-    placeholder: 'Enter QA Reference'
-  },
-  {
-    label: 'Received By',
-    name: 'receivedBy',
-    type: 'text',
-    placeholder: 'Enter Received By',
+    label: 'QA By',
+    name: 'qaById',
+    type: 'searchableDropdown',
+    options: qaByOptions,
+    labelKey: 'name',
+    valueKey: 'id',
+    isClearable: true,
+    placeholder: 'Select QA By',
     required: true
-  },
-  {
-    label: 'Remarks',
-    name: 'remarks',
-    type: 'textarea',
-    placeholder: 'Enter Remarks',
-    rows: 2,
-    maxLength: 255,
-    fullWidth: true
-  },
-  {
-    label: 'Notes',
-    name: 'notes',
-    type: 'textarea',
-    placeholder: 'Enter Notes',
-    rows: 2,
-    maxLength: 500,
-    fullWidth: true
   }
 ];
 
@@ -303,9 +273,10 @@ export const getItemHeadings = ({
           required
           isClearable
           nestedData
-          disabled={disabled}
+          // The rows come from the PO, so the product is never editable.
+          disabled
           // react-select gates on `readOnly` here, not `disabled`.
-          readOnly={disabled}
+          readOnly
           onChangeHandler={(option) =>
             applyProductToRow({ setValue, rowPath: `items.${index}`, option })
           }
@@ -339,7 +310,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.description`}
         nestedData
-        disabled={disabled}
+        disabled
       />
     )
   },
@@ -451,25 +422,20 @@ export const getItemHeadings = ({
     )
   },
   {
+    // Free text. The Add schema has no text field for a bin (only a location
+    // id), so this value is not part of the payload.
     label: 'Bin',
-    key: 'warehouseLocationId',
-    style: { minWidth: '170px' },
+    key: 'bin',
+    style: { minWidth: '140px' },
     render: (_value, row) => (
       <CommonInputFields
         control={control}
         errors={errors}
-        type="searchableDropdown"
-        name={`items.${getRowIndex(row)}.warehouseLocationId`}
-        options={warehouseLocationOptions}
-        labelKey="name"
-        valueKey="id"
-        placeholder={
-          hasReceivingWarehouse ? 'Select Bin' : 'Select a warehouse first'
-        }
-        isClearable
+        type="text"
+        name={`items.${getRowIndex(row)}.bin`}
+        placeholder="Enter Bin"
         nestedData
-        disabled={disabled || !hasReceivingWarehouse}
-        readOnly={disabled || !hasReceivingWarehouse}
+        disabled={disabled}
       />
     )
   }

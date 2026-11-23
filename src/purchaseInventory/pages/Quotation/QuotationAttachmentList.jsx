@@ -24,7 +24,8 @@ const QuotationAttachmentList = ({
   attachments = [],
   canDelete = false,
   onDeleted,
-  downloadEndpoint = API.DOWNLOAD_QUOTATION_ATTACHMENT
+  downloadEndpoint = API.DOWNLOAD_QUOTATION_ATTACHMENT,
+  deleteEndpoint = API.DELETE_QUOTATION_ATTACHMENT
 }) => {
   const [downloadingId, setDownloadingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
@@ -67,7 +68,7 @@ const QuotationAttachmentList = ({
     setDeletingId(attachment?.id);
     try {
       await purchaseInventoryAxiosInstance.delete(
-        `${API.DELETE_QUOTATION_ATTACHMENT}/${attachment?.id}`
+        `${deleteEndpoint}/${attachment?.id}`
       );
       notifySuccess('Attachment deleted successfully');
       onDeleted?.();
