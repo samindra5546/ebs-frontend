@@ -139,7 +139,9 @@ export const API = {
   GET_QUOTATION: `${ApiPrefix}/Quotation/Get`,
 
   //GRN
-  LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,
+  // Previous list API, replaced by GoodsReceiptNote/GetAll.
+  // LIST_GRN: `${ApiPrefix}/MaterialReceiveRequisition/GetAll`,
+  LIST_GRN: `${ApiPrefix}/GoodsReceiptNote/GetAll`,
   ADD_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Add`,
   UPDATE_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Update`,
   GET_GRN: `${ApiPrefix}/MaterialReceiveRequisition/Get`,
