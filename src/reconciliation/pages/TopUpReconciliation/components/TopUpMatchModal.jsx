@@ -28,6 +28,7 @@ import { useDebounce } from '@/shared/hooks/useDebounce';
 // --- local ---
 import {
   AMOUNT_TOLERANCE,
+  BUCKET,
   PICK_LIST_QUERY_OPTIONS,
   PICK_PAGE_SIZE,
   REMARK_MAX,
@@ -36,7 +37,84 @@ import {
   sumAmounts
 } from '../utils/topUpRun';
 
-const TAB = { TOPUP: 'topup', BANK: 'bank' };
+const SIDE = { TOPUP: 'topup', BANK: 'bank' };
+
+const CANDIDATE_SOURCE = { CURRENT: 1, CARRIED: 2 };
+
+const CARRIED_NOTE =
+  'A match using a line from an earlier reconciliation lands in Previously Matched.';
+
+const TOPUP_TAB = {
+  side: SIDE.TOPUP,
+  endpoint: API.TOPUP_RUN_TOPUP_CANDIDATES,
+  emptyText: 'No top-ups to pick.',
+  placeholder: 'Search by reference or agent...'
+};
+
+const BANK_TAB = {
+  side: SIDE.BANK,
+  endpoint: API.TOPUP_RUN_BANK_CANDIDATES,
+  emptyText: 'No statement lines to pick.',
+  placeholder: 'Search by reference or description...'
+};
+
+const APPROVED_TOPUPS = {
+  ...TOPUP_TAB,
+  isCarried: false,
+  source: CANDIDATE_SOURCE.CURRENT,
+  description:
+    'Accepted top-ups of this reconciliation without a manual decision.'
+};
+
+const TABS_BY_BUCKET = {
+  [BUCKET.BANK_FINDING]: [
+    { ...APPROVED_TOPUPS, key: 'approved', label: 'Approved Top-ups' },
+    {
+      ...TOPUP_TAB,
+      key: 'hold',
+      label: 'Hold Top-ups',
+      isCarried: true,
+      source: CANDIDATE_SOURCE.CARRIED,
+      emptyText: 'No Hold top-ups to pick.',
+      description: `Top-ups on Hold from earlier reconciliations. ${CARRIED_NOTE}`
+    }
+  ],
+  [BUCKET.TOPUP_FINDING]: [
+    {
+      ...BANK_TAB,
+      key: 'statement',
+      label: 'Bank Statement Lines',
+      isCarried: false,
+      source: CANDIDATE_SOURCE.CURRENT,
+      description:
+        'Deposit lines of this reconciliation without a manual decision.'
+    },
+    {
+      ...BANK_TAB,
+      key: 'suspense',
+      label: 'Suspense GL',
+      isCarried: true,
+      source: CANDIDATE_SOURCE.CARRIED,
+      emptyText: 'No Suspense lines to pick.',
+      description: `Statement lines in Suspense from earlier reconciliations. ${CARRIED_NOTE}`
+    }
+  ]
+};
+
+const DEFAULT_TABS = [
+  {
+    ...TOPUP_TAB,
+    key: 'topup',
+    label: 'Top-up Lines',
+    description: `Accepted top-ups without a manual decision, including top-ups on Hold from earlier reconciliations. ${CARRIED_NOTE}`
+  },
+  {
+    ...BANK_TAB,
+    key: 'bank',
+    label: 'Statement Lines',
+    description: `Deposit lines without a manual decision, including Suspense lines from earlier reconciliations. ${CARRIED_NOTE}`
+  }
+];
 
 const MATCH_SCHEMA = yup.object({
   remark: yup
@@ -47,11 +125,13 @@ const MATCH_SCHEMA = yup.object({
 });
 
 const LIST_STYLE = {
-  maxHeight: 'calc(100vh - 26rem)',
-  minHeight: '12rem',
+  height: 'max(12rem, calc(100vh - 26rem))',
   overflowY: 'auto',
   overflowX: 'hidden'
 };
+
+const SKELETON_ROW_COUNT = 6;
+const SKELETON_LINE_STYLE = { height: '0.75rem', opacity: 0.2 };
 
 const SELECTED_STYLE = {
   ...RESOLVE_PANEL_STYLE,
@@ -121,6 +201,38 @@ const togglePick = (item, checked) => (previous) => {
   return next;
 };
 
+const PickRowSkeleton = () => (
+  <div
+    className="d-flex gap-2 rounded p-2 mb-1 placeholder-glow"
+    style={RESOLVE_PANEL_STYLE}
+    aria-hidden="true">
+    <span
+      className="placeholder bg-secondary rounded flex-shrink-0 mt-1"
+      style={{ width: '1rem', height: '1rem', opacity: 0.2 }}
+    />
+    <div className="flex-grow-1 d-flex flex-column gap-2">
+      <div className="d-flex justify-content-between gap-2">
+        <span
+          className="placeholder bg-secondary rounded col-5"
+          style={SKELETON_LINE_STYLE}
+        />
+        <span
+          className="placeholder bg-secondary rounded col-2"
+          style={SKELETON_LINE_STYLE}
+        />
+      </div>
+      <span
+        className="placeholder bg-secondary rounded col-7"
+        style={SKELETON_LINE_STYLE}
+      />
+      <span
+        className="placeholder bg-secondary rounded col-9"
+        style={SKELETON_LINE_STYLE}
+      />
+    </div>
+  </div>
+);
+
 const PickRow = ({ checked, disabled, onChange, children }) => (
   <label
     className="d-flex gap-2 rounded p-2 mb-1"
@@ -141,9 +253,18 @@ const PickRow = ({ checked, disabled, onChange, children }) => (
   </label>
 );
 
+const candidateParams = (search, source) => {
+  const params = {
+    ...(search ? { search } : {}),
+    ...(source ? { source } : {})
+  };
+  return Object.keys(params).length ? params : null;
+};
+
 const CandidateList = ({
   runId,
   endpoint,
+  source,
   picks,
   onPick,
   disabled,
@@ -158,7 +279,7 @@ const CandidateList = ({
 
   const { data, isFetching } = useGET(
     `${endpoint}?runId=${runId}&pageNumber=${page}&pageSize=${size}`,
-    search ? { search } : null,
+    candidateParams(search, source),
     Boolean(runId),
     PICK_LIST_QUERY_OPTIONS
   );
@@ -185,10 +306,17 @@ const CandidateList = ({
           }}
         />
       </div>
-      <div style={LIST_STYLE}>
-        {isFetching && !pageData && (
-          <p className="fs-12 text-muted mb-0">Loading…</p>
-        )}
+      <div
+        style={{
+          ...LIST_STYLE,
+          opacity: isFetching && pageData ? 0.6 : 1
+        }}
+        aria-busy={isFetching}>
+        {isFetching &&
+          !pageData &&
+          Array.from({ length: SKELETON_ROW_COUNT }, (_, index) => (
+            <PickRowSkeleton key={index} />
+          ))}
         {pageData && !items.length && (
           <p className="fs-12 text-muted mb-0">{emptyText}</p>
         )}
@@ -221,14 +349,10 @@ const toMap = (lines) =>
       .map((line) => [String(line.id), line])
   );
 
-const TopUpMatchModal = ({
-  runId,
-  row,
-  startTab = TAB.TOPUP,
-  onClose,
-  onDone
-}) => {
-  const [activeTab, setActiveTab] = useState(startTab);
+const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
+  const tabs = TABS_BY_BUCKET[bucket] ?? DEFAULT_TABS;
+  const [activeKey, setActiveKey] = useState(tabs[0].key);
+  const activeTab = tabs.find((tab) => tab.key === activeKey) ?? tabs[0];
   const [topUpPicks, setTopUpPicks] = useState(() => toMap(row?.topUpLines));
   const [bankPicks, setBankPicks] = useState(() => toMap(row?.bankLines));
   const [failure, setFailure] = useState(null);
@@ -282,10 +406,12 @@ const TopUpMatchModal = ({
   else if (!isBalanced)
     hint = `The statement deposit total must equal the top-up amount total (difference up to ${AMOUNT_TOLERANCE}).`;
 
-  const tabs = [
-    { key: TAB.TOPUP, label: 'Top-up Lines', count: topUps.length },
-    { key: TAB.BANK, label: 'Statement Lines', count: bankLines.length }
-  ];
+  const pickedCount = (tab) =>
+    (tab.side === SIDE.TOPUP ? topUps : bankLines).filter(
+      (line) =>
+        typeof tab.isCarried !== 'boolean' ||
+        Boolean(line?.isCarried) === tab.isCarried
+    ).length;
 
   return (
     <CommonModal
@@ -355,8 +481,8 @@ const TopUpMatchModal = ({
           <div className="col-12 col-lg-8 col-xxl-9">
             <Nav
               variant="tabs"
-              activeKey={activeTab}
-              onSelect={(key) => key && setActiveTab(key)}
+              activeKey={activeTab.key}
+              onSelect={(key) => key && setActiveKey(key)}
               className="mb-2">
               {tabs.map((tab) => (
                 <Nav.Item key={tab.key}>
@@ -364,49 +490,38 @@ const TopUpMatchModal = ({
                     eventKey={tab.key}
                     data-testid={`topup-match-tab-${tab.key}`}>
                     {tab.label}
-                    {tab.count > 0 && (
+                    {pickedCount(tab) > 0 && (
                       <span className="badge bg-secondary ms-2">
-                        {tab.count} picked
+                        {pickedCount(tab)} picked
                       </span>
                     )}
                   </Nav.Link>
                 </Nav.Item>
               ))}
             </Nav>
-            <p className="fs-12 text-muted mb-2">
-              {activeTab === TAB.TOPUP
-                ? 'Accepted top-ups without a manual decision, including top-ups on Hold from earlier reconciliations.'
-                : 'Deposit lines without a manual decision, including Suspense lines from earlier reconciliations.'}{' '}
-              A match using a line from an earlier reconciliation lands in
-              Previously Matched.
-            </p>
-            {activeTab === TAB.TOPUP ? (
-              <CandidateList
-                runId={runId}
-                endpoint={API.TOPUP_RUN_TOPUP_CANDIDATES}
-                picks={topUpPicks}
-                onPick={(item, checked) =>
-                  setTopUpPicks(togglePick(item, checked))
-                }
-                disabled={saving}
-                renderLine={(item) => <TopUpLineSummary line={item} />}
-                emptyText="No top-ups to pick."
-                placeholder="Search by reference or agent..."
-              />
-            ) : (
-              <CandidateList
-                runId={runId}
-                endpoint={API.TOPUP_RUN_BANK_CANDIDATES}
-                picks={bankPicks}
-                onPick={(item, checked) =>
-                  setBankPicks(togglePick(item, checked))
-                }
-                disabled={saving}
-                renderLine={(item) => <BankLineSummary line={item} />}
-                emptyText="No statement lines to pick."
-                placeholder="Search by reference or description..."
-              />
-            )}
+            <p className="fs-12 text-muted mb-2">{activeTab.description}</p>
+            <CandidateList
+              key={activeTab.key}
+              runId={runId}
+              endpoint={activeTab.endpoint}
+              source={activeTab.source}
+              picks={activeTab.side === SIDE.TOPUP ? topUpPicks : bankPicks}
+              onPick={(item, checked) =>
+                activeTab.side === SIDE.TOPUP
+                  ? setTopUpPicks(togglePick(item, checked))
+                  : setBankPicks(togglePick(item, checked))
+              }
+              disabled={saving}
+              renderLine={(item) =>
+                activeTab.side === SIDE.TOPUP ? (
+                  <TopUpLineSummary line={item} />
+                ) : (
+                  <BankLineSummary line={item} />
+                )
+              }
+              emptyText={activeTab.emptyText}
+              placeholder={activeTab.placeholder}
+            />
           </div>
         </div>
 

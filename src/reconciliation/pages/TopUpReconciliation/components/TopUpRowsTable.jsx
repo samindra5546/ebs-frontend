@@ -215,12 +215,7 @@ const TopUpRowsTable = ({
               bucket={bucket}
               undoing={undoing}
               onUndo={handleUndo}
-              onMatch={(row) =>
-                setMatching({
-                  row,
-                  startTab: bucket === BUCKET.TOPUP_FINDING ? 'bank' : 'topup'
-                })
-              }
+              onMatch={setMatching}
               onHoldRow={(row) => setDecision(holdRowDecision(row))}
               onSuspend={(row) => setDecision(suspendDecision([row]))}
               onHold={(row) => setDecision(holdDecision([row]))}
@@ -316,8 +311,8 @@ const TopUpRowsTable = ({
       {matching && (
         <TopUpMatchModal
           runId={runId}
-          row={matching.row}
-          startTab={matching.startTab}
+          row={matching}
+          bucket={bucket}
           onClose={() => setMatching(null)}
           onDone={handleChanged}
         />
