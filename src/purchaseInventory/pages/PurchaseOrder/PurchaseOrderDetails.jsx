@@ -11,10 +11,11 @@ import useGET from '@purchaseInventory/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 
 // --- other modules ---
-import { format } from '@/shared/utils/dateFns';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
+import { buildCompanyAddress } from '@accounting/utilities/pdfCompanyHeader';
+import { getPdfCompany } from '@accounting/utilities/pdfCompanyStore';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import { exportStyledXL } from '@accounting/utils/exportXL';
@@ -22,13 +23,32 @@ import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
 import {
-  buildHeaderInfo,
+  buildInfoColumns,
+  buildRejection,
   buildTermsList,
   buildTotalsRows,
+  itemDescription,
   show
 } from './purchaseOrderDetails.constants';
 import { buildPurchaseOrderPdfContent } from './purchaseOrderDetailsPdfContent';
 import styles from './PurchaseOrderDetails.module.css';
+
+const InfoRow = ({ label, value }) => (
+  <div className={styles.infoRow}>
+    <span className={styles.infoLabel}>{label}</span>
+    <span className={styles.infoValue}>: {value}</span>
+  </div>
+);
+
+const EXCEL_COLUMNS = [
+  { key: 'slNo', label: 'Sl. No', align: 'center', width: 8 },
+  { key: 'item', label: 'Item', width: 40 },
+  { key: 'quantity', label: 'Qty', format: '#,##0.00', width: 12 },
+  { key: 'unit', label: 'Unit', align: 'center', width: 10 },
+  { key: 'unitPrice', label: 'Unit Price', format: '#,##0.00', width: 15 },
+  { key: 'discountAmount', label: 'Discount', format: '#,##0.00', width: 15 },
+  { key: 'subtotal', label: 'Subtotal', format: '#,##0.00', width: 16 }
+];
 
 const PurchaseOrderDetails = () => {
   const location = useLocation();
@@ -45,209 +65,95 @@ const PurchaseOrderDetails = () => {
   const INFO = poRes?.data ?? {};
 
   const items = INFO.items ?? [];
-  const supplier = INFO.supplier ?? {};
-  const issuingAuthority = INFO.issuingAuthority ?? {};
-  const terms = INFO.terms ?? {};
-  const termsList = buildTermsList(terms);
-  const headerInfo = buildHeaderInfo(INFO);
+  const info = buildInfoColumns(INFO);
   const totalsRows = buildTotalsRows(INFO);
+  const termsList = buildTermsList(INFO.terms ?? {});
+  const rejection = buildRejection(INFO);
 
-  const amountInWords = show(INFO.amountInWords);
-
+  const { company } = getPdfCompany();
   const fileName = getFormattedFileName(INFO.poNo || 'Purchase-Order');
 
-  const buildPdfContent = () =>
-    buildPurchaseOrderPdfContent({
-      items,
-      supplier,
-      issuingAuthority,
-      termsList,
-      headerInfo,
-      totalsRows,
-      amountInWords
-    });
+  const buildPdf = () =>
+    pdfMake.createPdf(
+      createDocDef({ content: buildPurchaseOrderPdfContent(INFO) }, fileName),
+      undefined,
+      undefined,
+      vfs_fonts
+    );
 
-  const handleDownloadPdf = () => {
-    const docDef = createDocDef({ content: buildPdfContent() }, fileName);
-    pdfMake
-      .createPdf(docDef, undefined, undefined, vfs_fonts)
-      .download(`${fileName}.pdf`);
-  };
-
-  const handlePrint = () => {
-    const docDef = createDocDef({ content: buildPdfContent() }, fileName);
-    pdfMake.createPdf(docDef, undefined, undefined, vfs_fonts).print();
-  };
-
-  // Same shape as the other report previews (AssetDetailsReport.jsx,
-  // CustomerWiseBalance.jsx) - exportStyledXL gives a title row above the
-  // table, a colored/bold header row, and a frozen (sticky) header, none of
-  // which the plain exportToExcel util provides. Everything shown on screen
-  // (header fields, supplier/issuing authority, items, totals, amount in
-  // words) is reproduced in the sheet via topHeaders (above the item table)
-  // and extraRow (below it).
-  const excelDecoration = [
-    { key: 'slNo', label: 'Sl. No.', align: 'center', width: 8 },
-    { key: 'productName', label: 'Product Name', width: 28 },
-    { key: 'description', label: 'Description', width: 25 },
-    { key: 'unit', label: 'Unit', align: 'center', width: 14 },
-    { key: 'quantity', label: 'Qty', format: '#,##0.00', width: 12 },
-    {
-      key: 'unitPrice',
-      label: 'Unit Price',
-      format: '#,##0.00',
-      width: 15
-    },
-    {
-      key: 'discountAmount',
-      label: 'Discount',
-      format: '#,##0.00',
-      width: 15
-    },
-    {
-      key: 'subtotal',
-      label: 'Total Price',
-      format: '#,##0.00',
-      width: 16
-    }
-  ];
+  const handlePrint = () => buildPdf().print();
+  const handleDownloadPdf = () => buildPdf().download(`${fileName}.pdf`);
 
   const handleExportExcel = () => {
-    const COLS = excelDecoration.length; // 9
-    const LEFT_SPAN = 5;
-    const RIGHT_SPAN = COLS - LEFT_SPAN; // 4
-
-    const infoRow = (leftText, rightText) => [
-      { title: leftText, colspan: LEFT_SPAN, align: 'left' },
-      { title: rightText, colspan: RIGHT_SPAN, align: 'left' }
-    ];
-
-    const sectionHeaderRow = (leftText, rightText) => [
-      {
-        title: leftText,
-        colspan: LEFT_SPAN,
-        align: 'center',
-        bold: true,
-        bgColor: 'eeeeee'
-      },
-      {
-        title: rightText,
-        colspan: RIGHT_SPAN,
-        align: 'center',
-        bold: true,
-        bgColor: 'eeeeee'
-      }
-    ];
-
-    const topHeaders = [
-      [
-        {
-          title: 'Purchase Order',
-          colspan: COLS,
-          align: 'center',
-          fontSize: 14,
-          bold: true
-        }
-      ],
-      [],
-      ...headerInfo.left.map((left, index) => {
-        const right = headerInfo.right[index];
-        return infoRow(
-          `${left.label} : ${left.value}`,
-          right ? `${right.label} : ${right.value}` : ''
-        );
-      }),
-      [],
-      sectionHeaderRow(
-        "Supplier's Information",
-        'Purchase Order Issuing Authority'
-      ),
-      infoRow(
-        `Company Name : ${show(supplier.companyName)}`,
-        `Company Name : ${show(issuingAuthority.companyName)}`
-      ),
-      infoRow(
-        `Address : ${show(supplier.address)}`,
-        `Address : ${show(issuingAuthority.address)}`
-      ),
-      infoRow(
-        `Representative : ${show(supplier.representative)}`,
-        `Representative : ${show(issuingAuthority.representative)}`
-      ),
-      infoRow(
-        `Contact Number : ${show(supplier.contactNumber)}`,
-        `Contact Number : ${show(issuingAuthority.contactNumber)}`
-      ),
-      infoRow(
-        `Email Address : ${show(supplier.email)}`,
-        `Email Address : ${show(issuingAuthority.email)}`
-      ),
-      [],
-      [
-        {
-          title: 'Supply of Items',
-          colspan: COLS,
-          align: 'center',
-          bold: true,
-          bgColor: 'eeeeee'
-        }
-      ]
-    ];
-
-    const reportRows = items.map((item, index) => ({
-      ...item,
-      slNo: index + 1
-    }));
-
-    const totalsRow = (label, value, isGrandTotal = false) => ({
-      productName: label,
-      subtotal: value,
-      extra: {
-        bold: true,
-        bgColor: isGrandTotal ? 'D9D9D9' : 'F2F2F2',
-        align: 'right'
-      }
-    });
-
-    const textRow = (text) => ({
-      productName: text,
-      extra: { bold: false, bgColor: null, align: 'left' }
-    });
-
-    const termsRow = (slNo, label, value) => ({
-      slNo,
-      productName: label,
-      description: value,
-      extra: { bold: false, bgColor: null, align: 'left' }
+    const COLS = EXCEL_COLUMNS.length;
+    const LEFT_SPAN = 4;
+    const RIGHT_SPAN = COLS - LEFT_SPAN;
+    const rowCount = Math.max(info.left.length, info.right.length);
+    const line = (row) => (row ? `${row[0]} : ${row[1]}` : '');
+    const textRow = (text, extra = {}) => ({
+      item: text,
+      extra: { bold: false, bgColor: null, align: 'left', ...extra }
     });
 
     exportStyledXL({
-      treeData: reportRows,
+      treeData: items.map((item, index) => ({
+        ...item,
+        slNo: item.slNo ?? index + 1,
+        item: [show(item.productName), itemDescription(item)]
+          .filter(Boolean)
+          .join(' - ')
+      })),
       filename: fileName,
-      decorationStyle: excelDecoration,
-      topHeaders,
+      decorationStyle: EXCEL_COLUMNS,
+      topHeaders: [
+        [
+          {
+            title: 'Purchase Order',
+            colspan: COLS,
+            align: 'center',
+            fontSize: 14,
+            bold: true
+          }
+        ],
+        [],
+        ...Array.from({ length: rowCount }, (_, index) => [
+          { title: line(info.left[index]), colspan: LEFT_SPAN, align: 'left' },
+          {
+            title: line(info.right[index]),
+            colspan: RIGHT_SPAN,
+            align: 'left'
+          }
+        ]),
+        []
+      ],
       extraRow: [
-        ...totalsRows.map(({ label, value, bold }) =>
-          totalsRow(label, value, bold)
-        ),
-        textRow(`In Words : ${amountInWords}`),
+        ...totalsRows.map(({ label, value, bold }) => ({
+          item: label,
+          subtotal: value,
+          extra: {
+            bold: true,
+            bgColor: bold ? 'D9D9D9' : 'F2F2F2',
+            align: 'right'
+          }
+        })),
+        textRow(`In Words : ${show(INFO.amountInWords)}`),
         ...(termsList.length
           ? [
-              {
-                productName: 'Terms and Conditions',
-                extra: { bold: true, bgColor: 'eeeeee', align: 'left' }
-              },
-              ...termsList.map((row, index) =>
-                termsRow(index + 1, row.label, row.value)
-              )
+              textRow('Terms & Condition', { bold: true, bgColor: 'eeeeee' }),
+              ...termsList.map((row, index) => ({
+                slNo: index + 1,
+                item: `${row.label} : ${row.value}`,
+                extra: { bold: false, bgColor: null, align: 'left' }
+              }))
             ]
           : []),
-        textRow(
-          '*This is a software generated document. No signature is required.*'
-        ),
-        textRow(
-          `Print Date : ${format(new Date(), 'M/d/yyyy, h:mm:ss a')}`
-        )
+        textRow(`Remarks : ${show(INFO.remarks)}`),
+        ...(rejection
+          ? [
+              textRow(rejection.title, { bold: true, bgColor: 'F8D7DA' }),
+              textRow(rejection.reason)
+            ]
+          : [])
       ],
       setIsLoading: setExcelLoading
     });
@@ -266,17 +172,12 @@ const PurchaseOrderDetails = () => {
         <div className="col-lg-12">
           <div className="card">
             <div
-              className={`card-header ${styles['no-print']}`}>
-              <h4 className="card-title">Purchase Order / Details</h4>
-            </div>
-
-            <div
-              className={`d-flex justify-content-end gap-2 mt-3 me-3 ${styles['no-print']}`}>
+              className={`d-flex justify-content-end gap-2 mt-3 me-3 ${styles.noPrint}`}>
               <CommonTooltip text="Print">
                 <button
                   type="button"
-                  onClick={handlePrint}
                   className="btn btn-success shadow sharp me-1"
+                  onClick={handlePrint}
                   disabled={isLoading}>
                   <BsPrinter className="fs-3" />
                 </button>
@@ -284,8 +185,8 @@ const PurchaseOrderDetails = () => {
               <CommonTooltip text="PDF">
                 <button
                   type="button"
-                  onClick={handleDownloadPdf}
                   className="btn btn-success shadow sharp me-1"
+                  onClick={handleDownloadPdf}
                   disabled={isLoading}>
                   <BsFiletypePdf className="fs-3" />
                 </button>
@@ -293,8 +194,8 @@ const PurchaseOrderDetails = () => {
               <CommonTooltip text="Excel">
                 <button
                   type="button"
-                  onClick={handleExportExcel}
                   className="btn btn-info shadow sharp me-1"
+                  onClick={handleExportExcel}
                   disabled={isLoading || excelLoading}>
                   <SiMicrosoftexcel className="fs-3" />
                 </button>
@@ -302,115 +203,50 @@ const PurchaseOrderDetails = () => {
             </div>
 
             <div className="card-body">
-              <div className={`bg-white p-4 ${styles['print-area']}`}>
-                <table className="table mb-3">
-                  <tbody>
-                    <tr>
-                      <td colSpan={2} className="text-center fw-600 fs-3">
-                        Purchase Order
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+              <div className={`bg-white p-4 ${styles.printArea}`}>
+                <div className={styles.companyHeader}>
+                  <h4 className="mb-1">{show(company?.name)}</h4>
+                  <div>{buildCompanyAddress(company) || ''}</div>
+                  <div className="fw-bold mt-2">Purchase Order</div>
+                </div>
 
-                <div className="row mb-3">
-                  {[headerInfo.left, headerInfo.right].map((column, columnIndex) => (
-                    <div className="col-6" key={columnIndex}>
-                      {column.map(({ label, value }) => (
-                        <div key={label}>
-                          {label} : {value}
-                        </div>
+                <div className="row mb-3 align-items-start">
+                  {[info.left, info.right].map((column, columnIndex) => (
+                    <div className="col-12 col-lg-6" key={columnIndex}>
+                      {column.map(([label, value]) => (
+                        <InfoRow key={label} label={label} value={value} />
                       ))}
                     </div>
                   ))}
                 </div>
 
-                <table className="table mb-3">
+                <table className={styles.grid}>
                   <thead>
                     <tr>
-                      <th
-                        className={`text-center ${styles['section-header']}`}
-                        colSpan={1}>
-                        Supplier&apos;s Information
-                      </th>
-                      <th
-                        className={`text-center ${styles['section-header']}`}
-                        colSpan={1}>
-                        Purchase Order Issuing Authority
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Company Name : {show(supplier.companyName)}</td>
-                      <td>
-                        Company Name : {show(issuingAuthority.companyName)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Address : {show(supplier.address)}</td>
-                      <td>Address : {show(issuingAuthority.address)}</td>
-                    </tr>
-                    <tr>
-                      <td>Representative : {show(supplier.representative)}</td>
-                      <td>
-                        Representative : {show(issuingAuthority.representative)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Contact Number : {show(supplier.contactNumber)}</td>
-                      <td>
-                        Contact Number : {show(issuingAuthority.contactNumber)}
-                      </td>
-                    </tr>
-                    <tr>
-                      <td>Email Address : {show(supplier.email)}</td>
-                      <td>Email Address : {show(issuingAuthority.email)}</td>
-                    </tr>
-                  </tbody>
-                </table>
-
-                <table className="table mb-3">
-                  <thead>
-                    <tr>
-                      <th
-                        className={`text-center ${styles['section-header']}`}
-                        colSpan={8}>
-                        Supply of Items
-                      </th>
-                    </tr>
-                    <tr>
-                      <th className={styles['section-header']}>Sl. No.</th>
-                      <th className={styles['section-header']}>
-                        Product Name
-                      </th>
-                      <th className={styles['section-header']}>
-                        Description
-                      </th>
-                      <th className={styles['section-header']}>Unit</th>
-                      <th className={`text-end ${styles['section-header']}`}>
-                        Qty
-                      </th>
-                      <th className={`text-end ${styles['section-header']}`}>
-                        Unit Price
-                      </th>
-                      <th className={`text-end ${styles['section-header']}`}>
-                        Discount
-                      </th>
-                      <th className={`text-end ${styles['section-header']}`}>
-                        Total Price
-                      </th>
+                      <th>Sl. No</th>
+                      <th>Item</th>
+                      <th>Qty</th>
+                      <th>Unit Price</th>
+                      <th>Discount</th>
+                      <th>Subtotal</th>
                     </tr>
                   </thead>
                   <tbody>
                     {items.length ? (
                       items.map((item, index) => (
                         <tr key={item.slNo ?? index}>
-                          <td>{index + 1}</td>
-                          <td>{show(item.productName)}</td>
-                          <td>{show(item.description)}</td>
-                          <td>{show(item.unit)}</td>
-                          <td className="text-end">{show(item.quantity)}</td>
+                          <td className="text-center">
+                            {item.slNo ?? index + 1}
+                          </td>
+                          <td>
+                            <div>{show(item.productName)}</div>
+                            {itemDescription(item) && (
+                              <small>{itemDescription(item)}</small>
+                            )}
+                          </td>
+                          <td className="text-end">
+                            {amountFormatter(item.quantity)} {item.unit ?? ''}
+                          </td>
                           <td className="text-end">
                             {amountFormatter(item.unitPrice)}
                           </td>
@@ -424,52 +260,42 @@ const PurchaseOrderDetails = () => {
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={8} className="text-center">
+                        <td colSpan={6} className="text-center">
                           No items
                         </td>
                       </tr>
                     )}
                     {totalsRows.map(({ label, value, bold }) => (
-                      <tr key={label}>
-                        <td
-                          colSpan={7}
-                          className={`text-end${bold ? ' fw-bold' : ''}`}>
+                      <tr key={label} className={bold ? 'fw-bold' : ''}>
+                        <td colSpan={5} className="text-end">
                           {label}
                         </td>
-                        <td className={`text-end${bold ? ' fw-bold' : ''}`}>
-                          {amountFormatter(value)}
-                        </td>
+                        <td className="text-end">{amountFormatter(value)}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
 
-                <div className="mb-3">In Words : {amountInWords}</div>
+                <div className="mb-3">
+                  <span className="fw-bold">In Words : </span>
+                  {show(INFO.amountInWords)}
+                </div>
 
-                <table className="table mb-3" style={{ tableLayout: 'fixed' }}>
-                  <colgroup>
-                    <col style={{ width: '3%' }} />
-                    <col style={{ width: '14%' }} />
-                    <col style={{ width: '83%' }} />
-                  </colgroup>
+                <table className={styles.grid}>
                   <thead>
                     <tr>
-                      <th
-                        className={`text-center ${styles['section-header']}`}
-                        colSpan={3}>
-                        Terms and Conditions
-                      </th>
+                      <th style={{ width: '4rem' }}>Sl. No</th>
+                      <th style={{ width: '14rem' }}>Terms &amp; Condition</th>
+                      <th>Details</th>
                     </tr>
                   </thead>
                   <tbody>
                     {termsList.length ? (
                       termsList.map((row, index) => (
                         <tr key={row.label}>
-                          <td>{index + 1}</td>
+                          <td className="text-center">{index + 1}</td>
                           <td>{row.label}</td>
-                          <td style={{ wordBreak: 'break-word' }}>
-                            {row.value}
-                          </td>
+                          <td className="text-break">{row.value}</td>
                         </tr>
                       ))
                     ) : (
@@ -482,22 +308,27 @@ const PurchaseOrderDetails = () => {
                   </tbody>
                 </table>
 
-                <div className="d-flex justify-content-between mt-4">
-                  <div>
-                    *This is a software generated document. No signature is
-                    required.*
-                  </div>
-                  <div className="text-end">
-                    <div>{show(issuingAuthority.companyName)}</div>
-                    <div>{show(issuingAuthority.address)}</div>
-                  </div>
+                <div className="mb-3">
+                  <div className="fw-bold">Remarks</div>
+                  <div className="text-break">{show(INFO.remarks)}</div>
                 </div>
-                <div className="d-flex justify-content-between mt-2">
-                  <div>
-                    Print Date : {format(new Date(), 'M/d/yyyy, h:mm:ss a')}
-                  </div>
-                  <div>Page 1 of 1</div>
-                </div>
+
+                {rejection && (
+                  <table className={styles.grid}>
+                    <thead>
+                      <tr>
+                        <th className={styles.rejectTitle}>
+                          {rejection.title}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="text-break">{rejection.reason}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                )}
               </div>
             </div>
           </div>
