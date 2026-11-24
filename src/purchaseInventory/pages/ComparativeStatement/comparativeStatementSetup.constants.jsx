@@ -72,7 +72,8 @@ export const buildPendingCsColumns = ({ page, size, onAction }) => [
     enableColumnFilter: false,
     meta: { hideInToggler: true }
   },
-  { header: 'CS No', accessorKey: 'csNo', cell: orDash },
+  // No CS No here: it is generated once the CS is prepared, so it only shows
+  // on the Approval tab (see buildApprovalCsColumns).
   { header: 'RFQ No', accessorKey: 'rfqNo' },
   { header: 'PR No', accessorKey: 'requisitionNos', cell: orDash },
   {
@@ -150,16 +151,22 @@ export const getPendingCsSearchFields = ({ supplierOptions = [] }) => [
  * like the pending list's, plus awardedToNames and awardedTotal.
  */
 export const buildApprovalCsColumns = ({ page, size, onAction, onEdit }) => [
-  ...buildPendingCsColumns({ page, size, onAction }).filter((column) =>
-    [
-      'sl',
-      'csNo',
-      'rfqNo',
-      'requisitionNos',
-      'rfqSubject',
-      'quotesReceived'
-    ].includes(column.accessorKey ?? column.id)
-  ),
+  ...buildPendingCsColumns({ page, size, onAction })
+    .filter((column) =>
+      [
+        'sl',
+        'rfqNo',
+        'requisitionNos',
+        'rfqSubject',
+        'quotesReceived'
+      ].includes(column.accessorKey ?? column.id)
+    )
+    // CS No sits right after SL, as it did before it left the Prepare tab.
+    .flatMap((column) =>
+      column.accessorKey === 'sl'
+        ? [column, { header: 'CS No', accessorKey: 'csNo', cell: orDash }]
+        : [column]
+    ),
   { header: 'Awarded To', accessorKey: 'awardedToNames', cell: orDash },
   {
     header: 'Awarded Total',
