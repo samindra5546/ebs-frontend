@@ -140,7 +140,8 @@ export const BREADCRUMB_TEXT = {
   stockSummaryReport: {
     MOTHER_MENU: PURCHASE_INVENTORY,
     ACTIVE_MENU: 'Stock Report',
-    LIST: 'Stock Report'
+    LIST: 'Stock Report',
+    HISTORY: 'History'
   },
 
   // Stock Adjustment

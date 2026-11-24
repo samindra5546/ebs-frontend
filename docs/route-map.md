@@ -252,6 +252,7 @@ All application routes by module, with suggested menu names.
 | `/unit-of-measurement` | Unit Of Measurement | `UomList` |
 | `/warehouse-location` | Warehouse Location | `WarehouseLocationList` |
 | `/stock-report` | Stock Report | `StockSummaryReport` |
+| `/stock-report/history/:productId` | Stock Report → History | `StockHistory` |
 | `/purchase-order-summary` | Purchase Order Summary | `PurchaseOrderSummaryReport` |
 | `/po-vs-grn` | PO Vs GRN | `PoVsGrnReport` |
 | `/stock-requisition` | Stock Requisition | `StockRequisitionList` |

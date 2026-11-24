@@ -15,6 +15,7 @@ import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
@@ -34,6 +35,11 @@ import {
 } from './stockSummaryReport.config';
 
 const StockSummaryPreview = ({ params = {} }) => {
+  // `rowIdentity` is the product the user drilled into; coming back, its row is
+  // highlighted - the same behaviour as the other reports.
+  const { rowIdentity, navigateTo } = useReportNavigation(
+    'stockReportPageFilter'
+  );
   const { hasViewPermission } = useAccessPermission();
   const { LIST } = BREADCRUMB_TEXT.stockSummaryReport;
 
@@ -72,8 +78,14 @@ const StockSummaryPreview = ({ params = {} }) => {
     return flattenStockTree(search ? pruneStockTree(tree, matches) : tree);
   };
 
-  // History view is not built yet - the button is in place, wire it up later.
-  const handleHistory = () => {};
+  // Opens the product's stock moves; the warehouse filter travels with it.
+  const handleHistory = (row) =>
+    navigateTo(`/stock-report/history/${row?.productId}`, {
+      targetFilterKey: 'stockHistoryPageFilter',
+      targetFilters: { warehouseId: params?.warehouseId },
+      selfFilters: params,
+      selfRowIdentity: row?.productId
+    });
 
   const actionIcons = [
     {
@@ -197,6 +209,9 @@ const StockSummaryPreview = ({ params = {} }) => {
         isTree
         childKey="children"
         renderFirstColumHeaderName
+        {...(rowIdentity
+          ? { highlightValue: rowIdentity, highlightKey: 'productId' }
+          : null)}
         rowClassName={(original) =>
           original?.nodeType === NODE_TYPE.PRODUCT ? '' : 'fw-bold'
         }

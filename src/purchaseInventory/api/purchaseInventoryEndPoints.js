@@ -71,6 +71,8 @@ export const API = {
   // Stock Report
   STOCK_REPORT_SUMMARY: `${ApiPrefix}/StockReport/Summary`,
   // Not paginated: one tree of categories > sub categories > products.
+  // Stock moves of one product (ProductId), paged: PageNumber / PageSize.
+  STOCK_REPORT_MOVES_HISTORY: `${ApiPrefix}/StockReport/MovesHistory`,
   STOCK_REPORT_CATEGORY_WISE: `${ApiPrefix}/StockReport/CategoryWiseStock`,
 
   // Purchase Reports — both return a flat array, no pagination envelope.

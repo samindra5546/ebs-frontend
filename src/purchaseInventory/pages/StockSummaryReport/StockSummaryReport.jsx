@@ -7,6 +7,7 @@ import {
 } from 'react-bootstrap';
 
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
+import useReportNavigation from '@accounting/hooks/useReportNavigation';
 
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import StockSummaryFilter from './StockSummaryFilter';
@@ -15,9 +16,18 @@ import StockSummaryPreview from './StockSummaryPreview';
 const StockSummaryReport = () => {
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.stockSummaryReport;
 
-  const [params, setParams] = useState({});
-  const [isAccordion0Open, setIsAccordion0Open] = useState(true);
-  const [isAccordion1Open, setIsAccordion1Open] = useState(false);
+  // The request saved before drilling into a product's history (present only
+  // when coming back from there); frozen at mount, so the reference is stable.
+  const { myFilters, rowIdentity } = useReportNavigation(
+    'stockReportPageFilter'
+  );
+  const savedFilter = Object.keys(myFilters).length > 0 ? myFilters : null;
+  // Coming back, the preview must be open even when the request had no filters.
+  const isReturning = Boolean(savedFilter) || rowIdentity !== undefined;
+
+  const [params, setParams] = useState(savedFilter ?? {});
+  const [isAccordion0Open, setIsAccordion0Open] = useState(!isReturning);
+  const [isAccordion1Open, setIsAccordion1Open] = useState(isReturning);
 
   const handleFilterSubmit = (payload) => {
     setParams(payload);
@@ -43,7 +53,10 @@ const StockSummaryReport = () => {
               <span className="fs-5 fw-bold">{LIST} Filters</span>
             </AccordionHeader>
             <AccordionBody>
-              <StockSummaryFilter setFields={handleFilterSubmit} filtering={params} />
+              <StockSummaryFilter
+                setFields={handleFilterSubmit}
+                filtering={params}
+              />
             </AccordionBody>
           </AccordionItem>
         </Accordion>
