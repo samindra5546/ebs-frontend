@@ -61,15 +61,6 @@ export const settlementAccountPayload = (values) => ({
     : {})
 });
 
-/**
- * "Step 1 done" - a two-step resolve's box once its first step has succeeded:
- * the same green tint the run lists use, text in `--text-main` for dark mode.
- */
-export const RESOLVE_DONE_STYLE = {
-  backgroundColor: 'color-mix(in srgb, var(--success) 25%, transparent)',
-  color: 'var(--text-main)'
-};
-
 /** The boxes inside the modals - theme tokens, so dark mode reads too. */
 export const RESOLVE_PANEL_STYLE = {
   backgroundColor: 'var(--table-row-muted-bg)',

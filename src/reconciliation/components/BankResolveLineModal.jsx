@@ -9,6 +9,9 @@ import * as yup from 'yup';
 import { API } from '@reconciliation/api/endPoint';
 import CreatedVoucherNo from '@reconciliation/components/CreatedVoucherNo';
 import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert';
+import ResolveStepTimeline, {
+  STEP_STATE
+} from '@reconciliation/components/ResolveStepTimeline';
 import SettlementAccountField from '@reconciliation/components/SettlementAccountField';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import { createdVouchersAlert } from '@reconciliation/Utils/alerts';
@@ -19,7 +22,6 @@ import {
 } from '@reconciliation/Utils/bankReconLines';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 import {
-  RESOLVE_DONE_STYLE,
   RESOLVE_PANEL_STYLE,
   RESOLVE_TEXT_MAX,
   SETTLEMENT_ACCOUNT_DEFAULTS,
@@ -276,6 +278,15 @@ const ReferenceSuggestionNote = ({ reference }) => (
   </>
 );
 
+/** " (45,000.00)" after "the line's full amount" - nothing when unknown. */
+const RectifyAmount = ({ amount }) =>
+  amount ? (
+    <>
+      {' '}
+      (<span className="fw-semibold">{amount}</span>)
+    </>
+  ) : null;
+
 /** Step 2's hint, when the suggestion dropdown is shown. */
 const PICK_SUGGESTION_TEXT =
   " - pick a GL line under its reference to use that line's account, or any account below";
@@ -344,10 +355,6 @@ const BankResolveLineModal = ({
   // A group's lines (reasons 4, 5, 6 - `{ key, lines }`): the modal then
   // resolves the whole group. `line` is its first member, the one sent.
   group = null,
-  // Rectify of a "one bank line, several GL entries" line (user,
-  // 2026-11-24 - rectifiesFirst). Only the wording differs: what its Rectify
-  // reverses, and so what the voucher posts, is not known up front.
-  rectifiesGroup = false,
   onClose,
   onResolved
 }) => {
@@ -449,25 +456,18 @@ const BankResolveLineModal = ({
    * same holds for Direction differs (the wrong-side entry is reversed).
    */
   const rectifyAmount =
-    isRectify && !rectifiesGroup && line?.amount != null && line?.amount !== ''
+    isRectify && line?.amount != null && line?.amount !== ''
       ? amountFormatter(line.amount)
       : null;
-  // Not said for a rectify-first group line (rectifiesGroup): what its
-  // Rectify reverses, and so what the voucher posts, has not been seen yet.
-  // Rectify's own answer says it (rectifyMessage).
 
   /**
    * The reference the voucher's account suggestions are looked up by - EVERY
-   * Create Voucher offers them (user, 2026-11-24: reason 5 first, then every
-   * voucher after Rectify, then the gap voucher too). After Rectify it is
+   * Create Voucher offers them (user, 2026-11-24). After Rectify it is
    * Rectify's answer once it arrives; otherwise - and when the modal reopens
    * on step 2 - the line's own (a group's: the member sent). No reference, no
    * suggestions.
    */
   const [reference, setReference] = useState(lineReferenceOf(line));
-
-  /** Rectify's answer, shown on step 2 - it says what was done. */
-  const [rectifyMessage, setRectifyMessage] = useState('');
 
   const {
     control,
@@ -620,7 +620,6 @@ const BankResolveLineModal = ({
      */
     if (isRectify) {
       notifySuccess(message || 'The line was rectified');
-      setRectifyMessage(message ?? '');
       setReference((current) => rectifiedReferenceOf(data) ?? current);
       setRectified(true);
       onResolved?.();
@@ -788,8 +787,7 @@ const BankResolveLineModal = ({
         </div>
 
         {(resolution === RESOLUTION.ACCEPT_GROUP ||
-          resolution === RESOLUTION.CREATE_VOUCHER ||
-          (isRectify && isGroup)) && (
+          resolution === RESOLUTION.CREATE_VOUCHER) && (
           <div className="mb-3">
             <GroupTotals line={line} />
             {/* One request resolves every member (backend, 2026-10-10). */}
@@ -902,34 +900,32 @@ const BankResolveLineModal = ({
 
           {isRectify && !rectified && (
             <>
-              {rectifiesGroup ? (
-                <p className="fs-12 mb-0">
-                  Step 1 of 2: rectify the line - the GL entry you pick above is
-                  reversed. You then create its voucher against an account you
-                  choose
-                  {reference && (
-                    <ReferenceSuggestionNote reference={reference} />
-                  )}
-                  .
-                </p>
-              ) : (
-                <p className="fs-12 mb-0">
-                  Step 1 of 2: rectify the line - the wrong GL entry you pick
-                  above is reversed. You then create the voucher for the
-                  line&apos;s full amount
-                  {rectifyAmount && (
-                    <>
-                      {' '}
-                      (<span className="fw-semibold">{rectifyAmount}</span>)
-                    </>
-                  )}{' '}
-                  against an account you choose
-                  {reference && (
-                    <ReferenceSuggestionNote reference={reference} />
-                  )}
-                  .
-                </p>
-              )}
+              <ResolveStepTimeline
+                steps={[
+                  {
+                    key: 'rectify',
+                    title: 'Rectify the line',
+                    state: STEP_STATE.CURRENT,
+                    children: 'The wrong GL entry you pick above is reversed.'
+                  },
+                  {
+                    key: 'voucher',
+                    title: 'Create the voucher',
+                    state: STEP_STATE.UPCOMING,
+                    children: (
+                      <>
+                        For the line&apos;s full amount
+                        <RectifyAmount amount={rectifyAmount} /> against an
+                        account you choose
+                        {reference && (
+                          <ReferenceSuggestionNote reference={reference} />
+                        )}
+                        .
+                      </>
+                    )
+                  }
+                ]}
+              />
               <CommonInputFields
                 name="reason"
                 label="Reason"
@@ -949,38 +945,30 @@ const BankResolveLineModal = ({
 
           {isRectify && rectified && (
             <>
-              <div className="rounded p-2 fs-12" style={RESOLVE_DONE_STYLE}>
-                {rectifiesGroup ? (
-                  <>
-                    <div className="fw-semibold">
-                      Step 1 done - the line is rectified.
-                    </div>
-                    {rectifyMessage && (
-                      <div className="my-1">{rectifyMessage}</div>
-                    )}
-                    Step 2: create the voucher against the account you choose
-                    {reference && PICK_SUGGESTION_TEXT} - or close and come back
-                    to it later.
-                  </>
-                ) : (
-                  <>
-                    <div className="fw-semibold">
-                      Step 1 done - the line is rectified and its wrong GL entry
-                      reversed.
-                    </div>
-                    Step 2: create the voucher for the line&apos;s full amount
-                    {rectifyAmount && (
+              <ResolveStepTimeline
+                steps={[
+                  {
+                    key: 'rectify',
+                    title: 'Line rectified',
+                    state: STEP_STATE.DONE,
+                    children: 'Its wrong GL entry is reversed.'
+                  },
+                  {
+                    key: 'voucher',
+                    title: 'Create the voucher',
+                    state: STEP_STATE.CURRENT,
+                    children: (
                       <>
-                        {' '}
-                        (<span className="fw-semibold">{rectifyAmount}</span>)
+                        For the line&apos;s full amount
+                        <RectifyAmount amount={rectifyAmount} /> against the
+                        account you choose
+                        {reference && PICK_SUGGESTION_TEXT} - or close and come
+                        back to it later.
                       </>
-                    )}{' '}
-                    against the account you choose
-                    {reference && PICK_SUGGESTION_TEXT} - or close and come back
-                    to it later.
-                  </>
-                )}
-              </div>
+                    )
+                  }
+                ]}
+              />
               <SettlementAccountField
                 run={run}
                 control={control}
@@ -994,38 +982,68 @@ const BankResolveLineModal = ({
           )}
 
           {isCreateVoucher && voucherCreated && (
-            <div className="rounded p-2 fs-12" style={RESOLVE_DONE_STYLE}>
-              <div className="fw-semibold">
-                {gapAmount
-                  ? `Step 1 done - the voucher for the ${gapAmount} gap is posted.`
-                  : "Step 1 done - the voucher for this line's gap is posted."}
-              </div>
-              {voucherNo && (
-                <div className="my-1">
-                  <CreatedVoucherNo voucherNo={voucherNo} />
-                </div>
-              )}
-              Step 2: accept the group to finish resolving{' '}
-              {isGroup && members.length > 1 ? 'its lines' : 'this line'}, or
-              close and come back to it later.
-            </div>
+            <ResolveStepTimeline
+              steps={[
+                {
+                  key: 'voucher',
+                  title: 'Gap voucher posted',
+                  state: STEP_STATE.DONE,
+                  children: (
+                    <>
+                      {gapAmount
+                        ? `The voucher for the ${gapAmount} gap is posted.`
+                        : "The voucher for this line's gap is posted."}
+                      {voucherNo && (
+                        <div className="mt-1">
+                          <CreatedVoucherNo voucherNo={voucherNo} />
+                        </div>
+                      )}
+                    </>
+                  )
+                },
+                {
+                  key: 'accept',
+                  title: 'Accept the group',
+                  state: STEP_STATE.CURRENT,
+                  children: `Accept the group to finish resolving ${
+                    isGroup && members.length > 1 ? 'its lines' : 'this line'
+                  }, or close and come back to it later.`
+                }
+              ]}
+            />
           )}
 
           {isCreateVoucher && !voucherCreated && (
             <>
               {/* Says what will be posted, in numbers - the backend posts
                   the gap only, and the user should see that amount. */}
-              <p className="fs-12 mb-0">
-                A voucher for the{' '}
-                <span className="fw-semibold">{gapAmount}</span> gap only will
-                be posted against the account you choose - not the{' '}
-                {amountFormatter(groupFigures(line).bankTotal)} bank total.
-                {isGroup &&
-                  members.length > 1 &&
-                  ` It covers ${members.length === 2 ? 'both' : `all ${members.length}`} bank lines of the group.`}{' '}
-                You then accept the group - accepting is refused until the gap
-                is posted.
-              </p>
+              <ResolveStepTimeline
+                steps={[
+                  {
+                    key: 'voucher',
+                    title: 'Post the gap voucher',
+                    state: STEP_STATE.CURRENT,
+                    children: (
+                      <>
+                        A voucher for the{' '}
+                        <span className="fw-semibold">{gapAmount}</span> gap
+                        only, against the account you choose - not the{' '}
+                        {amountFormatter(groupFigures(line).bankTotal)} bank
+                        total.
+                        {isGroup &&
+                          members.length > 1 &&
+                          ` It covers ${members.length === 2 ? 'both' : `all ${members.length}`} bank lines of the group.`}
+                      </>
+                    )
+                  },
+                  {
+                    key: 'accept',
+                    title: 'Accept the group',
+                    state: STEP_STATE.UPCOMING,
+                    children: 'Accepting is refused until the gap is posted.'
+                  }
+                ]}
+              />
               <SettlementAccountField
                 run={run}
                 control={control}
