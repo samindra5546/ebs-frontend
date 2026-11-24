@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { Button } from 'react-bootstrap';
+import { OverlayTrigger, Tooltip } from 'react-bootstrap';
 import {
   MdCompareArrows,
   MdHourglassEmpty,
@@ -10,36 +10,43 @@ import {
 // --- local ---
 import { BUCKET } from '../../utils/topUpRun';
 
-const ActionButton = ({ variant, icon: Icon, label, testId, ...props }) => (
-  <Button
-    type="button"
-    size="sm"
-    variant={variant}
-    className="text-nowrap"
-    data-testid={testId}
-    {...props}>
-    <Icon className="me-1" />
-    {label}
-  </Button>
+const ICON_SIZE = 16;
+
+const ActionButton = ({ bgColor, icon: Icon, label, testId, ...props }) => (
+  <OverlayTrigger
+    overlay={
+      <Tooltip id={testId} className="custom-tooltip-style">
+        {label}
+      </Tooltip>
+    }>
+    <button
+      type="button"
+      aria-label={label}
+      data-testid={testId}
+      className={`btn shadow btn-xs sharp me-1 ${bgColor}`}
+      {...props}>
+      <Icon size={ICON_SIZE} />
+    </button>
+  </OverlayTrigger>
 );
 
 const SECOND_ACTION = {
   [BUCKET.MISMATCHED]: {
-    variant: 'outline-warning',
+    bgColor: 'btn-warning',
     icon: MdPauseCircleOutline,
     label: 'Hold',
     testId: 'topup-row-hold',
     handler: 'onHoldRow'
   },
   [BUCKET.BANK_FINDING]: {
-    variant: 'outline-primary',
+    bgColor: 'btn-warning',
     icon: MdHourglassEmpty,
     label: 'Suspense',
     testId: 'topup-row-suspend',
     handler: 'onSuspend'
   },
   [BUCKET.TOPUP_FINDING]: {
-    variant: 'outline-warning',
+    bgColor: 'btn-warning',
     icon: MdPauseCircleOutline,
     label: 'Hold',
     testId: 'topup-row-hold',
@@ -57,30 +64,32 @@ const TopUpRowActions = ({
 }) => {
   if (item.isManual)
     return (
-      <ActionButton
-        variant="outline-secondary"
-        icon={MdUndo}
-        label="Undo"
-        testId="topup-row-undo"
-        disabled={undoing}
-        onClick={() => onUndo(item.row)}
-      />
+      <div className="d-flex justify-content-center">
+        <ActionButton
+          bgColor="btn-secondary"
+          icon={MdUndo}
+          label="Undo"
+          testId="topup-row-undo"
+          disabled={undoing}
+          onClick={() => onUndo(item.row)}
+        />
+      </div>
     );
 
   const second = SECOND_ACTION[bucket];
   if (!second) return null;
 
   return (
-    <div className="d-flex flex-column gap-1">
+    <div className="d-flex justify-content-center text-nowrap">
       <ActionButton
-        variant="outline-success"
+        bgColor="btn-success"
         icon={MdCompareArrows}
         label="Match"
         testId="topup-row-match"
         onClick={() => onMatch(item.row)}
       />
       <ActionButton
-        variant={second.variant}
+        bgColor={second.bgColor}
         icon={second.icon}
         label={second.label}
         testId={second.testId}
