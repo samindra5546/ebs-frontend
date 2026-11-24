@@ -580,13 +580,6 @@ const TopUpReconciliation = () => {
                     onClick={() => navigate(LIST_PATH)}>
                     Open Reconciliation List
                   </Button>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline-secondary"
-                    onClick={resetForm}>
-                    Upload Another
-                  </Button>
                 </div>
               )}
 
