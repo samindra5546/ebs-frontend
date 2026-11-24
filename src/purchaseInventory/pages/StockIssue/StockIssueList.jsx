@@ -98,22 +98,8 @@ const StockIssueList = () => {
     hasViewPermission
   );
 
-  const { data: requisitionRes } = useGET(
-    API.MR_DROPDOWN_STOCK_ISSUE,
-    null,
-    hasViewPermission
-  );
-
-  const { data: statusRes } = useGET(
-    API.STATUS_DROPDOWN_STOCK_ISSUE,
-    null,
-    hasViewPermission
-  );
-
   const warehouseOptions = warehouseRes?.data ?? [];
   const departmentOptions = departmentRes?.data ?? [];
-  const requisitionOptions = requisitionRes?.data ?? [];
-  const statusOptions = statusRes?.data ?? [];
 
   // Previous single list (StockIssue/GetAll), replaced by the two tabs below.
   // const { data, isLoading, refetch } = useGET(
@@ -153,6 +139,8 @@ const StockIssueList = () => {
   const handleTabChange = (key) => {
     setActiveTab(key);
     setPage(1);
+    // `source` only exists on the Issued tab; never carry a filter across.
+    setSearchValues({});
   };
 
   const handleAddBtn = () => {
@@ -190,8 +178,7 @@ const StockIssueList = () => {
   const searchFields = getStockIssueSearchFields({
     warehouseOptions,
     departmentOptions,
-    requisitionOptions,
-    statusOptions
+    showSource: !isPendingTab
   });
 
   // Exports mirror the rows currently on screen — this list is server-paginated,
@@ -314,6 +301,8 @@ const StockIssueList = () => {
 
             {searchLayout && hasViewPermission && (
               <CommonFilterFields
+                // Remount per tab: the field count differs (Source is Issued-only).
+                key={activeTab}
                 fields={searchFields}
                 getSearchFieldsValue={handleSearchFieldsValue}
                 searchValues={searchValues}
