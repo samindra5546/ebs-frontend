@@ -175,6 +175,8 @@ export const API = {
   STOCK_REQUISITION_DETAILS_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StockRequisitionDetails`,
   ISSUED_STOCK_ISSUES_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/IssuedStockIssues`,
   ADD_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Add`,
+  // The attachmentId is appended: DownloadAttachment/{attachmentId}.
+  DOWNLOAD_STOCK_ISSUE_ATTACHMENT: `${ApiPrefix}/MaterialIssue/DownloadAttachment`,
   UPDATE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Update`,
   GET_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Get`,
   DEL_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Delete`,

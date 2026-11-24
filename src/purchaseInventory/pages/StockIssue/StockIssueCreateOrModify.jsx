@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from 'react-bootstrap';
@@ -14,6 +14,7 @@ import usePut from '@purchaseInventory/hooks/use-put.hook';
 import useDocumentWorkflowAction, {
   isDraftDocument
 } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import QuotationAttachmentList from '@purchaseInventory/pages/Quotation/QuotationAttachmentList';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
@@ -36,6 +37,7 @@ import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
 // --- local ---
 import stockIssueCreateSchema from './stockIssueCreateSchema';
+import { toStockIssueFormData } from './stockIssueFormData';
 import {
   EMPTY_ITEM,
   EMPTY_VALUES,
@@ -241,13 +243,14 @@ const StockIssueCreateOrModify = () => {
   const { mutate: addStockIssue, isLoading: addInProgress } = usePost(
     API.ADD_STOCK_ISSUE,
     onSaveSuccess,
-    onSaveError
+    onSaveError,
+    true
   );
 
   const { mutate: updateStockIssue, isLoading: updateInProgress } = usePut(
     API.UPDATE_STOCK_ISSUE,
     onSaveSuccess,
-    false,
+    true,
     { onError: onSaveError }
   );
 
@@ -307,8 +310,9 @@ const StockIssueCreateOrModify = () => {
       ...(isUpdating ? { id: rowId } : {})
     };
 
-    if (isUpdating) updateStockIssue(payload);
-    else addStockIssue(payload);
+    const formData = toStockIssueFormData(payload, data?.files);
+    if (isUpdating) updateStockIssue(formData);
+    else addStockIssue(formData);
   };
 
   const headerFields = getHeaderFields({
@@ -343,6 +347,20 @@ const StockIssueCreateOrModify = () => {
     );
   };
 
+  // Remarks is as tall as the attachment box beside it: measure that box and
+  // hand the height to the textarea.
+  const attachmentBoxRef = useRef(null);
+  const [attachmentHeight, setAttachmentHeight] = useState(null);
+  useEffect(() => {
+    const node = attachmentBoxRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() =>
+      setAttachmentHeight(Math.round(node.getBoundingClientRect().height))
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const getRowIndex = (row) => fields.findIndex((field) => field.id === row.id);
 
   const itemHeadings = getItemHeadings({
@@ -362,7 +380,7 @@ const StockIssueCreateOrModify = () => {
   let pageTitle = 'Stock Issue / New';
   let breadcrumbSubMenu = CREATE;
   if (isViewMode) {
-    pageTitle = 'Stock Issue / Details';
+    pageTitle = 'Stock Issue / View';
     breadcrumbSubMenu = VIEW;
   } else if (isUpdating) {
     pageTitle = 'Stock Issue / Update';
@@ -389,7 +407,9 @@ const StockIssueCreateOrModify = () => {
               <form onSubmit={handleSubmit(onSubmit)}>
                 <SectionTitle>Issue Information</SectionTitle>
                 <div className="row g-3 mb-4">
-                  {headerFields.map(renderField)}
+                  {headerFields
+                    .filter((field) => field.name !== 'remarks')
+                    .map(renderField)}
                 </div>
 
                 <SectionTitle>Items</SectionTitle>
@@ -408,11 +428,44 @@ const StockIssueCreateOrModify = () => {
                   <p className="text-danger mt-2">{errors.items.message}</p>
                 )}
 
-                {!isViewMode && (
-                  <>
-                    <SectionTitle>Attachment</SectionTitle>
-                    <div className="row mb-3">
-                      <div className="col-12 col-lg-6">
+                {/* Remarks and Attachment share one row under the items table. */}
+                <div className="row g-3 mt-2 mb-3">
+                  <div className="col-12 col-lg-6">
+                    {/* Same label markup as Attachment so both boxes start level. */}
+                    <label className="col-form-label fw-semibold">
+                      Remarks
+                    </label>
+                    {renderField({
+                      ...headerFields.find((field) => field.name === 'remarks'),
+                      label: '',
+                      floatingLabel: false,
+                      fullWidth: true,
+                      // The global `textarea.form-control { height: unset !important }`
+                      // beats an inline height, so the match is made with min-height.
+                      style: {
+                        resize: 'none',
+                        ...(attachmentHeight
+                          ? { minHeight: attachmentHeight }
+                          : {})
+                      }
+                    })}
+                  </div>
+                  <div className="col-12 col-lg-6">
+                    <label className="col-form-label fw-semibold">
+                      Attachment
+                    </label>
+                    <div ref={attachmentBoxRef}>
+                      {(isViewMode || isUpdating) &&
+                        INFO?.attachments?.length > 0 && (
+                          <QuotationAttachmentList
+                            attachments={INFO.attachments}
+                            downloadEndpoint={
+                              API.DOWNLOAD_STOCK_ISSUE_ATTACHMENT
+                            }
+                            nameOnly
+                          />
+                        )}
+                      {!isViewMode && (
                         <CustomAttachment
                           control={control}
                           multiple
@@ -421,10 +474,10 @@ const StockIssueCreateOrModify = () => {
                           registerName="files"
                           customStyle={{ width: '100%' }}
                         />
-                      </div>
+                      )}
                     </div>
-                  </>
-                )}
+                  </div>
+                </div>
 
                 <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
                   <Button

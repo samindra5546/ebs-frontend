@@ -275,7 +275,7 @@ All application routes by module, with suggested menu names.
 | `/grn/create` | GRN → Create | `GrnCreateOrModify` |
 | `/grn/update` | GRN → Update | `GrnCreateOrModify` |
 | `/stock-issue/create` | Stock Issue → Create | `StockIssueCreateOrModify` |
-| `/stock-issue/update` | Stock Issue → Update | `StockIssueCreateOrModify` |
+| `/stock-issue/view` | Stock Issue → View | `StockIssueCreateOrModify` |
 | `/stock-adjustment/create` | Stock Adjustment → Create | `StockAdjustmentCreateOrModify` |
 | `/stock-adjustment/update` | Stock Adjustment → Update | `StockAdjustmentCreateOrModify` |
 

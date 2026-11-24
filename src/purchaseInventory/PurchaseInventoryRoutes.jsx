@@ -215,7 +215,7 @@ const PurchaseInventoryRoutes = [
     element: <StockRequisitionDetails />
   },
   {
-    path: 'stock-issue/update',
+    path: 'stock-issue/view',
     element: <StockIssueCreateOrModify />
   },
   {
