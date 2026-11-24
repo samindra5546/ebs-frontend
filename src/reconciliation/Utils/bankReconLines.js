@@ -290,13 +290,30 @@ export const groupTotalsDiffer = (line) => {
 };
 
 /**
+ * Group reasons whose gap is RECTIFIED first, then vouchered - not the gap
+ * voucher + Accept Group of the other group reasons (user, 2026-11-24, for
+ * "one bank line, several GL entries"). The voucher step of these also offers
+ * the GL lines under the line's reference as account suggestions
+ * (`GlLinesByReference`) - see BankResolveLineModal.
+ */
+export const RECTIFY_FIRST_REASON_CODES = [
+  MISMATCH_REASON_CODE.ONE_BANK_MANY_GL
+];
+
+export const rectifiesFirst = (reasonCode) =>
+  RECTIFY_FIRST_REASON_CODES.includes(reasonCode);
+
+/**
  * How a Mismatched line is resolved, by its mismatch reason CODE (agreed with
  * the user 2026-10-07):
  *   More than one candidate           -> ChooseGlEntry
  *   Amount / Direction differs        -> Rectify, then CreateVoucher for
  *                                        the difference (user, 2026-10-10)
+ *   One bank line, several GL entries -> Rectify, then CreateVoucher, when
+ *                                        the totals differ (user,
+ *                                        2026-11-24 - was the gap voucher +
+ *                                        AcceptGroup below), else AcceptGroup
  *   Several bank lines, one GL entry,
- *   One bank line, several GL entries,
  *   Several on both sides             -> CreateVoucher (the GAP only), then
  *                                        the user's own AcceptGroup, when the
  *                                        totals differ, else AcceptGroup. A
@@ -306,6 +323,11 @@ export const groupTotalsDiffer = (line) => {
  *                                        was AcceptGroup only before)
  * `null` for a reason with no agreed resolution - the line gets no button
  * rather than a guessed one.
+ *
+ * A rectify-first line that already has a gap voucher (`createdVoucherId`,
+ * posted under the old flow before 2026-11-24) keeps CreateVoucher, so its
+ * Accept Group is still offered (pendingStepFor) - offering Rectify there
+ * would lead to a second voucher.
  */
 export const resolutionFor = (line, reasonCode) => {
   switch (reasonCode) {
@@ -317,9 +339,10 @@ export const resolutionFor = (line, reasonCode) => {
     case MISMATCH_REASON_CODE.MANY_ON_BOTH_SIDES:
     case MISMATCH_REASON_CODE.MANY_BANK_ONE_GL:
     case MISMATCH_REASON_CODE.ONE_BANK_MANY_GL:
-      return groupTotalsDiffer(line)
-        ? RESOLUTION.CREATE_VOUCHER
-        : RESOLUTION.ACCEPT_GROUP;
+      if (!groupTotalsDiffer(line)) return RESOLUTION.ACCEPT_GROUP;
+      return rectifiesFirst(reasonCode) && !line?.createdVoucherId
+        ? RESOLUTION.RECTIFY
+        : RESOLUTION.CREATE_VOUCHER;
     default:
       return null;
   }
@@ -380,6 +403,10 @@ export const pendingStepFor = (line, resolution, actionCode) => {
  *
  *   totals agree              -> Accept Group
  *   a member has its voucher  -> Accept Group (step 2 left - `pendingStep`)
+ *   rectify-first reason      -> Rectify, then Create Voucher (user,
+ *                                2026-11-24 - RECTIFY_FIRST_REASON_CODES);
+ *                                Create Voucher is left once a member is
+ *                                rectified
  *   otherwise                 -> Create Voucher for the gap, then Accept Group
  *
  * Accept Group before the gap voucher is refused by the backend ("Post a
@@ -388,21 +415,40 @@ export const pendingStepFor = (line, resolution, actionCode) => {
  * `groupGlTotal`, the same on every member) and arrive as STRINGS, so they are
  * compared numerically (groupTotalsDiffer), never with `===`.
  *
- * @param lines the group's members on screen
+ * A rectify-first group with a gap voucher already posted (the old flow, see
+ * resolutionFor) keeps Accept Group pending rather than offering Rectify.
+ *
+ * @param lines        the group's members on screen
+ * @param reasonCode   the group's mismatch reason CODE
+ * @param actionCodeOf line -> the CODE of its `resolvedAction`
  * @returns `{ resolution, pendingStep }`, both `null` once every member is
  *          resolved
  */
-export const groupResolutionFor = (lines = []) => {
+export const groupResolutionFor = (
+  lines = [],
+  { reasonCode = null, actionCodeOf = () => null } = {}
+) => {
   if (!lines.length || lines.every((line) => line?.isResolved)) {
     return { resolution: null, pendingStep: null };
   }
   if (!groupTotalsDiffer(lines[0])) {
     return { resolution: RESOLUTION.ACCEPT_GROUP, pendingStep: null };
   }
+  const voucherPosted = lines.some((line) => line?.createdVoucherId);
+  if (rectifiesFirst(reasonCode) && !voucherPosted) {
+    return {
+      resolution: RESOLUTION.RECTIFY,
+      // Rectify is sent for the first member, but whichever member the
+      // backend marks Rectified counts.
+      pendingStep: lines.some((line) =>
+        awaitsVoucherAfterRectify(line, actionCodeOf(line))
+      )
+        ? RESOLUTION.CREATE_VOUCHER
+        : null
+    };
+  }
   return {
     resolution: RESOLUTION.CREATE_VOUCHER,
-    pendingStep: lines.some((line) => line?.createdVoucherId)
-      ? RESOLUTION.ACCEPT_GROUP
-      : null
+    pendingStep: voucherPosted ? RESOLUTION.ACCEPT_GROUP : null
   };
 };

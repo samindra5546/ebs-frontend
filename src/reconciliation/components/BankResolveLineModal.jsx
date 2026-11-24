@@ -176,6 +176,24 @@ const createdVoucherNoFrom = (data, lineId) => {
   return entry?.createdVoucherNo ?? '';
 };
 
+/** The reference a line carries - its normalized one, else the bank's. */
+const lineReferenceOf = (line) =>
+  line?.normalizedReference || line?.bankReference || null;
+
+/**
+ * The reference Rectify answers with (user, 2026-11-24: "on rectify it will
+ * have a reference"). ⚠ The key is ASSUMED - Swagger declares no response
+ * body - so the usual names are tried, and `null` keeps the line's own.
+ */
+const rectifiedReferenceOf = (data) => {
+  const entry = Array.isArray(data) ? data[0] : data;
+  const reference =
+    entry?.reference ?? entry?.normalizedReference ?? entry?.referenceCode;
+  return typeof reference === 'string' && reference.trim()
+    ? reference.trim()
+    : null;
+};
+
 /** Bank total vs GL total for the line's group, with the gap if any. */
 const GroupTotals = ({ line }) => {
   const { bankCount, glCount, bankTotal, glTotal, gap } = groupFigures(line);
@@ -225,6 +243,10 @@ const BankResolveLineModal = ({
   // A group's lines (reasons 4, 5, 6 - `{ key, lines }`): the modal then
   // resolves the whole group. `line` is its first member, the one sent.
   group = null,
+  // Rectify of a "one bank line, several GL entries" line (user,
+  // 2026-11-24 - rectifiesFirst): its voucher step offers the GL lines under
+  // the line's reference as account suggestions (GlLinesByReference).
+  suggestsByReference = false,
   onClose,
   onResolved
 }) => {
@@ -309,9 +331,25 @@ const BankResolveLineModal = ({
    * same holds for Direction differs (the wrong-side entry is reversed).
    */
   const rectifyAmount =
-    isRectify && line?.amount != null && line?.amount !== ''
+    isRectify &&
+    !suggestsByReference &&
+    line?.amount != null &&
+    line?.amount !== ''
       ? amountFormatter(line.amount)
       : null;
+  // Not said for a rectify-first group line (suggestsByReference): what its
+  // Rectify reverses, and so what the voucher posts, has not been seen yet.
+  // Rectify's own answer says it (rectifyMessage).
+
+  /**
+   * The reference the voucher step's suggestions are looked up by: Rectify's
+   * answer once it arrives, else the line's own - the only source when the
+   * modal reopens on step 2.
+   */
+  const [reference, setReference] = useState(lineReferenceOf(line));
+
+  /** Rectify's answer, shown on step 2 - it says what was done. */
+  const [rectifyMessage, setRectifyMessage] = useState('');
 
   const {
     control,
@@ -329,7 +367,10 @@ const BankResolveLineModal = ({
       reason: '',
       remark: '',
       // Display only - not in any schema, not in any payload.
-      reasonDisplay: autoReason
+      reasonDisplay: autoReason,
+      // The picked GL line suggestion (SettlementAccountField) - display
+      // only too; the account it fills is `chartOfAccountId`.
+      suggestedGlLineId: ''
     }
   });
 
@@ -451,6 +492,8 @@ const BankResolveLineModal = ({
      */
     if (isRectify) {
       notifySuccess(message || 'The line was rectified');
+      setRectifyMessage(message ?? '');
+      setReference((current) => rectifiedReferenceOf(data) ?? current);
       setRectified(true);
       onResolved?.();
       return;
@@ -607,7 +650,8 @@ const BankResolveLineModal = ({
         </div>
 
         {(resolution === RESOLUTION.ACCEPT_GROUP ||
-          resolution === RESOLUTION.CREATE_VOUCHER) && (
+          resolution === RESOLUTION.CREATE_VOUCHER ||
+          (isRectify && isGroup)) && (
           <div className="mb-3">
             <GroupTotals line={line} />
             {/* One request resolves every member (backend, 2026-10-10). */}
@@ -741,17 +785,27 @@ const BankResolveLineModal = ({
 
           {isRectify && !rectified && (
             <>
-              <p className="fs-12 mb-0">
-                Step 1 of 2: rectify the line - its wrong GL entry is reversed.
-                You then create the voucher for the line&apos;s full amount
-                {rectifyAmount && (
-                  <>
-                    {' '}
-                    (<span className="fw-semibold">{rectifyAmount}</span>)
-                  </>
-                )}{' '}
-                against an account you choose.
-              </p>
+              {suggestsByReference ? (
+                <p className="fs-12 mb-0">
+                  Step 1 of 2: rectify the line. You then create its voucher
+                  against an account you choose - the GL lines under reference{' '}
+                  <span className="fw-semibold">{reference}</span> are offered
+                  as suggestions.
+                </p>
+              ) : (
+                <p className="fs-12 mb-0">
+                  Step 1 of 2: rectify the line - its wrong GL entry is
+                  reversed. You then create the voucher for the line&apos;s full
+                  amount
+                  {rectifyAmount && (
+                    <>
+                      {' '}
+                      (<span className="fw-semibold">{rectifyAmount}</span>)
+                    </>
+                  )}{' '}
+                  against an account you choose.
+                </p>
+              )}
               <CommonInputFields
                 name="reason"
                 label="Reason"
@@ -772,19 +826,36 @@ const BankResolveLineModal = ({
           {isRectify && rectified && (
             <>
               <div className="rounded p-2 fs-12" style={RESOLVE_DONE_STYLE}>
-                <div className="fw-semibold">
-                  Step 1 done - the line is rectified and its wrong GL entry
-                  reversed.
-                </div>
-                Step 2: create the voucher for the line&apos;s full amount
-                {rectifyAmount && (
+                {suggestsByReference ? (
                   <>
-                    {' '}
-                    (<span className="fw-semibold">{rectifyAmount}</span>)
+                    <div className="fw-semibold">
+                      Step 1 done - the line is rectified.
+                    </div>
+                    {rectifyMessage && (
+                      <div className="my-1">{rectifyMessage}</div>
+                    )}
+                    Step 2: create the voucher against the account you choose -
+                    pick a GL line under its reference to use that line&apos;s
+                    account, or any account below - or close and come back to
+                    it later.
                   </>
-                )}{' '}
-                against the account you choose, or close and come back to it
-                later.
+                ) : (
+                  <>
+                    <div className="fw-semibold">
+                      Step 1 done - the line is rectified and its wrong GL entry
+                      reversed.
+                    </div>
+                    Step 2: create the voucher for the line&apos;s full amount
+                    {rectifyAmount && (
+                      <>
+                        {' '}
+                        (<span className="fw-semibold">{rectifyAmount}</span>)
+                      </>
+                    )}{' '}
+                    against the account you choose, or close and come back to
+                    it later.
+                  </>
+                )}
               </div>
               <SettlementAccountField
                 run={run}
@@ -793,6 +864,9 @@ const BankResolveLineModal = ({
                 setValue={setValue}
                 clearErrors={clearErrors}
                 disabled={saving}
+                suggestFrom={
+                  suggestsByReference ? { lineId: line.id, reference } : null
+                }
               />
             </>
           )}

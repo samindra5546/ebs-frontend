@@ -86,6 +86,12 @@ export const API = {
   // reconGLFor }; the run's own bank GL is not among them. A recon GL also
   // needs a sub ledger (`subGlId`), listed by reconGLFor (2026-10-10).
   BANK_RECON_LOOKUP_SETTLEMENT_ACCOUNTS: `${ApiPrefix}/BankReconciliationLookup/SettlementAccounts`,
+  // The GL lines carrying a reference, offered as suggestions on the voucher
+  // step of a rectified "one bank line, several GL entries" line (user,
+  // 2026-11-24). GET ?lineId=<run line id>&reference=<the line's reference>.
+  // Swagger declares no response body - the row fields are read defensively
+  // in use-gl-lines-by-reference.hook.js (toGlLineSuggestion).
+  BANK_RECON_LOOKUP_GL_LINES_BY_REFERENCE: `${ApiPrefix}/BankReconciliationLookup/GlLinesByReference`,
 
   //-------------------------------- Bank Statement Upload --------------------------------
   // ⚠ The four fields go in the QUERY STRING, not the multipart body: Swagger

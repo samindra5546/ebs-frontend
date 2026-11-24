@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useWatch } from 'react-hook-form';
 
 // --- @reconciliation module ---
+import useGlLinesByReference from '@reconciliation/hooks/use-gl-lines-by-reference.hook';
 import useSettlementAccounts from '@reconciliation/hooks/use-settlement-accounts.hook';
 import useSubLedgerOptions, {
   needsSubLedger
@@ -10,6 +11,9 @@ import useSubLedgerOptions, {
 
 // --- other modules ---
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
+
+/** GUIDs compared regardless of case - two endpoints, one account. */
+const sameId = (id) => String(id ?? '').toLowerCase();
 
 /**
  * The account a bank run's voucher is posted against - CreateVoucher (a
@@ -25,7 +29,15 @@ import CommonInputFields from '@accounting/components/common/CommonInputFields';
  * to the previous account's list - and records whether the new one needs one
  * (`subLedgerRequired`), which is what makes Sub Ledger required.
  *
- * Renders two siblings, so it belongs in a flex column with a gap.
+ * Renders sibling fields, so it belongs in a flex column with a gap.
+ *
+ * `suggestFrom` (`{ lineId, reference }`, user 2026-11-24 - the voucher after
+ * Rectify on a "one bank line, several GL entries" line) adds a "Suggested"
+ * dropdown above GL Account: the GL lines under that reference
+ * (GlLinesByReference). Picking one fills GL Account - and Sub Ledger when the
+ * line names one - and GL Account stays free for any other pick. It is bound to
+ * `suggestedGlLineId`, a display-only field: no schema reads it and
+ * settlementAccountPayload never sends it.
  *
  * `readOnly`, not `disabled`: the searchable dropdown reads only `readOnly`,
  * so `disabled` left the account changeable while a request was in flight.
@@ -36,10 +48,37 @@ const SettlementAccountField = ({
   errors,
   setValue,
   clearErrors,
-  disabled
+  disabled,
+  suggestFrom = null
 }) => {
   const { settlementAccountOptions, settlementAccountsLoading } =
     useSettlementAccounts(run?.bankAccountId);
+
+  const {
+    suggestions,
+    suggestionsEnabled,
+    suggestionsLoading,
+    suggestionsLoaded,
+    suggestionsFailed,
+    retrySuggestions
+  } = useGlLinesByReference(suggestFrom ?? {});
+
+  /**
+   * Only the GL lines whose account a voucher can be posted against - one of
+   * the settlement accounts. That leaves out the lines on the run's own bank
+   * GL (not a settlement account: "A transaction cannot be settled against
+   * the bank account itself") and any line that names no account.
+   */
+  const suggestionOptions = useMemo(() => {
+    const settlementIds = new Set(
+      settlementAccountOptions.map((option) => sameId(option.id))
+    );
+    return suggestions.filter(
+      (suggestion) =>
+        suggestion.chartOfAccountId &&
+        settlementIds.has(sameId(suggestion.chartOfAccountId))
+    );
+  }, [suggestions, settlementAccountOptions]);
 
   const chartOfAccountId = useWatch({ control, name: 'chartOfAccountId' });
   const account = useMemo(
@@ -64,10 +103,84 @@ const SettlementAccountField = ({
     setValue('subLedgerRequired', needsSubLedger(option));
     // A "choose a sub ledger" message was about the previous account's list.
     clearErrors('subGlId');
+    // A suggestion no longer describes an account picked by hand.
+    if (suggestFrom) setValue('suggestedGlLineId', '');
   };
+
+  /**
+   * A suggestion fills the account exactly as picking it by hand would -
+   * whether a sub ledger is needed is read off the SETTLEMENT account, the
+   * same source as onAccountChange - plus the line's own sub ledger when it
+   * names one. Clearing the suggestion leaves the account as it is.
+   */
+  const onSuggestionChange = (suggestion) => {
+    if (!suggestion?.chartOfAccountId) return;
+    const settlementAccount = settlementAccountOptions.find(
+      (option) => sameId(option.id) === sameId(suggestion.chartOfAccountId)
+    );
+    const subLedgerRequired = needsSubLedger(settlementAccount);
+    setValue('chartOfAccountId', settlementAccount?.id ?? '');
+    setValue('subLedgerRequired', subLedgerRequired);
+    setValue(
+      'subGlId',
+      subLedgerRequired && suggestion.subGlId ? String(suggestion.subGlId) : ''
+    );
+    clearErrors(['chartOfAccountId', 'subGlId']);
+  };
+
+  /** Rows came back, but none is posted to an account a voucher can use. */
+  const noUsableSuggestion =
+    suggestionsLoaded && !settlementAccountsLoading && !suggestionOptions.length;
 
   return (
     <>
+      {suggestionsEnabled && (
+        <div>
+          {!noUsableSuggestion && (
+            <CommonInputFields
+              name="suggestedGlLineId"
+              label={`Suggested from reference ${suggestFrom.reference}`}
+              type="searchableDropdown"
+              options={suggestionOptions}
+              labelKey="name"
+              valueKey="id"
+              isLoading={suggestionsLoading || settlementAccountsLoading}
+              isClearable={true}
+              optionMaxWidth="100%"
+              placeholder="Pick a GL line to use its account"
+              readOnly={disabled || suggestionsFailed}
+              onChangeHandler={onSuggestionChange}
+              floatingLabel
+              noBottomMargin
+              errors={errors}
+              control={control}
+              testId="bank-gl-line-suggestion"
+            />
+          )}
+          {noUsableSuggestion && (
+            <small
+              className="text-muted d-block"
+              data-testid="bank-gl-line-suggestion-empty">
+              {suggestions.length
+                ? `None of the ${suggestions.length} GL lines under reference ${suggestFrom.reference} is posted to an account a voucher can use - choose the account below.`
+                : `No GL lines found under reference ${suggestFrom.reference} - choose the account below.`}
+            </small>
+          )}
+          {suggestionsFailed && (
+            <small className="text-danger d-block mt-1">
+              The suggestions could not be loaded.{' '}
+              <button
+                type="button"
+                className="btn btn-link p-0 align-baseline fs-12"
+                disabled={disabled}
+                onClick={() => retrySuggestions()}>
+                Retry
+              </button>
+            </small>
+          )}
+        </div>
+      )}
+
       <CommonInputFields
         name="chartOfAccountId"
         label="GL Account"
