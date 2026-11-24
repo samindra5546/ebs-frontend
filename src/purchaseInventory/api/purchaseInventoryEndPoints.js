@@ -73,6 +73,16 @@ export const API = {
   // Not paginated: one tree of categories > sub categories > products.
   // Stock moves of one product (ProductId), paged: PageNumber / PageSize.
   STOCK_REPORT_MOVES_HISTORY: `${ApiPrefix}/StockReport/MovesHistory`,
+  // Stock Report filter dropdowns.
+  STOCK_REPORT_LOCATION_DD: `${ApiPrefix}/StockReport/LocationDropdown`,
+  STOCK_REPORT_CATEGORY_DD: `${ApiPrefix}/StockReport/CategoryDropdown`,
+  // ?categoryId=
+  STOCK_REPORT_SUB_CATEGORY_DD: `${ApiPrefix}/StockReport/SubCategoryDropdown`,
+  // ?categoryId=&subCategoryId=
+  STOCK_REPORT_PRODUCT_DD: `${ApiPrefix}/StockReport/ProductDropdown`,
+  STOCK_REPORT_STOCK_STATUS_DD: `${ApiPrefix}/StockReport/StockStatusDropdown`,
+  STOCK_REPORT_MOVEMENT_DD: `${ApiPrefix}/StockReport/MovementDropdown`,
+  STOCK_REPORT_ITEM_TYPE_DD: `${ApiPrefix}/StockReport/ItemTypeDropdown`,
   STOCK_REPORT_CATEGORY_WISE: `${ApiPrefix}/StockReport/CategoryWiseStock`,
 
   // Purchase Reports — both return a flat array, no pagination envelope.

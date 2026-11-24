@@ -232,35 +232,3 @@ export const EXCEL_COLUMNS = [
   { key: 'totalValue', label: 'Total Value', format: '#,##0.00', width: 16 },
   { key: 'stockStatusName', label: 'Stock Status', width: 16 }
 ];
-
-export const getSearchFields = (
-  warehouseOptions = [],
-  categoryOptions = []
-) => [
-  {
-    label: 'Search',
-    name: 'search',
-    type: 'text',
-    placeholder: 'Product name or SKU'
-  },
-  {
-    label: 'Warehouse',
-    name: 'warehouseId',
-    type: 'searchableDropdown',
-    options: warehouseOptions,
-    labelKey: 'name',
-    valueKey: 'id',
-    isClearable: true,
-    placeholder: 'Select Warehouse'
-  },
-  {
-    label: 'Category',
-    name: 'categoryId',
-    type: 'searchableDropdown',
-    options: categoryOptions,
-    labelKey: 'categoryName',
-    valueKey: 'id',
-    isClearable: true,
-    placeholder: 'Select Category'
-  }
-];
