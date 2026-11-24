@@ -42,6 +42,9 @@ const WarehouseLocationList = lazy(
 const WarehouseLocationCreateOrModify = lazy(
   () => import('./pages/WarehouseLocation/WarehouseLocationCreateOrModify')
 );
+const StockHistory = lazy(
+  () => import('./pages/StockSummaryReport/StockHistory')
+);
 const StockSummaryReport = lazy(
   () => import('./pages/StockSummaryReport/StockSummaryReport')
 );
@@ -163,8 +166,13 @@ const PurchaseInventoryRoutes = [
     element: <WarehouseLocationCreateOrModify />
   },
   {
-    path: 'stock-wise-value-summary',
+    path: 'stock-report',
     element: <StockSummaryReport />
+  },
+  {
+    // Same first path segment as the report, so the same menu permission.
+    path: 'stock-report/history/:productId',
+    element: <StockHistory />
   },
   {
     path: 'purchase-order-summary',
