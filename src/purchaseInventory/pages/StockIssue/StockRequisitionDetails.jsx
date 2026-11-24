@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -20,6 +20,7 @@ import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
 import useAccountingGET from '@accounting/hooks/use-get.hook';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import RequisitionPreviewFiles from '@requisition/components/common/RequisitionPreviewFiles';
 import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
 // --- local ---
@@ -164,6 +165,19 @@ const StockRequisitionDetails = () => {
   );
   const { control, handleSubmit } = useForm({ values: formValues });
 
+  // Remarks is as tall as the attachment box beside it.
+  const attachmentBoxRef = useRef(null);
+  const [attachmentHeight, setAttachmentHeight] = useState(null);
+  useEffect(() => {
+    const node = attachmentBoxRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() =>
+      setAttachmentHeight(Math.round(node.getBoundingClientRect().height))
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [info]);
+
   const goBack = () => navigate(-1);
 
   const { mutate: issueRequisition, isLoading: saving } = usePost(
@@ -282,9 +296,9 @@ const StockRequisitionDetails = () => {
                         </div>
                       </div>
                     ))}
-                  </div>
 
-                  <div className="row mb-4">
+                    {/* Same row as the read-only facts, so the dropdowns fill the
+                        empty slot beside Issue Status instead of leaving a gap. */}
                     {[
                       {
                         label: 'From Warehouse',
@@ -308,6 +322,7 @@ const StockRequisitionDetails = () => {
                       {
                         label: 'Requested By',
                         disabled: true,
+                        readOnly: true,
                         name: 'requestedById',
                         type: 'searchableDropdown',
                         options: employeeOptions,
@@ -317,7 +332,6 @@ const StockRequisitionDetails = () => {
                       },
                       {
                         label: 'Received By',
-                        disabled: true,
                         name: 'receivedById',
                         type: 'searchableDropdown',
                         options: employeeOptions,
@@ -355,31 +369,58 @@ const StockRequisitionDetails = () => {
                     size={0}
                   />
 
+                  {info?.requisitionAttachments?.length > 0 && (
+                    <div className="mt-4">
+                      <label className="col-form-label fw-semibold">
+                        Requisition Attachments
+                      </label>
+                      <RequisitionPreviewFiles
+                        hideDeleteBtn
+                        files={info.requisitionAttachments}
+                      />
+                    </div>
+                  )}
+
                   <div className="row mt-4">
-                    <div className="col-12 col-lg-8">
+                    <div className="col-12 col-lg-6">
+                      {/* Same label markup as Attachment so both boxes start level. */}
+                      <label className="col-form-label fw-semibold">
+                        Remarks
+                      </label>
                       <CommonInputFields
                         control={control}
                         errors={{}}
-                        label="Remarks"
                         name="remarks"
                         type="textarea"
                         placeholder="Enter Remarks"
                         rows={3}
                         maxLength={255}
+                        noBottomMargin
+                        // The global `textarea.form-control { height: unset
+                        // !important }` beats an inline height, so the match
+                        // with the attachment box is made with min-height.
+                        style={{
+                          resize: 'none',
+                          ...(attachmentHeight
+                            ? { minHeight: attachmentHeight }
+                            : {})
+                        }}
                       />
                     </div>
-                    <div className="col-12 col-lg-4">
+                    <div className="col-12 col-lg-6">
                       <label className="col-form-label fw-semibold">
                         Attachment
                       </label>
-                      <CustomAttachment
-                        control={control}
-                        multiple
-                        lengthInfo="(Width: 250px X Height: 250px)"
-                        aspectRatioInfo="100/100"
-                        registerName="files"
-                        customStyle={{ width: '100%' }}
-                      />
+                      <div ref={attachmentBoxRef}>
+                        <CustomAttachment
+                          control={control}
+                          multiple
+                          lengthInfo="(Width: 250px X Height: 250px)"
+                          aspectRatioInfo="100/100"
+                          registerName="files"
+                          customStyle={{ width: '100%' }}
+                        />
+                      </div>
                     </div>
                   </div>
 

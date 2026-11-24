@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from 'react-bootstrap';
@@ -347,6 +347,20 @@ const StockIssueCreateOrModify = () => {
     );
   };
 
+  // Remarks is as tall as the attachment box beside it: measure that box and
+  // hand the height to the textarea.
+  const attachmentBoxRef = useRef(null);
+  const [attachmentHeight, setAttachmentHeight] = useState(null);
+  useEffect(() => {
+    const node = attachmentBoxRef.current;
+    if (!node || typeof ResizeObserver === 'undefined') return undefined;
+    const observer = new ResizeObserver(() =>
+      setAttachmentHeight(Math.round(node.getBoundingClientRect().height))
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
   const getRowIndex = (row) => fields.findIndex((field) => field.id === row.id);
 
   const itemHeadings = getItemHeadings({
@@ -393,7 +407,9 @@ const StockIssueCreateOrModify = () => {
               <form onSubmit={handleSubmit(onSubmit)}>
                 <SectionTitle>Issue Information</SectionTitle>
                 <div className="row g-3 mb-4">
-                  {headerFields.map(renderField)}
+                  {headerFields
+                    .filter((field) => field.name !== 'remarks')
+                    .map(renderField)}
                 </div>
 
                 <SectionTitle>Items</SectionTitle>
@@ -412,12 +428,35 @@ const StockIssueCreateOrModify = () => {
                   <p className="text-danger mt-2">{errors.items.message}</p>
                 )}
 
-                {(isViewMode || isUpdating) &&
-                  INFO?.attachments?.length > 0 && (
-                    <>
-                      <SectionTitle>Attachments</SectionTitle>
-                      <div className="row mb-3">
-                        <div className="col-12 col-lg-6">
+                {/* Remarks and Attachment share one row under the items table. */}
+                <div className="row g-3 mt-2 mb-3">
+                  <div className="col-12 col-lg-6">
+                    {/* Same label markup as Attachment so both boxes start level. */}
+                    <label className="col-form-label fw-semibold">
+                      Remarks
+                    </label>
+                    {renderField({
+                      ...headerFields.find((field) => field.name === 'remarks'),
+                      label: '',
+                      floatingLabel: false,
+                      fullWidth: true,
+                      // The global `textarea.form-control { height: unset !important }`
+                      // beats an inline height, so the match is made with min-height.
+                      style: {
+                        resize: 'none',
+                        ...(attachmentHeight
+                          ? { minHeight: attachmentHeight }
+                          : {})
+                      }
+                    })}
+                  </div>
+                  <div className="col-12 col-lg-6">
+                    <label className="col-form-label fw-semibold">
+                      Attachment
+                    </label>
+                    <div ref={attachmentBoxRef}>
+                      {(isViewMode || isUpdating) &&
+                        INFO?.attachments?.length > 0 && (
                           <QuotationAttachmentList
                             attachments={INFO.attachments}
                             downloadEndpoint={
@@ -425,16 +464,8 @@ const StockIssueCreateOrModify = () => {
                             }
                             nameOnly
                           />
-                        </div>
-                      </div>
-                    </>
-                  )}
-
-                {!isViewMode && (
-                  <>
-                    <SectionTitle>Attachment</SectionTitle>
-                    <div className="row mb-3">
-                      <div className="col-12 col-lg-6">
+                        )}
+                      {!isViewMode && (
                         <CustomAttachment
                           control={control}
                           multiple
@@ -443,10 +474,10 @@ const StockIssueCreateOrModify = () => {
                           registerName="files"
                           customStyle={{ width: '100%' }}
                         />
-                      </div>
+                      )}
                     </div>
-                  </>
-                )}
+                  </div>
+                </div>
 
                 <div className="d-flex justify-content-end gap-3 mt-4 pt-3 border-top">
                   <Button

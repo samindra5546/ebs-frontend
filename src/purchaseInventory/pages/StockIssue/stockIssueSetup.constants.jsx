@@ -416,6 +416,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.itemCode`}
         nestedData
+        noBottomMargin
         disabled={disabled}
       />
     )
@@ -431,6 +432,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.description`}
         nestedData
+        noBottomMargin
         disabled={disabled}
       />
     )
@@ -446,6 +448,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.uomName`}
         nestedData
+        noBottomMargin
         disabled={disabled}
       />
     )
@@ -463,27 +466,30 @@ export const getItemHeadings = ({
         min={0}
         allowDecimal
         nestedData
+        noBottomMargin
         disabled={disabled}
       />
     )
   },
-  {
-    // Stock on hand, from PrefillFromMr. Display only — blank on manually
-    // added rows, since nothing else supplies it.
-    label: 'Available Qty',
-    key: 'availableQty',
-    style: { minWidth: '110px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="text"
-        name={`items.${getRowIndex(row)}.availableQty`}
-        nestedData
-        disabled={disabled}
-      />
-    )
-  },
+  // Hidden for now (Available Qty); uncomment to bring it back.
+  // {
+  //   // Stock on hand, from PrefillFromMr. Display only — blank on manually
+  //   // added rows, since nothing else supplies it.
+  //   label: 'Available Qty',
+  //   key: 'availableQty',
+  //   style: { minWidth: '110px' },
+  //   render: (_value, row) => (
+  //     <CommonInputFields
+  //       control={control}
+  //       errors={errors}
+  //       type="text"
+  //       name={`items.${getRowIndex(row)}.availableQty`}
+  //       nestedData
+  //       noBottomMargin
+  //       disabled={disabled}
+  //     />
+  //   )
+  // },
   {
     label: 'Issued Qty',
     key: 'issuedQty',
@@ -497,6 +503,7 @@ export const getItemHeadings = ({
         min={1}
         allowDecimal
         nestedData
+        noBottomMargin
         disabled={disabled}
       />
     )
@@ -512,6 +519,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.batchSerial`}
         nestedData
+        noBottomMargin
         disabled={disabled}
       />
     )
@@ -532,6 +540,7 @@ export const getItemHeadings = ({
         placeholder="Select Location"
         isClearable
         nestedData
+        noBottomMargin
         disabled={disabled}
         readOnly={disabled}
       />
