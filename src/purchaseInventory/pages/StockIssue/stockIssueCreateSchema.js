@@ -5,7 +5,7 @@ const isFilled = (value) =>
 
 const stockIssueCreateSchema = yup
   .object({
-    // No `miNo` rule — backend-generated, so there is no input to validate.
+    // No `stockIssueNo` rule — backend-generated, so there is no input to validate.
     issueDate: yup
       .mixed()
       .nullable()

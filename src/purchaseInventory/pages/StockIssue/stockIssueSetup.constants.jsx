@@ -59,12 +59,12 @@ const iconCenterStyle = {
 };
 
 /**
- * Column order/keys mirror the MaterialIssue/GetAll row exactly. That response
+ * Column order/keys mirror the StockIssue/GetAll row exactly. That response
  * resolves `statusName` itself, so no dropdown lookup is needed here and the
  * headings can stay a plain constant.
  */
 export const STOCK_ISSUE_LIST_HEADINGS = [
-  { label: 'MI No', key: 'miNo' },
+  { label: 'Stock Issue No', key: 'stockIssueNo' },
   { label: 'Issue Date', key: 'issueDate', render: renderDate },
   { label: 'Source', key: 'sourceName' },
   { label: 'Requisition Code', key: 'requisitionCode' },
@@ -98,7 +98,7 @@ export const STOCK_ISSUE_LIST_HEADINGS = [
 
 /**
  * Pending tab - one row per approved stock requisition still to be issued
- * (MaterialIssue/PendingStockRequisitions).
+ * (StockIssue/PendingStockRequisitions).
  */
 export const PENDING_REQUISITION_HEADINGS = [
   { label: 'Requisition Code', key: 'requisitionCode' },
@@ -129,6 +129,12 @@ export const PENDING_REQUISITION_HEADINGS = [
     render: renderQuantity
   },
   {
+    label: 'Attachments',
+    key: 'requisitionAttachments',
+    className: 'text-end',
+    render: (value) => value?.length || 0
+  },
+  {
     label: 'Issue Status',
     key: 'issueStatusName',
     className: 'text-center',
@@ -140,7 +146,7 @@ export const PENDING_REQUISITION_HEADINGS = [
 
 /** PDF column headers — same order as the table. */
 export const STOCK_ISSUE_PDF_HEADER = [
-  'MI No',
+  'Stock Issue No',
   'Issue Date',
   'Source',
   'Requisition',
@@ -171,7 +177,7 @@ export const STOCK_ISSUE_PDF_COLUMN_WIDTHS = [
 
 /** One PDF body row, in STOCK_ISSUE_PDF_HEADER order. */
 export const toStockIssuePdfRow = (item) => [
-  item?.miNo ?? '',
+  item?.stockIssueNo ?? '',
   renderDate(item?.issueDate),
   item?.sourceName ?? '',
   item?.requisitionCode ?? '',
@@ -190,7 +196,7 @@ export const toStockIssuePdfRow = (item) => [
  * ("1000.00000") and ExcelJS would otherwise write text.
  */
 export const STOCK_ISSUE_EXCEL_COLUMNS = [
-  { key: 'miNo', label: 'MI No', width: 18 },
+  { key: 'stockIssueNo', label: 'Stock Issue No', width: 20 },
   { key: 'issueDate', label: 'Issue Date', width: 16 },
   { key: 'sourceName', label: 'Source', width: 14 },
   { key: 'requisitionCode', label: 'Requisition Code', width: 22 },
@@ -213,11 +219,23 @@ export const STOCK_ISSUE_EXCEL_COLUMNS = [
   { key: 'journalEntryNo', label: 'Journal Entry No', width: 26 }
 ];
 
+// StockIssueSource: only 1 is named by the API data ("Requisition"); the
+// swagger lists 2 and 3 without names.
+export const STOCK_ISSUE_SOURCE_OPTIONS = [
+  { name: 'Requisition', value: 1 },
+  { name: 'Source 2', value: 2 },
+  { name: 'Source 3', value: 3 }
+];
+
+/**
+ * Filters of both tabs (PendingStockRequisitions / IssuedStockIssues):
+ * Search, DepartmentId, WarehouseId, FromDate, ToDate - plus Source, which
+ * only the Issued endpoint takes.
+ */
 export const getStockIssueSearchFields = ({
   warehouseOptions = [],
   departmentOptions = [],
-  requisitionOptions = [],
-  statusOptions = []
+  showSource = false
 }) => [
   {
     label: 'Search',
@@ -226,30 +244,8 @@ export const getStockIssueSearchFields = ({
     placeholder: 'Search'
   },
   {
-    // MrDropdown serves { id, mrNo, mrDate, departmentName, issuingWarehouseId }
-    // — labelled by `mrNo`.
-    label: 'Against MR',
-    name: 'againstMrId',
-    type: 'dropdown',
-    options: requisitionOptions,
-    dataLabel: 'mrNo',
-    dataValue: 'id',
-    placeholder: 'Select Requisition',
-    isSearchable: true
-  },
-  {
-    label: 'From Warehouse',
-    name: 'fromWarehouseId',
-    type: 'dropdown',
-    options: warehouseOptions,
-    dataLabel: 'name',
-    dataValue: 'id',
-    placeholder: 'Select Warehouse',
-    isSearchable: true
-  },
-  {
-    label: 'To Department',
-    name: 'toDepartmentId',
+    label: 'Department',
+    name: 'departmentId',
     type: 'dropdown',
     options: departmentOptions,
     dataLabel: 'name',
@@ -258,14 +254,30 @@ export const getStockIssueSearchFields = ({
     isSearchable: true
   },
   {
-    label: 'Status',
-    name: 'status',
+    label: 'Warehouse',
+    name: 'warehouseId',
     type: 'dropdown',
-    options: statusOptions,
+    options: warehouseOptions,
     dataLabel: 'name',
-    dataValue: 'value',
-    placeholder: 'Select Status'
+    dataValue: 'id',
+    placeholder: 'Select Warehouse',
+    isSearchable: true
   },
+  // Source filter hidden for now (only value 1 is named by the API); uncomment
+  // to bring it back on the Issued tab.
+  // ...(showSource
+  //   ? [
+  //       {
+  //         label: 'Source',
+  //         name: 'source',
+  //         type: 'dropdown',
+  //         options: STOCK_ISSUE_SOURCE_OPTIONS,
+  //         dataLabel: 'name',
+  //         dataValue: 'value',
+  //         placeholder: 'Select Source'
+  //       }
+  //     ]
+  //   : []),
   {
     label: 'From Date',
     name: 'fromDate',
@@ -285,7 +297,7 @@ export const getHeaderFields = ({
   employeeOptions = [],
   onMrChange
 }) => [
-  // `miNo` has no field here — the backend generates it. The payload still
+  // `stockIssueNo` has no field here — the backend generates it. The payload still
   // carries the key (as null); the list column shows the generated value.
   {
     label: 'Issue Date',

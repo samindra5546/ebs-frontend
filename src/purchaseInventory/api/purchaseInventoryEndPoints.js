@@ -169,22 +169,22 @@ export const API = {
 
   //Stock Issue
   // Replaced by the two tab lists below (Pending / Issued).
-  // LIST_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/GetAll`,
-  PENDING_STOCK_REQUISITIONS_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PendingStockRequisitions`,
+  // LIST_STOCK_ISSUE: `${ApiPrefix}/StockIssue/GetAll`,
+  PENDING_STOCK_REQUISITIONS_STOCK_ISSUE: `${ApiPrefix}/StockIssue/PendingStockRequisitions`,
   // The requisitionId is appended: StockRequisitionDetails/{requisitionId}.
-  STOCK_REQUISITION_DETAILS_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StockRequisitionDetails`,
-  ISSUED_STOCK_ISSUES_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/IssuedStockIssues`,
-  ADD_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Add`,
+  STOCK_REQUISITION_DETAILS_STOCK_ISSUE: `${ApiPrefix}/StockIssue/StockRequisitionDetails`,
+  ISSUED_STOCK_ISSUES_STOCK_ISSUE: `${ApiPrefix}/StockIssue/IssuedStockIssues`,
+  ADD_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Add`,
   // The attachmentId is appended: DownloadAttachment/{attachmentId}.
-  DOWNLOAD_STOCK_ISSUE_ATTACHMENT: `${ApiPrefix}/MaterialIssue/DownloadAttachment`,
-  UPDATE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Update`,
-  GET_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Get`,
-  DEL_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Delete`,
-  MR_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/MrDropdown`,
-  STATUS_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StatusDropdown`,
-  ISSUE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Issue`,
+  DOWNLOAD_STOCK_ISSUE_ATTACHMENT: `${ApiPrefix}/StockIssue/DownloadAttachment`,
+  UPDATE_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Update`,
+  GET_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Get`,
+  DEL_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Delete`,
+  MR_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/StockIssue/MrDropdown`,
+  STATUS_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/StockIssue/StatusDropdown`,
+  ISSUE_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Issue`,
   // Seeds the issue header + item rows from an MR — the mrId is appended.
-  PREFILL_FROM_MR_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PrefillFromMr`,
+  PREFILL_FROM_MR_STOCK_ISSUE: `${ApiPrefix}/StockIssue/PrefillFromMr`,
 
   //Stock Adjustment
   LIST_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/GetAll`,
