@@ -31,10 +31,10 @@ const sameId = (id) => String(id ?? '').toLowerCase();
  *
  * Renders sibling fields, so it belongs in a flex column with a gap.
  *
- * `suggestFrom` (`{ lineId, reference }`, user 2026-11-24 - the voucher after
- * Rectify on a "one bank line, several GL entries" line) adds a "Suggested"
- * dropdown above GL Account: the GL lines under that reference
- * (GlLinesByReference). Picking one fills GL Account - and Sub Ledger when the
+ * `suggestFrom` (`{ lineId, reference }`, user 2026-11-24 - passed by EVERY
+ * Create Voucher: after Rectify, the gap voucher, the bank side's) adds a
+ * "Suggested" dropdown above GL Account: the GL lines under that reference
+ * (GlLinesByReference). `null` (no reference) renders no dropdown. Picking one fills GL Account - and Sub Ledger when the
  * line names one - and GL Account stays free for any other pick. It is bound to
  * `suggestedGlLineId`, a display-only field: no schema reads it and
  * settlementAccountPayload never sends it.
@@ -130,7 +130,9 @@ const SettlementAccountField = ({
 
   /** Rows came back, but none is posted to an account a voucher can use. */
   const noUsableSuggestion =
-    suggestionsLoaded && !settlementAccountsLoading && !suggestionOptions.length;
+    suggestionsLoaded &&
+    !settlementAccountsLoading &&
+    !suggestionOptions.length;
 
   return (
     <>

@@ -433,10 +433,11 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
   } = useBankLineEnums(Boolean(runId));
 
   /**
-   * Rectify of a rectify-first reason (user, 2026-11-24): its voucher step
-   * offers the GL lines under the line's reference as account suggestions.
+   * Rectify of a rectify-first reason (user, 2026-11-24) - one bank line,
+   * several GL entries. Changes only the modal's wording; every voucher after
+   * Rectify offers the GL lines under the line's reference as suggestions.
    */
-  const suggestsByReference =
+  const rectifiesGroup =
     resolving?.resolution === RESOLUTION.RECTIFY &&
     rectifiesFirst(
       mismatchReasonCodes.get(String(resolving?.line?.mismatchReason))
@@ -1083,7 +1084,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
           resolution={resolving.resolution}
           pendingStep={resolving.pendingStep}
           group={resolving.group}
-          suggestsByReference={suggestsByReference}
+          rectifiesGroup={rectifiesGroup}
           run={run}
           onClose={() => setResolving(null)}
           onResolved={refreshRun}

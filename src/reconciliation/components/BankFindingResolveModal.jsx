@@ -12,7 +12,11 @@ import ResolveFailureAlert from '@reconciliation/components/ResolveFailureAlert'
 import SettlementAccountField from '@reconciliation/components/SettlementAccountField';
 import usePost from '@reconciliation/hooks/use-post.hook';
 import { createdVouchersAlert } from '@reconciliation/Utils/alerts';
-import { FINDING_ACTION } from '@reconciliation/Utils/bankReconLines';
+import {
+  FINDING_ACTION,
+  lineReferenceOf,
+  sharedReferenceOf
+} from '@reconciliation/Utils/bankReconLines';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 import {
   RESOLVE_PANEL_STYLE,
@@ -395,8 +399,26 @@ const BankFindingResolveModal = ({
     formState: { errors }
   } = useForm({
     resolver: yupResolver(SCHEMA_BY_ACTION[action]),
-    defaultValues: { ...SETTLEMENT_ACCOUNT_DEFAULTS, remark: '' }
+    // suggestedGlLineId: the account suggestion, display only - never sent.
+    defaultValues: {
+      ...SETTLEMENT_ACCOUNT_DEFAULTS,
+      suggestedGlLineId: '',
+      remark: ''
+    }
   });
+
+  /**
+   * Every Create Voucher offers account suggestions from the GL lines under
+   * the line's reference (user, 2026-11-24). Several lines post against ONE
+   * account, so only when they all carry the same reference.
+   */
+  const suggestionReference = isCreateVouchers
+    ? sharedReferenceOf(lines)
+    : null;
+  const referencesDiffer =
+    isSeveral &&
+    !suggestionReference &&
+    lines.some((line) => lineReferenceOf(line));
 
   const [failure, setFailure] = useState(null);
 
@@ -648,6 +670,14 @@ const BankFindingResolveModal = ({
                   ? `Vouchers for these ${lines.length} lines will be posted against the account you choose, each for the line's full bank amount.`
                   : "A voucher for the line's full bank amount will be posted against the account you choose."}
               </p>
+              {referencesDiffer && (
+                <small
+                  className="text-muted d-block"
+                  data-testid="bank-gl-line-suggestion-mixed">
+                  No suggestions from reference - these lines do not all carry
+                  the same reference. Choose the account below.
+                </small>
+              )}
               <SettlementAccountField
                 run={run}
                 control={control}
@@ -655,6 +685,11 @@ const BankFindingResolveModal = ({
                 setValue={setValue}
                 clearErrors={clearErrors}
                 disabled={saving}
+                suggestFrom={
+                  suggestionReference
+                    ? { lineId: lines[0].id, reference: suggestionReference }
+                    : null
+                }
               />
             </>
           ) : (

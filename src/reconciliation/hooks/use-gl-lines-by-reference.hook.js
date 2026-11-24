@@ -69,8 +69,8 @@ export const toGlLineSuggestion = (row, index) => {
 /**
  * The GL lines under a run line's reference -
  * `BankReconciliationLookup/GlLinesByReference?lineId=&reference=` (user,
- * 2026-11-24) - as suggestions for the account of the voucher that follows
- * Rectify on a "one bank line, several GL entries" line.
+ * 2026-11-24) - as suggestions for the account of EVERY Create Voucher (after
+ * Rectify, the gap voucher, the bank side's - user, same day).
  *
  * `lineId` is the run line Rectify was sent for; `reference` the reference it
  * carries (Rectify's answer, else the line's own). No request without both.

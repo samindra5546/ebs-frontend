@@ -6,6 +6,22 @@ import { API } from '@reconciliation/api/endPoint';
  * Reconciliation Summary list (BankReconSummaryList).
  */
 
+/** The reference a run line carries - its normalized one, else the bank's. */
+export const lineReferenceOf = (line) =>
+  line?.normalizedReference || line?.bankReference || null;
+
+/**
+ * The one reference every line carries, trimmed - `null` when a line has none
+ * or they differ. Several lines share one voucher account, so their account
+ * suggestions (GlLinesByReference) need one reference to look up.
+ */
+export const sharedReferenceOf = (lines = []) => {
+  const references = new Set(
+    lines.map((line) => lineReferenceOf(line)?.trim() || null)
+  );
+  return references.size === 1 ? [...references][0] : null;
+};
+
 /** Lookups never change within a session, so never refetch them. */
 export const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
 
@@ -292,9 +308,9 @@ export const groupTotalsDiffer = (line) => {
 /**
  * Group reasons whose gap is RECTIFIED first, then vouchered - not the gap
  * voucher + Accept Group of the other group reasons (user, 2026-11-24, for
- * "one bank line, several GL entries"). The voucher step of these also offers
- * the GL lines under the line's reference as account suggestions
- * (`GlLinesByReference`) - see BankResolveLineModal.
+ * "one bank line, several GL entries"). Their voucher step, like every
+ * Create Voucher, offers the GL lines under the line's reference as account
+ * suggestions (`GlLinesByReference`) - see SettlementAccountField.
  */
 export const RECTIFY_FIRST_REASON_CODES = [
   MISMATCH_REASON_CODE.ONE_BANK_MANY_GL
