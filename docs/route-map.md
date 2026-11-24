@@ -251,7 +251,7 @@ All application routes by module, with suggested menu names.
 | `/wirehouse-setup` | Wirehouse Setup | `WarehouseList` |
 | `/unit-of-measurement` | Unit Of Measurement | `UomList` |
 | `/warehouse-location` | Warehouse Location | `WarehouseLocationList` |
-| `/stock-wise-value-summary` | Stock Wise Value Summary | `StockSummaryReport` |
+| `/stock-report` | Stock Report | `StockSummaryReport` |
 | `/purchase-order-summary` | Purchase Order Summary | `PurchaseOrderSummaryReport` |
 | `/po-vs-grn` | PO Vs GRN | `PoVsGrnReport` |
 | `/stock-requisition` | Stock Requisition | `StockRequisitionList` |

@@ -163,7 +163,7 @@ const PurchaseInventoryRoutes = [
     element: <WarehouseLocationCreateOrModify />
   },
   {
-    path: 'stock-wise-value-summary',
+    path: 'stock-report',
     element: <StockSummaryReport />
   },
   {

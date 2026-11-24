@@ -2,7 +2,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
-import { FaList } from 'react-icons/fa';
+import { MdHistory } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 
 // --- @purchaseInventory module ---
@@ -77,7 +77,7 @@ const StockSummaryPreview = ({ params = {} }) => {
 
   const actionIcons = [
     {
-      icon: <FaList color="white" size={14} />,
+      icon: <MdHistory color="white" size={16} />,
       handler: handleHistory,
       bgColor: 'btn-success',
       tooltip: 'History',

@@ -10,6 +10,7 @@ import pdfMake from 'pdfmake/build/pdfmake.js';
 import { Table } from 'react-bootstrap';
 import { BsFiletypePdf, BsPrinter } from 'react-icons/bs';
 import { FaList } from 'react-icons/fa';
+import { MdHistory } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -1067,7 +1068,7 @@ const FinancialReportPreview = ({ params = {} }) => {
     {
       // History view is not built yet - the button is in place, wire it up
       // later (same as the Stock Value Summary page).
-      icon: <FaList color="white" size={14} />,
+      icon: <MdHistory color="white" size={16} />,
       handler: () => {},
       bgColor: 'btn-success',
       tooltip: 'History',
