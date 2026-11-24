@@ -66,12 +66,24 @@ const iconCenterStyle = {
 export const STOCK_ISSUE_LIST_HEADINGS = [
   { label: 'MI No', key: 'miNo' },
   { label: 'Issue Date', key: 'issueDate', render: renderDate },
-  { label: 'Against MR', key: 'mrNo' },
-  { label: 'From Warehouse', key: 'fromWarehouseName' },
-  { label: 'To Department', key: 'toDepartmentName' },
+  { label: 'Source', key: 'sourceName' },
+  { label: 'Requisition Code', key: 'requisitionCode' },
+  { label: 'Department', key: 'departmentName' },
+  { label: 'Warehouse', key: 'warehouseName' },
   {
-    label: 'Total Amount',
-    key: 'totalAmount',
+    label: 'Items',
+    key: 'itemCount',
+    className: 'text-end'
+  },
+  {
+    label: 'Total Issued Qty',
+    key: 'totalIssuedQty',
+    className: 'text-end',
+    render: renderQuantity
+  },
+  {
+    label: 'Total Cost',
+    key: 'totalCost',
     className: 'text-end',
     render: renderAmount
   },
@@ -80,7 +92,8 @@ export const STOCK_ISSUE_LIST_HEADINGS = [
     key: 'statusName',
     className: 'text-center',
     render: renderStatusBadge
-  }
+  },
+  { label: 'Journal Entry No', key: 'journalEntryNo' }
 ];
 
 /**
@@ -129,47 +142,75 @@ export const PENDING_REQUISITION_HEADINGS = [
 export const STOCK_ISSUE_PDF_HEADER = [
   'MI No',
   'Issue Date',
-  'Against MR',
-  'From Warehouse',
-  'To Department',
-  'Total Amount',
-  'Status'
+  'Source',
+  'Requisition',
+  'Department',
+  'Warehouse',
+  'Items',
+  'Issued Qty',
+  'Total Cost',
+  'Status',
+  'Journal Entry'
 ];
 
-// A4 landscape usable width is ~762pt. The two name columns carry the
-// unpredictable content, so they take the '*' share; the rest are fixed.
-// pdfMake accepts a plain '*' only — never a weighted '2*'.
-export const STOCK_ISSUE_PDF_COLUMN_WIDTHS = [80, 70, 90, '*', '*', 70, 60];
+// A4 landscape usable width is ~762pt. Fixed widths for the short columns; the
+// '*' columns share the rest. pdfMake accepts a plain '*' only.
+export const STOCK_ISSUE_PDF_COLUMN_WIDTHS = [
+  55,
+  45,
+  45,
+  55,
+  '*',
+  '*',
+  25,
+  40,
+  45,
+  35,
+  '*'
+];
 
 /** One PDF body row, in STOCK_ISSUE_PDF_HEADER order. */
 export const toStockIssuePdfRow = (item) => [
   item?.miNo ?? '',
   renderDate(item?.issueDate),
-  item?.mrNo ?? '',
-  item?.fromWarehouseName ?? '',
-  item?.toDepartmentName ?? '',
-  amountFormatter(item?.totalAmount ?? 0),
-  item?.statusName ?? ''
+  item?.sourceName ?? '',
+  item?.requisitionCode ?? '',
+  item?.departmentName ?? '',
+  item?.warehouseName ?? '',
+  item?.itemCount ?? 0,
+  renderQuantity(item?.totalIssuedQty),
+  amountFormatter(item?.totalCost ?? 0),
+  item?.statusName ?? '',
+  item?.journalEntryNo ?? ''
 ];
 
 /**
- * Excel column defs. `totalAmount` carries a numeric `format`, which is also
- * what flags it for string->number coercion before export — the API sends
- * amounts as strings ("2500.00") and ExcelJS would otherwise write text.
+ * Excel column defs. Columns with a numeric `format` are flagged for
+ * string->number coercion before export — the API sends amounts as strings
+ * ("1000.00000") and ExcelJS would otherwise write text.
  */
 export const STOCK_ISSUE_EXCEL_COLUMNS = [
   { key: 'miNo', label: 'MI No', width: 18 },
   { key: 'issueDate', label: 'Issue Date', width: 16 },
-  { key: 'mrNo', label: 'Against MR', width: 20 },
-  { key: 'fromWarehouseName', label: 'From Warehouse', width: 24 },
-  { key: 'toDepartmentName', label: 'To Department', width: 22 },
+  { key: 'sourceName', label: 'Source', width: 14 },
+  { key: 'requisitionCode', label: 'Requisition Code', width: 22 },
+  { key: 'departmentName', label: 'Department', width: 22 },
+  { key: 'warehouseName', label: 'Warehouse', width: 22 },
+  { key: 'itemCount', label: 'Items', width: 8 },
   {
-    key: 'totalAmount',
-    label: 'Total Amount',
+    key: 'totalIssuedQty',
+    label: 'Total Issued Qty',
     format: '#,##0.00',
     width: 16
   },
-  { key: 'statusName', label: 'Status', width: 14 }
+  {
+    key: 'totalCost',
+    label: 'Total Cost',
+    format: '#,##0.00',
+    width: 16
+  },
+  { key: 'statusName', label: 'Status', width: 14 },
+  { key: 'journalEntryNo', label: 'Journal Entry No', width: 26 }
 ];
 
 export const getStockIssueSearchFields = ({
@@ -374,7 +415,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.itemCode`}
         nestedData
-        disabled
+        disabled={disabled}
       />
     )
   },
@@ -404,7 +445,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.uomName`}
         nestedData
-        disabled
+        disabled={disabled}
       />
     )
   },
@@ -421,7 +462,7 @@ export const getItemHeadings = ({
         min={0}
         allowDecimal
         nestedData
-        disabled
+        disabled={disabled}
       />
     )
   },
@@ -438,7 +479,7 @@ export const getItemHeadings = ({
         type="text"
         name={`items.${getRowIndex(row)}.availableQty`}
         nestedData
-        disabled
+        disabled={disabled}
       />
     )
   },

@@ -28,6 +28,7 @@ const buildItemHeadings = ({ control, getRowIndex }) => [
   { label: 'Description', key: 'itemDescription' },
   { label: 'Specification', key: 'specification' },
   { label: 'Unit', key: 'unit' },
+  { label: 'UOM', key: 'uomName' },
   {
     label: 'Requested Qty',
     key: 'requestedQty',
@@ -35,11 +36,18 @@ const buildItemHeadings = ({ control, getRowIndex }) => [
     render: renderQuantity
   },
   {
+    // `availableQty` on the item is null; the figure is in `warehouseStocks`.
     label: 'Available Qty',
-    key: 'availableQty',
+    key: 'warehouseStocks',
     className: 'text-end',
-    render: (value) =>
-      value === null || value === undefined ? '-' : renderQuantity(value)
+    render: (value, row) => {
+      if (row?.availableQty !== null && row?.availableQty !== undefined)
+        return renderQuantity(row.availableQty);
+      if (!value?.length) return '-';
+      return renderQuantity(
+        value.reduce((sum, stock) => sum + Number(stock?.qtyAvailable ?? 0), 0)
+      );
+    }
   },
   {
     // The only column that can be changed in the table.
@@ -138,6 +146,7 @@ const StockRequisitionDetails = () => {
       fromWarehouseId: '',
       departmentId: info?.departmentId ?? '',
       requestedById: requestedEmployeeId,
+      receivedById: info?.receivedById ?? '',
       remarks: info?.remarks ?? '',
       items: (info?.items ?? []).map((item) => ({
         ...item,
@@ -186,6 +195,13 @@ const StockRequisitionDetails = () => {
       toDepartmentId: data.departmentId || null,
       issuedById: requester?.employeeId || null,
       issuedBy: requester?.displayLabel || info?.requestedByName || null,
+      receivedById: data.receivedById || null,
+      receivedBy:
+        employeeOptions.find(
+          (employee) => employee?.employeeId === data?.receivedById
+        )?.displayLabel ||
+        info?.receivedByName ||
+        null,
       remarks: data.remarks?.trim() || null,
       items: (data.items ?? []).map((item, index) => ({
         productId: item?.productId || null,
@@ -286,7 +302,18 @@ const StockRequisitionDetails = () => {
                       },
                       {
                         label: 'Requested By',
+                        disabled: true,
                         name: 'requestedById',
+                        type: 'searchableDropdown',
+                        options: employeeOptions,
+                        labelKey: 'displayLabel',
+                        valueKey: 'employeeId',
+                        placeholder: 'Select Employee'
+                      },
+                      {
+                        label: 'Received By',
+                        disabled: true,
+                        name: 'receivedById',
                         type: 'searchableDropdown',
                         options: employeeOptions,
                         labelKey: 'displayLabel',

@@ -3,23 +3,13 @@ import React, { useEffect, useState } from 'react';
 import { Tab, Tabs } from 'react-bootstrap';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
-import {
-  MdDelete,
-  MdEdit,
-  MdRemoveRedEye,
-  MdOutlineOutbox,
-  MdPendingActions
-} from 'react-icons/md';
+import { MdPendingActions, MdRemoveRedEye } from 'react-icons/md';
 import { SiMicrosoftexcel } from 'react-icons/si';
 import { useNavigate } from 'react-router-dom';
 
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
-import useDelete from '@purchaseInventory/hooks/use-delete';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
-import useDocumentWorkflowAction, {
-  isDraftDocument
-} from '@purchaseInventory/hooks/useDocumentWorkflowAction';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
 import { renderDate } from '@purchaseInventory/Utils/listRenderers';
@@ -38,10 +28,9 @@ import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
-import { notifyError, notifySuccess } from '@accounting/utils/customToast';
+import { notifyError } from '@accounting/utils/customToast';
 import { exportStyledXL } from '@accounting/utils/exportXL';
 import formatDate from '@accounting/utils/formatDate';
-import { checkForConfirmation } from '@accounting/utils/other-text';
 
 // --- local ---
 import {
@@ -61,13 +50,8 @@ const StockIssueList = () => {
   const [activeTab, setActiveTab] = useState(TAB.PENDING);
   const isPendingTab = activeTab === TAB.PENDING;
 
-  const {
-    hasViewPermission,
-    hasAddPermission,
-    hasUpdatePermission,
-    hasDeletePermission,
-    hasDownloadPermission
-  } = useAccessPermission();
+  const { hasViewPermission, hasAddPermission, hasDownloadPermission } =
+    useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, LIST } = BREADCRUMB_TEXT.stockIssue;
 
@@ -179,50 +163,6 @@ const StockIssueList = () => {
     navigate('update', { state: { data: row, mode: 'view' } });
   };
 
-  const handleEdit = (row) => {
-    navigate('update', { state: { data: row, mode: 'update' } });
-  };
-
-  const onDeleteSuccess = (message) => {
-    notifySuccess(message || 'Stock Issue deleted successfully');
-    refetch();
-  };
-
-  const onDeleteError = (error) => {
-    notifyError(
-      error?.response?.data?.message || 'Failed to delete Stock Issue'
-    );
-  };
-
-  const { mutate: deleteStockIssue } = useDelete(
-    API.DEL_STOCK_ISSUE,
-    onDeleteSuccess,
-    onDeleteError
-  );
-
-  const handleDelete = async (row) => {
-    if (!row?.id) return;
-
-    const confirmed = await checkForConfirmation({
-      msg: `Deleting "${row?.miNo}", you won't be able to revert this!`,
-      isWarning: true
-    });
-
-    if (confirmed) deleteStockIssue(row.id);
-  };
-
-  const { run: issueStockIssue, isLoading: issueInProgress } =
-    useDocumentWorkflowAction({
-      endpoint: API.ISSUE_STOCK_ISSUE,
-      actionLabel: 'Issue',
-      pastTenseLabel: 'issued',
-      documentLabel: 'Stock Issue',
-      onSuccess: refetch
-    });
-
-  const handleIssue = (row) =>
-    issueStockIssue({ id: row?.id, documentNo: row?.miNo });
-
   const pendingActionIcons = [
     {
       icon: <MdPendingActions color="white" size={16} />,
@@ -234,6 +174,8 @@ const StockIssueList = () => {
     }
   ];
 
+  // Issued tab: view only. Edit / Delete / Issue no longer apply to a
+  // document that has already been issued.
   const actionIcons = [
     {
       icon: <MdRemoveRedEye color="white" size={16} />,
@@ -242,33 +184,6 @@ const StockIssueList = () => {
       tooltip: 'View',
       componentCode: AccountingComponentCode.View,
       isShow: () => hasViewPermission
-    },
-    {
-      icon: <MdEdit color="white" size={16} />,
-      handler: handleEdit,
-      bgColor: 'btn-warning',
-      tooltip: 'Edit',
-      componentCode: AccountingComponentCode.Update,
-      isShow: () => hasUpdatePermission
-    },
-    {
-      icon: <MdDelete color="white" size={16} />,
-      handler: handleDelete,
-      bgColor: 'btn-danger',
-      tooltip: 'Delete',
-      componentCode: AccountingComponentCode.Delete,
-      isShow: () => hasDeletePermission
-    },
-    {
-      icon: <MdOutlineOutbox color="white" size={16} />,
-      handler: handleIssue,
-      bgColor: 'btn-info',
-      tooltip: 'Issue',
-      componentCode: AccountingComponentCode.Update,
-      isShow: () => hasUpdatePermission,
-      // Only a draft can be issued, and never twice concurrently.
-      disableHandler: (row) =>
-        issueInProgress || !isDraftDocument(row?.statusName)
     }
   ];
 
