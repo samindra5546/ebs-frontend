@@ -70,6 +70,8 @@ export const API = {
 
   // Stock Report
   STOCK_REPORT_SUMMARY: `${ApiPrefix}/StockReport/Summary`,
+  // Not paginated: one tree of categories > sub categories > products.
+  STOCK_REPORT_CATEGORY_WISE: `${ApiPrefix}/StockReport/CategoryWiseStock`,
 
   // Purchase Reports — both return a flat array, no pagination envelope.
   PURCHASE_ORDER_SUMMARY_REPORT: `${ApiPrefix}/PurchaseReport/PurchaseOrderSummary`,

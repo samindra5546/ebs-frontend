@@ -1,5 +1,5 @@
 // --- third-party packages ---
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import pdfMake from 'pdfmake/build/pdfmake.js';
 import { BsFiletypePdf } from 'react-icons/bs';
 import { FaList } from 'react-icons/fa';
@@ -19,73 +19,72 @@ import { createDocDef } from '@accounting/utilities/pdfBaseConfiguration';
 import { vfs_fonts } from '@accounting/utilities/vfs_fonts';
 import { getFormattedFileName } from '@accounting/utils/commonFunc';
 import { exportStyledXL } from '@accounting/utils/exportXL';
-import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
 import {
+  buildStockTree,
+  EXCEL_COLUMNS,
+  flattenStockTree,
   getColumns,
+  NODE_TYPE,
+  PDF_COLUMN_WIDTHS,
   PDF_HEADER,
-  PDF_COLUMN_WIDTHS
+  pruneStockTree,
+  toPdfRow
 } from './stockSummaryReport.config';
 
 const StockSummaryPreview = ({ params = {} }) => {
   const { hasViewPermission } = useAccessPermission();
   const { LIST } = BREADCRUMB_TEXT.stockSummaryReport;
 
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(20);
   const [excelLoading, setExcelLoading] = useState(false);
   const [globalFilter, setGlobalFilter] = useState('');
-
-  // A new filter submission from StockSummaryFilter should always restart
-  // pagination at page 1, otherwise a narrower result set can end up on a
-  // page number past its own totalPages.
-  useEffect(() => {
-    setPage(1);
-  }, [params]);
 
   const handleFilteredDataChange = useCallback((_data, _filters, search) => {
     setGlobalFilter(search ?? '');
   }, []);
 
-  // DataTable's own "Search all columns..." box only filters the on-screen
-  // page - PDF/Excel export re-derive from the same current-page rows, so
-  // apply the same match here or the export would silently ignore whatever
-  // the user typed in (see project memory: datatable-filter-export-gap.md).
-  const matchesGlobalFilter = (item, search) => {
-    if (!search?.trim()) return true;
-    const lowerSearch = search.trim().toLowerCase();
-    return Object.values(item ?? {}).some((value) => {
-      if (value === null || value === undefined || typeof value === 'object')
-        return false;
-      return value.toString().toLowerCase().includes(lowerSearch);
-    });
-  };
-
+  // The report is NOT paginated: one request returns the whole
+  // category > sub category > product tree.
   const { data, isLoading } = useGET(
-    API.STOCK_REPORT_SUMMARY + `?PageNumber=${page}&PageSize=${size}`,
+    API.STOCK_REPORT_CATEGORY_WISE,
     params,
     hasViewPermission
   );
 
-  const columns = useMemo(() => getColumns(page, size), [page, size]);
+  const report = data?.data;
+  const tree = useMemo(() => buildStockTree(report), [report]);
+  const columns = useMemo(() => getColumns(), []);
 
-  // Row action — controller endpoint isn't built yet, so this just logs the
-  // row for now; will be wired up to a real stock-history view later.
-  // const handleHistory = (item) => {
-  //   // eslint-disable-next-line no-console
-  //   console.log('Stock history for:', item);
-  // };
+  // DataTable's "Search all columns..." box filters the on-screen tree; the
+  // exports apply the same match on the raw tree so they follow what is shown
+  // (see project memory: datatable-filter-export-gap.md).
+  const exportRows = () => {
+    const search = globalFilter?.trim().toLowerCase();
+    const matches = (product) =>
+      Object.values(product ?? {}).some(
+        (value) =>
+          value !== null &&
+          value !== undefined &&
+          typeof value !== 'object' &&
+          value.toString().toLowerCase().includes(search)
+      );
+    return flattenStockTree(search ? pruneStockTree(tree, matches) : tree);
+  };
 
-  // const actionIcons = [
-  //   {
-  //     icon: <FaList color="white" size={14} />,
-  //     handler: handleHistory,
-  //     bgColor: 'btn-success',
-  //     tooltip: 'History',
-  //     isShow: () => true
-  //   }
-  // ];
+  // History view is not built yet - the button is in place, wire it up later.
+  const handleHistory = () => {};
+
+  const actionIcons = [
+    {
+      icon: <FaList color="white" size={14} />,
+      handler: handleHistory,
+      bgColor: 'btn-success',
+      tooltip: 'History',
+      // Only a product has a stock history, not a category or sub category.
+      isShow: ({ original }) => original?.nodeType === NODE_TYPE.PRODUCT
+    }
+  ];
 
   const printPdf = () => {
     const header = PDF_HEADER.map((text) => ({
@@ -93,24 +92,6 @@ const StockSummaryPreview = ({ params = {} }) => {
       bold: true,
       fillColor: '#eeeeee'
     }));
-
-    const reportRows = (data?.data?.data ?? []).filter((row) =>
-      matchesGlobalFilter(row, globalFilter)
-    );
-
-    const rows = reportRows.map((item) => [
-      item?.productName ?? '',
-      item?.sku ?? '',
-      item?.warehouseName ?? '',
-      item?.uomName ?? '',
-      amountFormatter(item?.unitCost),
-      amountFormatter(item?.onHand),
-      amountFormatter(item?.reserved),
-      amountFormatter(item?.freeToUse),
-      amountFormatter(item?.incoming),
-      amountFormatter(item?.outgoing),
-      amountFormatter(item?.totalValue)
-    ]);
 
     const docDef = createDocDef(
       {
@@ -123,7 +104,7 @@ const StockSummaryPreview = ({ params = {} }) => {
             table: {
               headerRows: 1,
               widths: PDF_COLUMN_WIDTHS,
-              body: [header, ...rows]
+              body: [header, ...exportRows().map(toPdfRow)]
             },
             layout: { hLineColor: 'gray', vLineColor: 'gray' }
           }
@@ -137,67 +118,41 @@ const StockSummaryPreview = ({ params = {} }) => {
       .download(`${getFormattedFileName(LIST)}.pdf`);
   };
 
-  const excelDecoration = [
-    { key: 'productName', label: 'Product Name', width: 25 },
-    { key: 'sku', label: 'SKU', width: 15 },
-    { key: 'warehouseName', label: 'Warehouse', width: 20 },
-    { key: 'uomName', label: 'UOM', width: 12 },
-    { key: 'unitCost', label: 'Unit Cost', format: '#,##0.00', width: 14 },
-    { key: 'onHand', label: 'On Hand', format: '#,##0.00', width: 14 },
-    { key: 'reserved', label: 'Reserved', format: '#,##0.00', width: 14 },
-    {
-      key: 'freeToUse',
-      label: 'Free to Use',
-      format: '#,##0.00',
-      width: 14
-    },
-    { key: 'incoming', label: 'Incoming', format: '#,##0.00', width: 14 },
-    { key: 'outgoing', label: 'Outgoing', format: '#,##0.00', width: 14 },
-    {
-      key: 'totalValue',
-      label: 'Total Value',
-      format: '#,##0.00',
-      width: 16
-    }
-  ];
-
   /**
-   * The API sends every measure as a STRING ("500.00", "9.00"). `exportStyledXL`
-   * applies `numFmt` but — unlike the older `exportToExcel` path — never coerces
-   * the cell value, so ExcelJS writes text: left-aligned, not summable, and
-   * sorted lexicographically ("9.00" above "500.00"). Coerce here.
-   *
-   * Which columns are numeric is derived from `excelDecoration` itself, so the
-   * two can't drift apart.
+   * The API sends every measure as a STRING ("500.00"). `exportStyledXL`
+   * applies `numFmt` but never coerces the value, so ExcelJS would write text
+   * (left-aligned, not summable). Which columns are numeric comes from
+   * EXCEL_COLUMNS itself, so the two cannot drift apart.
    */
-  const numericExcelKeys = excelDecoration
-    .filter((column) => column.format)
-    .map((column) => column.key);
+  const numericExcelKeys = EXCEL_COLUMNS.filter((column) => column.format).map(
+    (column) => column.key
+  );
 
   const toExcelNumber = (value) => {
-    const numeric = parseFloat(String(value ?? '').replace(/,/g, ''));
-    return Number.isFinite(numeric) ? numeric : 0;
+    if (value === null || value === undefined || value === '') return null;
+    const numeric = parseFloat(String(value).replace(/,/g, ''));
+    return Number.isFinite(numeric) ? numeric : null;
   };
 
   const handleExportExcel = () => {
-    const reportRows = (data?.data?.data ?? [])
-      .filter((row) => matchesGlobalFilter(row, globalFilter))
-      .map((row) => ({
-        ...row,
-        ...Object.fromEntries(
-          numericExcelKeys.map((key) => [key, toExcelNumber(row?.[key])])
-        )
-      }));
+    const rows = exportRows().map((row) => ({
+      ...row,
+      // Indent by level so the hierarchy survives in a flat sheet.
+      name: `${'    '.repeat(row.depth)}${row.name ?? ''}`,
+      ...Object.fromEntries(
+        numericExcelKeys.map((key) => [key, toExcelNumber(row?.[key])])
+      )
+    }));
 
     exportStyledXL({
-      treeData: reportRows,
+      treeData: rows,
       filename: getFormattedFileName(LIST),
-      decorationStyle: excelDecoration,
+      decorationStyle: EXCEL_COLUMNS,
       topHeaders: [
         [
           {
             title: LIST,
-            colspan: excelDecoration.length,
+            colspan: EXCEL_COLUMNS.length,
             align: 'center',
             fontSize: 12,
             bold: true
@@ -219,7 +174,7 @@ const StockSummaryPreview = ({ params = {} }) => {
             type="button"
             onClick={printPdf}
             className="btn btn-success shadow sharp me-1"
-            disabled={isLoading}>
+            disabled={isLoading || tree.length === 0}>
             <BsFiletypePdf className="fs-3" />
           </button>
         </CommonTooltip>
@@ -229,7 +184,7 @@ const StockSummaryPreview = ({ params = {} }) => {
             type="button"
             onClick={handleExportExcel}
             className="btn btn-info shadow sharp me-1"
-            disabled={isLoading || excelLoading}>
+            disabled={isLoading || excelLoading || tree.length === 0}>
             <SiMicrosoftexcel className="fs-3" />
           </button>
         </CommonTooltip>
@@ -238,14 +193,16 @@ const StockSummaryPreview = ({ params = {} }) => {
       <DataTable
         isLoading={isLoading}
         columns={columns}
-        data={data?.data?.data ?? []}
-        page={page}
-        setPage={setPage}
-        size={size}
-        setSize={setSize}
-        totalPages={data?.data?.totalPages}
-        totalRecords={data?.data?.totalRecords}
-        // actionIcons={actionIcons}
+        data={tree}
+        isTree
+        childKey="children"
+        renderFirstColumHeaderName
+        rowClassName={(original) =>
+          original?.nodeType === NODE_TYPE.PRODUCT ? '' : 'fw-bold'
+        }
+        isExpanded
+        canPaginate={false}
+        actionIcons={actionIcons}
         onFilteredDataChange={handleFilteredDataChange}
         showColFilter={false}
         isHeaderSticky={true}

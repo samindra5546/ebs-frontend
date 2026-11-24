@@ -943,48 +943,19 @@ const FinancialReportPreview = ({ params = {} }) => {
     pdfMake.createPdf(content, undefined, undefined, vfs_fonts).print();
   };
 
+  // Same shape as the Stock Value Summary tree: the first column is the name
+  // and carries the expand arrow (DataTable's tree mode takes over the first
+  // column), then the code, then the amounts. No separate SL column.
   const columns = useMemo(
     () => [
       {
-        header: 'SL',
-        accessorKey: 'sl',
-        // size: 20,
-        maxSize: 20,
-        meta: { leafIcon: contraLeafIcon },
-        // minSize: 100,
-        enableSorting: false,
-        enableGlobalFilter: false,
-        enableColumnFilter: false
+        header: 'Account Name',
+        accessorKey: 'accountName',
+        meta: { leafIcon: contraLeafIcon }
       },
       {
         header: 'Account No',
-        accessorKey: 'accountNo',
-        cell: ({ getValue, row }) => {
-          const { isParent } = row?.original ?? {};
-          return (
-            <span
-              style={
-                isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-              }>
-              {getValue()}
-            </span>
-          );
-        }
-      },
-      {
-        header: 'Account Name',
-        accessorKey: 'accountName',
-        cell: ({ getValue, row }) => {
-          const { isParent } = row?.original ?? {};
-          return (
-            <span
-              style={
-                isParent?.toLowerCase() === 'p' ? { fontWeight: '600' } : {}
-              }>
-              {getValue()}
-            </span>
-          );
-        }
+        accessorKey: 'accountNo'
       },
       {
         accessorKey: 'parentAccountBalance',
@@ -1092,6 +1063,15 @@ const FinancialReportPreview = ({ params = {} }) => {
       bgColor: 'btn-primary',
       tooltip: 'Summary',
       isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c'
+    },
+    {
+      // History view is not built yet - the button is in place, wire it up
+      // later (same as the Stock Value Summary page).
+      icon: <FaList color="white" size={14} />,
+      handler: () => {},
+      bgColor: 'btn-success',
+      tooltip: 'History',
+      isShow: (row) => row?.original?.isParent?.toLowerCase() === 'c'
     }
   ];
 
@@ -1195,6 +1175,10 @@ const FinancialReportPreview = ({ params = {} }) => {
                 }
                 isTree={true}
                 childKey="subTrees"
+                renderFirstColumHeaderName
+                rowClassName={(original) =>
+                  original?.isParent?.toLowerCase() === 'p' ? 'fw-bold' : ''
+                }
                 actionIcons={isActiveBranchConsolidated ? [] : actionIcons}
                 isHeaderSticky={true}
                 isFooterSticky={true}
