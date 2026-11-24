@@ -119,7 +119,7 @@ export const BREADCRUMB_TEXT = {
     LIST: 'Stock Issue List',
     CREATE: CREATE,
     UPDATE: UPDATE,
-    VIEW: VIEW
+    VIEW: 'View'
   },
 
   // Purchase Order Summary Report

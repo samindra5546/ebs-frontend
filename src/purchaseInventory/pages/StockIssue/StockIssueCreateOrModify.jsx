@@ -14,6 +14,7 @@ import usePut from '@purchaseInventory/hooks/use-put.hook';
 import useDocumentWorkflowAction, {
   isDraftDocument
 } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import QuotationAttachmentList from '@purchaseInventory/pages/Quotation/QuotationAttachmentList';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
@@ -36,6 +37,7 @@ import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 
 // --- local ---
 import stockIssueCreateSchema from './stockIssueCreateSchema';
+import { toStockIssueFormData } from './stockIssueFormData';
 import {
   EMPTY_ITEM,
   EMPTY_VALUES,
@@ -241,13 +243,14 @@ const StockIssueCreateOrModify = () => {
   const { mutate: addStockIssue, isLoading: addInProgress } = usePost(
     API.ADD_STOCK_ISSUE,
     onSaveSuccess,
-    onSaveError
+    onSaveError,
+    true
   );
 
   const { mutate: updateStockIssue, isLoading: updateInProgress } = usePut(
     API.UPDATE_STOCK_ISSUE,
     onSaveSuccess,
-    false,
+    true,
     { onError: onSaveError }
   );
 
@@ -307,8 +310,9 @@ const StockIssueCreateOrModify = () => {
       ...(isUpdating ? { id: rowId } : {})
     };
 
-    if (isUpdating) updateStockIssue(payload);
-    else addStockIssue(payload);
+    const formData = toStockIssueFormData(payload, data?.files);
+    if (isUpdating) updateStockIssue(formData);
+    else addStockIssue(formData);
   };
 
   const headerFields = getHeaderFields({
@@ -362,7 +366,7 @@ const StockIssueCreateOrModify = () => {
   let pageTitle = 'Stock Issue / New';
   let breadcrumbSubMenu = CREATE;
   if (isViewMode) {
-    pageTitle = 'Stock Issue / Details';
+    pageTitle = 'Stock Issue / View';
     breadcrumbSubMenu = VIEW;
   } else if (isUpdating) {
     pageTitle = 'Stock Issue / Update';
@@ -407,6 +411,24 @@ const StockIssueCreateOrModify = () => {
                 {typeof errors?.items?.message === 'string' && (
                   <p className="text-danger mt-2">{errors.items.message}</p>
                 )}
+
+                {(isViewMode || isUpdating) &&
+                  INFO?.attachments?.length > 0 && (
+                    <>
+                      <SectionTitle>Attachments</SectionTitle>
+                      <div className="row mb-3">
+                        <div className="col-12 col-lg-6">
+                          <QuotationAttachmentList
+                            attachments={INFO.attachments}
+                            downloadEndpoint={
+                              API.DOWNLOAD_STOCK_ISSUE_ATTACHMENT
+                            }
+                            nameOnly
+                          />
+                        </div>
+                      </div>
+                    </>
+                  )}
 
                 {!isViewMode && (
                   <>

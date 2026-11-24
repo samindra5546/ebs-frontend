@@ -293,20 +293,21 @@ export const getHeaderFields = ({
     type: 'datePicker',
     required: true
   },
-  {
-    // MrDropdown serves { id, mrNo, mrDate, departmentName, issuingWarehouseId }
-    // — labelled by `mrNo`.
-    label: 'Against MR',
-    name: 'againstMrId',
-    type: 'searchableDropdown',
-    options: requisitionOptions,
-    labelKey: 'mrNo',
-    valueKey: 'id',
-    isClearable: true,
-    placeholder: 'Select Requisition',
-    // Optional: an issue can be raised without a material requisition.
-    onChangeHandler: onMrChange
-  },
+  // Hidden for now (Against MR); uncomment to bring it back.
+  // {
+  //   // MrDropdown serves { id, mrNo, mrDate, departmentName, issuingWarehouseId }
+  //   // — labelled by `mrNo`.
+  //   label: 'Against MR',
+  //   name: 'againstMrId',
+  //   type: 'searchableDropdown',
+  //   options: requisitionOptions,
+  //   labelKey: 'mrNo',
+  //   valueKey: 'id',
+  //   isClearable: true,
+  //   placeholder: 'Select Requisition',
+  //   // Optional: an issue can be raised without a material requisition.
+  //   onChangeHandler: onMrChange
+  // },
   {
     label: 'From Warehouse',
     name: 'fromWarehouseId',

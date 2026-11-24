@@ -160,7 +160,7 @@ const StockIssueList = () => {
   };
 
   const handleView = (row) => {
-    navigate('update', { state: { data: row, mode: 'view' } });
+    navigate('view', { state: { data: row, mode: 'view' } });
   };
 
   const pendingActionIcons = [

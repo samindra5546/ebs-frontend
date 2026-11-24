@@ -24,6 +24,8 @@ const QuotationAttachmentList = ({
   attachments = [],
   canDelete = false,
   canDownload = true,
+  // Shows just the file name; clicking the name downloads it (no icon).
+  nameOnly = false,
   onDeleted,
   // Receives the deleted attachment, for pages that drop it from their own list.
   onAttachmentDeleted,
@@ -91,11 +93,22 @@ const QuotationAttachmentList = ({
         <li
           key={attachment?.id}
           className="d-flex justify-content-between align-items-center border rounded px-2 py-1 mb-1">
-          <span className="text-truncate">
-            {attachment?.fileName ?? attachment?.name ?? attachment?.id}
-          </span>
+          {nameOnly && canDownload ? (
+            <button
+              type="button"
+              className="bg-transparent border-0 p-0 text-start text-truncate text-primary"
+              title="Download"
+              disabled={downloadingId === attachment?.id}
+              onClick={() => handleDownload(attachment)}>
+              {attachment?.fileName ?? attachment?.name ?? attachment?.id}
+            </button>
+          ) : (
+            <span className="text-truncate">
+              {attachment?.fileName ?? attachment?.name ?? attachment?.id}
+            </span>
+          )}
           <div className="d-flex align-items-center flex-shrink-0 ms-2">
-            {canDownload && (
+            {canDownload && !nameOnly && (
               <button
                 type="button"
                 className="bg-transparent border-0 p-0"
