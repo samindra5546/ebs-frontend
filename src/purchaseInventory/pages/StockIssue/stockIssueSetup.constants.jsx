@@ -59,12 +59,12 @@ const iconCenterStyle = {
 };
 
 /**
- * Column order/keys mirror the MaterialIssue/GetAll row exactly. That response
+ * Column order/keys mirror the StockIssue/GetAll row exactly. That response
  * resolves `statusName` itself, so no dropdown lookup is needed here and the
  * headings can stay a plain constant.
  */
 export const STOCK_ISSUE_LIST_HEADINGS = [
-  { label: 'MI No', key: 'miNo' },
+  { label: 'Stock Issue No', key: 'stockIssueNo' },
   { label: 'Issue Date', key: 'issueDate', render: renderDate },
   { label: 'Source', key: 'sourceName' },
   { label: 'Requisition Code', key: 'requisitionCode' },
@@ -98,7 +98,7 @@ export const STOCK_ISSUE_LIST_HEADINGS = [
 
 /**
  * Pending tab - one row per approved stock requisition still to be issued
- * (MaterialIssue/PendingStockRequisitions).
+ * (StockIssue/PendingStockRequisitions).
  */
 export const PENDING_REQUISITION_HEADINGS = [
   { label: 'Requisition Code', key: 'requisitionCode' },
@@ -129,6 +129,12 @@ export const PENDING_REQUISITION_HEADINGS = [
     render: renderQuantity
   },
   {
+    label: 'Attachments',
+    key: 'requisitionAttachments',
+    className: 'text-end',
+    render: (value) => value?.length || 0
+  },
+  {
     label: 'Issue Status',
     key: 'issueStatusName',
     className: 'text-center',
@@ -140,7 +146,7 @@ export const PENDING_REQUISITION_HEADINGS = [
 
 /** PDF column headers — same order as the table. */
 export const STOCK_ISSUE_PDF_HEADER = [
-  'MI No',
+  'Stock Issue No',
   'Issue Date',
   'Source',
   'Requisition',
@@ -171,7 +177,7 @@ export const STOCK_ISSUE_PDF_COLUMN_WIDTHS = [
 
 /** One PDF body row, in STOCK_ISSUE_PDF_HEADER order. */
 export const toStockIssuePdfRow = (item) => [
-  item?.miNo ?? '',
+  item?.stockIssueNo ?? '',
   renderDate(item?.issueDate),
   item?.sourceName ?? '',
   item?.requisitionCode ?? '',
@@ -190,7 +196,7 @@ export const toStockIssuePdfRow = (item) => [
  * ("1000.00000") and ExcelJS would otherwise write text.
  */
 export const STOCK_ISSUE_EXCEL_COLUMNS = [
-  { key: 'miNo', label: 'MI No', width: 18 },
+  { key: 'stockIssueNo', label: 'Stock Issue No', width: 20 },
   { key: 'issueDate', label: 'Issue Date', width: 16 },
   { key: 'sourceName', label: 'Source', width: 14 },
   { key: 'requisitionCode', label: 'Requisition Code', width: 22 },
@@ -285,7 +291,7 @@ export const getHeaderFields = ({
   employeeOptions = [],
   onMrChange
 }) => [
-  // `miNo` has no field here — the backend generates it. The payload still
+  // `stockIssueNo` has no field here — the backend generates it. The payload still
   // carries the key (as null); the list column shows the generated value.
   {
     label: 'Issue Date',

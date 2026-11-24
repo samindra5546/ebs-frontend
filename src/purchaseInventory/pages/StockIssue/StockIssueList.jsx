@@ -115,7 +115,7 @@ const StockIssueList = () => {
   const requisitionOptions = requisitionRes?.data ?? [];
   const statusOptions = statusRes?.data ?? [];
 
-  // Previous single list (MaterialIssue/GetAll), replaced by the two tabs below.
+  // Previous single list (StockIssue/GetAll), replaced by the two tabs below.
   // const { data, isLoading, refetch } = useGET(
   //   `${API.LIST_STOCK_ISSUE}?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
   //   searchValues,

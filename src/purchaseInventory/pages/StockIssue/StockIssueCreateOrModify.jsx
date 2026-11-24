@@ -144,7 +144,8 @@ const StockIssueCreateOrModify = () => {
                   uomId: item?.uomId ?? '',
                   uomName: item?.uomName ?? '',
                   requestedQty: item?.requestedQty ?? 0,
-                  issuedQty: item?.issuedQty ?? 0,
+                  // Stock Issue mode answers with `issueQty`, MR mode with `issuedQty`.
+                  issuedQty: item?.issueQty ?? item?.issuedQty ?? 0,
                   batchSerial: item?.batchSerial ?? '',
                   warehouseLocationId: item?.warehouseLocationId ?? '',
                   mrItemId: item?.mrItemId ?? null
@@ -250,7 +251,9 @@ const StockIssueCreateOrModify = () => {
   const { mutate: updateStockIssue, isLoading: updateInProgress } = usePut(
     API.UPDATE_STOCK_ISSUE,
     onSaveSuccess,
-    true,
+    // StockIssue/Update is JSON-only on the backend (Add is multipart), so a
+    // file picked while updating cannot be sent.
+    false,
     { onError: onSaveError }
   );
 
@@ -267,7 +270,7 @@ const StockIssueCreateOrModify = () => {
     });
 
   const handleIssueStock = () =>
-    issueStockIssue({ id: rowId, documentNo: INFO?.miNo });
+    issueStockIssue({ id: rowId, documentNo: INFO?.stockIssueNo });
 
   const findEmployeeName = (id) =>
     id
@@ -277,9 +280,7 @@ const StockIssueCreateOrModify = () => {
 
   const onSubmit = (data) => {
     const payload = {
-      // Backend-generated: the key stays in the contract, the value is always
-      // null — there is no input for it.
-      miNo: null,
+      // `stockIssueNo` is not sent: Stock Issue mode always generates it.
       issueDate: toDateOrNull(data.issueDate),
       againstMrId: emptyToNull(data.againstMrId),
       fromWarehouseId: emptyToNull(data.fromWarehouseId),
@@ -302,7 +303,11 @@ const StockIssueCreateOrModify = () => {
         uomId: emptyToNull(item?.uomId),
         // uomName: emptyToNull(item?.uomName),
         requestedQty: toNumber(item?.requestedQty),
-        issuedQty: toNumber(item?.issuedQty),
+        // Stock Issue mode (no AgainstMrId) takes `IssueQty`; Material
+        // Requisition mode still takes `IssuedQty`.
+        ...(data.againstMrId
+          ? { issuedQty: toNumber(item?.issuedQty) }
+          : { issueQty: toNumber(item?.issuedQty) }),
         batchSerial: emptyToNull(item?.batchSerial),
         warehouseLocationId: emptyToNull(item?.warehouseLocationId),
         mrItemId: emptyToNull(item?.mrItemId)
@@ -311,7 +316,7 @@ const StockIssueCreateOrModify = () => {
     };
 
     const formData = toStockIssueFormData(payload, data?.files);
-    if (isUpdating) updateStockIssue(formData);
+    if (isUpdating) updateStockIssue(payload);
     else addStockIssue(formData);
   };
 
