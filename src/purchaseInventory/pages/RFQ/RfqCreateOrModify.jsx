@@ -266,23 +266,61 @@ const RfqCreateOrModify = () => {
         (response) => response?.data?.data?.requisitionDetails ?? []
       );
 
+      // The same product in the same unit, across (or within) the picked
+      // requisitions, is ONE row: quantities add up. Lines without a product
+      // id are never merged (nothing proves they are the same item). When the
+      // unit prices differ, the row carries the quantity-weighted average, so
+      // quantity x price still equals the sum of the original line totals.
+      const merged = [];
+      const mergeIndexByKey = new Map();
+      lines.forEach((line) => {
+        // The unit shows the UOM's own name once it matches.
+        const uom = findUomByName(line?.unit);
+        const quantity = toNumber(line?.quantity ?? 1);
+        const unitPrice = toNumber(line?.unitPrice);
+        const unitKey = uom?.id ?? unitKeys(line?.unit)[0] ?? '';
+        const mergeKey = line?.productId ? `${line.productId}|${unitKey}` : null;
+
+        const existingIndex =
+          mergeKey !== null ? mergeIndexByKey.get(mergeKey) : undefined;
+        if (existingIndex !== undefined) {
+          const row = merged[existingIndex];
+          row.totalAmount += quantity * unitPrice;
+          row.quantity += quantity;
+          const spec = String(line?.specification ?? '').trim();
+          if (spec && !row.specification.split('\n').includes(spec)) {
+            row.specification = row.specification
+              ? `${row.specification}\n${spec}`
+              : spec;
+          }
+          return;
+        }
+
+        if (mergeKey !== null) mergeIndexByKey.set(mergeKey, merged.length);
+        merged.push({
+          ...EMPTY_ITEM,
+          productId: line?.productId ?? '',
+          productLabel: line?.itemDescription ?? '',
+          description: line?.itemDescription ?? '',
+          specification: String(line?.specification ?? '').trim(),
+          unit: uom?.name ?? line?.unit ?? '',
+          uomId: uom?.id ?? '',
+          quantity,
+          hadPrice: line?.unitPrice !== null && line?.unitPrice !== undefined,
+          rawUnitPrice: line?.unitPrice ?? '',
+          totalAmount: quantity * unitPrice
+        });
+      });
+
       replaceItems(
-        lines.length
-          ? lines.map((line) => {
-              // The unit shows the UOM's own name once it matches.
-              const uom = findUomByName(line?.unit);
-              return {
-                ...EMPTY_ITEM,
-                productId: line?.productId ?? '',
-                productLabel: line?.itemDescription ?? '',
-                description: line?.itemDescription ?? '',
-                specification: line?.specification ?? '',
-                unit: uom?.name ?? line?.unit ?? '',
-                uomId: uom?.id ?? '',
-                quantity: line?.quantity ?? 1,
-                unitPrice: line?.unitPrice ?? ''
-              };
-            })
+        merged.length
+          ? merged.map(({ totalAmount, hadPrice, rawUnitPrice, ...row }) => ({
+              ...row,
+              unitPrice:
+                hadPrice && row.quantity > 0
+                  ? Number((totalAmount / row.quantity).toFixed(4))
+                  : rawUnitPrice
+            }))
           : [EMPTY_ITEM]
       );
     } catch (error) {
