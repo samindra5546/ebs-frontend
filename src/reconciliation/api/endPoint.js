@@ -203,7 +203,10 @@ export const API = {
   // { runLineId, runLineGlId, reverseOthers, reason, remark } - pick one of
   // several equally good GL candidates.
   BANK_RECON_RESOLVE_CHOOSE_GL: `${ApiPrefix}/BankReconciliationResolution/ChooseGlEntry`,
-  // { runLineId, reason } - reason REQUIRED (minLength 1).
+  // { runLineId, reason, transNo } - reason REQUIRED (minLength 1). transNo =
+  // the GL entry to reverse, picked by the user (user, 2026-11-24: without it
+  // a reference shared by several entries is refused - "there is no single
+  // entry to reverse"). Not yet in dev swagger's RectifyRequestDto then.
   BANK_RECON_RESOLVE_RECTIFY: `${ApiPrefix}/BankReconciliationResolution/Rectify`,
   // { runLineId, remark } - accept a group of lines that belong together.
   BANK_RECON_RESOLVE_ACCEPT_GROUP: `${ApiPrefix}/BankReconciliationResolution/AcceptGroup`,

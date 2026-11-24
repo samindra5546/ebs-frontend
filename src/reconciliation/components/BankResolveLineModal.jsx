@@ -62,7 +62,7 @@ const COPY = {
  */
 const schemaFor = (
   resolution,
-  { voucherCreated = false, rectified = false } = {}
+  { voucherCreated = false, rectified = false, choosesRectifyGl = false } = {}
 ) => {
   switch (resolution) {
     case RESOLUTION.CHOOSE_GL:
@@ -86,7 +86,18 @@ const schemaFor = (
             ...SETTLEMENT_ACCOUNT_SCHEMA,
             remark: trimmedText('Remark', { required: false })
           })
-        : yup.object({ reason: trimmedText('Reason', { required: true }) });
+        : yup.object({
+            // The GL entry Rectify reverses - its transNo is sent (user,
+            // 2026-11-24). Only asked when the line has an entry to reverse.
+            ...(choosesRectifyGl
+              ? {
+                  rectifyGlId: yup
+                    .string()
+                    .required('Choose the GL entry to reverse')
+                }
+              : {}),
+            reason: trimmedText('Reason', { required: true })
+          });
     case RESOLUTION.ACCEPT_GROUP:
       return yup.object({ remark: trimmedText('Remark', { required: true }) });
     case RESOLUTION.CREATE_VOUCHER:
@@ -125,6 +136,85 @@ const GlEntrySummary = ({ gl }) => (
       <div className="fs-12 text-muted text-break">{gl.genParticular}</div>
     )}
   </>
+);
+
+/** Why a GL entry cannot be picked for Rectify. */
+const unpickableNote = (gl) => {
+  if (!gl?.isReversed) return 'No voucher number - cannot be reversed here.';
+  return gl?.reversalTransNo
+    ? `Already reversed by ${gl.reversalTransNo}.`
+    : 'Already reversed.';
+};
+
+/**
+ * The line's GL entries as radio cards - each card is the label of its radio,
+ * so the whole card is clickable. One Controller for the list. Entries in
+ * `disabledIds` are shown but cannot be picked.
+ */
+const GlEntryChoice = ({
+  name,
+  legend,
+  glLines,
+  control,
+  errors,
+  saving,
+  disabledIds = null,
+  hint = null
+}) => (
+  <fieldset className="mb-3">
+    <legend className="fs-6 fw-semibold mb-2">
+      {legend} <span className="text-danger">*</span>
+    </legend>
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <div
+          className="d-flex flex-column gap-2"
+          role="radiogroup"
+          aria-label={legend}>
+          {glLines.map((gl) => {
+            const unavailable = saving || Boolean(disabledIds?.has(gl.id));
+            return (
+              <label
+                key={gl.id}
+                htmlFor={`${name}-${gl.id}`}
+                className="rounded p-2 d-flex gap-2 align-items-start"
+                style={{
+                  ...RESOLVE_PANEL_STYLE,
+                  cursor: unavailable ? 'default' : 'pointer',
+                  ...(disabledIds?.has(gl.id) ? { opacity: 0.6 } : {}),
+                  ...(field.value === gl.id
+                    ? { borderColor: 'var(--primary)' }
+                    : {})
+                }}>
+                <Form.Check
+                  type="radio"
+                  id={`${name}-${gl.id}`}
+                  name={field.name}
+                  className="mt-1"
+                  checked={field.value === gl.id}
+                  disabled={unavailable}
+                  onChange={() => field.onChange(gl.id)}
+                  onBlur={field.onBlur}
+                />
+                <span>
+                  <GlEntrySummary gl={gl} />
+                  {disabledIds?.has(gl.id) && (
+                    <div className="fs-12 text-muted">{unpickableNote(gl)}</div>
+                  )}
+                </span>
+              </label>
+            );
+          })}
+        </div>
+      )}
+    />
+    {hint && <small className="text-muted d-block mt-1">{hint}</small>}
+    {errors?.[name]?.message && (
+      <small className="text-danger">{errors[name].message}</small>
+    )}
+  </fieldset>
 );
 
 /**
@@ -181,9 +271,10 @@ const lineReferenceOf = (line) =>
   line?.normalizedReference || line?.bankReference || null;
 
 /**
- * The reference Rectify answers with (user, 2026-11-24: "on rectify it will
- * have a reference"). ⚠ The key is ASSUMED - Swagger declares no response
- * body - so the usual names are tried, and `null` keeps the line's own.
+ * The reference Rectify answers with - `data.reference` (confirmed from a real
+ * answer, 2026-11-24: `{ id, rowOrder, amount, reference, bucket,
+ * resolvedAction: "Rectified", ... }`). The other names are a fallback only;
+ * `null` keeps the line's own.
  */
 const rectifiedReferenceOf = (data) => {
   const entry = Array.isArray(data) ? data[0] : data;
@@ -267,6 +358,23 @@ const BankResolveLineModal = ({
         (member) => Array.isArray(member?.glLines) && member.glLines.length
       )?.glLines ?? [],
     [members]
+  );
+
+  /**
+   * The entries Rectify can reverse: not already reversed, and with a voucher
+   * number - Rectify names the entry by its transNo (user, 2026-11-24).
+   */
+  const unrectifiableGlIds = useMemo(
+    () =>
+      new Set(
+        glLines
+          .filter((gl) => gl?.isReversed || !gl?.transNo)
+          .map((gl) => gl?.id)
+      ),
+    [glLines]
+  );
+  const rectifiableGlLines = glLines.filter(
+    (gl) => !unrectifiableGlIds.has(gl?.id)
   );
 
   /**
@@ -359,9 +467,19 @@ const BankResolveLineModal = ({
     formState: { errors }
   } = useForm({
     // Re-read on every render, so it follows `voucherCreated` / `rectified`.
-    resolver: yupResolver(schemaFor(resolution, { voucherCreated, rectified })),
+    resolver: yupResolver(
+      schemaFor(resolution, {
+        voucherCreated,
+        rectified,
+        choosesRectifyGl: glLines.length > 0
+      })
+    ),
     defaultValues: {
       runLineGlId: '',
+      // The GL entry Rectify reverses - picked for the user when it is the
+      // only one that can be.
+      rectifyGlId:
+        rectifiableGlLines.length === 1 ? rectifiableGlLines[0].id : '',
       reverseOthers: undefined,
       ...SETTLEMENT_ACCOUNT_DEFAULTS,
       reason: '',
@@ -527,8 +645,18 @@ const BankResolveLineModal = ({
           reason: autoReason,
           remark: values.remark.trim()
         };
-      case RESOLUTION.RECTIFY:
-        return { runLineId: line.id, reason: values.reason.trim() };
+      case RESOLUTION.RECTIFY: {
+        // The entry to reverse, by its voucher number (user, 2026-11-24) -
+        // a reference shared by several entries is refused without it.
+        const transNo = glLines.find(
+          (gl) => gl?.id === values.rectifyGlId
+        )?.transNo;
+        return {
+          runLineId: line.id,
+          reason: values.reason.trim(),
+          ...(transNo ? { transNo } : {})
+        };
+      }
       case RESOLUTION.ACCEPT_GROUP:
         return { runLineId: line.id, remark: values.remark.trim() };
       case RESOLUTION.CREATE_VOUCHER: {
@@ -669,58 +797,38 @@ const BankResolveLineModal = ({
           </div>
         )}
 
-        {resolution === RESOLUTION.CHOOSE_GL ? (
-          <fieldset className="mb-3">
-            <legend className="fs-6 fw-semibold mb-2">
-              GL entry to match <span className="text-danger">*</span>
-            </legend>
-            {/* One Controller for the whole list: each candidate's card is
-                the label of its radio, so the entire card is clickable. */}
-            <Controller
-              name="runLineGlId"
-              control={control}
-              render={({ field }) => (
-                <div
-                  className="d-flex flex-column gap-2"
-                  role="radiogroup"
-                  aria-label="GL entry to match">
-                  {glLines.map((gl) => (
-                    <label
-                      key={gl.id}
-                      htmlFor={`gl-${gl.id}`}
-                      className="rounded p-2 d-flex gap-2 align-items-start"
-                      style={{
-                        ...RESOLVE_PANEL_STYLE,
-                        cursor: saving ? 'default' : 'pointer',
-                        ...(field.value === gl.id
-                          ? { borderColor: 'var(--primary)' }
-                          : {})
-                      }}>
-                      <Form.Check
-                        type="radio"
-                        id={`gl-${gl.id}`}
-                        name={field.name}
-                        className="mt-1"
-                        checked={field.value === gl.id}
-                        disabled={saving}
-                        onChange={() => field.onChange(gl.id)}
-                        onBlur={field.onBlur}
-                      />
-                      <span>
-                        <GlEntrySummary gl={gl} />
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              )}
-            />
-            {errors?.runLineGlId?.message && (
-              <small className="text-danger">
-                {errors.runLineGlId.message}
-              </small>
-            )}
-          </fieldset>
-        ) : (
+        {resolution === RESOLUTION.CHOOSE_GL && (
+          <GlEntryChoice
+            name="runLineGlId"
+            legend="GL entry to match"
+            glLines={glLines}
+            control={control}
+            errors={errors}
+            saving={saving}
+          />
+        )}
+        {/* Rectify reverses ONE GL entry, named by its voucher number - the
+            user picks it (user, 2026-11-24). Pre-picked when it is the only
+            one that can be reversed. */}
+        {isRectify && !rectified && glLines.length > 0 && (
+          <GlEntryChoice
+            name="rectifyGlId"
+            legend="GL entry to reverse"
+            glLines={glLines}
+            control={control}
+            errors={errors}
+            saving={saving}
+            disabledIds={unrectifiableGlIds}
+            hint={
+              rectifiableGlLines.length === 0
+                ? 'None of these entries can be reversed here.'
+                : null
+            }
+          />
+        )}
+        {/* Read-only everywhere else. */}
+        {resolution !== RESOLUTION.CHOOSE_GL &&
+          !(isRectify && !rectified) &&
           glLines.length > 0 && (
             <div className="mb-3">
               <div className="fs-12 fw-semibold mb-1">
@@ -737,8 +845,7 @@ const BankResolveLineModal = ({
                 ))}
               </div>
             </div>
-          )
-        )}
+          )}
 
         <div className="d-flex flex-column gap-3">
           {resolution === RESOLUTION.CHOOSE_GL && (
@@ -787,16 +894,17 @@ const BankResolveLineModal = ({
             <>
               {suggestsByReference ? (
                 <p className="fs-12 mb-0">
-                  Step 1 of 2: rectify the line. You then create its voucher
-                  against an account you choose - the GL lines under reference{' '}
+                  Step 1 of 2: rectify the line - the GL entry you pick above is
+                  reversed. You then create its voucher against an account you
+                  choose - the GL lines under reference{' '}
                   <span className="fw-semibold">{reference}</span> are offered
                   as suggestions.
                 </p>
               ) : (
                 <p className="fs-12 mb-0">
-                  Step 1 of 2: rectify the line - its wrong GL entry is
-                  reversed. You then create the voucher for the line&apos;s full
-                  amount
+                  Step 1 of 2: rectify the line - the wrong GL entry you pick
+                  above is reversed. You then create the voucher for the
+                  line&apos;s full amount
                   {rectifyAmount && (
                     <>
                       {' '}
@@ -836,8 +944,8 @@ const BankResolveLineModal = ({
                     )}
                     Step 2: create the voucher against the account you choose -
                     pick a GL line under its reference to use that line&apos;s
-                    account, or any account below - or close and come back to
-                    it later.
+                    account, or any account below - or close and come back to it
+                    later.
                   </>
                 ) : (
                   <>
@@ -852,8 +960,8 @@ const BankResolveLineModal = ({
                         (<span className="fw-semibold">{rectifyAmount}</span>)
                       </>
                     )}{' '}
-                    against the account you choose, or close and come back to
-                    it later.
+                    against the account you choose, or close and come back to it
+                    later.
                   </>
                 )}
               </div>
