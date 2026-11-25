@@ -30,7 +30,10 @@ import CommonInputFields from '../../common/CommonInputFields';
 import BankChequeSection from '../Journals/components/BankChequeSection';
 import { buildChequeFields } from '../Journals/config/voucherSections';
 import Voucher365 from '../Voucher365';
-import { isBankVoucherCode } from './initialConfiguration';
+import {
+  defaultRowIsIgnore,
+  isBankVoucherCode
+} from './initialConfiguration';
 import { rateFieldName } from './rateInformation';
 import useVoucherRateFields from './useVoucherRateFields';
 import {
@@ -290,6 +293,21 @@ const VoucherAccordionItem = ({
   const handleVoucherCategoryChange = (data) => {
     setValue(voucherCategoryCodeName, data?.code || '', { shouldDirty: true });
     resetChequeFromDataInformation();
+
+    // Bank vouchers start with every row's Incl. Tax ticked (isIgnore false),
+    // any other type with it unticked - same rule as single voucher. The type
+    // is picked per voucher, so each voucher applies it to its own rows. A
+    // type change re-applies the default over earlier ticks (single voucher
+    // rebuilds its rows on a type change too).
+    const isIgnore = defaultRowIsIgnore(data?.code);
+    const details = getValues(`${rowIndexKey}.moduleWiseTransactionDetails`);
+    details?.forEach((_, rowIndex) => {
+      setValue(
+        `${rowIndexKey}.moduleWiseTransactionDetails.${rowIndex}.isIgnore`,
+        isIgnore,
+        { shouldDirty: true }
+      );
+    });
   };
 
   // Same gate Voucher365.jsx uses to blur/disable its row table until the

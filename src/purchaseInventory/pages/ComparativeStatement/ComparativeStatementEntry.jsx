@@ -441,7 +441,6 @@ const ComparativeStatementForm = ({ info, listRow, savedCs }) => {
                       </td>
                       <td className={`${styles.num} fw-bold ${cls}`}>
                         {money(vendor.totalAmount)}
-                        {vendor.isLowestTotal && ' ▲'}
                       </td>
                       <td className={`${styles.ctr} ${cls}`}>
                         {isPickMode ? (
@@ -463,6 +462,33 @@ const ComparativeStatementForm = ({ info, listRow, savedCs }) => {
                             {chosen ? '✓ Selected' : 'Select'}
                           </Button>
                         )}
+                      </td>
+                    </Fragment>
+                  );
+                })}
+              </tr>
+
+              {/* Net Total = the quoted total after the vendor's VAT / AIT /
+                  delivery and transport charges. The lowest-total marker
+                  follows it, since that is what the vendor really costs. */}
+              <tr>
+                <td colSpan={3} className={`${styles.ctr} fw-bold`}>
+                  Net Total
+                </td>
+                {vendors.map((vendor) => {
+                  const cls = `${vendor.isLowestTotal ? styles.lowestCol : ''} ${
+                    isVendorSelectable(vendor) ? '' : styles.muted
+                  }`;
+                  return (
+                    <Fragment key={vendor.supplierId}>
+                      <td className={`${styles.ctr} fw-bold ${cls}`}>
+                        {currency}
+                      </td>
+                      <td
+                        colSpan={2}
+                        className={`${styles.num} fw-bold ${cls}`}>
+                        {money(vendor.netTotal)}
+                        {vendor.isLowestTotal && ' ▲'}
                       </td>
                     </Fragment>
                   );

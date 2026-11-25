@@ -26,7 +26,9 @@ import {
 import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
 
 // --- other modules ---
+import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
 import SectionTitle from '@/common/components/SectionTitle';
+import sanitizeRichText from '@/shared/utils/sanitizeRichText';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
@@ -352,20 +354,6 @@ const StockIssueCreateOrModify = () => {
     );
   };
 
-  // Remarks is as tall as the attachment box beside it: measure that box and
-  // hand the height to the textarea.
-  const attachmentBoxRef = useRef(null);
-  const [attachmentHeight, setAttachmentHeight] = useState(null);
-  useEffect(() => {
-    const node = attachmentBoxRef.current;
-    if (!node || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() =>
-      setAttachmentHeight(Math.round(node.getBoundingClientRect().height))
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
   const getRowIndex = (row) => fields.findIndex((field) => field.id === row.id);
 
   const itemHeadings = getItemHeadings({
@@ -433,33 +421,35 @@ const StockIssueCreateOrModify = () => {
                   <p className="text-danger mt-2">{errors.items.message}</p>
                 )}
 
-                {/* Remarks and Attachment share one row under the items table. */}
+                {/* Remarks (rich-text editor, like Details on requisition
+                    creation) and Attachment share one row. */}
                 <div className="row g-3 mt-2 mb-3">
-                  <div className="col-12 col-lg-6">
-                    {/* Same label markup as Attachment so both boxes start level. */}
+                  <div
+                    className="col-12 col-lg-6"
+                    style={{ isolation: 'isolate' }}>
                     <label className="col-form-label fw-semibold">
                       Remarks
                     </label>
-                    {renderField({
-                      ...headerFields.find((field) => field.name === 'remarks'),
-                      label: '',
-                      floatingLabel: false,
-                      fullWidth: true,
-                      // The global `textarea.form-control { height: unset !important }`
-                      // beats an inline height, so the match is made with min-height.
-                      style: {
-                        resize: 'none',
-                        ...(attachmentHeight
-                          ? { minHeight: attachmentHeight }
-                          : {})
-                      }
-                    })}
+                    {isViewMode ? (
+                      // View mode just shows the stored remarks, no editor.
+                      // Sanitised like the requisition view's Details.
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeRichText(INFO?.remarks ?? '')
+                        }}
+                      />
+                    ) : (
+                      <RichTextEditorController
+                        control={control}
+                        name="remarks"
+                      />
+                    )}
                   </div>
                   <div className="col-12 col-lg-6">
                     <label className="col-form-label fw-semibold">
                       Attachment
                     </label>
-                    <div ref={attachmentBoxRef}>
+                    <div>
                       {(isViewMode || isUpdating) &&
                         INFO?.attachments?.length > 0 && (
                           <QuotationAttachmentList

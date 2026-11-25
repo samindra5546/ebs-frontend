@@ -30,13 +30,23 @@
   font-size: 0.85rem;
 }
 
+/* One shared 1px line between cells: collapsed borders with no spacing, and
+   nothing else (row border, outline, shadow) drawing a second line beside it. */
 .grid {
-  border-collapse: collapse;
+  border-collapse: collapse !important;
+  border-spacing: 0;
+  border: 0;
   min-width: 100%;
+}
+
+.grid tr {
+  border: 0;
 }
 
 .grid th,
 .grid td {
+  box-shadow: none;
+  outline: 0;
   border: 1px solid var(--border-color, #dee2e6);
   padding: 0.35rem 0.6rem;
   white-space: nowrap;

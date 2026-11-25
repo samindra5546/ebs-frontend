@@ -47,7 +47,6 @@ export const buildStockTree = (report) =>
         freeToUse: product?.freeToUse,
         incoming: product?.incoming,
         assigned: product?.assigned,
-        reorderQty: product?.reorderQty,
         totalValue: product?.totalValue,
         stockStatus: product?.stockStatus,
         stockStatusName: product?.stockStatusName,
@@ -151,12 +150,6 @@ export const getColumns = () => [
     meta: { align: 'right' }
   },
   {
-    header: 'Reorder Qty',
-    accessorKey: 'reorderQty',
-    cell: amountCell,
-    meta: { align: 'right' }
-  },
-  {
     header: 'Total Value',
     accessorKey: 'totalValue',
     cell: ({ row, getValue }) => (
@@ -228,7 +221,6 @@ export const EXCEL_COLUMNS = [
   { key: 'freeToUse', label: 'Free to Use', format: '#,##0.00', width: 14 },
   { key: 'incoming', label: 'Incoming', format: '#,##0.00', width: 14 },
   { key: 'assigned', label: 'Assigned', format: '#,##0.00', width: 14 },
-  { key: 'reorderQty', label: 'Reorder Qty', format: '#,##0.00', width: 14 },
   { key: 'totalValue', label: 'Total Value', format: '#,##0.00', width: 16 },
   { key: 'stockStatusName', label: 'Stock Status', width: 16 }
 ];

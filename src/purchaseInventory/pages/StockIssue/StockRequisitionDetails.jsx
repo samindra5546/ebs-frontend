@@ -16,6 +16,7 @@ import {
 
 // --- other modules ---
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
+import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
@@ -171,19 +172,6 @@ const StockRequisitionDetails = () => {
     [info, issued, isIssued, requestedEmployeeId]
   );
   const { control, handleSubmit } = useForm({ values: formValues });
-
-  // Remarks is as tall as the attachment box beside it.
-  const attachmentBoxRef = useRef(null);
-  const [attachmentHeight, setAttachmentHeight] = useState(null);
-  useEffect(() => {
-    const node = attachmentBoxRef.current;
-    if (!node || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() =>
-      setAttachmentHeight(Math.round(node.getBoundingClientRect().height))
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [info]);
 
   const goBack = () => navigate(-1);
 
@@ -408,39 +396,26 @@ const StockRequisitionDetails = () => {
                     </div>
                   )}
 
+                  {/* Remarks (rich-text editor, like Details on requisition
+                      creation) and Attachment share one row. */}
                   <div className="row mt-4">
-                    <div className="col-12 col-lg-6">
-                      {/* Same label markup as Attachment so both boxes start level. */}
+                    <div
+                      className="col-12 col-lg-6"
+                      style={{ isolation: 'isolate' }}>
                       <label className="col-form-label fw-semibold">
                         Remarks
                       </label>
-                      <CommonInputFields
+                      <RichTextEditorController
                         control={control}
-                        errors={{}}
                         name="remarks"
-                        type="textarea"
-                        placeholder="Enter Remarks"
-                        rows={3}
-                        maxLength={255}
-                        noBottomMargin
-                        disabled={isIssued}
-                        readOnly={isIssued}
-                        // The global `textarea.form-control { height: unset
-                        // !important }` beats an inline height, so the match
-                        // with the attachment box is made with min-height.
-                        style={{
-                          resize: 'none',
-                          ...(attachmentHeight
-                            ? { minHeight: attachmentHeight }
-                            : {})
-                        }}
+                        isReadOnly={isIssued}
                       />
                     </div>
                     <div className="col-12 col-lg-6">
                       <label className="col-form-label fw-semibold">
                         Attachment
                       </label>
-                      <div ref={attachmentBoxRef}>
+                      <div>
                         {isIssued ? (
                           // The issue's own files download from StockIssue/...,
                           // not from the requisition service.
