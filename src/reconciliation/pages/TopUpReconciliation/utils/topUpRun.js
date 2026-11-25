@@ -68,7 +68,8 @@ export const RUN_FIELDS = {
   statementDateTo: 'statementDateTo',
   topUpLineCount: 'topUpLineCount',
   bankLineCount: 'bankLineCount',
-  topUpTotal: 'topUpTotal',
+  topUpTotal: 'topUpDepositTotal',
+  topUpRequestedTotal: 'topUpRequestedTotal',
   bankTotal: 'bankTotal',
   openCount: 'openCount',
   voucherCount: 'voucherCount',
@@ -96,11 +97,7 @@ export const bucketCount = (run, bucket) => {
 
 export const openCountOf = (run) => {
   const value = runField(run, 'openCount');
-  if (typeof value === 'number') return value;
-  return OPEN_BUCKETS.reduce(
-    (sum, bucket) => sum + (bucketCount(run, bucket) ?? 0),
-    0
-  );
+  return typeof value === 'number' ? value : 0;
 };
 
 export const pageOf = (response) => {

@@ -22,7 +22,7 @@ import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 // --- local ---
-import { formatAmount, formatCount } from '../utils/topUpDisplay';
+import { formatAmount, formatCount, isBlank } from '../utils/topUpDisplay';
 import useRefreshTopUpRun from '../hooks/use-refresh-top-up-run.hook';
 import useTopUpEnum from '../hooks/use-top-up-enum.hook';
 import {
@@ -32,8 +32,7 @@ import {
   openCountOf,
   rerunAvailability,
   runField,
-  statusOf,
-  toAmount
+  statusOf
 } from '../utils/topUpRun';
 import TopUpLogButton from './TopUpLogButton';
 import TopUpReasonModal from './TopUpReasonModal';
@@ -226,10 +225,6 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
   const status = statusOf(run);
   const topUpTotal = runField(run, 'topUpTotal');
   const bankTotal = runField(run, 'bankTotal');
-  const difference =
-    topUpTotal === undefined || bankTotal === undefined
-      ? null
-      : toAmount(bankTotal) - toAmount(topUpTotal);
   const openCount = openCountOf(run);
 
   const handleRerun = async () => {
@@ -330,6 +325,8 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
           <div className="fs-6">{formatAmount(topUpTotal)}</div>
           <div className="text-muted fs-12">
             {formatCount(runField(run, 'topUpLineCount'))} lines
+            {!isBlank(runField(run, 'topUpRequestedTotal')) &&
+              ` · Requested ${amountFormatter(runField(run, 'topUpRequestedTotal'))}`}
           </div>
         </div>
         <div className="col-6 col-md-3">
@@ -342,8 +339,8 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
         <div className="col-6 col-md-3">
           <div className="fs-12 fw-bold">Difference</div>
           <div
-            className={`fs-5 fw-bold ${difference ? 'text-danger' : 'text-success'}`}>
-            {difference === null ? '-' : amountFormatter(difference)}
+            className={`fs-5 fw-bold ${run?.isBalanced ? 'text-success' : 'text-danger'}`}>
+            {formatAmount(run?.difference)}
           </div>
         </div>
         <div className="col-6 col-md-3">
