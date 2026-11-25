@@ -43,7 +43,7 @@ const SIDE = { TOPUP: 'topup', BANK: 'bank' };
 const CANDIDATE_SOURCE = { CURRENT: 1, CARRIED: 2, SUGGESTED: 3 };
 
 const CARRIED_NOTE =
-  'A match using a line from an earlier reconciliation lands in Previously Matched.';
+  'A match using a line from an earlier reconciliation lands in Found to Match.';
 
 const TOPUP_TAB = {
   side: SIDE.TOPUP,

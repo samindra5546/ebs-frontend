@@ -38,7 +38,7 @@ export const BUCKET = {
   BANK_FINDING: 3,
   TOPUP_FINDING: 4,
   SUSPENSE: 5,
-  PREVIOUSLY_MATCHED: 6,
+  FOUND_TO_MATCH: 6,
   HOLD: 7
 };
 
@@ -50,7 +50,7 @@ export const BUCKET_COUNT_KEYS = {
   [BUCKET.BANK_FINDING]: 'bankFindingCount',
   [BUCKET.TOPUP_FINDING]: 'topUpFindingCount',
   [BUCKET.SUSPENSE]: 'suspenseCount',
-  [BUCKET.PREVIOUSLY_MATCHED]: 'previouslyMatchedCount',
+  [BUCKET.FOUND_TO_MATCH]: 'foundToMatchCount',
   [BUCKET.HOLD]: 'holdCount'
 };
 

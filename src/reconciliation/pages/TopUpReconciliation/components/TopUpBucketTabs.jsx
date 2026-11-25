@@ -75,7 +75,7 @@ const BUCKET_RULES = {
     meaning:
       'Statement lines parked in Suspense. Posts Dr Bank / Cr Suspense; offered again in later reconciliations.'
   },
-  [BUCKET.PREVIOUSLY_MATCHED]: {
+  [BUCKET.FOUND_TO_MATCH]: {
     terms: [agree('Line from an earlier reconciliation'), agree('Matched now')],
     meaning:
       'An earlier Suspense statement line or Hold top-up matched in this reconciliation.'
