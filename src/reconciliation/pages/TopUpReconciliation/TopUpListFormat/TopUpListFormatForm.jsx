@@ -1,5 +1,6 @@
 // --- third-party packages ---
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useWatch } from 'react-hook-form';
 
 // --- @reconciliation module ---
 import { API } from '@reconciliation/api/endPoint';
@@ -26,11 +27,20 @@ import {
   toTopUpListPreviewBody
 } from './topUpListFormatConfig';
 
+const FormatTypeWatcher = ({ control, onChange }) => {
+  const formatType = useWatch({ control, name: 'formatType' });
+  useEffect(() => {
+    onChange(Number(formatType) || TOPUP_LIST_FORMAT_TYPE);
+  }, [formatType, onChange]);
+  return null;
+};
+
 const TopUpListFormatForm = () => {
   const { options: formatTypeOptions } = useTopUpEnum('FormatTypes');
+  const [formatType, setFormatType] = useState(TOPUP_LIST_FORMAT_TYPE);
 
   const { data: fieldsResponse, isFetching: fieldsLoading } = useGET(
-    `${API.TOPUP_LIST_FORMAT_FIELDS}?formatType=${TOPUP_LIST_FORMAT_TYPE}`,
+    `${API.TOPUP_LIST_FORMAT_FIELDS}?formatType=${formatType}`,
     null,
     true,
     ENUM_QUERY_OPTIONS
@@ -63,6 +73,10 @@ const TopUpListFormatForm = () => {
       sampleFlagLabel="top-ups whose status is not accepted"
       renderSelector={({ fieldProps }) => (
         <div className="d-flex flex-column gap-3">
+          <FormatTypeWatcher
+            control={fieldProps.control}
+            onChange={setFormatType}
+          />
           <CommonInputFields
             name="formatType"
             label="Reconciliation Type"
@@ -70,7 +84,6 @@ const TopUpListFormatForm = () => {
             options={formatTypeOptions}
             labelKey="name"
             valueKey="id"
-            readOnly={true}
             required={true}
             {...fieldProps}
           />

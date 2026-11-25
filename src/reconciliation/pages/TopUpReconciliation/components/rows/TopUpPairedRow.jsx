@@ -54,7 +54,7 @@ const PILL_STYLE = {
 
 const BUCKET_TONE = {
   [BUCKET.MATCHED]: 'ok',
-  [BUCKET.PREVIOUSLY_MATCHED]: 'ok',
+  [BUCKET.FOUND_TO_MATCH]: 'ok',
   [BUCKET.SUSPENSE]: 'info',
   [BUCKET.HOLD]: 'info',
   [BUCKET.MISMATCHED]: 'attention',

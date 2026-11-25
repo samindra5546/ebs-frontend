@@ -34,15 +34,16 @@ import {
   REMARK_MAX,
   failureDetailsOf,
   isWithinTolerance,
-  sumAmounts
+  sumAmounts,
+  toAmount
 } from '../utils/topUpRun';
 
 const SIDE = { TOPUP: 'topup', BANK: 'bank' };
 
-const CANDIDATE_SOURCE = { CURRENT: 1, CARRIED: 2 };
+const CANDIDATE_SOURCE = { CURRENT: 1, CARRIED: 2, SUGGESTED: 3 };
 
 const CARRIED_NOTE =
-  'A match using a line from an earlier reconciliation lands in Previously Matched.';
+  'A match using a line from an earlier reconciliation lands in Found to Match.';
 
 const TOPUP_TAB = {
   side: SIDE.TOPUP,
@@ -66,8 +67,23 @@ const APPROVED_TOPUPS = {
     'Accepted top-ups of this reconciliation without a manual decision.'
 };
 
+const SUGGESTED_TAB = {
+  key: 'suggested',
+  label: 'Suggested',
+  source: CANDIDATE_SOURCE.SUGGESTED,
+  isSuggested: true
+};
+
 const TABS_BY_BUCKET = {
   [BUCKET.BANK_FINDING]: [
+    {
+      ...TOPUP_TAB,
+      ...SUGGESTED_TAB,
+      emptyText:
+        'The matcher suggested no top-ups for this line - look in the other tabs.',
+      description:
+        'Top-ups the matcher found for this statement line, from this and earlier reconciliations.'
+    },
     { ...APPROVED_TOPUPS, key: 'approved', label: 'Approved Top-ups' },
     {
       ...TOPUP_TAB,
@@ -80,6 +96,14 @@ const TABS_BY_BUCKET = {
     }
   ],
   [BUCKET.TOPUP_FINDING]: [
+    {
+      ...BANK_TAB,
+      ...SUGGESTED_TAB,
+      emptyText:
+        'The matcher suggested no statement lines for this top-up - look in the other tabs.',
+      description:
+        'Statement lines the matcher found for this top-up, from this and earlier reconciliations.'
+    },
     {
       ...BANK_TAB,
       key: 'statement',
@@ -116,6 +140,17 @@ const DEFAULT_TABS = [
   }
 ];
 
+const tabsFor = (bucket, row) => {
+  if (TABS_BY_BUCKET[bucket]) return TABS_BY_BUCKET[bucket];
+  if (bucket !== BUCKET.MISMATCHED) return DEFAULT_TABS;
+  const difference = toAmount(row?.difference);
+  if (difference < 0)
+    return DEFAULT_TABS.filter((tab) => tab.side === SIDE.BANK);
+  if (difference > 0)
+    return DEFAULT_TABS.filter((tab) => tab.side === SIDE.TOPUP);
+  return DEFAULT_TABS;
+};
+
 const MATCH_SCHEMA = yup.object({
   remark: yup
     .string()
@@ -125,7 +160,7 @@ const MATCH_SCHEMA = yup.object({
 });
 
 const LIST_STYLE = {
-  height: 'max(12rem, calc(100vh - 26rem))',
+  height: 'max(12rem, calc(100vh - 36rem))',
   overflowY: 'auto',
   overflowX: 'hidden'
 };
@@ -253,10 +288,11 @@ const PickRow = ({ checked, disabled, onChange, children }) => (
   </label>
 );
 
-const candidateParams = (search, source) => {
+const candidateParams = (search, source, rowId) => {
   const params = {
     ...(search ? { search } : {}),
-    ...(source ? { source } : {})
+    ...(source ? { source } : {}),
+    ...(rowId ? { rowId } : {})
   };
   return Object.keys(params).length ? params : null;
 };
@@ -265,6 +301,7 @@ const CandidateList = ({
   runId,
   endpoint,
   source,
+  rowId,
   picks,
   onPick,
   disabled,
@@ -279,7 +316,7 @@ const CandidateList = ({
 
   const { data, isFetching } = useGET(
     `${endpoint}?runId=${runId}&pageNumber=${page}&pageSize=${size}`,
-    candidateParams(search, source),
+    candidateParams(search, source, rowId),
     Boolean(runId),
     PICK_LIST_QUERY_OPTIONS
   );
@@ -349,7 +386,7 @@ const toMap = (lines) =>
   );
 
 const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
-  const tabs = TABS_BY_BUCKET[bucket] ?? DEFAULT_TABS;
+  const tabs = tabsFor(bucket, row);
   const [activeKey, setActiveKey] = useState(tabs[0].key);
   const activeTab = tabs.find((tab) => tab.key === activeKey) ?? tabs[0];
   const [topUpPicks, setTopUpPicks] = useState(() => toMap(row?.topUpLines));
@@ -406,6 +443,7 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
     hint = `The statement deposit total must equal the top-up amount total (difference up to ${AMOUNT_TOLERANCE}).`;
 
   const pickedCount = (tab) =>
+    !tab.isSuggested &&
     (tab.side === SIDE.TOPUP ? topUps : bankLines).filter(
       (line) =>
         typeof tab.isCarried !== 'boolean' ||
@@ -498,12 +536,17 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
                 </Nav.Item>
               ))}
             </Nav>
-            <p className="fs-12 text-muted mb-2">{activeTab.description}</p>
+            <p
+              className="fs-12 text-muted mb-2 text-truncate"
+              title={activeTab.description}>
+              {activeTab.description}
+            </p>
             <CandidateList
               key={activeTab.key}
               runId={runId}
               endpoint={activeTab.endpoint}
               source={activeTab.source}
+              rowId={activeTab.isSuggested ? row?.id : undefined}
               picks={activeTab.side === SIDE.TOPUP ? topUpPicks : bankPicks}
               onPick={(item, checked) =>
                 activeTab.side === SIDE.TOPUP

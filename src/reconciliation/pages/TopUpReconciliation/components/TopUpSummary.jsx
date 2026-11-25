@@ -106,7 +106,7 @@ const TopUpSummary = ({ runId, bucketNames }) => {
       )}
 
       <div className="rounded py-2 px-3 mb-3 fs-12" style={noteStyle('info')}>
-        Rows that post a voucher on Process - Matched, Previously Matched and
+        Rows that post a voucher on Process - Matched, Found to Match and
         Suspense - with their voucher numbers once processed.
       </div>
       <TopUpRowsTable

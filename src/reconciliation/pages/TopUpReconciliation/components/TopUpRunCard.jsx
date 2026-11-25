@@ -22,7 +22,7 @@ import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
 
 // --- local ---
-import { formatAmount, formatCount } from '../utils/topUpDisplay';
+import { formatAmount, formatCount, isBlank } from '../utils/topUpDisplay';
 import useRefreshTopUpRun from '../hooks/use-refresh-top-up-run.hook';
 import useTopUpEnum from '../hooks/use-top-up-enum.hook';
 import {
@@ -227,9 +227,9 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
   const topUpTotal = runField(run, 'topUpTotal');
   const bankTotal = runField(run, 'bankTotal');
   const difference =
-    topUpTotal === undefined || bankTotal === undefined
+    isBlank(topUpTotal) || isBlank(bankTotal)
       ? null
-      : toAmount(bankTotal) - toAmount(topUpTotal);
+      : Math.round((toAmount(topUpTotal) - toAmount(bankTotal)) * 100) / 100;
   const openCount = openCountOf(run);
 
   const handleRerun = async () => {
@@ -330,6 +330,8 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
           <div className="fs-6">{formatAmount(topUpTotal)}</div>
           <div className="text-muted fs-12">
             {formatCount(runField(run, 'topUpLineCount'))} lines
+            {!isBlank(runField(run, 'topUpRequestedTotal')) &&
+              ` · Requested ${amountFormatter(runField(run, 'topUpRequestedTotal'))}`}
           </div>
         </div>
         <div className="col-6 col-md-3">
@@ -342,8 +344,8 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
         <div className="col-6 col-md-3">
           <div className="fs-12 fw-bold">Difference</div>
           <div
-            className={`fs-5 fw-bold ${difference ? 'text-danger' : 'text-success'}`}>
-            {difference === null ? '-' : amountFormatter(difference)}
+            className={`fs-5 fw-bold ${difference === 0 ? 'text-success' : 'text-danger'}`}>
+            {formatAmount(difference)}
           </div>
         </div>
         <div className="col-6 col-md-3">

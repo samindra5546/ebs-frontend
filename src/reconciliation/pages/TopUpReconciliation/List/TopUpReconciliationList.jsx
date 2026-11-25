@@ -42,7 +42,7 @@ import {
 
 const TEXT_PARAM_KEYS = ['search'];
 const OPTIONAL_COLUMNS = [
-  'previouslyMatched',
+  'foundToMatch',
   'suspense',
   'hold',
   'voucherCount',
@@ -119,7 +119,7 @@ const TopUpReconciliationList = ({ uploadedOnly = false }) => {
         topUpTotal: runField(run, 'topUpTotal'),
         bankTotal: runField(run, 'bankTotal'),
         matched: bucketCount(run, BUCKET.MATCHED),
-        previouslyMatched: bucketCount(run, BUCKET.PREVIOUSLY_MATCHED),
+        foundToMatch: bucketCount(run, BUCKET.FOUND_TO_MATCH),
         suspense: bucketCount(run, BUCKET.SUSPENSE),
         hold: bucketCount(run, BUCKET.HOLD),
         openCount:
@@ -162,7 +162,7 @@ const TopUpReconciliationList = ({ uploadedOnly = false }) => {
       amountColumn('Top-up Total', 'topUpTotal'),
       amountColumn('Statement Total', 'bankTotal'),
       countColumn('Matched', 'matched'),
-      countColumn('Previously Matched', 'previouslyMatched'),
+      countColumn('Found to Match', 'foundToMatch'),
       countColumn('Suspense', 'suspense'),
       countColumn('Hold', 'hold'),
       {
