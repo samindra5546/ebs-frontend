@@ -148,7 +148,7 @@ const MATCH_SCHEMA = yup.object({
 });
 
 const LIST_STYLE = {
-  height: 'max(12rem, calc(100vh - 26rem))',
+  height: 'max(12rem, calc(100vh - 36rem))',
   overflowY: 'auto',
   overflowX: 'hidden'
 };
@@ -524,7 +524,11 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
                 </Nav.Item>
               ))}
             </Nav>
-            <p className="fs-12 text-muted mb-2">{activeTab.description}</p>
+            <p
+              className="fs-12 text-muted mb-2 text-truncate"
+              title={activeTab.description}>
+              {activeTab.description}
+            </p>
             <CandidateList
               key={activeTab.key}
               runId={runId}
