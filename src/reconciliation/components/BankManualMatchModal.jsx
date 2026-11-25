@@ -232,10 +232,10 @@ const lineName = (item) =>
  *   2. All Findings  - every open line of the OPPOSITE findings bucket of
  *                      this run (`Lines?runId&bucket=<opposite>&isResolved=
  *                      false`), searched and paged on the server;
- *   3. Carried Items - items carried from EARLIER runs of the account, on the
- *                      GL side (`CarriedItems?bankAccountId&side=<GL>&
- *                      excludeRunId=<this run>&isClosed=false`), searched and
- *                      paged.
+ *   3. Carried Items - carried items of the account, on the GL side
+ *                      (`CarriedItems?bankAccountId&side=<GL>&isClosed=false`),
+ *                      searched and paged. `excludeRunId=<this run>` (earlier
+ *                      runs only) is commented out since 2026-11-25.
  *
  * `BankReconciliationResolution/MatchFindings` pairs bank lines of this run
  * with GL pieces - this run's GL lines and/or earlier carried GL items:
@@ -325,7 +325,10 @@ const BankManualMatchModal = ({
   const glSide = glSideValueOf(sidesResponse);
 
   const { data: carriedResponse, isFetching: loadingCarried } = useGET(
-    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&excludeRunId=${runId}&isClosed=false${glSide != null ? `&side=${glSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
+    // excludeRunId COMMENTED OUT 2026-11-25 (user) - the Carried Items tab now
+    // lists this run's carried items too. To restore, swap the two URL lines.
+    // `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&excludeRunId=${runId}&isClosed=false${glSide != null ? `&side=${glSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
+    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&isClosed=false${glSide != null ? `&side=${glSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
     carriedSearch ? { search: carriedSearch } : null,
     // Wait for the sides enum, so the list is not read twice (all sides, then
     // the GL side); a failed enum still lets it load, unfiltered.

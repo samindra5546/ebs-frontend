@@ -135,19 +135,24 @@ export const LINES_PAGE_SIZES = [10, 20, 50, 100, 200, 300, 500];
  * React Query entry, one request (user, 2026-10-26 - the badge's own one-row
  * request doubled every visit).
  *
- * `excludeRunId` (user, 2026-10-26) leaves out the items this run created -
- * its own lines are already on its bucket tabs - so the tab lists what was
- * carried IN from earlier periods. `statusParam` is an `isClosed` filter
- * (BankCarriedItems' STATUS_FILTERS), '' for all.
+ * `excludeRunId` (user, 2026-10-26) left out the items this run created -
+ * its own lines are already on its bucket tabs - so the tab listed only what
+ * was carried IN from earlier periods. COMMENTED OUT 2026-11-25 (user): the
+ * tab now lists every carried item of the account, this run's included. To
+ * restore, swap the two URL lines below; callers still pass `runId`.
+ * `statusParam` is an `isClosed` filter (BankCarriedItems' STATUS_FILTERS),
+ * '' for all.
  */
 export const carriedItemsTabUrl = ({
   bankAccountId,
+  // eslint-disable-next-line no-unused-vars -- only read by excludeRunId, commented out 2026-11-25
   runId,
   page = 1,
   size = LINES_PAGE_SIZE,
   statusParam = ''
 }) =>
-  `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${bankAccountId}&excludeRunId=${runId}&pageNumber=${page}&pageSize=${size}${statusParam}`;
+  // `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${bankAccountId}&excludeRunId=${runId}&pageNumber=${page}&pageSize=${size}${statusParam}`;
+  `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${bankAccountId}&pageNumber=${page}&pageSize=${size}${statusParam}`;
 
 /**
  * Shared by the badge and the list, so one fetch serves both. Not refetched
