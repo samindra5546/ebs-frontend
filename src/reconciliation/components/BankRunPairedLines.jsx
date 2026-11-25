@@ -22,7 +22,6 @@ import {
   groupResolutionFor,
   isRunDraft,
   pendingStepFor,
-  rectifiesFirst,
   resolutionFor,
   settledGlLines
 } from '@reconciliation/Utils/bankReconLines';
@@ -432,17 +431,6 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     actionCodes
   } = useBankLineEnums(Boolean(runId));
 
-  /**
-   * Rectify of a rectify-first reason (user, 2026-11-24) - one bank line,
-   * several GL entries. Changes only the modal's wording; every voucher after
-   * Rectify offers the GL lines under the line's reference as suggestions.
-   */
-  const rectifiesGroup =
-    resolving?.resolution === RESOLUTION.RECTIFY &&
-    rectifiesFirst(
-      mismatchReasonCodes.get(String(resolving?.line?.mismatchReason))
-    );
-
   const items = useMemo(
     () =>
       (lines?.data ?? []).map((line, index) => {
@@ -572,8 +560,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         groupLines.length;
 
       const { resolution, pendingStep } = groupResolutionFor(groupLines, {
-        reasonCode: mismatchReasonCodes.get(String(first?.mismatchReason)),
-        actionCodeOf: (line) => actionCodes.get(String(line?.resolvedAction))
+        reasonCode: mismatchReasonCodes.get(String(first?.mismatchReason))
       });
       const isResolved = groupLines.every((line) => line?.isResolved);
 
@@ -639,8 +626,7 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     isMismatched,
     mismatchReasonNames,
     mismatchReasonCodes,
-    actionNames,
-    actionCodes
+    actionNames
   ]);
 
   /** The Action button of a line or a group - one per group, never per member. */
@@ -1084,7 +1070,6 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
           resolution={resolving.resolution}
           pendingStep={resolving.pendingStep}
           group={resolving.group}
-          rectifiesGroup={rectifiesGroup}
           run={run}
           onClose={() => setResolving(null)}
           onResolved={refreshRun}
