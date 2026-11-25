@@ -20,11 +20,18 @@ const FILTER_KEYS = [
   'warehouseId',
   'categoryId',
   'subCategoryId',
+  'purpose',
   'productId',
   'uomId',
   'stockStatus',
   'movement',
   'itemType'
+];
+
+// Static: Trade = 1, Non-Trade = 2. Sent to the product dropdown as `purpose`.
+const PURPOSE_OPTIONS = [
+  { name: 'Trade', value: 1 },
+  { name: 'Non-Trade', value: 2 }
 ];
 
 const pickFilterValues = (values) =>
@@ -42,6 +49,7 @@ const StockSummaryFilter = ({ setFields, filtering = {} }) => {
 
   const categoryId = watch('categoryId');
   const subCategoryId = watch('subCategoryId');
+  const purpose = watch('purpose');
 
   const { data: locationRes } = useGET(
     API.STOCK_REPORT_LOCATION_DD,
@@ -58,10 +66,11 @@ const StockSummaryFilter = ({ setFields, filtering = {} }) => {
     { categoryId },
     Boolean(categoryId)
   );
-  // Both parents are optional for the product list; whichever is picked narrows it.
+  // Category, sub category and purpose are all optional for the product list;
+  // whichever is picked narrows it, and it loads even when none is.
   const { data: productRes } = useGET(
     API.STOCK_REPORT_PRODUCT_DD,
-    withoutEmptyValues({ categoryId, subCategoryId }),
+    withoutEmptyValues({ categoryId, subCategoryId, purpose }),
     true
   );
   const { data: statusRes } = useGET(
@@ -124,10 +133,20 @@ const StockSummaryFilter = ({ setFields, filtering = {} }) => {
             onChangeHandler: () => setValue('productId', null)
           },
           {
+            name: 'purpose',
+            label: 'Purpose',
+            options: PURPOSE_OPTIONS,
+            labelKey: 'name',
+            valueKey: 'value',
+            // The product list is narrowed by purpose, so a picked one may no longer apply.
+            onChangeHandler: () => setValue('productId', null)
+          },
+          {
             name: 'productId',
             label: 'Product',
-            options: productRes?.data,
-            labelKey: 'name',
+            // Answers a bare array of { id, productName, sku, ... }.
+            options: Array.isArray(productRes) ? productRes : productRes?.data,
+            labelKey: 'productName',
             valueKey: 'id'
           },
           {
