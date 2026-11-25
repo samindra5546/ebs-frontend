@@ -438,6 +438,15 @@ const QuotationEntry = () => {
                 ))}
               </Tabs>
 
+              {INFO && INFO.isEditable === false && (
+                <div
+                  className="alert alert-warning py-2 fw-bolder"
+                  role="alert">
+                  {INFO.notEditableReason ||
+                    'This quotation can no longer be edited.'}
+                </div>
+              )}
+
               {!rowId && (
                 <p className="text-danger mb-0">
                   No quotation was selected. Open one from the Quotation list.

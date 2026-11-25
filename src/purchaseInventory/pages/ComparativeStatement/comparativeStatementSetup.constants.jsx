@@ -148,7 +148,7 @@ export const getPendingCsSearchFields = ({ supplierOptions = [] }) => [
 
 /**
  * Columns of the Approval tab (ComparativeStatement/GetAll). Fields ASSUMED
- * like the pending list's, plus awardedToNames and awardedTotal.
+ * like the pending list's, plus awardedTo and totalAmount.
  */
 export const buildApprovalCsColumns = ({ page, size, onAction, onEdit }) => [
   ...buildPendingCsColumns({ page, size, onAction })
@@ -167,10 +167,10 @@ export const buildApprovalCsColumns = ({ page, size, onAction, onEdit }) => [
         ? [column, { header: 'CS No', accessorKey: 'csNo', cell: orDash }]
         : [column]
     ),
-  { header: 'Awarded To', accessorKey: 'awardedToNames', cell: orDash },
+  { header: 'Awarded To', accessorKey: 'awardedTo', cell: orDash },
   {
-    header: 'Awarded Total',
-    accessorKey: 'awardedTotal',
+    header: 'Total Amount',
+    accessorKey: 'totalAmount',
     cell: ({ getValue, row }) => money(row.original, getValue()),
     meta: { align: 'right' }
   },

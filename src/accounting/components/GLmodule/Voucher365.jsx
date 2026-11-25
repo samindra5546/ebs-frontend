@@ -32,7 +32,10 @@ import CommonTooltip from '../common/CommonTooltip';
 import useDimensionOptions from '../DynamicDimensions/useDimensionOptions';
 import { countBatchBankLedgers } from './Helpers365/bankReference';
 import BankReferenceNote from './Helpers365/BankReferenceNote';
-import { singleTransaction } from './Helpers365/initialConfiguration';
+import {
+  defaultRowIsIgnore,
+  singleTransaction
+} from './Helpers365/initialConfiguration';
 import { VOUCHER_RULE_ERROR_KEY } from './Helpers365/multiVoucherValidation';
 import OverlayInput from './Helpers365/OverlayInput';
 import {
@@ -781,7 +784,15 @@ function Voucher365({
 
     newRowFocusSide.current = suggestedSide;
     shouldFocusNewRow.current = true;
-    append({ ...singleTransaction, ...seededAmounts, suggestedSide });
+    append({
+      ...singleTransaction,
+      ...seededAmounts,
+      suggestedSide,
+      // Bank voucher: the new row starts with Incl. Tax ticked.
+      isIgnore: defaultRowIsIgnore(
+        getValues(`${rowIndexKey}.voucherCategoryCode`)
+      )
+    });
   };
 
   useEffect(() => {
@@ -1661,6 +1672,9 @@ function Voucher365({
           name={`${accessor(attachmentModalRow)}.attachment`}
           voucherRowsFieldName={`${rowIndexKey}.moduleWiseTransactionDetails`}
           label={`Row ${attachmentModalRow + 1} Attachments`}
+          newAttachmentIsIgnore={defaultRowIsIgnore(
+            getValues(`${rowIndexKey}.voucherCategoryCode`)
+          )}
         />
       )}
     </div>

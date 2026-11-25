@@ -26,7 +26,9 @@ import {
 import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
 
 // --- other modules ---
+import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
 import SectionTitle from '@/common/components/SectionTitle';
+import sanitizeRichText from '@/shared/utils/sanitizeRichText';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
@@ -144,7 +146,8 @@ const StockIssueCreateOrModify = () => {
                   uomId: item?.uomId ?? '',
                   uomName: item?.uomName ?? '',
                   requestedQty: item?.requestedQty ?? 0,
-                  issuedQty: item?.issuedQty ?? 0,
+                  // Stock Issue mode answers with `issueQty`, MR mode with `issuedQty`.
+                  issuedQty: item?.issueQty ?? item?.issuedQty ?? 0,
                   batchSerial: item?.batchSerial ?? '',
                   warehouseLocationId: item?.warehouseLocationId ?? '',
                   mrItemId: item?.mrItemId ?? null
@@ -250,7 +253,9 @@ const StockIssueCreateOrModify = () => {
   const { mutate: updateStockIssue, isLoading: updateInProgress } = usePut(
     API.UPDATE_STOCK_ISSUE,
     onSaveSuccess,
-    true,
+    // StockIssue/Update is JSON-only on the backend (Add is multipart), so a
+    // file picked while updating cannot be sent.
+    false,
     { onError: onSaveError }
   );
 
@@ -267,7 +272,7 @@ const StockIssueCreateOrModify = () => {
     });
 
   const handleIssueStock = () =>
-    issueStockIssue({ id: rowId, documentNo: INFO?.miNo });
+    issueStockIssue({ id: rowId, documentNo: INFO?.stockIssueNo });
 
   const findEmployeeName = (id) =>
     id
@@ -277,9 +282,7 @@ const StockIssueCreateOrModify = () => {
 
   const onSubmit = (data) => {
     const payload = {
-      // Backend-generated: the key stays in the contract, the value is always
-      // null — there is no input for it.
-      miNo: null,
+      // `stockIssueNo` is not sent: Stock Issue mode always generates it.
       issueDate: toDateOrNull(data.issueDate),
       againstMrId: emptyToNull(data.againstMrId),
       fromWarehouseId: emptyToNull(data.fromWarehouseId),
@@ -302,7 +305,11 @@ const StockIssueCreateOrModify = () => {
         uomId: emptyToNull(item?.uomId),
         // uomName: emptyToNull(item?.uomName),
         requestedQty: toNumber(item?.requestedQty),
-        issuedQty: toNumber(item?.issuedQty),
+        // Stock Issue mode (no AgainstMrId) takes `IssueQty`; Material
+        // Requisition mode still takes `IssuedQty`.
+        ...(data.againstMrId
+          ? { issuedQty: toNumber(item?.issuedQty) }
+          : { issueQty: toNumber(item?.issuedQty) }),
         batchSerial: emptyToNull(item?.batchSerial),
         warehouseLocationId: emptyToNull(item?.warehouseLocationId),
         mrItemId: emptyToNull(item?.mrItemId)
@@ -311,7 +318,7 @@ const StockIssueCreateOrModify = () => {
     };
 
     const formData = toStockIssueFormData(payload, data?.files);
-    if (isUpdating) updateStockIssue(formData);
+    if (isUpdating) updateStockIssue(payload);
     else addStockIssue(formData);
   };
 
@@ -346,20 +353,6 @@ const StockIssueCreateOrModify = () => {
       </div>
     );
   };
-
-  // Remarks is as tall as the attachment box beside it: measure that box and
-  // hand the height to the textarea.
-  const attachmentBoxRef = useRef(null);
-  const [attachmentHeight, setAttachmentHeight] = useState(null);
-  useEffect(() => {
-    const node = attachmentBoxRef.current;
-    if (!node || typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() =>
-      setAttachmentHeight(Math.round(node.getBoundingClientRect().height))
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
 
   const getRowIndex = (row) => fields.findIndex((field) => field.id === row.id);
 
@@ -428,33 +421,35 @@ const StockIssueCreateOrModify = () => {
                   <p className="text-danger mt-2">{errors.items.message}</p>
                 )}
 
-                {/* Remarks and Attachment share one row under the items table. */}
+                {/* Remarks (rich-text editor, like Details on requisition
+                    creation) and Attachment share one row. */}
                 <div className="row g-3 mt-2 mb-3">
-                  <div className="col-12 col-lg-6">
-                    {/* Same label markup as Attachment so both boxes start level. */}
+                  <div
+                    className="col-12 col-lg-6"
+                    style={{ isolation: 'isolate' }}>
                     <label className="col-form-label fw-semibold">
                       Remarks
                     </label>
-                    {renderField({
-                      ...headerFields.find((field) => field.name === 'remarks'),
-                      label: '',
-                      floatingLabel: false,
-                      fullWidth: true,
-                      // The global `textarea.form-control { height: unset !important }`
-                      // beats an inline height, so the match is made with min-height.
-                      style: {
-                        resize: 'none',
-                        ...(attachmentHeight
-                          ? { minHeight: attachmentHeight }
-                          : {})
-                      }
-                    })}
+                    {isViewMode ? (
+                      // View mode just shows the stored remarks, no editor.
+                      // Sanitised like the requisition view's Details.
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeRichText(INFO?.remarks ?? '')
+                        }}
+                      />
+                    ) : (
+                      <RichTextEditorController
+                        control={control}
+                        name="remarks"
+                      />
+                    )}
                   </div>
                   <div className="col-12 col-lg-6">
                     <label className="col-form-label fw-semibold">
                       Attachment
                     </label>
-                    <div ref={attachmentBoxRef}>
+                    <div>
                       {(isViewMode || isUpdating) &&
                         INFO?.attachments?.length > 0 && (
                           <QuotationAttachmentList

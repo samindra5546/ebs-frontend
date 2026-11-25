@@ -7,7 +7,7 @@ const appendValue = (formData, key, value) => {
 };
 
 /**
- * MaterialIssue/Add and /Update take multipart/form-data. Flat fields go in as
+ * StockIssue/Add and /Update take multipart/form-data. Flat fields go in as
  * `Key`, each line as `Items[i].Key` (ASP.NET [FromForm] binding, case
  * insensitive) and every file under `Attachments`. Null / empty values are left
  * out, which binds as null.
