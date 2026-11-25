@@ -32,7 +32,8 @@ import {
   openCountOf,
   rerunAvailability,
   runField,
-  statusOf
+  statusOf,
+  toAmount
 } from '../utils/topUpRun';
 import TopUpLogButton from './TopUpLogButton';
 import TopUpReasonModal from './TopUpReasonModal';
@@ -225,6 +226,10 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
   const status = statusOf(run);
   const topUpTotal = runField(run, 'topUpTotal');
   const bankTotal = runField(run, 'bankTotal');
+  const difference =
+    isBlank(topUpTotal) || isBlank(bankTotal)
+      ? null
+      : Math.round((toAmount(topUpTotal) - toAmount(bankTotal)) * 100) / 100;
   const openCount = openCountOf(run);
 
   const handleRerun = async () => {
@@ -339,8 +344,8 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
         <div className="col-6 col-md-3">
           <div className="fs-12 fw-bold">Difference</div>
           <div
-            className={`fs-5 fw-bold ${run?.isBalanced ? 'text-success' : 'text-danger'}`}>
-            {formatAmount(run?.difference)}
+            className={`fs-5 fw-bold ${difference === 0 ? 'text-success' : 'text-danger'}`}>
+            {formatAmount(difference)}
           </div>
         </div>
         <div className="col-6 col-md-3">
