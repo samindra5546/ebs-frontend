@@ -70,6 +70,20 @@ export const API = {
 
   // Stock Report
   STOCK_REPORT_SUMMARY: `${ApiPrefix}/StockReport/Summary`,
+  // Not paginated: one tree of categories > sub categories > products.
+  // Stock moves of one product (ProductId), paged: PageNumber / PageSize.
+  STOCK_REPORT_MOVES_HISTORY: `${ApiPrefix}/StockReport/MovesHistory`,
+  // Stock Report filter dropdowns.
+  STOCK_REPORT_LOCATION_DD: `${ApiPrefix}/StockReport/LocationDropdown`,
+  STOCK_REPORT_CATEGORY_DD: `${ApiPrefix}/StockReport/CategoryDropdown`,
+  // ?categoryId=
+  STOCK_REPORT_SUB_CATEGORY_DD: `${ApiPrefix}/StockReport/SubCategoryDropdown`,
+  // ?categoryId=&subCategoryId=
+  STOCK_REPORT_PRODUCT_DD: `${ApiPrefix}/StockReport/ProductDropdown`,
+  STOCK_REPORT_STOCK_STATUS_DD: `${ApiPrefix}/StockReport/StockStatusDropdown`,
+  STOCK_REPORT_MOVEMENT_DD: `${ApiPrefix}/StockReport/MovementDropdown`,
+  STOCK_REPORT_ITEM_TYPE_DD: `${ApiPrefix}/StockReport/ItemTypeDropdown`,
+  STOCK_REPORT_CATEGORY_WISE: `${ApiPrefix}/StockReport/CategoryWiseStock`,
 
   // Purchase Reports — both return a flat array, no pagination envelope.
   PURCHASE_ORDER_SUMMARY_REPORT: `${ApiPrefix}/PurchaseReport/PurchaseOrderSummary`,
@@ -169,22 +183,22 @@ export const API = {
 
   //Stock Issue
   // Replaced by the two tab lists below (Pending / Issued).
-  // LIST_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/GetAll`,
-  PENDING_STOCK_REQUISITIONS_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PendingStockRequisitions`,
+  // LIST_STOCK_ISSUE: `${ApiPrefix}/StockIssue/GetAll`,
+  PENDING_STOCK_REQUISITIONS_STOCK_ISSUE: `${ApiPrefix}/StockIssue/PendingStockRequisitions`,
   // The requisitionId is appended: StockRequisitionDetails/{requisitionId}.
-  STOCK_REQUISITION_DETAILS_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StockRequisitionDetails`,
-  ISSUED_STOCK_ISSUES_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/IssuedStockIssues`,
-  ADD_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Add`,
+  STOCK_REQUISITION_DETAILS_STOCK_ISSUE: `${ApiPrefix}/StockIssue/StockRequisitionDetails`,
+  ISSUED_STOCK_ISSUES_STOCK_ISSUE: `${ApiPrefix}/StockIssue/IssuedStockIssues`,
+  ADD_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Add`,
   // The attachmentId is appended: DownloadAttachment/{attachmentId}.
-  DOWNLOAD_STOCK_ISSUE_ATTACHMENT: `${ApiPrefix}/MaterialIssue/DownloadAttachment`,
-  UPDATE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Update`,
-  GET_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Get`,
-  DEL_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Delete`,
-  MR_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/MrDropdown`,
-  STATUS_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/StatusDropdown`,
-  ISSUE_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/Issue`,
+  DOWNLOAD_STOCK_ISSUE_ATTACHMENT: `${ApiPrefix}/StockIssue/DownloadAttachment`,
+  UPDATE_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Update`,
+  GET_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Get`,
+  DEL_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Delete`,
+  MR_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/StockIssue/MrDropdown`,
+  STATUS_DROPDOWN_STOCK_ISSUE: `${ApiPrefix}/StockIssue/StatusDropdown`,
+  ISSUE_STOCK_ISSUE: `${ApiPrefix}/StockIssue/Issue`,
   // Seeds the issue header + item rows from an MR — the mrId is appended.
-  PREFILL_FROM_MR_STOCK_ISSUE: `${ApiPrefix}/MaterialIssue/PrefillFromMr`,
+  PREFILL_FROM_MR_STOCK_ISSUE: `${ApiPrefix}/StockIssue/PrefillFromMr`,
 
   //Stock Adjustment
   LIST_STOCK_ADJUSTMENT: `${ApiPrefix}/StockAdjustment/GetAll`,
