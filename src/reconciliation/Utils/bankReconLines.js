@@ -22,6 +22,21 @@ export const sharedReferenceOf = (lines = []) => {
   return references.size === 1 ? [...references][0] : null;
 };
 
+/**
+ * What RectifyAndCreate reverses: the voucher (`transactionMasterId`) of every
+ * GL entry under the line's reference - each voucher once, and none already
+ * reversed. ALL of them, none kept (user, 2026-11-25: "rest transactions with
+ * same reference will automatically go to rectifyTransMasterId"): the voucher
+ * it posts replaces them, so keeping one would book the bank amount twice.
+ */
+export const rectifyTransMasterIdsOf = (glLines = []) => [
+  ...new Set(
+    glLines
+      .filter((gl) => !gl?.isReversed && gl?.transactionMasterId)
+      .map((gl) => String(gl.transactionMasterId))
+  )
+];
+
 /** Lookups never change within a session, so never refetch them. */
 export const ENUM_QUERY_OPTIONS = { staleTime: Infinity, cacheTime: Infinity };
 
@@ -233,7 +248,10 @@ export const RESOLUTION = {
   RECTIFY: 'rectify',
   ACCEPT_GROUP: 'acceptGroup',
   // Singular `CreateVoucher` with differenceOnly: true - posts the GAP only.
-  CREATE_VOUCHER: 'createVoucher'
+  CREATE_VOUCHER: 'createVoucher',
+  // `RectifyAndCreate` - ONE request for "one bank line, several GL entries"
+  // (user, 2026-11-25): reverses the line's GL entries and posts its voucher.
+  RECTIFY_AND_CREATE: 'rectifyAndCreate'
 };
 
 /**
@@ -245,7 +263,8 @@ export const RESOLUTION_LABEL = {
   [RESOLUTION.CHOOSE_GL]: 'Choose GL',
   [RESOLUTION.RECTIFY]: 'Rectify',
   [RESOLUTION.ACCEPT_GROUP]: 'Accept Group',
-  [RESOLUTION.CREATE_VOUCHER]: 'Create Voucher'
+  [RESOLUTION.CREATE_VOUCHER]: 'Create Voucher',
+  [RESOLUTION.RECTIFY_AND_CREATE]: 'Rectify & Create'
 };
 
 /**
@@ -306,29 +325,14 @@ export const groupTotalsDiffer = (line) => {
 };
 
 /**
- * Group reasons whose gap is RECTIFIED first, then vouchered - not the gap
- * voucher + Accept Group of the other group reasons (user, 2026-11-24, for
- * "one bank line, several GL entries"). Their voucher step, like every
- * Create Voucher, offers the GL lines under the line's reference as account
- * suggestions (`GlLinesByReference`) - see SettlementAccountField.
- */
-export const RECTIFY_FIRST_REASON_CODES = [
-  MISMATCH_REASON_CODE.ONE_BANK_MANY_GL
-];
-
-export const rectifiesFirst = (reasonCode) =>
-  RECTIFY_FIRST_REASON_CODES.includes(reasonCode);
-
-/**
  * How a Mismatched line is resolved, by its mismatch reason CODE (agreed with
  * the user 2026-10-07):
  *   More than one candidate           -> ChooseGlEntry
  *   Amount / Direction differs        -> Rectify, then CreateVoucher for
  *                                        the difference (user, 2026-10-10)
- *   One bank line, several GL entries -> Rectify, then CreateVoucher, when
- *                                        the totals differ (user,
- *                                        2026-11-24 - was the gap voucher +
- *                                        AcceptGroup below), else AcceptGroup
+ *   One bank line, several GL entries -> RectifyAndCreate, ONE request
+ *                                        (user, 2026-11-25), when the totals
+ *                                        differ, else AcceptGroup
  *   Several bank lines, one GL entry,
  *   Several on both sides             -> CreateVoucher (the GAP only), then
  *                                        the user's own AcceptGroup, when the
@@ -340,10 +344,12 @@ export const rectifiesFirst = (reasonCode) =>
  * `null` for a reason with no agreed resolution - the line gets no button
  * rather than a guessed one.
  *
- * A rectify-first line that already has a gap voucher (`createdVoucherId`,
- * posted under the old flow before 2026-11-24) keeps CreateVoucher, so its
- * Accept Group is still offered (pendingStepFor) - offering Rectify there
- * would lead to a second voucher.
+ * "One bank line, several GL entries" history: the gap voucher + AcceptGroup
+ * until 2026-11-24, Rectify -> CreateVoucher for a few hours that day (user:
+ * confusing), then the gap voucher again, RectifyAndCreate from 2026-11-25. A
+ * line whose gap voucher was already posted under the old flow
+ * (`createdVoucherId`) keeps CreateVoucher, so its Accept Group is offered
+ * (pendingStepFor) - RectifyAndCreate there would post a second voucher.
  */
 export const resolutionFor = (line, reasonCode) => {
   switch (reasonCode) {
@@ -352,13 +358,16 @@ export const resolutionFor = (line, reasonCode) => {
     case MISMATCH_REASON_CODE.AMOUNT_DIFFERS:
     case MISMATCH_REASON_CODE.DIRECTION_DIFFERS:
       return RESOLUTION.RECTIFY;
-    case MISMATCH_REASON_CODE.MANY_ON_BOTH_SIDES:
-    case MISMATCH_REASON_CODE.MANY_BANK_ONE_GL:
     case MISMATCH_REASON_CODE.ONE_BANK_MANY_GL:
       if (!groupTotalsDiffer(line)) return RESOLUTION.ACCEPT_GROUP;
-      return rectifiesFirst(reasonCode) && !line?.createdVoucherId
-        ? RESOLUTION.RECTIFY
-        : RESOLUTION.CREATE_VOUCHER;
+      return line?.createdVoucherId
+        ? RESOLUTION.CREATE_VOUCHER
+        : RESOLUTION.RECTIFY_AND_CREATE;
+    case MISMATCH_REASON_CODE.MANY_ON_BOTH_SIDES:
+    case MISMATCH_REASON_CODE.MANY_BANK_ONE_GL:
+      return groupTotalsDiffer(line)
+        ? RESOLUTION.CREATE_VOUCHER
+        : RESOLUTION.ACCEPT_GROUP;
     default:
       return null;
   }
@@ -419,10 +428,8 @@ export const pendingStepFor = (line, resolution, actionCode) => {
  *
  *   totals agree              -> Accept Group
  *   a member has its voucher  -> Accept Group (step 2 left - `pendingStep`)
- *   rectify-first reason      -> Rectify, then Create Voucher (user,
- *                                2026-11-24 - RECTIFY_FIRST_REASON_CODES);
- *                                Create Voucher is left once a member is
- *                                rectified
+ *   one bank line, several GL -> RectifyAndCreate, one request, nothing
+ *                                pending after it (user, 2026-11-25)
  *   otherwise                 -> Create Voucher for the gap, then Accept Group
  *
  * Accept Group before the gap voucher is refused by the backend ("Post a
@@ -431,19 +438,12 @@ export const pendingStepFor = (line, resolution, actionCode) => {
  * `groupGlTotal`, the same on every member) and arrive as STRINGS, so they are
  * compared numerically (groupTotalsDiffer), never with `===`.
  *
- * A rectify-first group with a gap voucher already posted (the old flow, see
- * resolutionFor) keeps Accept Group pending rather than offering Rectify.
- *
- * @param lines        the group's members on screen
- * @param reasonCode   the group's mismatch reason CODE
- * @param actionCodeOf line -> the CODE of its `resolvedAction`
+ * @param lines      the group's members on screen
+ * @param reasonCode the group's mismatch reason CODE
  * @returns `{ resolution, pendingStep }`, both `null` once every member is
  *          resolved
  */
-export const groupResolutionFor = (
-  lines = [],
-  { reasonCode = null, actionCodeOf = () => null } = {}
-) => {
+export const groupResolutionFor = (lines = [], { reasonCode = null } = {}) => {
   if (!lines.length || lines.every((line) => line?.isResolved)) {
     return { resolution: null, pendingStep: null };
   }
@@ -451,17 +451,8 @@ export const groupResolutionFor = (
     return { resolution: RESOLUTION.ACCEPT_GROUP, pendingStep: null };
   }
   const voucherPosted = lines.some((line) => line?.createdVoucherId);
-  if (rectifiesFirst(reasonCode) && !voucherPosted) {
-    return {
-      resolution: RESOLUTION.RECTIFY,
-      // Rectify is sent for the first member, but whichever member the
-      // backend marks Rectified counts.
-      pendingStep: lines.some((line) =>
-        awaitsVoucherAfterRectify(line, actionCodeOf(line))
-      )
-        ? RESOLUTION.CREATE_VOUCHER
-        : null
-    };
+  if (reasonCode === MISMATCH_REASON_CODE.ONE_BANK_MANY_GL && !voucherPosted) {
+    return { resolution: RESOLUTION.RECTIFY_AND_CREATE, pendingStep: null };
   }
   return {
     resolution: RESOLUTION.CREATE_VOUCHER,

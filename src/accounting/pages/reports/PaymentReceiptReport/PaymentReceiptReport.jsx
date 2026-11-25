@@ -34,10 +34,18 @@ import useBranches from '../useBranches';
 import PaymentReceiptReportPreview from './PaymentReceiptReportPreview';
 
 // Report/PaymentReceipt's optional AccountSubType filter (2026-11-05). Left
-// empty it is not sent, and the report covers both.
+// empty it is not sent, and the report covers every sub type. The list matches
+// what GetDropdownForAccountSubTypes returns.
 const ACCOUNT_SUB_TYPE_OPTIONS = [
   { id: 1, name: 'Cash' },
-  { id: 2, name: 'Bank' }
+  { id: 2, name: 'Bank' },
+  { id: 3, name: 'Mobile Banking' },
+  { id: 4, name: 'Card' },
+  { id: 5, name: 'Wallet' },
+  // { id: 6, name: 'Current Asset' },
+  // { id: 7, name: 'Non-Current Asset' },
+  // { id: 8, name: 'Current Liability' },
+  // { id: 9, name: 'Non-Current Liability' }
 ];
 
 /** Ledger ids for the request, sorted so one selection is one URL/cache key. */

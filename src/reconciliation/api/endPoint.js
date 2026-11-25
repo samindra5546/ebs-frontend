@@ -208,6 +208,12 @@ export const API = {
   // a reference shared by several entries is refused - "there is no single
   // entry to reverse"). Not yet in dev swagger's RectifyRequestDto then.
   BANK_RECON_RESOLVE_RECTIFY: `${ApiPrefix}/BankReconciliationResolution/Rectify`,
+  // "One bank line, several GL entries" ONLY (user, 2026-11-25) - one request,
+  // the backend chains it: reverses every voucher in rectifyTransMasterId and
+  // posts a voucher against chartOfAccountId. RectifyAndCreateRequestDto
+  // (additionalProperties false): { runLineId, rectifyTransMasterId: uuid[]
+  // (minItems 1), chartOfAccountId, reason?, remark? } - no subGlId.
+  BANK_RECON_RESOLVE_RECTIFY_AND_CREATE: `${ApiPrefix}/BankReconciliationResolution/RectifyAndCreate`,
   // { runLineId, remark } - accept a group of lines that belong together.
   BANK_RECON_RESOLVE_ACCEPT_GROUP: `${ApiPrefix}/BankReconciliationResolution/AcceptGroup`,
   // { runLineId, chartOfAccountId, subGlId?, remark, differenceOnly } - one

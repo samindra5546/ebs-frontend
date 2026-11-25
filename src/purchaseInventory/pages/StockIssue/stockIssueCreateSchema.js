@@ -31,10 +31,9 @@ const stockIssueCreateSchema = yup
       .trim()
       .max(50, 'Work Order No cannot exceed 50 characters'),
 
-    remarks: yup
-      .string()
-      .trim()
-      .max(255, 'Remarks cannot exceed 255 characters'),
+    // Rich-text HTML, so a 255-character cap on the markup would reject short
+    // formatted text. Length is left to the backend.
+    remarks: yup.string().trim(),
 
     notes: yup.string().trim().max(500, 'Notes cannot exceed 500 characters'),
 
