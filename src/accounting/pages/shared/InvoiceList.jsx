@@ -451,7 +451,7 @@ export default function InvoiceList() {
         // two here) keeps the combined string as the single value that the
         // cell, the column filter, the global search and the Excel export all
         // read.
-        header: 'Narration',
+        header: 'First Account Name',
         accessorKey: 'accName',
         filterFn: 'customFilter',
         size: 300
@@ -612,7 +612,7 @@ export default function InvoiceList() {
       ...dataFromAPI,
       data: {
         ...dataFromAPI.data,
-        // Backs the "Narration" column - see postedColumns above. Built with
+        // Backs the "First Account Name" column - see postedColumns above. Built with
         // filter(Boolean) rather than a template literal so a row missing
         // either half renders "Cash" or "" instead of "Cash (undefined)".
         data: dataFromAPI?.data?.data?.map(
@@ -847,9 +847,9 @@ export default function InvoiceList() {
         width: 15
       },
       { key: 'referenceCode', label: 'Reference No', width: 15 },
-      // Labelled as on screen: `accName` is the Narration column, and
+      // Labelled as on screen: `accName` is the First Account Name column, and
       // "Particular" is now the voucher's own `genParticular`.
-      { key: 'accName', label: 'Narration', width: 35 },
+      { key: 'accName', label: 'First Account Name', width: 35 },
       { key: 'genParticular', label: 'Particular', width: 35 },
       {
         key: 'total',
