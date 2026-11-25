@@ -559,7 +559,9 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
         first?.groupLineCount ||
         groupLines.length;
 
-      const { resolution, pendingStep } = groupResolutionFor(groupLines);
+      const { resolution, pendingStep } = groupResolutionFor(groupLines, {
+        reasonCode: mismatchReasonCodes.get(String(first?.mismatchReason))
+      });
       const isResolved = groupLines.every((line) => line?.isResolved);
 
       let status;
@@ -619,7 +621,13 @@ const BankRunPairedLines = ({ runId, run, bucket, code }) => {
     });
 
     return list;
-  }, [items, isMismatched, mismatchReasonNames, actionNames]);
+  }, [
+    items,
+    isMismatched,
+    mismatchReasonNames,
+    mismatchReasonCodes,
+    actionNames
+  ]);
 
   /** The Action button of a line or a group - one per group, never per member. */
   const renderResolveButton = (entry, { testId, blocked = false }) =>

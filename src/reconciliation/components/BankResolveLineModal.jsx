@@ -18,7 +18,8 @@ import { createdVouchersAlert } from '@reconciliation/Utils/alerts';
 import {
   RESOLUTION,
   groupTotalsDiffer,
-  lineReferenceOf
+  lineReferenceOf,
+  rectifyTransMasterIdsOf
 } from '@reconciliation/Utils/bankReconLines';
 import { toFailureDetails } from '@reconciliation/Utils/failureDetails';
 import {
@@ -41,7 +42,8 @@ const ENDPOINT_BY_RESOLUTION = {
   [RESOLUTION.CHOOSE_GL]: API.BANK_RECON_RESOLVE_CHOOSE_GL,
   [RESOLUTION.RECTIFY]: API.BANK_RECON_RESOLVE_RECTIFY,
   [RESOLUTION.ACCEPT_GROUP]: API.BANK_RECON_RESOLVE_ACCEPT_GROUP,
-  [RESOLUTION.CREATE_VOUCHER]: API.BANK_RECON_RESOLVE_CREATE_VOUCHER
+  [RESOLUTION.CREATE_VOUCHER]: API.BANK_RECON_RESOLVE_CREATE_VOUCHER,
+  [RESOLUTION.RECTIFY_AND_CREATE]: API.BANK_RECON_RESOLVE_RECTIFY_AND_CREATE
 };
 
 const COPY = {
@@ -54,6 +56,10 @@ const COPY = {
   [RESOLUTION.CREATE_VOUCHER]: {
     title: 'Create Voucher for the Gap',
     submit: 'Create Voucher'
+  },
+  [RESOLUTION.RECTIFY_AND_CREATE]: {
+    title: 'Rectify & Create Voucher',
+    submit: 'Rectify & Create Voucher'
   }
 };
 
@@ -114,6 +120,16 @@ const schemaFor = (
             ...SETTLEMENT_ACCOUNT_SCHEMA,
             remark: trimmedText('Remark', { required: false })
           });
+    case RESOLUTION.RECTIFY_AND_CREATE:
+      // One request (user, 2026-11-25): an account to post against; reason
+      // and remark optional, as RectifyAndCreateRequestDto has them. The
+      // account list leaves out sub-ledger accounts (the DTO has no
+      // subGlId), so SETTLEMENT_ACCOUNT_SCHEMA's sub ledger rule never fires.
+      return yup.object({
+        ...SETTLEMENT_ACCOUNT_SCHEMA,
+        reason: trimmedText('Reason', { required: false }),
+        remark: trimmedText('Remark', { required: false })
+      });
     default:
       return yup.object({});
   }
@@ -307,6 +323,17 @@ const rectifiedReferenceOf = (data) => {
 };
 
 /** Bank total vs GL total for the line's group, with the gap if any. */
+/**
+ * Why a GL entry is NOT in RectifyAndCreate's request - nothing when it is.
+ */
+const NotReversedNote = ({ gl, sentIds }) => {
+  if (sentIds.includes(String(gl?.transactionMasterId))) return null;
+  const why = gl?.isReversed
+    ? `Already reversed${gl?.reversalTransNo ? ` by ${gl.reversalTransNo}` : ''} - not reversed again.`
+    : 'No voucher to reverse - left as it is.';
+  return <div className="fs-12 text-muted mt-1">{why}</div>;
+};
+
 const GroupTotals = ({ line }) => {
   const { bankCount, glCount, bankTotal, glTotal, gap } = groupFigures(line);
 
@@ -435,6 +462,15 @@ const BankResolveLineModal = ({
   const gapAmount = groupGapLabel(line);
 
   const isRectify = resolution === RESOLUTION.RECTIFY;
+
+  const isRectifyAndCreate = resolution === RESOLUTION.RECTIFY_AND_CREATE;
+
+  /** The vouchers RectifyAndCreate reverses - every GL entry's, none kept. */
+  const rectifyTransMasterIds = useMemo(
+    () => rectifyTransMasterIdsOf(glLines),
+    [glLines]
+  );
+  const nothingToRectify = isRectifyAndCreate && !rectifyTransMasterIds.length;
 
   /**
    * Has the line been rectified yet? Rectify is step 1 of 2 and CreateVoucher
@@ -625,6 +661,15 @@ const BankResolveLineModal = ({
       onResolved?.();
       return;
     }
+    // One request did both (user, 2026-11-25) - nothing is left to do.
+    if (isRectifyAndCreate) {
+      finishWithVoucher(message, {
+        fallback: 'GL entries reversed and voucher created',
+        number: createdVoucherNoFrom(data, line.id),
+        amount: `Amount ${amountFormatter(groupFigures(line).bankTotal)}`
+      });
+      return;
+    }
     finish(message, 'The line was resolved');
   };
 
@@ -678,6 +723,18 @@ const BankResolveLineModal = ({
           ...(remark ? { remark } : {})
         };
       }
+      case RESOLUTION.RECTIFY_AND_CREATE: {
+        const reason = values.reason?.trim();
+        const remark = values.remark?.trim();
+        // Exactly the DTO's keys: no subGlId, no differenceOnly.
+        return {
+          runLineId: line.id,
+          rectifyTransMasterId: rectifyTransMasterIds,
+          chartOfAccountId: values.chartOfAccountId,
+          ...(reason ? { reason } : {}),
+          ...(remark ? { remark } : {})
+        };
+      }
       default:
         return null;
     }
@@ -721,6 +778,7 @@ const BankResolveLineModal = ({
     submitLabel = 'Saving...';
     if (isCreateVoucher) submitLabel = 'Creating voucher...';
     if (isRectify) submitLabel = 'Rectifying...';
+    if (isRectifyAndCreate) submitLabel = 'Rectifying and creating...';
   } else if (accepting) {
     submitLabel = 'Accepting group...';
   } else if (creatingVoucher) {
@@ -787,7 +845,8 @@ const BankResolveLineModal = ({
         </div>
 
         {(resolution === RESOLUTION.ACCEPT_GROUP ||
-          resolution === RESOLUTION.CREATE_VOUCHER) && (
+          resolution === RESOLUTION.CREATE_VOUCHER ||
+          isRectifyAndCreate) && (
           <div className="mb-3">
             <GroupTotals line={line} />
             {/* One request resolves every member (backend, 2026-10-10). */}
@@ -840,7 +899,9 @@ const BankResolveLineModal = ({
           glLines.length > 0 && (
             <div className="mb-3">
               <div className="fs-12 fw-semibold mb-1">
-                GL {glLines.length === 1 ? 'entry' : 'entries'}
+                {isRectifyAndCreate
+                  ? `GL ${glLines.length === 1 ? 'entry' : 'entries'} to reverse`
+                  : `GL ${glLines.length === 1 ? 'entry' : 'entries'}`}
               </div>
               <div className="d-flex flex-column gap-1">
                 {glLines.map((gl) => (
@@ -849,6 +910,12 @@ const BankResolveLineModal = ({
                     className="rounded p-2"
                     style={RESOLVE_PANEL_STYLE}>
                     <GlEntrySummary gl={gl} />
+                    {isRectifyAndCreate && (
+                      <NotReversedNote
+                        gl={gl}
+                        sentIds={rectifyTransMasterIds}
+                      />
+                    )}
                   </div>
                 ))}
               </div>
@@ -1056,8 +1123,85 @@ const BankResolveLineModal = ({
             </>
           )}
 
+          {isRectifyAndCreate && (
+            <>
+              <div>
+                <div className="fs-12 fw-semibold mb-1">
+                  One request does both:
+                </div>
+                <ResolveStepTimeline
+                  testId="bank-rectify-and-create-steps"
+                  steps={[
+                    {
+                      key: 'reverse',
+                      title: `Reverse ${rectifyTransMasterIds.length === 1 ? 'the GL voucher' : `the ${rectifyTransMasterIds.length} GL vouchers`}`,
+                      state: STEP_STATE.PLANNED,
+                      children: glLines.every((gl) =>
+                        rectifyTransMasterIds.includes(
+                          String(gl?.transactionMasterId)
+                        )
+                      )
+                        ? 'Every GL entry under this reference, listed above.'
+                        : 'The GL entries listed above, except those marked as not reversed.'
+                    },
+                    {
+                      key: 'voucher',
+                      title: 'Create the voucher',
+                      state: STEP_STATE.PLANNED,
+                      children: (
+                        <>
+                          Against the account you choose, so the GL matches the{' '}
+                          <span className="fw-semibold">
+                            {amountFormatter(groupFigures(line).bankTotal)}
+                          </span>{' '}
+                          bank line
+                          {reference && (
+                            <ReferenceSuggestionNote reference={reference} />
+                          )}
+                          .
+                        </>
+                      )
+                    }
+                  ]}
+                />
+                {nothingToRectify && (
+                  <small
+                    className="text-danger d-block mt-1"
+                    data-testid="bank-rectify-and-create-empty">
+                    None of these GL entries can be reversed here - each is
+                    already reversed or has no voucher to reverse.
+                  </small>
+                )}
+              </div>
+              <SettlementAccountField
+                run={run}
+                control={control}
+                errors={errors}
+                setValue={setValue}
+                clearErrors={clearErrors}
+                disabled={saving}
+                withSubLedger={false}
+                suggestFrom={reference ? { lineId: line.id, reference } : null}
+              />
+              <CommonInputFields
+                name="reason"
+                label="Reason"
+                type="textarea"
+                rows={2}
+                maxLength={RESOLVE_TEXT_MAX}
+                placeholder="Why are these GL entries being reversed? (optional)"
+                disabled={saving}
+                floatingLabel
+                noBottomMargin
+                errors={errors}
+                control={control}
+              />
+            </>
+          )}
+
           {/* Rectify's own step takes a reason, not a remark. A remark is
-              optional on either voucher step - the CreateVoucher DTO's rule. */}
+              optional on either voucher step - the CreateVoucher DTO's rule
+              - and on RectifyAndCreate. */}
           {!(isRectify && !rectified) && (
             <CommonInputFields
               name="remark"
@@ -1066,7 +1210,11 @@ const BankResolveLineModal = ({
               rows={3}
               maxLength={RESOLVE_TEXT_MAX}
               placeholder="Add a remark"
-              required={!(isCreateVoucher && !voucherCreated) && !isRectify}
+              required={
+                !(isCreateVoucher && !voucherCreated) &&
+                !isRectify &&
+                !isRectifyAndCreate
+              }
               disabled={saving}
               floatingLabel
               noBottomMargin
@@ -1102,7 +1250,10 @@ const BankResolveLineModal = ({
             {/* Not "Cancel" once step 1 is done - closing undoes nothing. */}
             {voucherCreated || rectified ? 'Close' : 'Cancel'}
           </Button>
-          <Button type="submit" variant="primary" disabled={saving}>
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={saving || nothingToRectify}>
             {submitLabel}
           </Button>
         </div>
