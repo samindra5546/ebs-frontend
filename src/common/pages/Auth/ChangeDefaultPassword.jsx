@@ -1,16 +1,21 @@
+// --- third-party packages ---
+import { useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import { Navigate } from 'react-router-dom';
-import { useUserContext } from '../../../context/UserProvider';
-import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
-import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
-import { clearLocalStorage } from '../../../utilities/localStorage';
-import CopyrightNotice from '../../components/CopyrightNotice';
+import * as yup from 'yup';
+
+// --- other modules ---
 import AuthBrandLogo from '@/common/components/AuthBrandLogo';
+import { useUserContext } from '@/context/UserProvider';
+import PasswordHideShow from '@/flight/components/Common/PasswordHideShow';
+import mutationToaster from '@/flight/helpers/mutationToaster';
+import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
+import { logout } from '@/utilities/session';
+
+// --- local ---
+import CopyrightNotice from '../../components/CopyrightNotice';
 
 // change password form schema
 const defaultPasswordChangeSchema = yup
@@ -177,11 +182,7 @@ const ChangeDefaultPassword = () => {
                     <button
                       type="button"
                       className="btn btn-success dz-xs-flex m-r5"
-                      onClick={() => {
-                        queryClient.resetQueries();
-                        clearLocalStorage();
-                        window.location.href = '/login';
-                      }}>
+                      onClick={() => logout()}>
                       Login with Another Account
                     </button>
                   </div>

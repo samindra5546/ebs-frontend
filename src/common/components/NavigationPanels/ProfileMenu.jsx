@@ -1,6 +1,5 @@
 // --- third-party packages ---
 import React, { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Dropdown } from 'react-bootstrap';
 import { FaUserAlt } from 'react-icons/fa';
 import {
@@ -9,17 +8,11 @@ import {
   MdLogout,
   MdPerson
 } from 'react-icons/md';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 
 // --- other modules ---
 import { useUserContext } from '@/context/UserProvider';
-import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
-import { removeFirebaseServiceWorker } from '@/utilities/firebaseFcm';
-import {
-  clearLocalStorage,
-  getAccessToken,
-  getRefreshToken
-} from '@/utilities/localStorage';
+import { logout } from '@/utilities/session';
 import { useBranchContext } from '@accounting/context/BranchProvider';
 import { notifyError } from '@accounting/utils/customToast';
 
@@ -38,9 +31,6 @@ import { BranchWelcomeAnimation } from './BranchWelcomeAnimation';
 const MENU_ICON_SIZE = 24;
 
 const ProfileMenu = () => {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-
   const { userData, companyInfo } = useUserContext();
   const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
   const {
@@ -58,36 +48,6 @@ const ProfileMenu = () => {
     setShowBranchModal(false);
   };
 
-  const { mutate: logoutMutation } = useMutation(
-    ({ refreshToken, accessToken }) =>
-      encryptedSecurityAPI.post(
-        `/api/Login/UserLogout`,
-        { refreshToken },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`
-          }
-        }
-      )
-  );
-
-  const logoutHandler = () => {
-    const tokenPayload = {
-      refreshToken: getRefreshToken(),
-      accessToken: getAccessToken()
-    };
-
-    // Call logout API first (fire and forget)
-    logoutMutation(tokenPayload);
-
-    // Clear all storage
-    clearLocalStorage();
-    removeFirebaseServiceWorker();
-
-    // Full page redirect - this clears all React state and query cache
-    window.location.href = '/login';
-  };
-
   // Same first-open reflow, from the TEXT font: the bold name and "Switch
   // Branch" are Poppins 700, which a page often has no other use for, so it
   // too only downloaded on the first open (fallback bold first, then the real
@@ -101,7 +61,7 @@ const ProfileMenu = () => {
     if (!('serviceWorker' in navigator)) return;
     const handler = (event) => {
       if (event?.data?.type === 'remove-active-session') {
-        logoutHandler();
+        logout();
 
         const title =
           event?.data?.payload?.pushNotificationTypeName ||
@@ -138,7 +98,7 @@ const ProfileMenu = () => {
         );
         if (sessionCache && (await sessionCache.text()) === 'true') {
           await caches.delete('auth-event-cache');
-          logoutHandler();
+          logout();
           return;
         }
       } catch (error) {
@@ -225,7 +185,7 @@ const ProfileMenu = () => {
           }
           <button
             className="dropdown-item ai-icon ms-1 d-flex align-items-center"
-            onClick={() => logoutHandler()}>
+            onClick={() => logout()}>
             <MdLogout size={MENU_ICON_SIZE} />
             <span className="ms-2">Logout</span>
           </button>

@@ -1,15 +1,17 @@
+// --- third-party packages ---
 import axios from 'axios';
-import encryptedSecurityAPI from '../security/helpers/encryptedSecurityAPI';
+
+// --- local ---
 import {
   clearLocalStorage,
   getAccessToken,
-  getActiveBranch,
-  getRefreshToken,
-  setAccessToken,
-  setRefreshToken
+  getActiveBranch
 } from './localStorage';
+import { isSessionRejected, refreshAccessToken } from './session';
 
 //#region Refreshing process and unauthorized request queue
+// Requests that get a 401 while a refresh is running wait here, so a burst of
+// 401s makes one RefreshToken call.
 let isRefreshingToken = false;
 let requestQueue = [];
 
@@ -51,31 +53,43 @@ const tokenInterceptorInjection = (axiosInstance) => {
 
   axiosInstance.interceptors.response.use(undefined, (error) => {
     const originalRequest = error?.config;
-    const refreshToken = getRefreshToken();
+    const storedToken = getAccessToken();
 
+    // No stored token (e.g. /login): no refresh, or a failed one reloads in a loop.
     if (
       error?.response?.status === 401 &&
-      !originalRequest?._retry &&
-      !!refreshToken
+      originalRequest &&
+      !originalRequest._retry &&
+      !!storedToken
     ) {
       originalRequest._retry = true;
+
+      // Another request or tab already refreshed: retry with the stored token.
+      const sentAuthorization = originalRequest.headers?.Authorization;
+      if (
+        !isRefreshingToken &&
+        sentAuthorization &&
+        sentAuthorization !== `Bearer ${storedToken}`
+      ) {
+        originalRequest.headers.Authorization = `Bearer ${storedToken}`;
+        return axios(originalRequest);
+      }
 
       // Token refresh process
       if (!isRefreshingToken) {
         isRefreshingToken = true;
-        encryptedSecurityAPI
-          .post(`/api/Login/RefreshToken`, {
-            refreshToken
+        refreshAccessToken()
+          .then((accessToken) => {
+            processRequestQueue(accessToken);
           })
-          .then(({ data = {} } = {}) => {
-            setAccessToken(data?.data?.jwtToken);
-            setRefreshToken(data?.data?.refreshToken);
-            processRequestQueue(data?.data?.jwtToken);
-          })
-          .catch(() => {
-            clearLocalStorage();
+          .catch((refreshError) => {
             processRequestQueue(false);
-            window.location.reload();
+            // Back to /login only when Auth refused the session, not when it
+            // could not be reached.
+            if (isSessionRejected(refreshError)) {
+              clearLocalStorage();
+              window.location.reload();
+            }
           })
           .finally(() => {
             isRefreshingToken = false;
@@ -88,8 +102,9 @@ const tokenInterceptorInjection = (axiosInstance) => {
           if (accessToken) {
             originalRequest.headers['Authorization'] = `Bearer ${accessToken}`;
             resolve(axios(originalRequest));
+            return;
           }
-          reject(originalRequest);
+          reject(error);
         });
       });
     }

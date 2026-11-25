@@ -34,10 +34,16 @@ const sameId = (id) => String(id ?? '').toLowerCase();
  * `suggestFrom` (`{ lineId, reference }`, user 2026-11-24 - passed by EVERY
  * Create Voucher: after Rectify, the gap voucher, the bank side's) adds a
  * "Suggested" dropdown above GL Account: the GL lines under that reference
- * (GlLinesByReference). `null` (no reference) renders no dropdown. Picking one fills GL Account - and Sub Ledger when the
- * line names one - and GL Account stays free for any other pick. It is bound to
- * `suggestedGlLineId`, a display-only field: no schema reads it and
- * settlementAccountPayload never sends it.
+ * (GlLinesByReference). `null` (no reference) renders no dropdown. Picking one
+ * fills GL Account - and Sub Ledger when the line names one - and GL Account
+ * stays free for any other pick. It is bound to `suggestedGlLineId`, a
+ * display-only field: no schema reads it and settlementAccountPayload never
+ * sends it.
+ *
+ * `withSubLedger={false}` - for a request that cannot carry a sub ledger
+ * (RectifyAndCreate's DTO has no `subGlId`, 2026-11-25): accounts that need
+ * one are left out of the list, and so out of the suggestions too, rather
+ * than letting the user pick a party that would never be sent.
  *
  * `readOnly`, not `disabled`: the searchable dropdown reads only `readOnly`,
  * so `disabled` left the account changeable while a request was in flight.
@@ -49,10 +55,19 @@ const SettlementAccountField = ({
   setValue,
   clearErrors,
   disabled,
-  suggestFrom = null
+  suggestFrom = null,
+  withSubLedger = true
 }) => {
-  const { settlementAccountOptions, settlementAccountsLoading } =
+  const { settlementAccountOptions: allAccounts, settlementAccountsLoading } =
     useSettlementAccounts(run?.bankAccountId);
+
+  const settlementAccountOptions = useMemo(
+    () =>
+      withSubLedger
+        ? allAccounts
+        : allAccounts.filter((option) => !needsSubLedger(option)),
+    [allAccounts, withSubLedger]
+  );
 
   const {
     suggestions,

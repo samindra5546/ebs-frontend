@@ -68,6 +68,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
       dateTypeList.find((item) => item?.code === 'TransactionDate') ??
       dateTypeList[0]
     )?.id ?? null;
+  const postedDateType =
+    dateTypeList.find((item) => item?.code === 'PostedDate')?.id ?? null;
 
   const { dimensionFields, dimensionLoading } = useCompanyDimensions();
 
@@ -329,6 +331,21 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
     }
   }, [defaultDateType]);
 
+  const selectedDateType = watch('dateType');
+  const isPostedDateSelected =
+    postedDateType != null &&
+    String(selectedDateType) === String(postedDateType);
+  const wasPostedDateSelected = useRef(false);
+
+  useEffect(() => {
+    if (isPostedDateSelected) {
+      setValue('isPosted', POSTED_VOUCHER_ID, { shouldDirty: true });
+    } else if (wasPostedDateSelected.current) {
+      setValue('isPosted', null, { shouldDirty: true });
+    }
+    wasPostedDateSelected.current = isPostedDateSelected;
+  }, [isPostedDateSelected]);
+
   const isFieldShown = (field) =>
     field?.name === 'branchIds' ? isActiveBranchConsolidated : true;
 
@@ -345,7 +362,8 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
         floatingLabel
         noBottomMargin
         {...(field?.type === 'searchableDropdown' && {
-          isClearable: true,
+          isClearable: !(field?.name === 'isPosted' && isPostedDateSelected),
+          readOnly: field?.name === 'isPosted' && isPostedDateSelected,
           ...(field?.isDynamic
             ? {
                 options: getDimensionOptions(field),
@@ -419,9 +437,11 @@ const TransactionReportFilter_Latest = ({ getSearchValues }) => {
 
 export default TransactionReportFilter_Latest;
 
+const POSTED_VOUCHER_ID = 'true';
+
 const isPostedOptions = [
   {
-    id: 'true',
+    id: POSTED_VOUCHER_ID,
     name: 'Posted Voucher',
     value: true
   },

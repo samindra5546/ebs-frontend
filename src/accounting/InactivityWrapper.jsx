@@ -1,16 +1,13 @@
 // InactivityWrapper.jsx
-import { useIdleTimer } from 'react-idle-timer';
-import {
-  clearLocalStorage,
-  getAccessToken,
-  getRefreshToken
-} from '../utilities/localStorage';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useLocation, useNavigate } from 'react-router-dom';
-import encryptedSecurityAPI from '../security/helpers/encryptedSecurityAPI';
-import { removeFirebaseServiceWorker } from '../utilities/firebaseFcm';
+// --- third-party packages ---
 // import { useEffect, useRef } from 'react';
+import { useIdleTimer } from 'react-idle-timer';
+import { useLocation } from 'react-router-dom';
 import Swal from 'sweetalert2';
+
+// --- other modules ---
+import { getAccessToken } from '@/utilities/localStorage';
+import { logout } from '@/utilities/session';
 
 const PROMPT_WARNING = 30; // (in sec)
 const INACTIVITY_PERIOD = 30; // (in min) // 30 minutes by default
@@ -22,38 +19,11 @@ const InactivityWrapper = ({ children }) => {
 
   const { pathname } = useLocation();
 
-  const { mutate: logoutMutation } = useMutation(
-    ({ refreshToken, accessToken }) =>
-      encryptedSecurityAPI.post(
-        `/api/Login/UserLogout`,
-        { refreshToken },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`
-          }
-        }
-      )
-  );
-
   const logoutHandler = () => {
     // Check current path directly from window.location for immediate accuracy
     if (pathname === '/login' || window.location.pathname === '/login') return;
 
-    const tokenPayload = {
-      refreshToken: getRefreshToken(),
-      accessToken: getAccessToken()
-    };
-
-    // Call logout API first (fire and forget)
-    logoutMutation(tokenPayload);
-
-    // Clear all storage
-    clearLocalStorage();
-    sessionStorage.clear();
-    removeFirebaseServiceWorker();
-
-    // Full page redirect - this clears all React state and query cache
-    window.location.href = '/login';
+    logout();
   };
 
   const { getRemainingTime, reset, message } = useIdleTimer({
