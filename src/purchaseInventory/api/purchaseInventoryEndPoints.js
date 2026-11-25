@@ -84,6 +84,7 @@ export const API = {
   STOCK_REPORT_MOVEMENT_DD: `${ApiPrefix}/StockReport/MovementDropdown`,
   STOCK_REPORT_ITEM_TYPE_DD: `${ApiPrefix}/StockReport/ItemTypeDropdown`,
   STOCK_REPORT_CATEGORY_WISE: `${ApiPrefix}/StockReport/CategoryWiseStock`,
+  STOCK_REPORT_WAREHOUSE_WISE: `${ApiPrefix}/StockReport/WarehouseWiseStock`,
 
   // Purchase Reports — both return a flat array, no pagination envelope.
   PURCHASE_ORDER_SUMMARY_REPORT: `${ApiPrefix}/PurchaseReport/PurchaseOrderSummary`,

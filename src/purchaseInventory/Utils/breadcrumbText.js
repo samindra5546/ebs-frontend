@@ -144,6 +144,12 @@ export const BREADCRUMB_TEXT = {
     HISTORY: 'History'
   },
 
+  warehouseWiseStockReport: {
+    MOTHER_MENU: PURCHASE_INVENTORY,
+    ACTIVE_MENU: 'Warehouse Wise Stock',
+    LIST: 'Warehouse Wise Stock'
+  },
+
   // Stock Adjustment
   stockAdjustment: {
     MOTHER_MENU: PURCHASE_INVENTORY,
