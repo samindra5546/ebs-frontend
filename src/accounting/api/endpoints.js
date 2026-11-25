@@ -71,7 +71,11 @@ export const API = {
   //Company setup Api
   GetDropdownForGlobalCurrencies: `${ApiPrefix}/CurrencyInformation/GetDropdownForGlobalCurrencies`,
   AddCompany: `${ApiPrefix}/CompanyInformation/Add`,
+  // GetAll is Action tier (company-setup menu only) - CompanySetup.jsx only.
+  // The app shell (UserProvider) must use getCurrentCompany: Skip tier, any
+  // logged-in user on any page, returns ONE object (null before setup).
   getallCompany: `${ApiPrefix}/CompanyInformation/GetAll`,
+  getCurrentCompany: `${ApiPrefix}/CompanyInformation/GetCurrent`,
   getallCompanyPublic: `${ApiPrefix}/CompanyInformation/GetAllPublic`,
   UpdateCompany: `${ApiPrefix}/CompanyInformation/Update`,
   IsModuleWiseTransactionDetailsExist: `${ApiPrefix}/Transaction/IsModuleWiseTransactionDetailsExist`,
@@ -481,10 +485,8 @@ export const API = {
   GetAllBranches: `${ApiPrefix}/Branch/GetAll`,
 
   //User Branch
-  ADD_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Add`,
   USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/GetAll`,
   DEL_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Delete`,
-  UPDATE_USER_BRANCH_LIST: `${ApiPrefix}/UserBranch/Update`,
   USER_BRANCH_EXPORT: `${ApiPrefix}/UserBranch/ExportExcel`,
   BRANCH_BY_USER_ID: `${ApiPrefix}/UserBranch/DropdownForUserBranch`,
   BRANCH_USER_ROLE: `${ApiPrefix}/UserBranch/UpsertMapping`,
