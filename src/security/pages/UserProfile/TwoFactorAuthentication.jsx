@@ -1,25 +1,22 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+// --- third-party packages ---
 import { useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import { useUserContext } from '../../../context/UserProvider';
-import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
-import { handleNumberInput } from '../../../flight/helpers/utilities';
-import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
-import {
-  clearLocalStorage,
-  getAccessToken,
-  getRefreshToken
-} from '../../../utilities/localStorage';
+
+// --- other modules ---
+import { useUserContext } from '@/context/UserProvider';
+import CustomLoading from '@/flight/components/SharedLayouts/CustomLoading';
+import mutationToaster from '@/flight/helpers/mutationToaster';
+import { handleNumberInput } from '@/flight/helpers/utilities';
+import { logout } from '@/utilities/session';
+
+// --- local ---
 import encryptedSecurityAPI from '../../helpers/encryptedSecurityAPI';
 
 const TwoFactorAuthentication = () => {
   const { userData } = useUserContext();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const [isNewSetup, setIsNewSetup] = useState(false);
 
   // schema
@@ -45,31 +42,6 @@ const TwoFactorAuthentication = () => {
     resolver: yupResolver(twoFactorSchema)
   });
 
-  const { mutate: logoutMutation } = useMutation(
-    ({ refreshToken, accessToken }) =>
-      encryptedSecurityAPI.post(
-        `/api/Login/UserLogout`,
-        { refreshToken },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`
-          }
-        }
-      )
-  );
-
-  const logoutHandler = () => {
-    logoutMutation({
-      refreshToken: getRefreshToken(),
-      accessToken: getAccessToken()
-    });
-
-    clearLocalStorage();
-    removeFirebaseServiceWorker();
-    queryClient.resetQueries();
-    navigate('/login', { state: null });
-  };
-
   const {
     isLoading: qrCodeLoading,
     data: { data: { data: { base64QrCode = '', secret = '' } = {} } = {} } = {}
@@ -87,7 +59,7 @@ const TwoFactorAuthentication = () => {
       ),
     {
       onSuccess: () => {
-        logoutHandler();
+        logout();
       }
     }
   );

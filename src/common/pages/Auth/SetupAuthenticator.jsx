@@ -1,16 +1,21 @@
+// --- third-party packages ---
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
 import { Navigate } from 'react-router-dom';
-import { useUserContext } from '../../../context/UserProvider';
-import CustomLoading from '../../../flight/components/SharedLayouts/CustomLoading';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
-import { handleNumberInput } from '../../../flight/helpers/utilities';
-import encryptedSecurityAPI from '../../../security/helpers/encryptedSecurityAPI';
-import { clearLocalStorage } from '../../../utilities/localStorage';
-import CopyrightNotice from '../../components/CopyrightNotice';
+import * as yup from 'yup';
+
+// --- other modules ---
 import AuthBrandLogo from '@/common/components/AuthBrandLogo';
+import { useUserContext } from '@/context/UserProvider';
+import CustomLoading from '@/flight/components/SharedLayouts/CustomLoading';
+import mutationToaster from '@/flight/helpers/mutationToaster';
+import { handleNumberInput } from '@/flight/helpers/utilities';
+import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
+import { logout } from '@/utilities/session';
+
+// --- local ---
+import CopyrightNotice from '../../components/CopyrightNotice';
 
 // change password form schema
 const otpSchema = yup
@@ -133,11 +138,7 @@ const SetupAuthenticator = () => {
                 <button
                   type="button"
                   className="btn btn-secondary dz-xs-flex mb-5 w-100"
-                  onClick={() => {
-                    queryClient.resetQueries();
-                    clearLocalStorage();
-                    window.location.href = '/login';
-                  }}>
+                  onClick={() => logout()}>
                   Login with Another Account
                 </button>
               </div>

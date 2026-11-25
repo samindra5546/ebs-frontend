@@ -1,25 +1,22 @@
-import { yupResolver } from '@hookform/resolvers/yup';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+// --- third-party packages ---
 import { useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 import * as yup from 'yup';
-import PasswordHideShow from '../../../flight/components/Common/PasswordHideShow';
-import mutationToaster from '../../../flight/helpers/mutationToaster';
-import { removeFirebaseServiceWorker } from '../../../utilities/firebaseFcm';
-import {
-  clearLocalStorage,
-  getAccessToken,
-  getRefreshToken
-} from '../../../utilities/localStorage';
+
+// --- other modules ---
+import PasswordHideShow from '@/flight/components/Common/PasswordHideShow';
+import mutationToaster from '@/flight/helpers/mutationToaster';
+import { logout } from '@/utilities/session';
+
+// --- local ---
 import encryptedSecurityAPI from '../../helpers/encryptedSecurityAPI';
 
 const ChangePassword = () => {
   const [oldPasswordView, setOldPasswordView] = useState(false);
   const [newPasswordView, setNewPasswordView] = useState(false);
   const [confirmPasswordView, setConfirmPasswordView] = useState(false);
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
 
   // change password form schema
   const passwordChangeSchema = yup
@@ -51,31 +48,6 @@ const ChangePassword = () => {
     resolver: yupResolver(passwordChangeSchema)
   });
 
-  const { mutate: logoutMutation } = useMutation(
-    ({ refreshToken, accessToken }) =>
-      encryptedSecurityAPI.post(
-        `/api/Login/UserLogout`,
-        { refreshToken },
-        {
-          headers: {
-            Authorization: `Bearer ${accessToken}`
-          }
-        }
-      )
-  );
-
-  const logoutHandler = () => {
-    logoutMutation({
-      refreshToken: getRefreshToken(),
-      accessToken: getAccessToken()
-    });
-
-    clearLocalStorage();
-    removeFirebaseServiceWorker();
-    queryClient.resetQueries();
-    navigate('/login', { state: null });
-  };
-
   const { mutate: changePasswordMutation, isLoading: isPasswordLoading } =
     useMutation(
       (payload) =>
@@ -85,7 +57,7 @@ const ChangePassword = () => {
       {
         onSuccess: () => {
           reset();
-          logoutHandler();
+          logout();
         }
       }
     );

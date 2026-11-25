@@ -1,14 +1,23 @@
 import react from '@vitejs/plugin-react';
 import { resolve } from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import svgr from 'vite-plugin-svgr';
 import reactIconsSubset from './vite-plugin-react-icons-subset.mjs';
 
-export default defineConfig({
+// Local dev: Auth's refresh cookie is SameSite=Strict, so Auth must share the
+// page's site. DEV_AUTH_PROXY_TARGET (a gateway serving Auth under /auth) plus
+// VITE_AUTH_ADMIN_BASE_URL=/auth proxies Auth through this server.
+const buildAuthProxy = (target) =>
+  target ? { '/auth/': { target, changeOrigin: true } } : undefined;
+
+export default defineConfig(({ mode }) => ({
   plugins: [reactIconsSubset(), react(), svgr()],
   server: {
     port: 3000,
-    open: true
+    open: true,
+    proxy: buildAuthProxy(
+      loadEnv(mode, process.cwd(), '').DEV_AUTH_PROXY_TARGET
+    )
   },
   build: {
     outDir: 'build',
@@ -46,5 +55,5 @@ export default defineConfig({
   preview: {
     port: 3100
   }
-});
+}));
 

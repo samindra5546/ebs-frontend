@@ -663,9 +663,11 @@ Uses the **Accounting** base URL and `accountingQueryClient` directly - it has n
   - api/Login/UserLogin           (common/pages/Auth/Login.jsx)
   - api/Login/UserLoginWithOtp    (common/pages/Auth/Login.jsx)
   - api/Login/UpdateUserPassword  (common/pages/Auth/ChangeDefaultPassword.jsx)
-  - api/Login/RefreshToken        (utilities/tokenInterceptorInjection.js - the ACTIVE
-                                    refresh-token call, wired into every axios instance's
-                                    401 interceptor via tokenInterceptorInjection())
+  - api/Login/RefreshToken        (utilities/session.js refreshAccessToken() - the ACTIVE
+                                    refresh-token call, no body, reads Auth's HttpOnly
+                                    cookie; called by every axios instance's 401
+                                    interceptor via tokenInterceptorInjection())
+  - api/Login/UserLogout          (utilities/session.js logout() - the one logout)
   - api/User/GetUserInfobyToken           (context/UserProvider.jsx, bare useQuery, ambient)
   - api/RoleWiseMenu/GetRoleWiseMenuPermission  (context/UserProvider.jsx, bare useQuery, ambient)
   - api/Module/DropdownForUserWiseModules       (context/MenuProvider.jsx, bare useQuery, ambient)
@@ -1024,13 +1026,9 @@ Uses the **Accounting** base URL and `accountingQueryClient` directly - it has n
 
 8.2 SAME ENDPOINT HARDCODED IN MULTIPLE PLACES INSTEAD OF REUSING ONE CONSTANT
 ------------------------------------------------------------------------------------------
-  api/Login/UserLogout  (AUTH base URL, via encryptedSecurityAPI) - called independently from FOUR files:
-    - accounting/InactivityWrapper.jsx           (auto-logout on idle timeout)
-    - common/components/NavigationPanels/ProfileMenu.jsx  (manual logout button)
-    - common/pages/Auth/ChangePassword-adjacent flows (security/pages/UserProfile/ChangePassword.jsx)
-    - security/pages/UserProfile/TwoFactorAuthentication.jsx
-  Same literal string and same encryptedSecurityAPI.post call shape in all 4 - a shared
-  `logout()` helper would remove 3 of the 4 duplications. Functionally harmless today.
+  api/Login/UserLogout - RESOLVED 2026-11-25: the four separate calls (InactivityWrapper,
+  ProfileMenu, ChangePassword, TwoFactorAuthentication) now all use the shared
+  `logout()` in utilities/session.js.
 
   api/User/DropdownForUsers  (inside the Accounting module itself)
     - accounting/api/endpoints.js's own GetDropdownForUsers key exists...
@@ -1141,10 +1139,6 @@ Uses the **Accounting** base URL and `accountingQueryClient` directly - it has n
 ==========================================================================================
 9. DEAD / ORPHANED CODE FOUND DURING THIS AUDIT (not 'consumed', excluded from counts above)
 ==========================================================================================
-- src/accounting/utilities/customFetch.js - defines its own token-refresh flow calling
-  api/Login/refresh-token (lowercase variant, NOT the same casing as the live
-  api/Login/RefreshToken in tokenInterceptorInjection.js) - this whole file is never
-  imported anywhere in the codebase. Dead.
 - src/requisition/pages/RequisitionReportModal.jsx - a `useQuery` call to
   api/Report/Transaction?TransactionId=...&PostingStatus=... is fully commented out.
   Not live.

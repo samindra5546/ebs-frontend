@@ -14,11 +14,11 @@ import { notifyError } from '@/flight/components/SharedLayouts/Toaster';
 import mutationToaster from '@/flight/helpers/mutationToaster';
 import { handleNumberInput } from '@/flight/helpers/utilities';
 import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
+import { clearLocalStorage, setAccessToken } from '@/utilities/localStorage';
 import {
-  clearLocalStorage,
-  setAccessToken,
-  setRefreshToken
-} from '@/utilities/localStorage';
+  completePendingLogout,
+  sessionRequestConfig
+} from '@/utilities/session';
 import { validateEmail } from '@/utilities/validationUtils';
 
 // --- local ---
@@ -74,7 +74,13 @@ const Login = () => {
   const { mutate: loginMutation, isLoading: loginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        encryptedSecurityAPI.post(`/api/Login/UserLogin`, payload)
+        completePendingLogout().then(() =>
+          encryptedSecurityAPI.post(
+            `/api/Login/UserLogin`,
+            payload,
+            sessionRequestConfig()
+          )
+        )
       ),
     {
       onSuccess: (response) => {
@@ -82,7 +88,6 @@ const Login = () => {
           setOtpSecret(response?.data?.data?.userOtpSecret);
         } else if (response?.data?.data?.jwtToken) {
           setAccessToken(response?.data?.data?.jwtToken);
-          setRefreshToken(response?.data?.data?.refreshToken);
           localStorage.removeItem('tableData');
 
           if (state?.authSuccessRedirect) {
@@ -104,16 +109,19 @@ const Login = () => {
   const { mutate: otpLoginMutation, isLoading: otpLoginLoading } = useMutation(
     (payload) =>
       mutationToaster(
-        encryptedSecurityAPI.post(`/api/Login/UserLoginWithOtp`, {
-          ...payload,
-          userOtpSecret: otpSecret
-        })
+        encryptedSecurityAPI.post(
+          `/api/Login/UserLoginWithOtp`,
+          {
+            ...payload,
+            userOtpSecret: otpSecret
+          },
+          sessionRequestConfig()
+        )
       ),
     {
       onSuccess: (response) => {
         if (response?.data?.data?.jwtToken) {
           setAccessToken(response?.data?.data?.jwtToken);
-          setRefreshToken(response?.data?.data?.refreshToken);
           localStorage.removeItem('tableData');
 
           if (state?.authSuccessRedirect) {
