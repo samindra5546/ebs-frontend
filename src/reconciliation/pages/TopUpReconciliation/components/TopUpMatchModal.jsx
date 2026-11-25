@@ -34,7 +34,8 @@ import {
   REMARK_MAX,
   failureDetailsOf,
   isWithinTolerance,
-  sumAmounts
+  sumAmounts,
+  toAmount
 } from '../utils/topUpRun';
 
 const SIDE = { TOPUP: 'topup', BANK: 'bank' };
@@ -138,6 +139,17 @@ const DEFAULT_TABS = [
     description: `Deposit lines without a manual decision, including Suspense lines from earlier reconciliations. ${CARRIED_NOTE}`
   }
 ];
+
+const tabsFor = (bucket, row) => {
+  if (TABS_BY_BUCKET[bucket]) return TABS_BY_BUCKET[bucket];
+  if (bucket !== BUCKET.MISMATCHED) return DEFAULT_TABS;
+  const difference = toAmount(row?.difference);
+  if (difference < 0)
+    return DEFAULT_TABS.filter((tab) => tab.side === SIDE.BANK);
+  if (difference > 0)
+    return DEFAULT_TABS.filter((tab) => tab.side === SIDE.TOPUP);
+  return DEFAULT_TABS;
+};
 
 const MATCH_SCHEMA = yup.object({
   remark: yup
@@ -374,7 +386,7 @@ const toMap = (lines) =>
   );
 
 const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
-  const tabs = TABS_BY_BUCKET[bucket] ?? DEFAULT_TABS;
+  const tabs = tabsFor(bucket, row);
   const [activeKey, setActiveKey] = useState(tabs[0].key);
   const activeTab = tabs.find((tab) => tab.key === activeKey) ?? tabs[0];
   const [topUpPicks, setTopUpPicks] = useState(() => toMap(row?.topUpLines));
