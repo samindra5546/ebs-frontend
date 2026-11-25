@@ -1,8 +1,7 @@
-// --- @accounting module ---
-import amountFormatter from '@accounting/utils/other-text';
-
 // --- other modules ---
 import { format } from '@/shared/utils/dateFns';
+import sanitizeRichText from '@/shared/utils/sanitizeRichText';
+import amountFormatter from '@accounting/utils/other-text';
 
 // --- local ---
 import { RFQ_QUOTATION_REQUIREMENTS } from './rfqDetails.constants';
@@ -15,7 +14,8 @@ const dateRender = (value) =>
 const htmlToText = (html) => {
   if (!html) return '-';
   const div = document.createElement('div');
-  div.innerHTML = html;
+  // Sanitised first: even a detached div runs `<img onerror>` handlers.
+  div.innerHTML = sanitizeRichText(html);
   return div.textContent?.trim() || '-';
 };
 
