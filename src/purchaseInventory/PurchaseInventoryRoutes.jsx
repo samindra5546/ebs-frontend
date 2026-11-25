@@ -48,6 +48,9 @@ const StockHistory = lazy(
 const StockSummaryReport = lazy(
   () => import('./pages/StockSummaryReport/StockSummaryReport')
 );
+const WarehouseWiseStockReport = lazy(
+  () => import('./pages/WarehouseWiseStockReport/WarehouseWiseStockReport')
+);
 const PurchaseOrderSummaryReport = lazy(
   () => import('./pages/PurchaseOrderSummaryReport/PurchaseOrderSummaryReport')
 );
@@ -173,6 +176,10 @@ const PurchaseInventoryRoutes = [
     // Same first path segment as the report, so the same menu permission.
     path: 'stock-report/history/:productId',
     element: <StockHistory />
+  },
+  {
+    path: 'warehouse-wise-stock',
+    element: <WarehouseWiseStockReport />
   },
   {
     path: 'purchase-order-summary',
