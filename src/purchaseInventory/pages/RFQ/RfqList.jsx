@@ -1,7 +1,13 @@
 // --- third-party packages ---
 import { useEffect, useState } from 'react';
-import { Tab, Tabs } from 'react-bootstrap';
-import { MdDelete, MdEdit, MdRemoveRedEye } from 'react-icons/md';
+import { useMutation } from '@tanstack/react-query';
+import { Spinner, Tab, Tabs } from 'react-bootstrap';
+import {
+  MdDelete,
+  MdEdit,
+  MdForwardToInbox,
+  MdRemoveRedEye
+} from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 
 // --- @purchaseInventory module ---
@@ -10,6 +16,7 @@ import useDelete from '@purchaseInventory/hooks/use-delete';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import { validateDateRange } from '@purchaseInventory/Utils/documentFormHelpers';
+import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
 
 // --- other modules ---
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -143,6 +150,36 @@ const RfqList = () => {
     if (confirmed) deleteRfq(row.id);
   };
 
+  // ReSend: mails the vendors whose mail is not sent yet (no supplierId sent).
+  // The button is disabled and shows a spinner while the request runs, then the
+  // list reloads so the badge and counts update.
+  const [resendingId, setResendingId] = useState(null);
+
+  const { mutate: resendRfqEmail } = useMutation(
+    (id) =>
+      purchaseInventoryAxiosInstance.post(`${API.RESEND_EMAIL_RFQ}/${id}`),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response?.data?.message || 'E-mail sent');
+        refetch();
+      },
+      onError: (error) =>
+        notifyError(
+          error?.response?.data?.message || 'Failed to send the e-mail'
+        ),
+      onSettled: () => setResendingId(null)
+    }
+  );
+
+  const handleResend = (row) => {
+    if (!row?.id || resendingId) return;
+    setResendingId(row.id);
+    resendRfqEmail(row.id);
+  };
+
+  // Backend status 2 = Sent.
+  const RFQ_STATUS_SENT = 2;
+
   const actionIcons = [
     {
       icon: <MdRemoveRedEye color="white" size={16} />,
@@ -169,6 +206,23 @@ const RfqList = () => {
       componentCode: AccountingComponentCode.Delete,
       isShow: () => hasDeletePermission,
       disableHandler: isLockedRfq
+    },
+    {
+      icon: (row) =>
+        resendingId === row?.id ? (
+          <Spinner animation="border" size="sm" variant="light" />
+        ) : (
+          <MdForwardToInbox color="white" size={16} />
+        ),
+      handler: handleResend,
+      bgColor: 'btn-info',
+      tooltip: 'ReSend',
+      componentCode: AccountingComponentCode.Update,
+      isShow: (row) =>
+        hasUpdatePermission &&
+        Number(row?.status) === RFQ_STATUS_SENT &&
+        Number(row?.emailPendingCount) > 0,
+      disableHandler: () => Boolean(resendingId)
     }
   ];
 

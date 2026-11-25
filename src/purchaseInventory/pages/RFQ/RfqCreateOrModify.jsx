@@ -279,7 +279,9 @@ const RfqCreateOrModify = () => {
         const quantity = toNumber(line?.quantity ?? 1);
         const unitPrice = toNumber(line?.unitPrice);
         const unitKey = uom?.id ?? unitKeys(line?.unit)[0] ?? '';
-        const mergeKey = line?.productId ? `${line.productId}|${unitKey}` : null;
+        const mergeKey = line?.productId
+          ? `${line.productId}|${unitKey}`
+          : null;
 
         const existingIndex =
           mergeKey !== null ? mergeIndexByKey.get(mergeKey) : undefined;
@@ -390,15 +392,22 @@ const RfqCreateOrModify = () => {
 
     setSaving(true);
     let savedId = rowId;
+    // The backend's own wording; on Send it says how many vendors were e-mailed.
+    let responseMessage;
     try {
       if (isUpdating) {
-        await purchaseInventoryAxiosInstance.put(API.UPDATE_RFQ, payload);
+        const response = await purchaseInventoryAxiosInstance.put(
+          API.UPDATE_RFQ,
+          payload
+        );
+        responseMessage = response?.data?.message;
       } else {
         const response = await purchaseInventoryAxiosInstance.post(
           API.ADD_RFQ,
           payload
         );
         savedId = response?.data?.data?.id;
+        responseMessage = response?.data?.message;
       }
     } catch (error) {
       setSaving(false);
@@ -439,7 +448,7 @@ const RfqCreateOrModify = () => {
 
     notifySuccess(
       send
-        ? 'RFQ sent successfully'
+        ? responseMessage || 'RFQ sent successfully'
         : isUpdating
           ? 'RFQ updated successfully'
           : 'RFQ saved successfully'

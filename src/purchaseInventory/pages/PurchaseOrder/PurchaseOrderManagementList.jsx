@@ -1,12 +1,13 @@
 // --- third-party packages ---
 import React, { useEffect, useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { Badge, Tab, Tabs } from 'react-bootstrap';
+import { Badge, Spinner, Tab, Tabs } from 'react-bootstrap';
 import { BsEye } from 'react-icons/bs';
 import {
   MdCancel,
   MdCheckCircle,
   MdDelete,
+  MdForwardToInbox,
   MdModeEditOutline
 } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
@@ -14,6 +15,9 @@ import Swal from 'sweetalert2';
 
 // --- @purchaseInventory module ---
 import { API } from '@purchaseInventory/api/purchaseInventoryEndPoints';
+import EmailStatusIcon, {
+  EMAIL_STATUS
+} from '@purchaseInventory/components/EmailStatusIcon';
 import useDelete from '@purchaseInventory/hooks/use-delete';
 import useGET from '@purchaseInventory/hooks/use-get.hook';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
@@ -98,7 +102,10 @@ const PurchaseOrderManagementList = () => {
   const [size, setSize] = useState(20);
 
   const handleSearchFieldsValue = (payload) => {
-    const dateRangeError = validateDateRange(payload?.FromDate, payload?.ToDate);
+    const dateRangeError = validateDateRange(
+      payload?.FromDate,
+      payload?.ToDate
+    );
     if (dateRangeError) {
       notifyError(dateRangeError);
       return;
@@ -225,6 +232,18 @@ const PurchaseOrderManagementList = () => {
       key: 'status',
       className: 'text-center',
       render: statusRender
+    },
+    {
+      label: 'Mail',
+      key: 'emailStatus',
+      className: 'text-center',
+      render: (value, item) => (
+        <EmailStatusIcon
+          emailStatus={value}
+          emailStatusName={item?.emailStatusName}
+          lastEmailError={item?.lastEmailError}
+        />
+      )
     }
   ];
 
@@ -264,6 +283,34 @@ const PurchaseOrderManagementList = () => {
         onError: (error) => errorMessageHandler(error)
       }
     );
+
+  // ReSend: e-mails the PO to the vendor again. Disabled with a spinner while
+  // the request runs, then the list reloads so the Mail column updates.
+  const [resendingId, setResendingId] = useState(null);
+
+  const { mutate: resendPurchaseOrderEmail } = useMutation(
+    (id) =>
+      purchaseInventoryAxiosInstance.post(
+        `${API.PURCHASE_ORDER_SEND_EMAIL}/${id}`
+      ),
+    {
+      onSuccess: (response) => {
+        notifySuccess(response?.data?.message || 'E-mail sent');
+        refetchAll();
+      },
+      onError: (error) =>
+        notifyError(
+          error?.response?.data?.message || 'Failed to send the e-mail'
+        ),
+      onSettled: () => setResendingId(null)
+    }
+  );
+
+  const handleResend = (item) => {
+    if (!item?.id || resendingId) return;
+    setResendingId(item.id);
+    resendPurchaseOrderEmail(item.id);
+  };
 
   const handleAddBtn = () => {
     navigate('create', { state: { data: {}, mode: 'create' } });
@@ -375,6 +422,23 @@ const PurchaseOrderManagementList = () => {
       componentCode: AccountingComponentCode.Update,
       disableHandler: () => statusChanging,
       isShow: (item) => isPurchaseOrderSubmitted(item?.status)
+    },
+    {
+      icon: (item) =>
+        resendingId === item?.id ? (
+          <Spinner animation="border" size="sm" variant="light" />
+        ) : (
+          <MdForwardToInbox color="white" size={16} />
+        ),
+      handler: handleResend,
+      bgColor: 'btn-info',
+      tooltip: 'ReSend',
+      componentCode: AccountingComponentCode.Update,
+      disableHandler: () => Boolean(resendingId),
+      // Sent to Vendor, and the mail has not gone out successfully.
+      isShow: (item) =>
+        Number(item?.status) === PURCHASE_ORDER_STATUS.SENT_TO_VENDOR &&
+        Number(item?.emailStatus) !== EMAIL_STATUS.SENT
     }
   ];
 
@@ -401,7 +465,9 @@ const PurchaseOrderManagementList = () => {
               className={`btn shadow btn-xs sharp me-1 ${action.bgColor}`}
               disabled={action.disableHandler?.(item)}
               onClick={() => action.handler(item)}>
-              {action.icon}
+              {typeof action.icon === 'function'
+                ? action.icon(item)
+                : action.icon}
             </button>
           </CommonTooltip>
         ))}
