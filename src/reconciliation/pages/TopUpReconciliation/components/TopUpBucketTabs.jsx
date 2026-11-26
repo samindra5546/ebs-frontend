@@ -2,9 +2,6 @@
 import { useMemo, useState } from 'react';
 import { Nav } from 'react-bootstrap';
 
-// --- @reconciliation module ---
-import { RuleNote } from '@reconciliation/components/BucketRuleNote';
-
 // --- other modules ---
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { AccountingComponentCode } from '@/constants/PermissionComponentCode';
@@ -22,6 +19,7 @@ import {
   statusOf
 } from '../utils/topUpRun';
 import TopUpRowsTable from './TopUpRowsTable';
+import TopUpRuleNote from './TopUpRuleNote';
 import TopUpSummary from './TopUpSummary';
 import TopUpUploadedLines from './TopUpUploadedLines';
 
@@ -76,9 +74,17 @@ const BUCKET_RULES = {
       'Statement lines parked in Suspense. Posts Dr Bank / Cr Suspense; offered again in later reconciliations.'
   },
   [BUCKET.FOUND_TO_MATCH]: {
-    terms: [agree('Line from an earlier reconciliation'), agree('Matched now')],
+    terms: [agree('Reference matched'), agree('Found in earlier Suspension')],
     meaning:
-      'An earlier Suspense statement line or Hold top-up matched in this reconciliation.'
+      'The approved top-up is not in this bank statement. The system searches earlier runs for Suspension credits with the same reference. One top-up can match one or more suspension rows whose total equals the top-up amount.',
+    voucher: [
+      { side: 'Dr', account: 'Top-up Suspense' },
+      {
+        side: 'Cr',
+        account:
+          'Advance from Customer \u203a agent sub-ledger (e.g. ASIM Travels)'
+      }
+    ]
   },
   [BUCKET.HOLD]: {
     terms: [neutral('Sent by a person')],
@@ -184,10 +190,7 @@ const TopUpBucketTabs = ({ run }) => {
       <div className="pt-3">
         {activeBucketTab && (
           <>
-            <RuleNote
-              title="How lines get here:"
-              rule={BUCKET_RULES[activeBucketTab.bucket]}
-            />
+            <TopUpRuleNote rule={BUCKET_RULES[activeBucketTab.bucket]} />
             <TopUpRowsTable
               key={activeBucketTab.key}
               runId={runId}
