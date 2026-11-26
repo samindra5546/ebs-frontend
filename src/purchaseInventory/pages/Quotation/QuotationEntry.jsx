@@ -121,8 +121,19 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
     watch('aitStatus')
   );
 
+  const deliveryChargeEnabled = isPercentApplicable(
+    deliveryChargeRes?.data,
+    watch('deliveryChargeStatus')
+  );
+
   const termsFields = getQuotationTermsFields({
     canEdit,
+    deliveryChargeEnabled,
+    // Anything but Excluded has no amount to enter.
+    onDeliveryChargeStatusChange: (option) => {
+      if (!isPercentApplicable(deliveryChargeRes?.data, option?.id))
+        setValue('deliveryCharge', '');
+    },
     vatPercentEnabled,
     aitPercentEnabled,
     // Picking Included / Not Applicable (or clearing) drops a typed percent.
@@ -172,7 +183,8 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
           data,
           submit,
           vatPercentEnabled,
-          aitPercentEnabled
+          aitPercentEnabled,
+          deliveryChargeEnabled
         })
       );
     } catch (error) {
@@ -348,11 +360,41 @@ const QuotationEntryForm = ({ info, onAttachmentsChanged }) => {
         </small>
       </div>
       <div className="row p-0 m-0">
-        {termsFields.map((field) => (
-          <div className="col-xs-12 col-lg-6" key={field.name}>
-            <CommonInputFields control={control} errors={{}} {...field} />
-          </div>
-        ))}
+        {termsFields
+          .filter((field) => !field.inlineWith)
+          .map((field) => {
+            // A field that shares this one's cell (shown only when `hidden` is off).
+            const inline = termsFields.find(
+              (other) => other.inlineWith === field.name && !other.hidden
+            );
+            const inlineProps = { ...inline };
+            delete inlineProps.inlineWith;
+            delete inlineProps.hidden;
+            return (
+              <div className="col-xs-12 col-lg-6" key={field.name}>
+                {inline ? (
+                  <div className="d-flex gap-2">
+                    <div style={{ flex: '1 1 0', minWidth: 0 }}>
+                      <CommonInputFields
+                        control={control}
+                        errors={{}}
+                        {...field}
+                      />
+                    </div>
+                    <div style={{ flex: '0 0 5rem', minWidth: 0 }}>
+                      <CommonInputFields
+                        control={control}
+                        errors={{}}
+                        {...inlineProps}
+                      />
+                    </div>
+                  </div>
+                ) : (
+                  <CommonInputFields control={control} errors={{}} {...field} />
+                )}
+              </div>
+            );
+          })}
       </div>
 
       {showActions && (

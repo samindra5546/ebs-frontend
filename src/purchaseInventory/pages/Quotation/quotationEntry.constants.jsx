@@ -57,6 +57,7 @@ export const buildQuotationFormValues = (info) => ({
   deliveryDays: valueOrEmpty(info?.deliveryDays),
   guaranteeWarranty: valueOrEmpty(info?.guaranteeWarranty),
   deliveryChargeStatus: valueOrEmpty(info?.deliveryChargeStatus),
+  deliveryCharge: numberOrEmpty(info?.deliveryCharge),
   vatStatus: valueOrEmpty(info?.vatStatus),
   vatPercent: numberOrEmpty(info?.vatPercent),
   aitStatus: valueOrEmpty(info?.aitStatus),
@@ -154,6 +155,8 @@ export const getQuotationTermsFields = ({
   canEdit,
   vatPercentEnabled,
   aitPercentEnabled,
+  deliveryChargeEnabled,
+  onDeliveryChargeStatusChange,
   // Called with the option picked (undefined when cleared), to reset a percent
   // that no longer applies.
   onVatStatusChange,
@@ -200,8 +203,17 @@ export const getQuotationTermsFields = ({
     'Delivery Charge',
     'deliveryChargeStatus',
     deliveryChargeOptions,
-    !canEdit
+    !canEdit,
+    { isClearable: true, onChangeHandler: onDeliveryChargeStatusChange }
   ),
+  // Shares Delivery Charge's cell (the dropdown narrows to make room), as a
+  // label-less % box, and appears only when Delivery Charge is Excluded.
+  {
+    ...percentField('', 'deliveryCharge', !canEdit),
+    label: undefined,
+    inlineWith: 'deliveryChargeStatus',
+    hidden: !deliveryChargeEnabled
+  },
   dropdownField('VAT Status', 'vatStatus', vatStatusOptions, !canEdit, {
     isClearable: true,
     onChangeHandler: onVatStatusChange
@@ -332,8 +344,7 @@ const clampPercent = (value) => Math.min(Math.max(toNumber(value), 0), 100);
 
 /**
  * Body of `PUT Quotation/Update`. `submit` false = Save (stays a draft), true =
- * Submit Quotation. Fields this screen has no input for (transport, delivery
- * charge amount, remarks) go back as the server holds them, so an update never
+ * Submit Quotation. Fields this screen has no input for (transport, remarks) go back as the server holds them, so an update never
  * blanks them. A VAT / AIT percent that no longer applies is sent as 0.
  */
 export const buildQuotationPayload = ({
@@ -341,7 +352,8 @@ export const buildQuotationPayload = ({
   data,
   submit,
   vatPercentEnabled,
-  aitPercentEnabled
+  aitPercentEnabled,
+  deliveryChargeEnabled
 }) => ({
   id: info?.id,
   paymentTerm: emptyToNull(data?.paymentTerm?.trim()),
@@ -356,7 +368,7 @@ export const buildQuotationPayload = ({
   transportCostStatus: toNumericId(info?.transportCostStatus),
   transportCost: toNumber(info?.transportCost),
   deliveryChargeStatus: toNumericId(data?.deliveryChargeStatus),
-  deliveryCharge: toNumber(info?.deliveryCharge),
+  deliveryCharge: deliveryChargeEnabled ? clampPercent(data?.deliveryCharge) : 0,
   vatStatus: toNumericId(data?.vatStatus),
   vatPercent: vatPercentEnabled ? clampPercent(data?.vatPercent) : 0,
   aitStatus: toNumericId(data?.aitStatus),
