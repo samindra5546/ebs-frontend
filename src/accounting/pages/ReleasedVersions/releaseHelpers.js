@@ -1,7 +1,10 @@
 // --- third-party packages ---
 import moment from 'moment';
 
-export const RELEASED_VERSIONS_PATH = '/released-versions';
+// --- @accounting module ---
+import { RELEASED_VERSIONS_ROUTE } from '@accounting/utilities/pathName';
+
+export const RELEASED_VERSIONS_PATH = `/${RELEASED_VERSIONS_ROUTE}`;
 
 /**
  * The details page takes the tag as a QUERY parameter, not a path segment:

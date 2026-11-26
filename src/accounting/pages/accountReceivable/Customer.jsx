@@ -19,7 +19,6 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import SearchModal from '@accounting/components/common/SearchModal';
 import useDelete from '@accounting/hooks/use-delete';
-// import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
@@ -133,14 +132,6 @@ const Customer = () => {
     ],
     [page, size]
   );
-
-  //export customer list
-  // const { downloadExcel } = useExcelDownload();
-  // const customerExport = API.CUSTOMER_EXPORT;
-  // const handleExport = () => {
-  //   const fileName = 'Customer';
-  //   downloadExcel(customerExport, searchValues, fileName);
-  // };
 
   // Get all customer list
   const { data, isLoading, refetch } = useGET(

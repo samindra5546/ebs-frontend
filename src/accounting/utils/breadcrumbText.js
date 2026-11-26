@@ -171,30 +171,17 @@ export const BREADCRUMB_TEXT = {
 
     LEDGER_TXT: 'General Ledger Report',
     LEDGER_SUM_TXT: 'General Ledger Summary Report',
-    LEDGER_PREVIEW_TXT: 'General Ledger Report Preview',
 
     TRANSACTION_TXT: 'Transaction Report',
     TRANSACTION_PREVIEW_TXT: 'Transaction Report Preview',
 
     TRIAL_BALANCE_TXT: 'Trial Balance Report',
 
-    CUST_LEDGER_TXT: 'Customer Ledger Report',
     CUST_SUM_REP: 'Customer Wise Summary Report',
-    CUST_LEDGER_FILTER_TXT: 'Customer Ledger Report Filters',
-    CUST_LEDGER_PREVIEW_TXT: 'Customer Ledger Report Preview',
-
-    SUP_LEDGER_TXT: 'Supplier Ledger Report',
     SUP_SUM_REP: 'Supplier Wise Summary Report',
-    SUP_LEDGER_FILTER_TXT: 'Supplier Ledger Report Filters',
-    SUP_LEDGER_PREVIEW_TXT: 'Supplier Ledger Report Preview',
-
-    BANK_LEDGER_TXT: 'Bank Ledger Report',
     BANK_ACC_SUM_REP: 'Bank Summary Report',
-
     EMP_SUM_REP: 'Employee Wise Summary Report',
     FEEDER_SUM_REP: 'Feeder Wise Summary Report',
-    BANK_LEDGER_FILTER_TXT: 'Bank Ledger Report Filters',
-    BANK_LEDGER_PREVIEW_TXT: 'Bank Ledger Report Preview',
 
     INCOME_STMT_TXT: 'Income Statement',
     BAL_SHEET_TXT: 'Balance Sheet',
@@ -268,10 +255,6 @@ export const BREADCRUMB_TEXT = {
   // periodical process
   process: {
     PROCESS_TITLE_TXT: 'Periodical Process',
-
-    DAY_OC_TXT: 'Day Open Close',
-    DAY_OC_LIST_TXT: 'Day Open Close List',
-    DAY_OC_CREATE_TXT: 'Day Open Close / Create',
 
     FISCAL_TXT: 'Fiscal Year Close',
     FISCAL_TXT_REOPEN: 'Fiscal Year Reopen'

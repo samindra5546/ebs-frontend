@@ -1,10 +1,12 @@
 // central configuration
 export const posting_key_route__path = '/posting-key';
 export const periods_route__path = '/periods';
-export const spgl_route__path = '/gl-indicator';
 export const voucher_category_route__path = '/voucher-category';
 // Opened to every signed-in user - see statusPage in systemSetupConfig.js.
 export const SYSTEM_HEALTH_PATH = 'system-health';
+// Release notes read from git. Also opened to every signed-in user - see
+// MENU_FREE_ROUTES in context/UserProvider.jsx.
+export const RELEASED_VERSIONS_ROUTE = 'released-versions';
 // Departments (api/Department), shared by every module. Moved from the
 // requisition module 2026-11-16 (was 'requisition-department-info'); must
 // equal the backend menu's frontendRoute.

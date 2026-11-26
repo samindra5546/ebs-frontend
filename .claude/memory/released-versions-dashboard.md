@@ -3,7 +3,20 @@
 `src/accounting/pages/ReleasedVersions/`. Rebuilt from a list of accordions
 into a manager-facing dashboard. Read-only.
 
-## Routes (all share the `released-versions` first segment → one menu permission)
+## No menu permission needed (2026-11-26, user request)
+Like System Health, the three routes open for every signed-in user without a
+backend menu entry: `RELEASED_VERSIONS_ROUTE` (`pathName.js`) is in
+`MENU_FREE_ROUTES` in `context/UserProvider.jsx`, and in the permission tool's
+`EXEMPT_ROUTES`, so it no longer suggests "Add menu Released Versions". The
+pages still call `useAccessPermission()`: with no menu that allows everything;
+a menu that does exist still applies its own codes. No menu also means no
+sidebar/navbar link: reached by URL only.
+**Backend:** outside local dev (`GIT_API_ENABLED` false) the page calls
+`ReleaseVersion/GetAll` with `X-Active-Route: released-versions`. Where
+role-wise API permission is on, a route with no menu 403s unless that API is
+Skip tier - see [[role-wise-api-permission-tiers]] (user memory).
+
+## Routes (all share the `released-versions` first segment)
 - `/released-versions` — summary only: KPI tiles (QA, Stakeholders, Live on
   latest, Awaiting Live — each a link into the status page, pre-filtered),
   release-activity chart, release coverage + "Waiting for Live".

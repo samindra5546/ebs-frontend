@@ -71,7 +71,7 @@ Every module the same way: the code says which menus, actions, APIs and codes mu
 | — | a module/submodule the menus use is missing from Modules/Submodules | **green** |
 | — | a module/submodule no menu uses | **blue** |
 
-Never checked: APIs whose name contains "Dropdown" or "Download" (allowed for everyone), routes that need no menu (`user-profile`, `system-health`), and APIs called from shared code on a large share of all pages (the token refresh, the GL search in the shared filters): those are listed once under Notes in the To do tab.
+Never checked: APIs whose name contains "Dropdown" or "Download" (allowed for everyone), routes that need no menu (`user-profile`, `system-health`, `released-versions`), and APIs called from shared code on a large share of all pages (the token refresh, the GL search in the shared filters): those are listed once under Notes in the To do tab.
 
 ### The menu tree (structure rules)
 

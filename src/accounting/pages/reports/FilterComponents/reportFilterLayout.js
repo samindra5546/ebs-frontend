@@ -6,8 +6,8 @@
  * 1. FIELDSET_STYLE + FIELD_ROW_GUTTER - the density. Used by EVERY report
  *    filter panel: the four Activity Report filters (Supplier/Customer via
  *    ActivityReportFilter.jsx, Employee, Feeder) and everything rendered by
- *    GeneralFilters.jsx - the five summary reports plus the Customer, Supplier
- *    and Bank Ledger reports. They each hardcoded the same 0.825rem box before,
+ *    GeneralFilters.jsx - the five summary reports. They each hardcoded the
+ *    same 0.825rem box before,
  *    which is how they drifted; this is the one place those numbers live now.
  *
  * 2. HALF_SECTION / FULL_SECTION - the section grouping, currently used by the

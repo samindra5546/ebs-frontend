@@ -13,6 +13,7 @@ import usePost from '@purchaseInventory/hooks/use-post.hook';
 import useDocumentWorkflowAction, {
   isDraftDocument
 } from '@purchaseInventory/hooks/useDocumentWorkflowAction';
+import QuotationAttachmentList from '@purchaseInventory/pages/Quotation/QuotationAttachmentList';
 import { BREADCRUMB_TEXT } from '@purchaseInventory/Utils/breadcrumbText';
 import {
   emptyToNull,
@@ -20,7 +21,6 @@ import {
   toDateOrNull,
   toNumber
 } from '@purchaseInventory/Utils/documentFormHelpers';
-import QuotationAttachmentList from '@purchaseInventory/pages/Quotation/QuotationAttachmentList';
 import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInventoryAxiosInstance';
 
 // --- other modules ---
@@ -28,6 +28,7 @@ import SectionTitle from '@/common/components/SectionTitle';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTable from '@accounting/components/common/CommonTable';
+import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifyError, notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
 import CustomAttachment from '@requisition/components/custom/CustomAttachment';
@@ -53,6 +54,9 @@ const GrnCreateOrModify = () => {
   const isViewMode = MODE === 'view';
   const isUpdating = MODE === 'update';
   const shouldLoadDetail = (isUpdating || isViewMode) && Boolean(rowId);
+
+  // Post is under Update (0003) on the GRN menu (user, 2026-11-26).
+  const { hasUpdatePermission } = useAccessPermission();
 
   const { MOTHER_MENU, ACTIVE_MENU, CREATE, UPDATE, VIEW } =
     BREADCRUMB_TEXT.grn;
@@ -637,15 +641,17 @@ const GrnCreateOrModify = () => {
                     {isViewMode ? 'Close' : 'Clear'}
                   </Button>
 
-                  {isViewMode && isDraftDocument(INFO?.statusName) && (
-                    <Button
-                      type="button"
-                      variant="info"
-                      onClick={handlePostGrn}
-                      disabled={postInProgress}>
-                      Post
-                    </Button>
-                  )}
+                  {isViewMode &&
+                    hasUpdatePermission &&
+                    isDraftDocument(INFO?.statusName) && (
+                      <Button
+                        type="button"
+                        variant="info"
+                        onClick={handlePostGrn}
+                        disabled={postInProgress}>
+                        Post
+                      </Button>
+                    )}
 
                   {!isViewMode && (
                     <>

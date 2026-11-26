@@ -15,7 +15,6 @@ import CommonFilterFields from '@accounting/components/common/CommonFilterFields
 import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import useDelete from '@accounting/hooks/use-delete';
-// import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useLazyGet from '@accounting/hooks/use-lazy-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
@@ -40,7 +39,6 @@ import {
   buildEmployeeFormSections,
   buildEmployeeSearchFields,
   employeeInitialValues,
-  // toEmployeeExportFilter,
   toEmployeeFormValues,
   toEmployeePayload
 } from './employeeConfig';
@@ -226,15 +224,6 @@ const Employee = () => {
   );
 
   const { mutate: deleteEmployee } = useDelete(API.DELETE_EMPLOYEE, onSuccess);
-
-  // Same filter and page as the list, so the file matches what is on screen.
-  // const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  // const handleExport = () =>
-  //   downloadExcel(
-  //     API.EMPLOYEE_EXPORT,
-  //     toEmployeeExportFilter(searchValues, { pageNumber, pageSize: size }),
-  //     'Employee'
-  //   );
 
   // ------------------------------ group create ------------------------------
   // "Create" on the Group field persists a new Partner Group (employee type)

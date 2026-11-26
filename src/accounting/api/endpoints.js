@@ -11,7 +11,6 @@ export const API = {
   UpdateFiscalYear: `${ApiPrefix}/FinancialYear/Update`, // update
   GetSingleFiscalYear: `${ApiPrefix}/FinancialYear/Get/`, // get single
   FiscalYearDropdown: `${ApiPrefix}/FinancialYear/DropdownForFinancialYears`,
-  DeleteFiscalYear: `${ApiPrefix}/FinancialYear/Delete`, // delete
   IsActive: `${ApiPrefix}/FinancialYear/CanActiveFinancialYear`,
   GlCode: `${ApiPrefix}/ChartofAccount/GetByGLCode`,
   GetGlForVoucherEntry: `${ApiPrefix}/ChartofAccount/GetGlForVoucherEntry`,
@@ -337,9 +336,6 @@ export const API = {
   ReconGlWiseBalanceExcel: `${ApiPrefix}/Report/ReconGlWiseBalanceExcel`,
 
   //-------------------------------- Periodical Process --------------------------------
-  GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
-  PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
-  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
   // POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
   CALC_YEAR_CLOSE: `${ApiPrefix}/Transaction/CalculateYearClose`,
   CALC_YEAR_REOPEN: `${ApiPrefix}/Transaction/CalculateYearReopen`,
@@ -383,7 +379,6 @@ export const API = {
   //-------------------------------- Bank Account --------------------------------
   ADD_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Add`,
   BANK_ACCOUNT_LIST: `${ApiPrefix}/BankAccount/GetAll`,
-  BANK_ACCOUNT_ID: `${ApiPrefix}/BankAccount/Get`,
   UPDATE_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Update`,
   DEL_BANK_ACCOUNT: `${ApiPrefix}/BankAccount/Delete`,
   DROPDOWN_ACCOUNT_TYPES: `${ApiPrefix}/BankAccount/DropdownForBankAccountTypes`,
@@ -464,7 +459,6 @@ export const API = {
   UPDATE_VOUCHER_TYPE_COA_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/UpdateChartOfAccount`,
   ADD_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Add`,
   ADD_VOUCHER_TYPE_AND_CHART_OF_ACCOUNT_MAP: `${ApiPrefix}/VoucherTypeAndChartOfAccountMap/Add`,
-  VOUCHER_TYPE_PARTICULAR_LIST: `${ApiPrefix}/VoucherTypeAndParticularMap/GetAll`,
   UPDATE_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Update`,
   DEL_VOUCHER_TYPE_PARTICULAR: `${ApiPrefix}/VoucherTypeAndParticularMap/Delete`,
 
@@ -495,17 +489,9 @@ export const API = {
   get_all_posting_key__api: `${ApiPrefix}/PostingKey/GetAll`,
   create_posting_key__api: `${ApiPrefix}/PostingKey/Add`,
   update_posting_key__api: `${ApiPrefix}/PostingKey/Update`,
-  get_posting_key__api: `${ApiPrefix}/PostingKey/Get`,
   delete_posting_key__api: `${ApiPrefix}/PostingKey/Delete`,
-  //-GLIndicator
-  get_all_spgl__api: `${ApiPrefix}/GLIndicator/GetAll`,
-  create_spgl__api: `${ApiPrefix}/GLIndicator/Add`,
-  update_spgl__api: `${ApiPrefix}/GLIndicator/Update`,
-  get_spgl__api: `${ApiPrefix}/GLIndicator/Get`,
-  delete_spgl__api: `${ApiPrefix}/GLIndicator/Delete`,
   //-voucher-category
   get_all_voucher_category__api: `${ApiPrefix}/VoucherCategory/GetAll`,
-  get_voucher_category__api: `${ApiPrefix}/VoucherCategory/Get`,
   create_voucher_category__api: `${ApiPrefix}/VoucherCategory/Add`,
   update_voucher_category__api: `${ApiPrefix}/VoucherCategory/Update`,
   delete_voucher_category__api: `${ApiPrefix}/VoucherCategory/Delete`,
@@ -526,7 +512,6 @@ export const API = {
   DOWNLOAD_CUSTOMER: `${ApiPrefix}/Customer/GetAgentsExportExcel`,
   CUSTOMER_GROUPS_DD: `${ApiPrefix}/Customer/DropdownForGroups`,
   CUSTOMER_DD: `${ApiPrefix}/Customer/DropdownForCustomers`,
-  CUSTOMER_EXPORT: `${ApiPrefix}/Customer/GetCustomersExportExcel`,
   // Suggested next code for the Add form -> data.agencyCode
   GENERATE_CUSTOMER_CODE: `${ApiPrefix}/Customer/GenerateAgencyCode`,
 
@@ -541,8 +526,6 @@ export const API = {
   EMPLOYEES_BY_DEPARTMENT: `${ApiPrefix}/Employee/EmployeesByDepartMentId`,
   // Suggested next code for the Add form -> data.employeeCode
   GENERATE_EMPLOYEE_CODE: `${ApiPrefix}/Employee/GenerateEmployeeCode`,
-  // POST, body = EmployeeFilterDto (see toEmployeeExportFilter)
-  EMPLOYEE_EXPORT: `${ApiPrefix}/Employee/GetEmployeeExportExcel`,
 
   EMPLOYEE_RECON_GL_MAP: `${ApiPrefix}/EmployeeReconGlMap/GetEmployeeReconGls`,
   EMPLOYEE_RECON_GL_ADD: `${ApiPrefix}/EmployeeReconGlMap/EmployeeReconGlMap`,
@@ -559,7 +542,6 @@ export const API = {
   ADD_SUPPLIER: `${ApiPrefix}/Supplier/Add`,
   UPDATE_SUPPLIER: `${ApiPrefix}/Supplier/Update`,
   DELETE_SUPPLIER: `${ApiPrefix}/Supplier/Delete`,
-  DOWNLOAD_SUPPLIER: `${ApiPrefix}/Supplier/GetSupplierExportExcel`,
   SUPPLIER_GROUPS_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplierGroupType`,
   SUPPLIER_DD: `${ApiPrefix}/Supplier/GetDropdownForSupplier`,
   // Suggested next code for the Add form -> data.supplierCode
@@ -606,7 +588,6 @@ export const API = {
   DATE_TYPES_DD: `${ApiPrefix}/Transaction/GetDropdownForDateTypes`,
   API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`,
   API_CONSUMER_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForConsumerTypes`,
-  PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
   Country_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForCountry`,
   GetDropdownForBranchTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForBranchTypes`,

@@ -28,7 +28,7 @@ import {
   OPERATION,
   periods_route__path,
   posting_key_route__path,
-  spgl_route__path,
+  RELEASED_VERSIONS_ROUTE,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
   SYSTEM_HEALTH_PATH,
@@ -156,9 +156,6 @@ const CFScoaMap = lazy(() => import('./pages/centralconfiguration/CFScoaMap'));
 const PostingKey = lazy(
   () => import('./pages/centralconfiguration/PostingKey')
 );
-const GLindicator = lazy(
-  () => import('./pages/centralconfiguration/GLindicator')
-);
 const VoucherCategory = lazy(
   () => import('./pages/centralconfiguration/VoucherCategory')
 );
@@ -196,9 +193,6 @@ const AccountCodeSetup = lazy(
 //--------------------  periodical process --------------------
 
 //#region
-const DayOpenClose = lazy(
-  () => import('./pages/periodicalprocess/DayOpenClose')
-);
 const FiscalYearClosing = lazy(
   () => import('./pages/periodicalprocess/FiscalYearClosing')
 );
@@ -229,7 +223,6 @@ const TransactionReport = lazy(
 );
 const IncomeStatement = lazy(() => import('./pages/reports/IncomeStatement'));
 const BalanceSheet = lazy(() => import('./pages/reports/BalanceSheet'));
-const LedgerReport = lazy(() => import('./pages/reports/LedgerReport'));
 const LedgerReportSummary = lazy(
   () => import('./pages/reports/LedgerSummaryReport/LedgerReportSummary')
 );
@@ -242,9 +235,6 @@ const TrialBalanceReport = lazy(
 // );
 // const FinancialReportPreview = lazy(
 //   () => import('./pages/reports/FinancialReportPreview')
-// );
-// const LedgerReportPreview = lazy(
-//   () => import('./pages/reports/LedgerReportPreview')
 // );
 
 const ReportBuilder = lazy(() => import('./components/reports/ReportBuilder'));
@@ -323,9 +313,6 @@ const Supplier = lazy(() => import('./pages/accountPayable/Supplier'));
 const SupplierReconGLconfig = lazy(
   () => import('./pages/accountPayable/SupplierReconGLconfig')
 );
-const SupplierLedgerReport = lazy(
-  () => import('./pages/reports/SupplierLedgerReport/SupplierLedgerReport')
-);
 
 //#endregion
 
@@ -335,9 +322,6 @@ const SupplierLedgerReport = lazy(
 const Customer = lazy(() => import('./pages/accountReceivable/Customer'));
 const CustomerReconGLconfig = lazy(
   () => import('./pages/accountReceivable/CustomerReconGLconfig')
-);
-const CustomerLedgerReport = lazy(
-  () => import('./pages/reports/CustomerLedgerReport/CustomerLedgerReport')
 );
 //#endregion
 
@@ -390,9 +374,6 @@ const BankAccountModify = lazy(
 const ChequeQueue = lazy(() => import('./pages/chequeManagement/ChequeQueue'));
 const ChequePrinting = lazy(
   () => import('./pages/chequeManagement/ChequePrinting')
-);
-const BankLedgerReport = lazy(
-  () => import('./pages/reports/BankLedgerReport/BankLedgerReport')
 );
 const AccountWiseSummaryReport = lazy(
   () => import('./pages/reports/SummaryReport/AccountWiseSummaryReport')
@@ -487,17 +468,18 @@ const AccountingRoutes = [
     element: <AmountSeparator />
   },
   {
-    path: 'released-versions',
+    // Open to every signed-in user, no menu entry needed - see
+    // MENU_FREE_ROUTES in context/UserProvider.jsx. The two sub-pages share
+    // its first path segment, so they open the same way.
+    path: RELEASED_VERSIONS_ROUTE,
     element: <ReleasedVersions />
   },
   {
-    // Same first path segment as the dashboard, so both sub-pages inherit its
-    // menu permission.
-    path: 'released-versions/details',
+    path: `${RELEASED_VERSIONS_ROUTE}/details`,
     element: <ReleaseDetails />
   },
   {
-    path: 'released-versions/status',
+    path: `${RELEASED_VERSIONS_ROUTE}/status`,
     element: <DeploymentStatus />
   },
   {
@@ -628,10 +610,6 @@ const AccountingRoutes = [
     element: <PostingKey />
   },
   {
-    path: spgl_route__path,
-    element: <GLindicator />
-  },
-  {
     path: voucher_category_route__path,
     element: <VoucherCategory />
   },
@@ -729,10 +707,6 @@ const AccountingRoutes = [
 
   //#region
   {
-    path: 'day-open-close',
-    element: <DayOpenClose />
-  },
-  {
     path: 'fiscal-year-closing',
     element: <FiscalYearClosing />
   },
@@ -771,10 +745,6 @@ const AccountingRoutes = [
     element: <TransactionReport />
   },
   {
-    path: 'ledger-report',
-    element: <LedgerReport />
-  },
-  {
     path: 'ledger-report-summary',
     element: <LedgerReportSummary />
   },
@@ -794,10 +764,6 @@ const AccountingRoutes = [
   // {
   //   path: 'financial-report/preview',
   //   element: <FinancialReportPreview />
-  // },
-  // {
-  //   path: 'ledger-report/preview',
-  //   element: <LedgerReportPreview />
   // },
   {
     path: 'income-statement',
@@ -904,10 +870,6 @@ const AccountingRoutes = [
     path: SUPPLIER_RECON_CONFIG,
     element: <SupplierReconGLconfig />
   },
-  {
-    path: 'supplier-ledger',
-    element: <SupplierLedgerReport />
-  },
   //#endregion
 
   /**
@@ -922,10 +884,6 @@ const AccountingRoutes = [
   {
     path: CUSTOMER_RECON_CONFIG,
     element: <CustomerReconGLconfig />
-  },
-  {
-    path: 'customer-ledger',
-    element: <CustomerLedgerReport />
   },
   //#endregion
 
@@ -1007,10 +965,6 @@ const AccountingRoutes = [
   {
     path: CHEQUE_PRINTING,
     element: <ChequePrinting />
-  },
-  {
-    path: 'bank-ledger',
-    element: <BankLedgerReport />
   },
   {
     path: 'bank-account-wise-summary-report',

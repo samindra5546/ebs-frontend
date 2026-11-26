@@ -123,7 +123,5 @@ if (preSelectedBranches?.length > 0) {
 | `SummaryReport/GeneralReportDetails.jsx` | `indicatorWiseReportFilter` (Supplier/Customer/Employee/Feeder-wise summary reports navigate into it) |
 | `CustomerWiseBalance.jsx` / `SupplierWiseBalance.jsx` | `customerWiseBalanceFilter` / `supplierWiseBalanceFilter` |
 | `EmployeeWiseBalance.jsx` / `FeederWiseBalance.jsx` | `employeeWiseBalanceFilter` / `feederWiseBalanceFilter` |
-| `CustomerLedgerReport.jsx` / `SupplierLedgerReport.jsx` | `customerLedgerFilter` / `supplierLedgerFilter` |
-| `LedgerReport.jsx` | `ledgerReportPageFilter` |
 | `GLmodule/Voucher365List.jsx` | `batchVoucherListFilter` |
 | `src/revenue/.../RevenueTransactionLog.jsx` | `revenueTransactionLogFilter` |
