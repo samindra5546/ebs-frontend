@@ -159,8 +159,6 @@
 - `src/accounting/pages/ota-integration/VoucherWiseGLmap.jsx`
 - `src/accounting/pages/report-configurations/FinancialReportCaption.jsx`
 - `src/accounting/pages/reports/BalanceSheet.jsx`
-- `src/accounting/pages/reports/BankLedgerReport/BankLedgerReport.jsx`
-- `src/accounting/pages/reports/CustomerLedgerReport/CustomerLedgerReport.jsx`
 - `src/accounting/pages/reports/EmployeeWiseBalance/EmployeeBalanceFilter.jsx`
 - `src/accounting/pages/reports/FeederWiseBalance/FeederBalanceFilter.jsx`
 - `src/accounting/pages/reports/FilterComponents/ActivityReportFilter.jsx`
@@ -173,7 +171,6 @@
 - `src/accounting/pages/reports/LedgerSummaryReport/LedgerReportSummary.jsx`
 - `src/accounting/pages/reports/LedgerSummaryReport/LedgerSummaryReportFilter.jsx`
 - `src/accounting/pages/reports/SummaryReport/GeneralReportDetails.jsx`
-- `src/accounting/pages/reports/SupplierLedgerReport/SupplierLedgerReport.jsx`
 - `src/accounting/pages/reports/TransactionReport/TransactionReportFilter_Latest.jsx`
 - `src/accounting/pages/reports/TrialBalanceReport/TrialBalanceReportFilter.jsx`
 - `src/adminPanel/pages/VoucherNumberFormat.jsx`
@@ -272,8 +269,6 @@
 - `src/accounting/pages/GLmodule/Voucher365List.jsx`
 - `src/accounting/pages/accountPayable/Supplier.jsx`
 - `src/accounting/pages/accountReceivable/Customer.jsx`
-- `src/accounting/pages/reports/BankLedgerReport/BankLedgerReport.jsx`
-- `src/accounting/pages/reports/CustomerLedgerReport/CustomerLedgerReport.jsx`
 - `src/accounting/pages/reports/EmployeeWiseBalance/EmployeeBalanceFilter.jsx`
 - `src/accounting/pages/reports/FeederWiseBalance/FeederBalanceFilter.jsx`
 - `src/accounting/pages/reports/FilterComponents/ActivityReportFilter.jsx`
@@ -286,7 +281,6 @@
 - `src/accounting/pages/reports/LedgerSummaryReport/LedgerSummaryReportFilter.jsx`
 - `src/accounting/pages/reports/PaymentReceiptReport/PaymentReceiptReport.jsx`
 - `src/accounting/pages/reports/SummaryReport/GeneralReportDetails.jsx`
-- `src/accounting/pages/reports/SupplierLedgerReport/SupplierLedgerReport.jsx`
 - `src/accounting/pages/reports/TransactionReport/TransactionReportFilter_Latest.jsx`
 - `src/accounting/pages/reports/TrialBalanceReport/TrialBalanceReport.jsx`
 - `src/accounting/pages/reports/TrialBalanceReport/TrialBalanceReportFilter.jsx`

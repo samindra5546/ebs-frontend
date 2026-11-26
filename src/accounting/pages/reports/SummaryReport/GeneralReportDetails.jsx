@@ -106,28 +106,22 @@ const GeneralReportDetails = ({ titleText = '', postingKeyType = 1 }) => {
     () => ({
       1: {
         dropDownListEndPoint: API.SUPPLIER_DD,
-        forwardPath: '/supplier-ledger',
         balancePath: '/supplier-wise-balance',
         tableLabel: 'Supplier Name',
         filterSelectionLabel: 'Suppliers',
-        filterKey: 'supplierLedgerFilter',
         balanceFilterKey: 'supplierWiseBalanceFilter'
       },
       2: {
         dropDownListEndPoint: API.CUSTOMER_DD,
-        forwardPath: '/customer-ledger',
         balancePath: '/customer-wise-balance',
         tableLabel: 'Customer Name',
         filterSelectionLabel: 'Customers',
-        filterKey: 'customerLedgerFilter',
         balanceFilterKey: 'customerWiseBalanceFilter'
       },
       3: {
         dropDownListEndPoint: API.DROPDOWN_ACCOUNT,
-        forwardPath: '/bank-ledger',
         tableLabel: 'Account Name',
-        filterSelectionLabel: 'Account',
-        filterKey: 'bankLedgerFilter'
+        filterSelectionLabel: 'Account'
       },
       6: {
         dropDownListEndPoint: API.EMPLOYEE_DD,

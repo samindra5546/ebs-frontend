@@ -337,9 +337,6 @@ export const API = {
   ReconGlWiseBalanceExcel: `${ApiPrefix}/Report/ReconGlWiseBalanceExcel`,
 
   //-------------------------------- Periodical Process --------------------------------
-  GetDayOpenClose: `${ApiPrefix}/ValidTransactionDate/GetDayOpenClose?`, // get
-  PostDayOpenClose: `${ApiPrefix}/ValidTransactionDate/DayOpenClose`,
-  GetAllOpenCloseDate: `${ApiPrefix}/ValidTransactionDate/GetAllTransactionDates`,
   // POST_PREPOSTING_YEAR_CLOSING_API: `${ApiPrefix}/Transaction/PrePostingForYearClosing`,
   CALC_YEAR_CLOSE: `${ApiPrefix}/Transaction/CalculateYearClose`,
   CALC_YEAR_REOPEN: `${ApiPrefix}/Transaction/CalculateYearReopen`,
@@ -497,12 +494,6 @@ export const API = {
   update_posting_key__api: `${ApiPrefix}/PostingKey/Update`,
   get_posting_key__api: `${ApiPrefix}/PostingKey/Get`,
   delete_posting_key__api: `${ApiPrefix}/PostingKey/Delete`,
-  //-GLIndicator
-  get_all_spgl__api: `${ApiPrefix}/GLIndicator/GetAll`,
-  create_spgl__api: `${ApiPrefix}/GLIndicator/Add`,
-  update_spgl__api: `${ApiPrefix}/GLIndicator/Update`,
-  get_spgl__api: `${ApiPrefix}/GLIndicator/Get`,
-  delete_spgl__api: `${ApiPrefix}/GLIndicator/Delete`,
   //-voucher-category
   get_all_voucher_category__api: `${ApiPrefix}/VoucherCategory/GetAll`,
   get_voucher_category__api: `${ApiPrefix}/VoucherCategory/Get`,
@@ -606,7 +597,6 @@ export const API = {
   DATE_TYPES_DD: `${ApiPrefix}/Transaction/GetDropdownForDateTypes`,
   API_CONSUMER_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForApiConsumers`,
   API_CONSUMER_TYPE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForConsumerTypes`,
-  PURPOSE_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForPurpose`,
   REF_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForVoucherReferenceNumber`,
   Country_DD: `${ApiPrefix}/CommonDropdown/GetDropdownForCountry`,
   GetDropdownForBranchTypes: `${ApiPrefix}/CommonDropdown/GetDropdownForBranchTypes`,

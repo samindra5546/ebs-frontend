@@ -1,4 +1,4 @@
-import { yupResolver } from '@hookform/resolvers/yup';
+// --- third-party packages ---
 import React, {
   useCallback,
   useEffect,
@@ -6,16 +6,19 @@ import React, {
   useRef,
   useState
 } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Col, Row } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
-import * as yup from 'yup';
-import { API } from '@accounting/api/endpoints';
-import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import useGET from '@accounting/hooks/use-get.hook';
-import { isEmptyObject } from '@accounting/utils/commonFunc';
-import formatDate from '@accounting/utils/formatDate';
 import { useLocation } from 'react-router-dom';
+import * as yup from 'yup';
+
+// --- @accounting module ---
+import CommonInputFields from '@accounting/components/common/CommonInputFields';
+import { isEmptyObject } from '@accounting/utils/commonFunc';
 import { postingKeyTypes } from '@accounting/utils/constants';
+import formatDate from '@accounting/utils/formatDate';
+
+// --- local ---
 import { FIELD_ROW_GUTTER, FIELDSET_STYLE } from './reportFilterLayout';
 
 /**
@@ -35,9 +38,10 @@ import { FIELD_ROW_GUTTER, FIELDSET_STYLE } from './reportFilterLayout';
  * (`supplier-wise-…`, `bank-account-wise-…`) still match, since they end in
  * `-summary-report` too.
  *
- * Only ever evaluated from inside this component, whose four consumers are all
- * accounting report pages - so adminPanel's `/payment-summary-report`, the one
- * other route in the app with this ending, is not affected.
+ * Only ever evaluated from inside this component, which only the accounting
+ * summary report pages use (GeneralReportDetails) - so adminPanel's
+ * `/payment-summary-report`, the one other route in the app with this ending,
+ * is not affected.
  */
 export const isSummaryReportPath = (pathname = '') =>
   pathname.endsWith('-summary-report');
@@ -269,23 +273,6 @@ const GeneralFilters = ({
 
   const handleSearchableDropdown = (data, field) => {
     if (isEmptyObject(data)) {
-      if (field?.name === 'customerId') {
-        setValue('customerName', '', { shouldDirty: true });
-        setValue('customerId', '', { shouldDirty: true });
-        setValue('accountNumber', '', { shouldDirty: true });
-      }
-
-      if (field?.name === 'supplierId') {
-        setValue('supplierName', '', { shouldDirty: true });
-        setValue('supplierId', '', { shouldDirty: true });
-        setValue('accountNumber', '', { shouldDirty: true });
-      }
-
-      if (field?.name === 'bankAccountId') {
-        setValue('accName', '', { shouldDirty: true });
-        setValue('accNumber', '', { shouldDirty: true });
-      }
-
       if (field?.name === 'documentTypeId') {
         setValue('documentTypeId', '', { shouldDirty: true });
       }
@@ -304,23 +291,6 @@ const GeneralFilters = ({
       }
     }
     //-------------for every "<party> wise summary report"-------------
-
-    if (field?.name === 'customerId') {
-      setValue('customerName', data?.name || '', { shouldDirty: true });
-      setValue('accountNumber', data?.number || '', { shouldDirty: true });
-      clearErrors('customerName');
-    }
-
-    if (field?.name === 'supplierId') {
-      setValue('supplierName', data?.name || '', { shouldDirty: true });
-      setValue('accountNumber', data?.number || '', { shouldDirty: true });
-      clearErrors('supplierName');
-    }
-
-    if (field?.name === 'bankAccountId') {
-      setValue('accName', data?.bankAccountName || '', { shouldDirty: true });
-      setValue('accNumber', data?.number || '', { shouldDirty: true });
-    }
 
     if (field?.name === 'chartOfAccountId') {
       setValue('chartOfAccountName', data?.name || '', { shouldDirty: true });
@@ -341,31 +311,6 @@ const GeneralFilters = ({
     if (pathname === '/general-ledger-report' && resetFormKeys?.length > 0) {
       onFormValueChange(data);
       resetFormKeys?.map((key) => setValue(key, []));
-    }
-  };
-
-  const { data: AccountDropDown } = useGET(
-    API.DROPDOWN_ACCOUNT,
-    {},
-    pathname === '/bank-ledger'
-  );
-  const BranchWiseAccountList =
-    AccountDropDown?.data?.length > 0
-      ? AccountDropDown?.data?.map((acc) => ({
-          name: `${acc.code} (${acc.name})`,
-          id: acc.id,
-          bankAccountName: acc.name,
-          number: acc.code
-        }))
-      : [];
-
-  const optionsDecider = (fieldName) => {
-    switch (fieldName) {
-      case 'bankAccountId':
-        return BranchWiseAccountList;
-
-      default:
-        return [];
     }
   };
 
@@ -430,16 +375,12 @@ const GeneralFilters = ({
                       labelKey: field?.dataLabel,
                       valueKey: field?.dataValue,
                       optionMaxWidth: '400px',
-                      options:
-                        field?.options?.length > 0
-                          ? field?.options
-                          : optionsDecider(field?.name),
+                      options: field?.options?.length > 0 ? field?.options : [],
                       onChangeHandler: (data) =>
                         handleSearchableDropdown(data, field)
                     })}
                     {...(field?.type === 'searchableMultiselectDropdown' && {
                       options: field?.options?.length > 0 ? field?.options : []
-                      // : optionsDecider(field?.name),
                       // onChangeCustom: (data) =>
                       //   handleSearchableMultiselectDropdown(data, field)
                     })}

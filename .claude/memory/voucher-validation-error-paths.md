@@ -201,7 +201,7 @@ that field's `deps`**, or the message goes stale.
   `Journals/index.jsx` is commented too. `GetChartOfAccountForSearching` has
   no consumer but `SearchModal.jsx` itself.
   SearchModal is still LIVE outside the voucher module (Supplier, Customer,
-  GLindicator, ReportBuilder, CommonFilterFields, …) — it is not globally dead.
+  ReportBuilder, CommonFilterFields, …) — it is not globally dead.
   **The recon-clearing fix was applied to both dead handlers anyway**, so that
   uncommenting them cannot silently reintroduce the stale-recon-state bug. Do
   not "clean them up" as unused, and do not go verifying whether

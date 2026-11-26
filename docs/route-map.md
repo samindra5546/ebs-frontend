@@ -9,14 +9,14 @@ All application routes by module, with suggested menu names.
 
 | Metric | Count |
 |---|---:|
-| Routes total | 214 |
-| Menu candidates | 174 |
+| Routes total | 208 |
+| Menu candidates | 168 |
 | Child screens | 40 |
 | Modules | 6 |
 
 ## Contents
 
-- [Accounting](#accounting) — 99 routes
+- [Accounting](#accounting) — 93 routes
 - [Admin Panel](#admin-panel) — 57 routes
 - [Asset Management](#asset-management) — 12 routes
 - [Purchase Inventory](#purchase-inventory) — 28 routes
@@ -29,7 +29,7 @@ All application routes by module, with suggested menu names.
 
 ## Accounting
 
-99 routes · 85 menu candidates · 14 child screens
+93 routes · 79 menu candidates · 14 child screens
 
 ### Menu candidates
 
@@ -65,7 +65,6 @@ All application routes by module, with suggested menu names.
 | `/data-upload` | Data Upload | `DataUpload` |
 | `/cfs-coa-map` | CFS COA Map | `CFScoaMap` |
 | `/posting-key` | Posting Key | `PostingKey` |
-| `/gl-indicator` | GL Indicator | `GLindicator` |
 | `/voucher-category` | Voucher Category | `VoucherCategory` |
 | `/periods` | Periods | `CreateOrUpdatePeriod` |
 | `/consumer-user-map` | Consumer User Map | `ConsumerUserMap` |
@@ -77,7 +76,6 @@ All application routes by module, with suggested menu names.
 | `/batch-voucher` | Batch Voucher | `MultiVoucher365` |
 | `/batch-voucher-list` | Batch Voucher List | `Voucher365List` |
 | `/voucher-list` | Voucher List | `InvoiceList` |
-| `/day-open-close` | Day Open Close | `DayOpenClose` |
 | `/fiscal-year-closing` | Fiscal Year Closing | `FiscalYearClosing` |
 | `/fiscal-year-reopen` | Fiscal Year Reopen | `FiscalYearReopen` |
 | `/financial-report-caption` | Financial Report Caption | `FinancialReportCaption` |
@@ -85,7 +83,6 @@ All application routes by module, with suggested menu names.
 | `/report-builder` | Report Builder | `ReportBuilder` |
 | `/cash-flow-report` | Cash Flow Report | `CashFlowReport` |
 | `/transaction-report` | Transaction Report | `TransactionReport` |
-| `/ledger-report` | Ledger Report | `LedgerReport` |
 | `/ledger-report-summary` | Ledger Report Summary | `LedgerReportSummary` |
 | `/trail-balance-report` | Trail Balance Report | `TrialBalanceReport` |
 | `/financial-report` | Financial Report | `FinancialReport` |
@@ -105,17 +102,14 @@ All application routes by module, with suggested menu names.
 | `/chart-of-account` | Chart Of Account | `ChartOfAccounting` |
 | `/supplier-master` | Supplier Master | `Supplier` |
 | `/supplier-recon-gl-config` | Supplier Recon GL Config | `SupplierReconGLconfig` |
-| `/supplier-ledger` | Supplier Ledger | `SupplierLedgerReport` |
 | `/customer-master` | Customer Master | `Customer` |
 | `/customer-recon-gl-config` | Customer Recon GL Config | `CustomerReconGLconfig` |
-| `/customer-ledger` | Customer Ledger | `CustomerLedgerReport` |
 | `/employee-master` | Employee Master | `Employee` |
 | `/employee-recon-gl-config` | Employee Recon GL Config | `EmployeeReconGLconfig` |
 | `/cheque-bank-info` | Cheque Bank Info | `BankList` |
 | `/cheque-bank-branch` | Cheque Bank Branch | `BankBranchList` |
 | `/cheque-bank-acc` | Cheque Bank Acc | `BankAccountList` |
 | `/cheque-queue` | Cheque Queue | `ChequeQueue` |
-| `/bank-ledger` | Bank Ledger | `BankLedgerReport` |
 | `/bank-account-wise-summary-report` | Bank Account Wise Summary Report | `AccountWiseSummaryReport` |
 | `/gateway-bank-account-map` | Gateway Bank Account Map | `GatewayBankAccountMap` |
 | `/payment-gateway` | Payment Gateway | `PaymentGateway` |
