@@ -134,6 +134,9 @@ const PaymentReceiptReport = () => {
   // `branchIds` scopes the lookup exactly as on Ledger Summary: the branches
   // picked in consolidated mode, the active branch otherwise - never the
   // consolidated roll-up branch itself, which books nothing.
+  //
+  // `isActive: true` is fixed for every sub type (user, 2026-11-26): only
+  // active ledgers are offered.
   // ---------------------------------------------------------------------------
   const accountSubType = watch('accountSubType');
   const selectedBranches = watch('branchIds');
@@ -162,7 +165,8 @@ const PaymentReceiptReport = () => {
   } = useGET(
     `${API.GlCode}?${buildQueryString({
       branchIds: branchIdsQuery,
-      accountSubType
+      accountSubType,
+      isActive: true
     })}`,
     null,
     !!branchIdsQuery && !!accountSubType
