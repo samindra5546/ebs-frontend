@@ -26,10 +26,12 @@ const SEARCH_DEBOUNCE_MS = 500;
  * hook owns the debounce, the paging params and the "search in flight" flag
  * the Enter-picks-the-single-result behaviour waits on.
  *
+ * `warehouseId` (optional) adds the WarehouseId param; other callers omit it.
+ *
  * No request for an empty keyword (Keyword is required, min 1). Results are
  * cached per keyword by React Query, so retyping a search costs nothing.
  */
-export default function useProductSearch(searchText) {
+export default function useProductSearch(searchText, warehouseId) {
   const keyword = (searchText ?? '')
     .toString()
     .trim()
@@ -41,7 +43,9 @@ export default function useProductSearch(searchText) {
     {
       Keyword: debouncedKeyword,
       PageNumber: 1,
-      PageSize: PRODUCT_SEARCH_PAGE_SIZE
+      PageSize: PRODUCT_SEARCH_PAGE_SIZE,
+      // Only sent when given (stock issue narrows the search to its warehouse).
+      ...(warehouseId ? { WarehouseId: warehouseId } : {})
     },
     Boolean(debouncedKeyword)
   );

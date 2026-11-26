@@ -537,6 +537,8 @@ export const API = {
   UPDATE_EMPLOYEE: `${ApiPrefix}/Employee/Update`,
   DELETE_EMPLOYEE: `${ApiPrefix}/Employee/Delete`,
   EMPLOYEE_DD: `${ApiPrefix}/Employee/DropdownForEmployee`,
+  // GET ?departmentId=<guid> -> [{ id, name, code }]
+  EMPLOYEE_DD_BY_DEPARTMENT: `${ApiPrefix}/Employee/DropdownForEmployeeByDepartment`,
   // GET ?departmentId= -> [{ employeeId, employeeUserId, employeeName, mobileNumber, emailAddress }]
   EMPLOYEES_BY_DEPARTMENT: `${ApiPrefix}/Employee/EmployeesByDepartMentId`,
   // Suggested next code for the Add form -> data.employeeCode

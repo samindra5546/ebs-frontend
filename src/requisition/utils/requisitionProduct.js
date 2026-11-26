@@ -52,6 +52,9 @@ export const toProductOptions = (response) => {
       // Carried for callers that fill a Specification from the product (the
       // RFQ items table); requisition-creation does not read it.
       description: row?.description ?? '',
+      // Stock on hand, sent by Product/Search when a WarehouseId is given
+      // (stock issue shows it read-only).
+      availableQty: row?.availableQty ?? '',
       displayName: productDisplayName(row?.productName, row?.sku)
     }))
     .filter((option) => option.id && option.displayName);
