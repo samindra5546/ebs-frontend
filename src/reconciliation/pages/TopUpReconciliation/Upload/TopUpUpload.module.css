@@ -46,6 +46,8 @@
 }
 
 .compactUploader :global(table) {
+  width: 100%;
+  table-layout: fixed;
   margin-top: 0 !important;
   height: var(--uploader-height);
   box-sizing: border-box;
@@ -63,6 +65,17 @@
   font-size: 0.75rem;
   word-break: break-all;
   vertical-align: middle;
+}
+
+.compactUploader :global(table td:not(:first-child):not(:last-child)) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: normal;
+}
+
+.compactUploader :global(table td:last-child) {
+  width: 2.5rem !important;
 }
 
 .compactUploader :global(table td:first-child) {
