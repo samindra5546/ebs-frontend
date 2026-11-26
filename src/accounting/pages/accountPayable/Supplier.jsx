@@ -18,7 +18,6 @@ import CommonModal from '@accounting/components/common/CommonModal';
 import DataTable from '@accounting/components/common/DataTable/DataTable';
 import SearchModal from '@accounting/components/common/SearchModal';
 import useDelete from '@accounting/hooks/use-delete';
-// import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import usePost from '@accounting/hooks/use-post.hook';
 import usePut from '@accounting/hooks/use-put.hook';
@@ -378,18 +377,6 @@ const Supplier = () => {
     setValue('accName', data?.accName, { shouldDirty: true });
     setValue('chartOfParentAccountId', data?.id, { shouldDirty: true });
   };
-
-  //export supplier list
-  // const { downloadExcel, isLoading: excelLoading } = useExcelDownload();
-  // const supplierDownload = API.DOWNLOAD_SUPPLIER;
-  // const handleExport = () => {
-  //   const fileName = 'Suppliers';
-  //   downloadExcel(
-  //     supplierDownload,
-  //     { ...searchValues, isOperatingSupplier: isOperatingSupplier },
-  //     fileName
-  //   );
-  // };
 
   // Get all supplier list
   const { data, isLoading, isError, error, refetch } = useGET(

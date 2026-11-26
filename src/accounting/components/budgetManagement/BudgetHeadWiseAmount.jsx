@@ -5,14 +5,11 @@ import { useNavigate } from 'react-router-dom';
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import { CreateOrUpdateBudgetHead } from '@accounting/components/centralconfiguration';
-import useDelete from '@accounting/hooks/use-delete';
 import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useIsSearching from '@accounting/hooks/useIsSearching';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
-import { deleteConfirmation } from '@accounting/utils/confirmations';
-import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
 
 // --- other modules ---
@@ -130,29 +127,9 @@ const BudgetHeadWiseAmount = () => {
     hasViewPermission
   );
 
-  const onSuccess = (message) => {
-    notifySuccess(message);
-    refetch();
-  };
-
   // ===== Edit =====
 
   const handleRedirect = (item) => {};
-
-  // ===== Delete =====
-  const { mutate } = useDelete(API.DeleteBudgetHead, onSuccess);
-  const handleDelete = (item) => {
-    let id = item?.id;
-    if (id) {
-      deleteConfirmation().then((result) => {
-        if (result.isConfirmed) {
-          mutate(id);
-        }
-      });
-    }
-  };
-
-  // ===== Actions =====
 
   // ===== Search Fields =====
   const searchFields = [

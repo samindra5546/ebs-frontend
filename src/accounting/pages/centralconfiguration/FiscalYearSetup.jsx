@@ -11,7 +11,6 @@ import AccPageTitle from '@accounting/components/common/AccPageTitle';
 import CommonCardHeader from '@accounting/components/common/CommonCardHeader';
 import CommonFilterFields from '@accounting/components/common/CommonFilterFields';
 import CommonTable from '@accounting/components/common/CommonTable';
-// import useDelete from '@accounting/hooks/use-delete';
 import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
@@ -134,28 +133,6 @@ const FiscalYearSetup = () => {
     setShow(true);
   };
 
-  //delete api call
-  // const onSuccess = (message) => {
-  //   notifySuccess(message);
-  //   refetch();
-  // };
-
-  // const fiscalDeleteEndpoint = API.DeleteFiscalYear;
-  // const { mutate: fiscalYearDelete, isLoading: Loading } = useDelete(
-  //   fiscalDeleteEndpoint,
-  //   onSuccess
-  // );
-
-  // const handleDelete = (item) => {
-  //   if (item?.id) {
-  //     deleteConfirmation().then((result) => {
-  //       if (result.isConfirmed) {
-  //         fiscalYearDelete(item?.id);
-  //       }
-  //     });
-  //   }
-  // };
-
   const actionIcons = [
     {
       icon: <MdModeEditOutline color="white" size={16} />,
@@ -171,12 +148,6 @@ const FiscalYearSetup = () => {
       bgColor: 'btn-success',
       componentCode: AccountingComponentCode.RetainedGL
     }
-    // {
-    //   icon: <MdDelete color="white" size={16} />, // Delete icon
-    //   tooltip: 'Delete',
-    //   handler: handleDelete,
-    //   bgColor: 'btn-danger'
-    // }
   ];
 
   const searchFields = [
