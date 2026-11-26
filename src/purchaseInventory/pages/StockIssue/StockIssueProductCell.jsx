@@ -32,7 +32,11 @@ const StockIssueProductCell = ({
     control,
     name: [itemName(index, 'productId'), itemName(index, 'productSearch')]
   });
-  const { options, isSearching } = useProductSearch(productSearch);
+  const fromWarehouseId = useWatch({ control, name: 'fromWarehouseId' });
+  const { options, isSearching } = useProductSearch(
+    productSearch,
+    fromWarehouseId
+  );
 
   const rowErrors = errors?.items?.[index];
   const hasPickError = Boolean(rowErrors?.productId);
@@ -43,6 +47,7 @@ const StockIssueProductCell = ({
     setValue(itemName(index, 'uomId'), '');
     setValue(itemName(index, 'uomName'), '');
     setValue(itemName(index, 'productLabel'), '');
+    setValue(itemName(index, 'availableQty'), '');
   }, [index, setValue]);
 
   const handleSearchTermChange = useCallback(
@@ -69,6 +74,7 @@ const StockIssueProductCell = ({
       setValue(itemName(index, 'description'), product?.productName ?? '');
       setValue(itemName(index, 'uomId'), unit?.uomId ?? '');
       setValue(itemName(index, 'uomName'), unit?.uomName ?? '');
+      setValue(itemName(index, 'availableQty'), product?.availableQty ?? '');
     },
     [index, hasPickError, setValue, productOptions]
   );
