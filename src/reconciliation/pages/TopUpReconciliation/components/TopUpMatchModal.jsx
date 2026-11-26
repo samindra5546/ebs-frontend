@@ -1,9 +1,9 @@
 // --- third-party packages ---
 import { useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Nav } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 import { MdSearch } from 'react-icons/md';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
 // --- @reconciliation module ---
@@ -15,6 +15,7 @@ import usePost from '@reconciliation/hooks/use-post.hook';
 import { RESOLVE_PANEL_STYLE } from '@reconciliation/Utils/resolveForm';
 
 // --- other modules ---
+import { useDebounce } from '@/shared/hooks/useDebounce';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import {
@@ -23,7 +24,6 @@ import {
 } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
-import { useDebounce } from '@/shared/hooks/useDebounce';
 
 // --- local ---
 import {
@@ -39,6 +39,44 @@ import {
 } from '../utils/topUpRun';
 
 const SIDE = { TOPUP: 'topup', BANK: 'bank' };
+
+/**
+ * How each side looks wherever a line appears - the picked column, the
+ * candidate list, the tabs and the totals (QA, 2026-11-26: top-ups and
+ * statement lines were indistinguishable while matching). The colour is a
+ * second cue only: the picked column also groups the lines under a text
+ * heading, and the tab names the side.
+ */
+const SIDE_LOOK = {
+  [SIDE.TOPUP]: {
+    heading: 'Top-ups',
+    empty: 'No top-up picked.',
+    color: 'var(--primary)'
+  },
+  [SIDE.BANK]: {
+    heading: 'Statement lines',
+    empty: 'No statement line picked.',
+    color: 'var(--warning)'
+  }
+};
+
+/** A bar on the card's left edge, inside its border and rounded corners. */
+const sideAccentOf = (side) =>
+  SIDE_LOOK[side]
+    ? { boxShadow: `inset 0.3rem 0 0 ${SIDE_LOOK[side].color}` }
+    : null;
+
+const SideDot = ({ side }) => (
+  <span
+    aria-hidden="true"
+    className="d-inline-block rounded-circle flex-shrink-0"
+    style={{
+      width: '0.5rem',
+      height: '0.5rem',
+      backgroundColor: SIDE_LOOK[side]?.color
+    }}
+  />
+);
 
 const CANDIDATE_SOURCE = { CURRENT: 1, CARRIED: 2, SUGGESTED: 3 };
 
@@ -268,11 +306,12 @@ const PickRowSkeleton = () => (
   </div>
 );
 
-const PickRow = ({ checked, disabled, onChange, children }) => (
+const PickRow = ({ side, checked, disabled, onChange, children }) => (
   <label
-    className="d-flex gap-2 rounded p-2 mb-1"
+    className="d-flex gap-2 rounded p-2 ps-3 mb-1"
     style={{
       ...(checked ? SELECTED_STYLE : RESOLVE_PANEL_STYLE),
+      ...sideAccentOf(side),
       cursor: disabled ? 'not-allowed' : 'pointer'
     }}>
     <input
@@ -288,6 +327,30 @@ const PickRow = ({ checked, disabled, onChange, children }) => (
   </label>
 );
 
+/** One side of the picked column: a text heading, then that side's cards. */
+const PickedGroup = ({ side, lines, disabled, onRemove, renderLine }) => (
+  <section className="mt-2" data-testid={`topup-match-picked-${side}`}>
+    <div className="d-flex align-items-center gap-2 fs-12 fw-semibold mb-1">
+      <SideDot side={side} />
+      {SIDE_LOOK[side].heading} ({lines.length})
+    </div>
+    {lines.length ? (
+      lines.map((line) => (
+        <PickRow
+          key={line.id}
+          side={side}
+          checked={true}
+          disabled={disabled}
+          onChange={() => onRemove(line)}>
+          {renderLine(line)}
+        </PickRow>
+      ))
+    ) : (
+      <p className="fs-12 text-muted mb-0">{SIDE_LOOK[side].empty}</p>
+    )}
+  </section>
+);
+
 const candidateParams = (search, source, rowId) => {
   const params = {
     ...(search ? { search } : {}),
@@ -299,6 +362,7 @@ const candidateParams = (search, source, rowId) => {
 
 const CandidateList = ({
   runId,
+  side,
   endpoint,
   source,
   rowId,
@@ -359,6 +423,7 @@ const CandidateList = ({
         {items.map((item) => (
           <PickRow
             key={item.id}
+            side={side}
             checked={picks.has(String(item.id))}
             disabled={disabled}
             onChange={(checked) => onPick(item, checked)}>
@@ -463,7 +528,8 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
           <div className="col-12 col-lg-4 col-xxl-3">
             <div className="rounded p-2 fs-12" style={RESOLVE_PANEL_STYLE}>
               <div className="d-flex justify-content-between gap-2">
-                <span className="text-muted">
+                <span className="d-flex align-items-center gap-2 text-muted">
+                  <SideDot side={SIDE.TOPUP} />
                   Top-up amount ({topUps.length})
                 </span>
                 <span className="fw-semibold">
@@ -471,7 +537,8 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
                 </span>
               </div>
               <div className="d-flex justify-content-between gap-2">
-                <span className="text-muted">
+                <span className="d-flex align-items-center gap-2 text-muted">
+                  <SideDot side={SIDE.BANK} />
                   Statement deposit ({bankLines.length})
                 </span>
                 <span className="fw-semibold">
@@ -493,26 +560,20 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
               {hint}
             </p>
 
-            {[
-              ...topUps.map((line) => ({ line, kind: 'topup' })),
-              ...bankLines.map((line) => ({ line, kind: 'bank' }))
-            ].map(({ line, kind }) => (
-              <PickRow
-                key={`${kind}-${line.id}`}
-                checked={true}
-                disabled={saving}
-                onChange={() =>
-                  kind === 'topup'
-                    ? setTopUpPicks(togglePick(line, false))
-                    : setBankPicks(togglePick(line, false))
-                }>
-                {kind === 'topup' ? (
-                  <TopUpLineSummary line={line} />
-                ) : (
-                  <BankLineSummary line={line} />
-                )}
-              </PickRow>
-            ))}
+            <PickedGroup
+              side={SIDE.TOPUP}
+              lines={topUps}
+              disabled={saving}
+              onRemove={(line) => setTopUpPicks(togglePick(line, false))}
+              renderLine={(line) => <TopUpLineSummary line={line} />}
+            />
+            <PickedGroup
+              side={SIDE.BANK}
+              lines={bankLines}
+              disabled={saving}
+              onRemove={(line) => setBankPicks(togglePick(line, false))}
+              renderLine={(line) => <BankLineSummary line={line} />}
+            />
           </div>
 
           <div className="col-12 col-lg-8 col-xxl-9">
@@ -525,7 +586,9 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
                 <Nav.Item key={tab.key}>
                   <Nav.Link
                     eventKey={tab.key}
+                    className="d-flex align-items-center gap-2"
                     data-testid={`topup-match-tab-${tab.key}`}>
+                    <SideDot side={tab.side} />
                     {tab.label}
                     {pickedCount(tab) > 0 && (
                       <span className="badge bg-secondary ms-2">
@@ -544,6 +607,7 @@ const TopUpMatchModal = ({ runId, row, bucket, onClose, onDone }) => {
             <CandidateList
               key={activeTab.key}
               runId={runId}
+              side={activeTab.side}
               endpoint={activeTab.endpoint}
               source={activeTab.source}
               rowId={activeTab.isSuggested ? row?.id : undefined}
