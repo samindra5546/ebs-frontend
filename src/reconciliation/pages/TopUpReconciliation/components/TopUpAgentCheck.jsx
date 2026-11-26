@@ -60,32 +60,64 @@ const GROUPS = [
   }
 ];
 
+const TABLE_STYLE = { tableLayout: 'fixed', minWidth: '32rem' };
+
+const COLUMNS = [
+  { key: 'agencyCode', label: 'Agent Code', align: 'text-start', width: '20%' },
+  {
+    key: 'agentName',
+    label: 'Name on the List',
+    align: 'text-start',
+    width: '35%'
+  },
+  {
+    key: 'systemName',
+    label: 'Name in the System',
+    align: 'text-start',
+    width: '35%'
+  },
+  { key: 'lineCount', label: 'Lines', align: 'text-end', width: '10%' }
+];
+
 const AgentGroup = ({ group, agents }) => {
   const Icon = group.icon;
   return (
     <div className="rounded py-2 px-3 mb-2" style={noteStyle(group.tone)}>
-      <div className="d-flex align-items-center gap-2 fw-bold">
-        <Icon size={18} color={`var(--${group.tone})`} />
-        {group.title} ({agents.length.toLocaleString()})
+      <div className="d-flex align-items-start gap-2 mb-2">
+        <Icon
+          className="flex-shrink-0 mt-1"
+          size={18}
+          color={`var(--${group.tone})`}
+        />
+        <div>
+          <div className="fw-bold">
+            {group.title} ({agents.length.toLocaleString()})
+          </div>
+          <div className="fs-12">{group.text}</div>
+        </div>
       </div>
-      <div className="fs-12 mb-2">{group.text}</div>
       <div className="table-responsive">
-        <table className="table table-sm mb-0 fs-12">
+        <table className="table table-sm mb-0 fs-12" style={TABLE_STYLE}>
           <thead>
             <tr>
-              <th>Agent Code</th>
-              <th>Name on the List</th>
-              <th>Name in the System</th>
-              <th className="text-end">Lines</th>
+              {COLUMNS.map((column) => (
+                <th
+                  key={column.key}
+                  className={`fs-12 fw-bold ${column.align}`}
+                  style={{ width: column.width }}>
+                  {column.label}
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {agents.map((agent, index) => (
               <tr key={`${agent?.agencyCode}-${index}`}>
-                <td>{agent?.agencyCode}</td>
-                <td>{agent?.agentName}</td>
-                <td>{agent?.systemName || '-'}</td>
-                <td className="text-end">{agent?.lineCount ?? '-'}</td>
+                {COLUMNS.map((column) => (
+                  <td key={column.key} className={column.align}>
+                    {agent?.[column.key] || '-'}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
