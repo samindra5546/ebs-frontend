@@ -42,6 +42,11 @@ const stockIssueCreateSchema = yup
       .of(
         yup.object({
           productId: yup.string().trim().required('Product is required'),
+          requestedQty: yup
+            .number()
+            .typeError('Requested Qty must be a number')
+            .min(1, 'Requested Qty cannot be less than 1')
+            .required('Requested Qty is required'),
           issuedQty: yup
             .number()
             .typeError('Issued Qty must be a number')

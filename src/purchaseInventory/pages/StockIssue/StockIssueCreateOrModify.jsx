@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from 'react-bootstrap';
-import { useFieldArray, useForm } from 'react-hook-form';
+import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 // --- @purchaseInventory module ---
@@ -28,6 +28,7 @@ import purchaseInventoryAxiosInstance from '@purchaseInventory/Utils/purchaseInv
 // --- other modules ---
 import RichTextEditorController from '@/common/components/FormComponents/RichTextEditorController';
 import SectionTitle from '@/common/components/SectionTitle';
+import { useUserContext } from '@/context/UserProvider';
 import sanitizeRichText from '@/shared/utils/sanitizeRichText';
 import { API as ACCOUNTING_API } from '@accounting/api/endpoints';
 import AccPageTitle from '@accounting/components/common/AccPageTitle';
@@ -55,6 +56,7 @@ const StockIssueCreateOrModify = () => {
 
   const MODE = location.state?.mode ?? 'create';
   const rowId = location.state?.data?.id;
+  const { userData } = useUserContext();
 
   const isViewMode = MODE === 'view';
   const isUpdating = MODE === 'update';
@@ -90,24 +92,6 @@ const StockIssueCreateOrModify = () => {
     true
   );
 
-  const { data: employeeRes } = useAccountingGET(
-    ACCOUNTING_API.EMPLOYEE_DD,
-    null,
-    true
-  );
-  const employeeOptions = useMemo(
-    () =>
-      (employeeRes?.data ?? []).map((employee) => {
-        const name = employee?.employeeName ?? employee?.name ?? '';
-        const code = employee?.employeeCode ?? employee?.code ?? '';
-        return {
-          ...employee,
-          employeeId: employee?.employeeId ?? employee?.id ?? '',
-          displayLabel: [name, code].filter(Boolean).join(' · ')
-        };
-      }),
-    [employeeRes]
-  );
   const departmentOptions = departmentRes?.data ?? [];
   const warehouseOptions = warehouseRes?.data ?? [];
   const productOptions = productRes?.data ?? [];
@@ -122,14 +106,14 @@ const StockIssueCreateOrModify = () => {
     formState: { errors }
   } = useForm({
     resolver: yupResolver(stockIssueCreateSchema),
-    defaultValues: EMPTY_VALUES,
+    defaultValues: { ...EMPTY_VALUES, issuedByName: userData?.userName ?? '' },
     values: shouldLoadDetail
       ? {
           issueDate: parseDateOnly(INFO?.issueDate),
           againstMrId: INFO?.againstMrId ?? '',
           fromWarehouseId: INFO?.fromWarehouseId ?? '',
           toDepartmentId: INFO?.toDepartmentId ?? '',
-          issuedById: INFO?.issuedById ?? '',
+          issuedByName: INFO?.issuedBy ?? '',
           receivedById: INFO?.receivedById ?? '',
           aircraftReg: INFO?.aircraftReg ?? '',
           workOrderNo: INFO?.workOrderNo ?? '',
@@ -146,6 +130,7 @@ const StockIssueCreateOrModify = () => {
                   uomId: item?.uomId ?? '',
                   uomName: item?.uomName ?? '',
                   requestedQty: item?.requestedQty ?? 0,
+                  availableQty: item?.availableQty ?? '',
                   // Stock Issue mode answers with `issueQty`, MR mode with `issuedQty`.
                   issuedQty: item?.issueQty ?? item?.issuedQty ?? 0,
                   batchSerial: item?.batchSerial ?? '',
@@ -157,6 +142,27 @@ const StockIssueCreateOrModify = () => {
       : undefined
   });
 
+  const selectedDepartmentId = useWatch({ control, name: 'toDepartmentId' });
+
+  // Received By lists only the employees of the selected To Department.
+  const { data: employeeRes } = useAccountingGET(
+    `${ACCOUNTING_API.EMPLOYEE_DD_BY_DEPARTMENT}?departmentId=${selectedDepartmentId}`,
+    null,
+    Boolean(selectedDepartmentId)
+  );
+  const employeeOptions = useMemo(
+    () =>
+      (employeeRes?.data ?? []).map((employee) => {
+        const name = employee?.employeeName ?? employee?.name ?? '';
+        const code = employee?.employeeCode ?? employee?.code ?? '';
+        return {
+          ...employee,
+          employeeId: employee?.employeeId ?? employee?.id ?? '',
+          displayLabel: [name, code].filter(Boolean).join(' · ')
+        };
+      }),
+    [employeeRes]
+  );
   const { fields, append, remove, replace } = useFieldArray({
     control,
     name: 'items'
@@ -289,8 +295,10 @@ const StockIssueCreateOrModify = () => {
       toDepartmentId: emptyToNull(data.toDepartmentId),
       // Denormalised on the payload — resolved from the selected option.
       // toDepartmentName: findOptionName(departmentOptions, data.toDepartmentId),
-      issuedById: emptyToNull(data.issuedById),
-      issuedBy: findEmployeeName(data.issuedById),
+      // Issued By is always the logged-in user on create; an update keeps
+      // whoever the record was issued by.
+      issuedById: isUpdating ? emptyToNull(INFO?.issuedById) : userData?.id,
+      issuedBy: isUpdating ? (INFO?.issuedBy ?? null) : userData?.userName,
       receivedById: emptyToNull(data.receivedById),
       receivedBy: findEmployeeName(data.receivedById),
       aircraftReg: emptyToNull(data.aircraftReg?.trim()),
@@ -327,6 +335,8 @@ const StockIssueCreateOrModify = () => {
     departmentOptions,
     requisitionOptions,
     employeeOptions,
+    isEmployeeDisabled: !selectedDepartmentId,
+    onDepartmentChange: () => setValue('receivedById', ''),
     onMrChange: handleMrChange
   });
 
@@ -353,6 +363,13 @@ const StockIssueCreateOrModify = () => {
       </div>
     );
   };
+
+  // The user info can arrive after the form mounts; keep the shown name current
+  // on create (edit/view fill it from the saved record).
+  useEffect(() => {
+    if (!shouldLoadDetail && userData?.userName)
+      setValue('issuedByName', userData.userName);
+  }, [shouldLoadDetail, userData?.userName, setValue]);
 
   const getRowIndex = (row) => fields.findIndex((field) => field.id === row.id);
 

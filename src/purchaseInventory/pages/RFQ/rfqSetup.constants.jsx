@@ -61,10 +61,20 @@ const renderRfqStatus = (value, item) => {
 
 // "2 mail(s) not sent": vendors whose mail has not gone out yet (the backend
 // only counts them for a Sent RFQ). Red once any of them failed or has no
-// e-mail address, amber while they are just pending; a dash when none.
+// e-mail address, amber while they are just pending. At 0 pending, a green
+// "All mail sent" - but only for a Sent RFQ: a Draft/Rejected one also reports
+// 0 because the backend does not count it, and nothing has gone out for it.
 const renderRfqMailStatus = (_value, item) => {
   const pendingMails = Number(item?.emailPendingCount) || 0;
-  if (pendingMails <= 0) return '-';
+  if (pendingMails <= 0) {
+    const isSent = String(item?.statusName ?? '').trim().toLowerCase() === 'sent';
+    if (!isSent) return '-';
+    return (
+      <span className="badge bg-success" data-testid="rfq-mail-all-sent">
+        All mail sent
+      </span>
+    );
+  }
 
   const failedMails = Number(item?.emailFailedCount) || 0;
   return (

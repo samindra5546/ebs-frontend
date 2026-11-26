@@ -24,7 +24,7 @@ export const EMPTY_ITEM = {
   description: '',
   uomId: '',
   uomName: '',
-  requestedQty: 0,
+  requestedQty: 1,
   // Read-only, supplied by PrefillFromMr. Shown to the issuer but never
   // submitted — the payload has no `availableQty`.
   availableQty: '',
@@ -41,6 +41,7 @@ export const EMPTY_VALUES = {
   fromWarehouseId: '',
   toDepartmentId: '',
   issuedById: '',
+  issuedByName: '',
   receivedById: '',
   aircraftReg: '',
   workOrderNo: '',
@@ -295,7 +296,9 @@ export const getHeaderFields = ({
   departmentOptions = [],
   requisitionOptions = [],
   employeeOptions = [],
-  onMrChange
+  isEmployeeDisabled = false,
+  onMrChange,
+  onDepartmentChange
 }) => [
   // `stockIssueNo` has no field here — the backend generates it. The payload still
   // carries the key (as null); the list column shows the generated value.
@@ -339,17 +342,17 @@ export const getHeaderFields = ({
     labelKey: 'name',
     valueKey: 'id',
     isClearable: true,
-    placeholder: 'Select To Department'
+    placeholder: 'Select To Department',
+    // The employee list depends on the department, so a stale pick is dropped.
+    onChangeHandler: onDepartmentChange
   },
   {
+    // The logged-in user, shown read-only. Only the name lives in the form;
+    // the id is taken from the user context on submit.
     label: 'Issued By',
-    name: 'issuedById',
-    type: 'searchableDropdown',
-    options: employeeOptions,
-    labelKey: 'displayLabel',
-    valueKey: 'employeeId',
-    isClearable: true,
-    placeholder: 'Select Employee'
+    name: 'issuedByName',
+    type: 'text',
+    disabled: true
   },
   {
     label: 'Received By',
@@ -359,6 +362,8 @@ export const getHeaderFields = ({
     labelKey: 'displayLabel',
     valueKey: 'employeeId',
     isClearable: true,
+    // Stays locked until a To Department is picked.
+    disabled: isEmployeeDisabled,
     placeholder: 'Select Employee'
   },
   {
@@ -475,7 +480,7 @@ export const getItemHeadings = ({
         errors={errors}
         type="quantityStepper"
         name={`items.${getRowIndex(row)}.requestedQty`}
-        min={0}
+        min={1}
         allowDecimal
         nestedData
         noBottomMargin
@@ -483,25 +488,25 @@ export const getItemHeadings = ({
       />
     )
   },
-  // Hidden for now (Available Qty); uncomment to bring it back.
-  // {
-  //   // Stock on hand, from PrefillFromMr. Display only — blank on manually
-  //   // added rows, since nothing else supplies it.
-  //   label: 'Available Qty',
-  //   key: 'availableQty',
-  //   style: { minWidth: '110px' },
-  //   render: (_value, row) => (
-  //     <CommonInputFields
-  //       control={control}
-  //       errors={errors}
-  //       type="text"
-  //       name={`items.${getRowIndex(row)}.availableQty`}
-  //       nestedData
-  //       noBottomMargin
-  //       disabled={disabled}
-  //     />
-  //   )
-  // },
+  {
+    // Stock on hand: from Product/Search (needs a From Warehouse) or
+    // PrefillFromMr. Display only - never editable, never submitted.
+    label: 'Available Qty',
+    key: 'availableQty',
+    style: { minWidth: '110px' },
+    render: (_value, row) => (
+      <CommonInputFields
+        control={control}
+        errors={errors}
+        type="text"
+        name={`items.${getRowIndex(row)}.availableQty`}
+        nestedData
+        noBottomMargin
+        disabled
+        readOnly
+      />
+    )
+  },
   {
     label: 'Issued Qty',
     key: 'issuedQty',
