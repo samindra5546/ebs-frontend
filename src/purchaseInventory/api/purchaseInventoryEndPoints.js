@@ -117,6 +117,9 @@ export const API = {
   ADD_RFQ: `${ApiPrefix}/Rfq/Add`,
   DEL_RFQ: `${ApiPrefix}/Rfq/Delete`,
   UPDATE_RFQ: `${ApiPrefix}/Rfq/Update`,
+  // The RFQ id is appended: ResendEmail/{id}. No supplierId = every vendor
+  // whose mail is not sent yet.
+  RESEND_EMAIL_RFQ: `${ApiPrefix}/Rfq/ResendEmail`,
   // Assumed to follow this module's `<Entity>/Get/{id}` convention - confirm.
   GET_RFQ: `${ApiPrefix}/Rfq/Get`,
   // The RFQ id is appended: UploadAttachments/{id}.

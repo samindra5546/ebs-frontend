@@ -59,6 +59,23 @@ const renderRfqStatus = (value, item) => {
   );
 };
 
+// "2 mail(s) not sent": vendors whose mail has not gone out yet (the backend
+// only counts them for a Sent RFQ). Red once any of them failed or has no
+// e-mail address, amber while they are just pending; a dash when none.
+const renderRfqMailStatus = (_value, item) => {
+  const pendingMails = Number(item?.emailPendingCount) || 0;
+  if (pendingMails <= 0) return '-';
+
+  const failedMails = Number(item?.emailFailedCount) || 0;
+  return (
+    <span
+      className={`badge ${failedMails > 0 ? 'bg-danger' : 'bg-warning text-dark'}`}
+      data-testid="rfq-mail-pending">
+      {pendingMails} mail(s) not sent
+    </span>
+  );
+};
+
 // "2 of 3 quoted": quotes received out of the vendors asked, in the same chip
 // as Status. Light green once every vendor has quoted, light yellow/orange
 // while any are still outstanding.
@@ -106,6 +123,12 @@ export const RFQ_LIST_HEADINGS = [
     key: 'statusName',
     className: 'text-center',
     render: renderRfqStatus
+  },
+  {
+    label: 'Mail',
+    key: 'emailPendingCount',
+    className: 'text-center',
+    render: renderRfqMailStatus
   }
 ];
 
