@@ -70,12 +70,16 @@ const UserProvider = ({ children }) => {
     }
   );
 
+  // GetCurrent, not GetAll: this runs on every page, and GetAll is gated to the
+  // company-setup menu once role-wise API permission is on (Bug-160364) - every
+  // other role would get a 403 popup on every page. GetCurrent's `data` is the
+  // company object itself (same fields as one GetAll row), null before setup.
   const { data: companyRes, isLoading: companyLoading } = useGET(
-    API.getallCompany,
+    API.getCurrentCompany,
     {},
     !userLoading && Boolean(userData?.id) // enabled only after user resolves
   );
-  const companyInfo = companyRes?.data?.[0] ?? null;
+  const companyInfo = companyRes?.data ?? null;
 
   useSyncPdfCompany(companyInfo);
 
