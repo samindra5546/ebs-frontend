@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { API } from '@accounting/api/endpoints';
 import useGET from '@accounting/hooks/use-get.hook';
 import { SYSTEM_SETUP_CONFIG } from '@accounting/systemSetup/systemSetupConfig';
+import { RELEASED_VERSIONS_ROUTE } from '@accounting/utilities/pathName';
 import { getActiveBranch, setActiveBranch } from '@/utilities/localStorage';
 
 // --- local ---
@@ -22,15 +23,21 @@ import useSyncPdfCompany from './useSyncPdfCompany';
 
 const UserContext = createContext();
 
-// The "setup incomplete" toast and the strict setup gates link every user to
-// the System Health page, so - like /user-profile - it opens without a backend
-// menu entry, unless systemSetupConfig.statusPage.requiresMenuPermission says
-// otherwise. It is read-only. Matched on the first path segment, as menu
-// routes are.
-const MENU_FREE_SETUP_STATUS_ROUTE = SYSTEM_SETUP_CONFIG.statusPage
-  .requiresMenuPermission
-  ? null
-  : SYSTEM_SETUP_CONFIG.statusPage.path;
+// Read-only pages that - like /user-profile - open without a backend menu
+// entry. Matched on the first path segment, as menu routes are.
+// - System Health: the "setup incomplete" toast and the strict setup gates
+//   link every user to it, unless systemSetupConfig.statusPage
+//   .requiresMenuPermission says otherwise.
+// - Released Versions: release notes read from git; nothing on it depends on
+//   the user's role. Its /details and /status pages share the segment.
+const MENU_FREE_ROUTES = new Set(
+  [
+    SYSTEM_SETUP_CONFIG.statusPage.requiresMenuPermission
+      ? null
+      : SYSTEM_SETUP_CONFIG.statusPage.path,
+    RELEASED_VERSIONS_ROUTE
+  ].filter(Boolean)
+);
 
 const UserProvider = ({ children }) => {
   const [activeBranch, setActiveBranchState] = useState(getActiveBranch());
@@ -106,7 +113,7 @@ const UserProvider = ({ children }) => {
       }
 
       const actionPath = pathname.split('/').find(Boolean);
-      if (actionPath === MENU_FREE_SETUP_STATUS_ROUTE) return true;
+      if (MENU_FREE_ROUTES.has(actionPath)) return true;
       return authorizedRoutes.has(actionPath);
     },
     [authorizedRoutes]

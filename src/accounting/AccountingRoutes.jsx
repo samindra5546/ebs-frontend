@@ -28,6 +28,7 @@ import {
   OPERATION,
   periods_route__path,
   posting_key_route__path,
+  RELEASED_VERSIONS_ROUTE,
   spgl_route__path,
   SUPPLIER_MASTER,
   SUPPLIER_RECON_CONFIG,
@@ -487,17 +488,18 @@ const AccountingRoutes = [
     element: <AmountSeparator />
   },
   {
-    path: 'released-versions',
+    // Open to every signed-in user, no menu entry needed - see
+    // MENU_FREE_ROUTES in context/UserProvider.jsx. The two sub-pages share
+    // its first path segment, so they open the same way.
+    path: RELEASED_VERSIONS_ROUTE,
     element: <ReleasedVersions />
   },
   {
-    // Same first path segment as the dashboard, so both sub-pages inherit its
-    // menu permission.
-    path: 'released-versions/details',
+    path: `${RELEASED_VERSIONS_ROUTE}/details`,
     element: <ReleaseDetails />
   },
   {
-    path: 'released-versions/status',
+    path: `${RELEASED_VERSIONS_ROUTE}/status`,
     element: <DeploymentStatus />
   },
   {

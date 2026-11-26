@@ -22,7 +22,8 @@ import { checkStructure, hasChildMenus, menuName, parentNames } from './structur
 /** Routes that open without a menu entry. */
 export const EXEMPT_ROUTES = new Map([
   ['user-profile', 'opens for every signed-in user (UserProvider)'],
-  ['system-health', 'opens without a menu entry (systemSetupConfig: requiresMenuPermission false)']
+  ['system-health', 'opens without a menu entry (systemSetupConfig: requiresMenuPermission false)'],
+  ['released-versions', 'opens without a menu entry (UserProvider: MENU_FREE_ROUTES)']
 ]);
 
 const STANDARD_CODE = { View: '0001', Add: '0002', Update: '0003', Delete: '0004', Download: '0005' };
