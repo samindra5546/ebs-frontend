@@ -326,7 +326,7 @@ const TopUpRunCard = ({ run, actions, onCancelled, className = 'p-3' }) => {
 
       <div className="row g-3 mx-0 pb-3 rounded" style={PANEL_STYLE}>
         <div className="col-6 col-md-3">
-          <div className="fs-12 fw-bold">Top-up List Total</div>
+          <div className="fs-12 fw-bold">Total Approved Top-up</div>
           <div className="fs-6">{formatAmount(topUpTotal)}</div>
           <div className="text-muted fs-12">
             {formatCount(runField(run, 'topUpLineCount'))} lines
