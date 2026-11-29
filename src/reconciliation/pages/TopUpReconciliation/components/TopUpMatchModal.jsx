@@ -126,10 +126,10 @@ const TABS_BY_BUCKET = {
     {
       ...TOPUP_TAB,
       key: 'hold',
-      label: 'Hold Top-ups',
+      label: 'Previous Hold Top-ups',
       isCarried: true,
       source: CANDIDATE_SOURCE.CARRIED,
-      emptyText: 'No Hold top-ups to pick.',
+      emptyText: 'No previous Hold top-ups to pick.',
       description: `Top-ups on Hold from earlier reconciliations. ${CARRIED_NOTE}`
     }
   ],

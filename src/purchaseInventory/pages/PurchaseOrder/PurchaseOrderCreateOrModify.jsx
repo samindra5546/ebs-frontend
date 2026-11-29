@@ -496,10 +496,23 @@ const PurchaseOrderCreateOrModify = () => {
     setValue('discountAmount', positiveOrEmpty(prefill.discountAmount));
     setValue('otherCost', positiveOrEmpty(prefill.otherCost));
 
-    // Create: terms come from the CS (PrefillFromCs response).
-    Object.entries(buildTermsFromPrefill(prefill.terms)).forEach(
-      ([key, value]) => setValue(`terms.${key}`, value)
-    );
+    if (prefill.terms) {
+      TERMS_PREFILL_KEYS.forEach((key) => {
+        const value = prefill.terms[key];
+        setValue(
+          `terms.${key}`,
+          // Delivery Charge is a read-only total under the Products table:
+          // a CS value of 0 is shown as 0, not left blank.
+          key === 'deliveryCharge'
+            ? value === null || value === undefined || value === ''
+              ? ''
+              : toNumber(value)
+            : TERMS_NUMBER_KEYS.includes(key)
+              ? positiveOrEmpty(value)
+              : (value ?? '')
+        );
+      });
+    }
 
     if (!prefill.items?.length) return;
 
@@ -1017,11 +1030,12 @@ const PurchaseOrderCreateOrModify = () => {
                         {/* Other Cost hidden for now (not deleted):
                         {renderTotalInput('Other Cost', 'otherCost')}
                         */}
-                        {/* Read-only when editing a saved PO. */}
+                        {/* Always read-only: the value comes from the CS (terms.deliveryCharge
+                            in the PrefillFromCs response) and cannot be edited. */}
                         {renderTotalInput(
                           'Delivery Charge',
                           'terms.deliveryCharge',
-                          isUpdating
+                          true
                         )}
                         <hr className="my-2" />
                         {renderReadOnlyTotal('Net Payable', netPayable, true)}
