@@ -57,6 +57,12 @@ import {
   getTermsFields
 } from './purchaseOrderSetup.constants';
 import { isPurchaseOrderEditable } from './purchaseOrderStatus';
+import {
+  buildTermsFromPrefill,
+  buildTermsFromSaved,
+  getCreateTermsFields,
+  getUpdateTermsFields
+} from './purchaseOrderTerms';
 
 const buildEmptyForm = () => ({
   poNo: '',
@@ -290,15 +296,8 @@ const PurchaseOrderCreateOrModify = () => {
                   discountPercent: item.discountPercent ?? ''
                 }))
               : [EMPTY_ITEM],
-          terms: {
-            ...EMPTY_TERMS,
-            ...Object.fromEntries(
-              Object.entries(INFO.terms ?? {}).map(([key, value]) => [
-                key,
-                value ?? ''
-              ])
-            )
-          }
+          // Update: terms come from the saved PO (Get/{id} response).
+          terms: buildTermsFromSaved(INFO.terms)
         }
       : undefined
   });
@@ -470,12 +469,6 @@ const PurchaseOrderCreateOrModify = () => {
   const positiveOrEmpty = (value) =>
     toNumber(value) > 0 ? toNumber(value) : '';
 
-  const TERMS_PREFILL_KEYS = [
-    ...TERMS_TEXT_KEYS,
-    ...TERMS_ENUM_KEYS,
-    ...TERMS_NUMBER_KEYS
-  ];
-
   const applyCsPrefill = (prefill) => {
     if (!prefill) return;
 
@@ -505,23 +498,10 @@ const PurchaseOrderCreateOrModify = () => {
     setValue('discountAmount', positiveOrEmpty(prefill.discountAmount));
     setValue('otherCost', positiveOrEmpty(prefill.otherCost));
 
-    if (prefill.terms) {
-      TERMS_PREFILL_KEYS.forEach((key) => {
-        const value = prefill.terms[key];
-        setValue(
-          `terms.${key}`,
-          // Delivery Charge is a read-only total under the Products table:
-          // a CS value of 0 is shown as 0, not left blank.
-          key === 'deliveryCharge'
-            ? value === null || value === undefined || value === ''
-              ? ''
-              : toNumber(value)
-            : TERMS_NUMBER_KEYS.includes(key)
-              ? positiveOrEmpty(value)
-              : (value ?? '')
-        );
-      });
-    }
+    // Create: terms come from the CS (PrefillFromCs response).
+    Object.entries(buildTermsFromPrefill(prefill.terms)).forEach(
+      ([key, value]) => setValue(`terms.${key}`, value)
+    );
 
     if (!prefill.items?.length) return;
 
@@ -869,7 +849,7 @@ const PurchaseOrderCreateOrModify = () => {
   );
   const lockedHeaderFields = lockCsFields(headerFields);
 
-  const termsFields = getTermsFields({
+  const termsFieldParams = {
     deliveryModeOptions,
     partialDeliveryOptions,
     paymentModeOptions,
@@ -880,8 +860,15 @@ const PurchaseOrderCreateOrModify = () => {
     isAitExcluded,
     onVatStatusChange: handleVatStatusChange,
     onAitStatusChange: handleAitStatusChange
-  });
-  const lockedTermsFields = lockCsFields(termsFields);
+  };
+  // Create and update build their terms fields separately (purchaseOrderTerms.js).
+  const getPageTermsFields = isUpdating
+    ? getUpdateTermsFields
+    : getCreateTermsFields;
+  const lockedTermsFields = getPageTermsFields(
+    termsFieldParams,
+    csFill?.lockedFields
+  );
 
   const renderField = (field) => {
     const { fullWidth, colClassName, ...fieldProps } = field;
