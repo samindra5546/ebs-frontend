@@ -24,7 +24,6 @@ import CommonInputFields, {
 import Loading from '@accounting/components/common/Loading';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import { notifySuccess } from '@accounting/utils/customToast';
-import formatDate from '@accounting/utils/formatDate';
 import useLoadingSwal from '@accounting/utils/useLoadingSwal';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
 
@@ -42,19 +41,12 @@ import styles from './TopUpUpload.module.css';
 
 const NEW_STATEMENT = {
   bankAccountId: '',
-  dateFrom: null,
-  dateTo: null,
   file: []
 };
 const INITIAL_VALUES = {
-  topUpDateFrom: null,
-  topUpDateTo: null,
   topUpFile: [],
   statements: [NEW_STATEMENT]
 };
-
-const isDayRangeValid = (from, to) =>
-  !(from && to) || formatDate(from) <= formatDate(to);
 
 const PANEL_STYLE = {
   border: '1px solid var(--border-color)',
@@ -63,8 +55,7 @@ const PANEL_STYLE = {
 
 const STATEMENT_COLS = {
   sl: 'col-auto',
-  account: 'col-12 col-lg-3',
-  period: 'col-12 col-lg-4',
+  account: 'col-12 col-lg-4',
   file: 'col-10 col-lg',
   actions: 'col-2 col-lg-auto'
 };
@@ -132,37 +123,19 @@ const uploadSchema = yup.object().shape({
     .array()
     .min(1, 'Top-up list file is required')
     .required('Top-up list file is required'),
-  topUpDateFrom: yup.mixed().required('From Date is required'),
-  topUpDateTo: yup
-    .mixed()
-    .required('To Date is required')
-    .test(
-      'topUpRange',
-      '"From Date" is later than "To Date"',
-      function check(value) {
-        return isDayRangeValid(this.parent.topUpDateFrom, value);
-      }
-    ),
   statements: yup
     .array()
     .of(
-      yup
-        .object()
-        .shape({
-          bankAccountId: yup
-            .string()
-            .trim()
-            .required('Bank / MFS account is required'),
-          dateFrom: yup.mixed().required('From Date is required'),
-          dateTo: yup.mixed().required('To Date is required'),
-          file: yup
-            .array()
-            .min(1, 'Statement file is required')
-            .required('Statement file is required')
-        })
-        .test('dateRange', '"From Date" is later than "To Date"', (values) =>
-          isDayRangeValid(values?.dateFrom, values?.dateTo)
-        )
+      yup.object().shape({
+        bankAccountId: yup
+          .string()
+          .trim()
+          .required('Bank / MFS account is required'),
+        file: yup
+          .array()
+          .min(1, 'Statement file is required')
+          .required('Statement file is required')
+      })
     )
     .min(1, 'Add at least one statement')
     .test(
@@ -280,14 +253,10 @@ const TopUpReconciliation = () => {
   const onSubmit = (values) => {
     clearResult();
     const body = new FormData();
-    body.append('topUpDateFrom', formatDate(values.topUpDateFrom));
-    body.append('topUpDateTo', formatDate(values.topUpDateTo));
     body.append('topUpFile', values.topUpFile[0].file);
     values.statements.forEach((statement) => {
       body.append('statementFiles', statement.file[0].file);
       body.append('bankAccountIds', statement.bankAccountId);
-      body.append('dateFroms', formatDate(statement.dateFrom));
-      body.append('dateTos', formatDate(statement.dateTo));
     });
     upload(body);
   };
@@ -319,36 +288,6 @@ const TopUpReconciliation = () => {
                     <div className="col-12 col-xl-4">
                       <div className="h-100 rounded p-3" style={PANEL_STYLE}>
                         <StepTitle number={1} title="Approved Top-up" />
-                        <Label
-                          label="Top-up Approval Date Range"
-                          required={true}
-                        />
-                        <div className="d-flex align-items-start gap-2 mb-3">
-                          <div className="flex-grow-1">
-                            <CommonInputFields
-                              name="topUpDateFrom"
-                              type="datePicker"
-                              canEdit
-                              max={new Date()}
-                              noBottomMargin
-                              errors={errors}
-                              control={control}
-                            />
-                          </div>
-                          <span className="text-muted pt-2">to</span>
-                          <div className="flex-grow-1">
-                            <CommonInputFields
-                              name="topUpDateTo"
-                              type="datePicker"
-                              canEdit
-                              min={watch('topUpDateFrom') ?? undefined}
-                              max={new Date()}
-                              noBottomMargin
-                              errors={errors}
-                              control={control}
-                            />
-                          </div>
-                        </div>
                         <Label label="Approved Top-up List" required={true} />
                         <MultiVoucherAttachment
                           control={control}
@@ -386,12 +325,6 @@ const TopUpReconciliation = () => {
                           <div className={STATEMENT_COLS.account}>
                             <Label label="Bank / MFS" required={true} />
                           </div>
-                          <div className={STATEMENT_COLS.period}>
-                            <Label
-                              label="Statement Date Range"
-                              required={true}
-                            />
-                          </div>
                           <div className={STATEMENT_COLS.file}>
                             <Label label="Statement File" required={true} />
                           </div>
@@ -425,39 +358,6 @@ const TopUpReconciliation = () => {
                                     errors={errors}
                                     control={control}
                                   />
-                                </div>
-                                <div className={STATEMENT_COLS.period}>
-                                  <div className="d-flex align-items-start gap-2">
-                                    <div className="flex-grow-1">
-                                      <CommonInputFields
-                                        name={`statements.${index}.dateFrom`}
-                                        type="datePicker"
-                                        canEdit
-                                        max={new Date()}
-                                        nestedData
-                                        noBottomMargin
-                                        errors={errors}
-                                        control={control}
-                                      />
-                                    </div>
-                                    <span className="text-muted pt-2">to</span>
-                                    <div className="flex-grow-1">
-                                      <CommonInputFields
-                                        name={`statements.${index}.dateTo`}
-                                        type="datePicker"
-                                        canEdit
-                                        min={
-                                          statements?.[index]?.dateFrom ??
-                                          undefined
-                                        }
-                                        max={new Date()}
-                                        nestedData
-                                        noBottomMargin
-                                        errors={errors}
-                                        control={control}
-                                      />
-                                    </div>
-                                  </div>
                                 </div>
                                 <div
                                   className={`${STATEMENT_COLS.file} ${styles.compactUploader}`}>
