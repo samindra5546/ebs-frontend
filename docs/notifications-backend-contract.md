@@ -50,9 +50,11 @@ reminder. The frontend side for all of them is already built.
    `X-Branch-Id`.
 4. **`NotificationChannel` values.** Resolved 2026-11-10. Swagger lists 0-3,
    and the Voucher Template reminder modal now offers the channels from
-   `GET /api/CommonDropdown/GetDropdownForNotificationChannels` (All = 3,
-   Email = 1, System = 2) and sends the matching value in
-   `SaveNotification.channels`.
+   `GET /api/CommonDropdown/GetDropdownForNotificationChannels` and sends the
+   backend's value in `SaveNotification.channels`: None = 0, All = 1,
+   Email = 2, System = 3. It is not a flags enum, so ticking Email and System
+   sends All. (Corrected 2026-11-29: the frontend had sent Email 1 / System 2 /
+   All 3, which the backend read as All / Email / System.)
 
 ## 5-9. Needed to use it for every module
 

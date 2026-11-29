@@ -39,6 +39,7 @@ import {
   optionsToChannels,
   resolveFrequency,
   toChannelOptions,
+  toChannelValue,
   toPriorityId,
   toPriorityOptions
 } from '../notificationConstants';
@@ -342,8 +343,9 @@ const buildFormValues = (notification) => {
 
   return {
     isEnabled: !!notification?.isEnabled,
+    // A new reminder (or one saved as None) starts on Email.
     channels: channelsToOptions(
-      Number(notification?.channels) || NOTIFICATION_CHANNEL.EMAIL
+      toChannelValue(notification?.channels) ?? NOTIFICATION_CHANNEL.EMAIL
     ),
     priority:
       toPriorityId(notification?.priority) ?? DEFAULT_NOTIFICATION_PRIORITY,
