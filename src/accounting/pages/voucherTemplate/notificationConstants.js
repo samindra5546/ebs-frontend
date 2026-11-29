@@ -55,8 +55,6 @@ export const disabledTargetTypes = (types, isMultiBranch) => {
 export const describeCombination = (types) =>
   types.map((type) => TARGET_TYPE_LABEL[type]).join(' + ');
 
-export const NOTIFICATION_CHANNEL_EMAIL = 1;
-
 export const NOTIFICATION_FREQUENCY = {
   MONTHLY: 1,
   DAILY: 2,
@@ -64,15 +62,29 @@ export const NOTIFICATION_FREQUENCY = {
   YEARLY: 5
 };
 
+// The backend's NotificationChannel enum. NOT a flags enum: All is its own
+// value, so Email + System cannot be OR-ed together (2 | 3 = 3 = System).
+// The form lets the user tick Email and System; that pair is saved as All.
+// (Until 2026-11-29 the frontend used Email 1 / System 2 / All 3 as flags,
+// which the backend read as All / Email / System.)
 export const NOTIFICATION_CHANNEL = {
-  EMAIL: 1,
-  SYSTEM: 2,
-  ALL: 3
+  NONE: 0,
+  ALL: 1,
+  EMAIL: 2,
+  SYSTEM: 3
 };
 
-const CHANNEL_BY_CODE = {
+const CHANNEL_VALUES = new Set([
+  NOTIFICATION_CHANNEL.ALL,
+  NOTIFICATION_CHANNEL.EMAIL,
+  NOTIFICATION_CHANNEL.SYSTEM
+]);
+
+// "ByEmail" is the backend's description of Email.
+const CHANNEL_BY_NAME = {
   all: NOTIFICATION_CHANNEL.ALL,
   email: NOTIFICATION_CHANNEL.EMAIL,
+  byemail: NOTIFICATION_CHANNEL.EMAIL,
   system: NOTIFICATION_CHANNEL.SYSTEM
 };
 
@@ -82,36 +94,65 @@ export const NOTIFICATION_CHANNEL_OPTIONS = [
   { id: NOTIFICATION_CHANNEL.SYSTEM, name: 'System' }
 ];
 
+const channelByName = (value) =>
+  CHANNEL_BY_NAME[
+    String(value ?? '')
+      .replace(/[\s_-]/g, '')
+      .toLowerCase()
+  ];
+
+// A number 1-3, or a name in any case. None (0) and anything else -> null.
+export const toChannelValue = (value) => {
+  if (value === undefined || value === null || String(value).trim() === '')
+    return null;
+  const number = Number(value);
+  if (CHANNEL_VALUES.has(number)) return number;
+  return channelByName(value) ?? null;
+};
+
+// Dropdown items -> options. The item's name/code decides first (it cannot
+// be in another numbering); its id is the fallback. None is never offered.
 export const toChannelOptions = (items) => {
   const options = (items ?? [])
     .map((item) => ({
-      id: CHANNEL_BY_CODE[
-        String(item?.code ?? item?.name ?? '')
-          .trim()
-          .toLowerCase()
-      ],
+      id:
+        channelByName(item?.code) ??
+        channelByName(item?.name) ??
+        toChannelValue(item?.id),
       name: item?.name ?? item?.code
     }))
     .filter((option) => option.id && option.name);
   return options.length > 0 ? options : NOTIFICATION_CHANNEL_OPTIONS;
 };
 
+// One saved value -> the options to show ticked. All shows as All; if the
+// list has no All option, as Email + System.
 export const channelsToOptions = (
   channels,
   options = NOTIFICATION_CHANNEL_OPTIONS
 ) => {
-  const flags = Number(channels);
-  const exact = options.find((option) => option.id === flags);
+  const value = toChannelValue(channels);
+  const exact = options.find((option) => option.id === value);
   if (exact) return [exact];
-  return options.filter(
-    (option) =>
-      option.id !== NOTIFICATION_CHANNEL.ALL &&
-      (flags & option.id) === option.id
+  if (value !== NOTIFICATION_CHANNEL.ALL) return [];
+  return options.filter((option) =>
+    [NOTIFICATION_CHANNEL.EMAIL, NOTIFICATION_CHANNEL.SYSTEM].includes(
+      option.id
+    )
   );
 };
 
-export const optionsToChannels = (options) =>
-  (options ?? []).reduce((flags, option) => flags | Number(option?.id), 0);
+// Ticked options -> the ONE value the backend stores. Email + System = All.
+export const optionsToChannels = (options) => {
+  const ids = new Set((options ?? []).map((option) => Number(option?.id)));
+  const hasEmail = ids.has(NOTIFICATION_CHANNEL.EMAIL);
+  const hasSystem = ids.has(NOTIFICATION_CHANNEL.SYSTEM);
+  if (ids.has(NOTIFICATION_CHANNEL.ALL) || (hasEmail && hasSystem))
+    return NOTIFICATION_CHANNEL.ALL;
+  if (hasEmail) return NOTIFICATION_CHANNEL.EMAIL;
+  if (hasSystem) return NOTIFICATION_CHANNEL.SYSTEM;
+  return NOTIFICATION_CHANNEL.NONE;
+};
 
 // SaveNotification's `priority` (swagger: NotificationPriority 1-3). The
 // options come from CommonDropdown/GetDropdownForNotificationPriorities; this
@@ -284,4 +325,3 @@ export const formatSchedule = (schedule = {}) => {
   }
   return `${ordinal(Number(dayOfMonth))} of every month · ${time}`;
 };
-

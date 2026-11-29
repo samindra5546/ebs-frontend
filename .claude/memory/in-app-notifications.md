@@ -62,9 +62,34 @@ which WON the conflict over this branch's own checkbox version - the
 `toChannelFlags`/`fromChannelFlags` helpers are gone): the reminder modal's
 "Notify by" is a multi-select fed by
 `CommonDropdown/GetDropdownForNotificationChannels` (`toChannelOptions`, with a
-static fallback), values All = 3 / Email = 1 / System = 2
-(`NOTIFICATION_CHANNEL`), sent as `channels`. Only System or All reaches the
-bell; a NEW reminder defaults to Email. The same merge re-enabled the reminder
+static fallback), sent as `channels`. Only System or All reaches the bell; a
+NEW reminder defaults to Email.
+
+**Channel values = the backend's `NotificationChannel`: None 0, All 1, Email 2,
+System 3 - NOT flags** (backend enum pasted by the user 2026-11-29). Before that
+the frontend treated them as flags (Email 1 / System 2 / All 3, OR-ed), so every
+save went out as a different channel: picked Email -> backend All, System ->
+Email, All -> System. Fixed in `notificationConstants.js`: `optionsToChannels`
+maps ticked options to ONE value (Email + System = All, never `2 | 3`),
+`channelsToOptions` maps back, `toChannelValue` accepts a number 1-3 or a name
+(incl. "ByEmail"); dropdown items are matched by name/code first, id second;
+None is never offered. Reminders saved before the fix hold the wrong channel
+and must be re-saved. Unused `NOTIFICATION_CHANNEL_EMAIL = 1` removed.
+Node check 27/27 (every pick -> payload -> reopen).
+
+**Every other enum cross-checked the same day against the backend's
+`Accounting.Domain.Enums` (pasted by the user) - all match, no change:**
+TargetType (User 1, AllUsers 2, Group 3, Role 4, Branch 5; Branch multi-branch
+only - the modal's `isMultiBranch` combination rules already apply that),
+Frequency (Monthly 1, Daily 2, Once 4, Yearly 5; never sent, derived by the
+backend from repeat/date/month/day/time), Priority 1-3, Display flags
+(None 0, Toast 1, Dialog 2; backend defaults Low->None, Normal->Toast,
+High->Dialog = `DEFAULT_DISPLAY_BY_PRIORITY`), Severity 1-4, Status 1-6
+(`NOTIFICATION_STATUS`). Not used by the frontend: NotificationSource,
+NotificationDeliveryStatus, NotificationRequest*. The request-log enum names
+the settings endpoints as `api/Notification/SaveAreaSettings`,
+`PUT api/Notification/Preferences` and `api/NotificationPublish/Publish` - no
+frontend screens for them yet. The same merge re-enabled the reminder
 UI on `VoucherTemplateList.jsx` (on/off switch, "Reminder settings", "Send
 reminder now"), and changed the save payload to `repeat/date/day/time/targets`
 plus new `NOTIFICATION_FREQUENCY` / `NOTIFICATION_TARGET_TYPE` numbers.
