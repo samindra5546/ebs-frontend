@@ -254,7 +254,9 @@ export const getTermsFields = ({
   vatStatusOptions = [],
   aitStatusOptions = [],
   isVatExcluded = false,
-  isAitExcluded = false
+  isAitExcluded = false,
+  onVatStatusChange,
+  onAitStatusChange
 } = {}) => [
   {
     label: 'Payment Terms',
@@ -311,6 +313,7 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select AIT Status',
     isClearable: true,
+    onChangeHandler: onAitStatusChange,
     colClassName: 'col-12 col-md-6'
   },
   buildPercentField('AIT %', 'terms.aitPercent', isAitExcluded),
@@ -323,6 +326,7 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select VAT Status',
     isClearable: true,
+    onChangeHandler: onVatStatusChange,
     colClassName: 'col-12 col-md-6'
   },
   buildPercentField('VAT %', 'terms.vatPercent', isVatExcluded),

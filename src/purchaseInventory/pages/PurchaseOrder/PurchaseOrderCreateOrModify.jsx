@@ -119,7 +119,10 @@ const PurchaseOrderCreateOrModify = () => {
   const { data: poDetailRes, refetch: refetchPurchaseOrder } = useGET(
     `${PURCHASE_INVENTORY_API.PURCHASE_ORDER_GET}/${rowId}`,
     null,
-    isUpdating && Boolean(rowId)
+    isUpdating && Boolean(rowId),
+    // noCache: every visit loads the PO from the API. A cached copy from the
+    // last visit would fill the form first and show stale values.
+    true
   );
   const INFO = poDetailRes?.data ?? {};
 
@@ -362,13 +365,17 @@ const PurchaseOrderCreateOrModify = () => {
   const isVatExcluded = isStatusExcluded(watchVatStatus, vatStatusOptions);
   const isAitExcluded = isStatusExcluded(watchAitStatus, aitStatusOptions);
 
-  useEffect(() => {
-    if (!isVatExcluded) setValue('terms.vatPercent', '');
-  }, [isVatExcluded]);
-
-  useEffect(() => {
-    if (!isAitExcluded) setValue('terms.aitPercent', '');
-  }, [isAitExcluded]);
+  // The percent is cleared only when the USER changes the status to something
+  // other than "Excluded" (see the handlers below) - never by an effect, which
+  // could wipe a saved VAT % / AIT % while the page was still loading.
+  const isExcludedOption = (option) =>
+    option?.name?.trim().toLowerCase() === 'excluded';
+  const handleVatStatusChange = (option) => {
+    if (!isExcludedOption(option)) setValue('terms.vatPercent', '');
+  };
+  const handleAitStatusChange = (option) => {
+    if (!isExcludedOption(option)) setValue('terms.aitPercent', '');
+  };
 
   const { data: financialYearRes } = useAccountingGET(
     ACCOUNTING_API.GetFinancialYearByDate,
@@ -864,7 +871,9 @@ const PurchaseOrderCreateOrModify = () => {
     vatStatusOptions,
     aitStatusOptions,
     isVatExcluded,
-    isAitExcluded
+    isAitExcluded,
+    onVatStatusChange: handleVatStatusChange,
+    onAitStatusChange: handleAitStatusChange
   });
   const lockedTermsFields = lockCsFields(termsFields);
 
@@ -1024,9 +1033,11 @@ const PurchaseOrderCreateOrModify = () => {
                         {/* Other Cost hidden for now (not deleted):
                         {renderTotalInput('Other Cost', 'otherCost')}
                         */}
+                        {/* Read-only when editing a saved PO. */}
                         {renderTotalInput(
                           'Delivery Charge',
-                          'terms.deliveryCharge'
+                          'terms.deliveryCharge',
+                          isUpdating
                         )}
                         <hr className="my-2" />
                         {renderReadOnlyTotal('Net Payable', netPayable, true)}
