@@ -208,7 +208,9 @@ const SKELETON_LINE_STYLE = { height: '0.75rem', opacity: 0.2 };
 
 const SELECTED_STYLE = {
   ...RESOLVE_PANEL_STYLE,
-  borderColor: 'var(--success)',
+  // The whole shorthand, not borderColor: React warns when a re-render swaps
+  // between a `border` and a `border` + `borderColor` style (on unticking).
+  border: '1px solid var(--success)',
   backgroundColor: 'color-mix(in srgb, var(--success) 12%, var(--card-bg))'
 };
 

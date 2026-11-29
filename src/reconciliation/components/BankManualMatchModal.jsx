@@ -1,12 +1,12 @@
 // --- third-party packages ---
 import { useMemo, useState } from 'react';
+import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Nav } from 'react-bootstrap';
 import { useForm } from 'react-hook-form';
 // MdClose went with the Picked list's remove buttons, commented out
 // 2026-10-28 (user).
 // import { MdClose, MdSearch } from 'react-icons/md';
 import { MdSearch } from 'react-icons/md';
-import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 
 // --- @reconciliation module ---
@@ -39,12 +39,12 @@ import {
 } from '@reconciliation/Utils/resolveForm';
 
 // --- other modules ---
+import { useDebounce } from '@/shared/hooks/useDebounce';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonModal from '@accounting/components/common/CommonModal';
 import { dateFormatter } from '@accounting/utilities/acc_dateFormatter';
 import { notifySuccess } from '@accounting/utils/customToast';
 import amountFormatter from '@accounting/utils/other-text';
-import { useDebounce } from '@/shared/hooks/useDebounce';
 
 /**
  * A manual match overrides the matching engine, so it says why - required by
@@ -54,11 +54,17 @@ const MATCH_SCHEMA = yup.object({
   remark: trimmedText('Remark', { required: true })
 });
 
-/** The three places to pick from (user, 2026-10-14). */
+/**
+ * The three places to pick from (user, 2026-10-14). The third depends on the
+ * direction: CARRIED (GL items carried from earlier runs) from a bank line,
+ * AWAITING (bank lines marked Awaiting GL Entry) from a GL entry - see
+ * carriedTabFor.
+ */
 const TAB = {
   SUGGESTED: 'suggested',
   FINDINGS: 'findings',
-  CARRIED: 'carried'
+  CARRIED: 'carried',
+  AWAITING: 'awaiting'
 };
 
 const DEFAULT_PAGE = 1;
@@ -88,7 +94,9 @@ const LIST_STYLE = {
 
 const SELECTED_STYLE = {
   ...RESOLVE_PANEL_STYLE,
-  borderColor: 'var(--success)',
+  // The whole shorthand, not borderColor: React warns when a re-render swaps
+  // between a `border` and a `border` + `borderColor` style (on unticking).
+  border: '1px solid var(--success)',
   backgroundColor: 'color-mix(in srgb, var(--success) 12%, var(--card-bg))'
 };
 
@@ -98,15 +106,73 @@ const SELECTED_STYLE = {
  * values are bare ints in Swagger, so they are not hardcoded. `null` when
  * neither reads as GL: the tab then lists every side, and says so.
  */
-const glSideValueOf = (sidesResponse) => {
-  const member = (
-    Array.isArray(sidesResponse?.data) ? sidesResponse.data : []
-  ).find(
+const sidesOf = (sidesResponse) =>
+  Array.isArray(sidesResponse?.data) ? sidesResponse.data : [];
+
+const sideMemberOf = (sidesResponse, pattern) =>
+  sidesOf(sidesResponse).find(
     (item) =>
-      /^gl/i.test(String(item?.code ?? '')) ||
-      /^gl/i.test(String(item?.name ?? '').trim())
+      pattern.test(String(item?.code ?? '')) ||
+      pattern.test(String(item?.name ?? '').trim())
   );
-  return member?.value ?? null;
+
+const glSideValueOf = (sidesResponse) =>
+  sideMemberOf(sidesResponse, /^gl/i)?.value ?? null;
+
+/**
+ * The bank side of the same enum - bank lines marked Awaiting GL Entry. Found
+ * by a name or code starting with "bank"; failing that, the one member that
+ * is not the GL side of a two-member enum. `null` when neither works.
+ */
+const bankSideValueOf = (sidesResponse) => {
+  const named = sideMemberOf(sidesResponse, /^bank/i);
+  if (named) return named.value ?? null;
+  const glSide = glSideValueOf(sidesResponse);
+  const others = sidesOf(sidesResponse).filter(
+    (item) => glSide != null && item?.value !== glSide
+  );
+  return others.length === 1 ? (others[0].value ?? null) : null;
+};
+
+/**
+ * What the third tab lists, by direction (user, 2026-11-29). A bank line
+ * waits for a GL entry, so from a bank line it offers GL items carried from
+ * earlier runs; a GL entry waits for a bank line, so from a GL entry it offers
+ * bank lines marked Awaiting GL Entry. The latter replaced a Carried Items tab
+ * that listed GL items from a GL entry too - a match nothing needs, since
+ * "this bank line = this GL entry + an older GL item" is reachable from the
+ * bank line's own modal.
+ */
+/**
+ * The Awaiting GL Entry tab on a GL entry's Possible Match (2026-11-29).
+ * SWITCHED OFF 2026-11-29 (user: "we will fix it later") - MatchFindings
+ * cannot yet take a match whose only bank lines are earlier, awaiting ones
+ * (`bankRunLineIds` minItems 1), and whether it accepts a bank-side carried
+ * item in `carriedItemIds` is unconfirmed. `true` brings the tab back once the
+ * backend does; `false` hides it and skips its request. The bank line's
+ * Carried Items tab is not affected either way.
+ */
+const SHOW_AWAITING_GL_ENTRY_TAB = false;
+
+const carriedTabFor = (isGlSource) => {
+  if (isGlSource && !SHOW_AWAITING_GL_ENTRY_TAB) return null;
+  return isGlSource
+    ? {
+        key: TAB.AWAITING,
+        label: 'Awaiting GL Entry',
+        hint: 'Bank lines of this bank account marked Awaiting GL Entry, still open',
+        empty: 'No open bank lines awaiting a GL entry',
+        search: 'Search awaiting bank lines',
+        pickLabel: 'Match with awaiting bank line'
+      }
+    : {
+        key: TAB.CARRIED,
+        label: 'Carried Items',
+        hint: 'GL entries carried from earlier runs of this bank account, still open',
+        empty: 'No open GL items carried from earlier runs',
+        search: 'Search carried items',
+        pickLabel: 'Match with carried item'
+      };
 };
 
 const sumOf = (items) =>
@@ -232,20 +298,22 @@ const lineName = (item) =>
  *   2. All Findings  - every open line of the OPPOSITE findings bucket of
  *                      this run (`Lines?runId&bucket=<opposite>&isResolved=
  *                      false`), searched and paged on the server;
- *   3. Carried Items - carried items of the account, on the GL side
- *                      (`CarriedItems?bankAccountId&side=<GL>&isClosed=false`),
- *                      searched and paged. `excludeRunId=<this run>` (earlier
- *                      runs only) is commented out since 2026-11-25.
+ *   3. From a bank line: Carried Items - GL items carried from earlier runs
+ *      (`CarriedItems?bankAccountId&side=<GL>&isClosed=false`).
+ *      From a GL entry: Awaiting GL Entry - bank lines carried forward
+ *      (`...&side=<Bank>&isClosed=false`, 2026-11-29). Both searched and
+ *      paged; `excludeRunId=<this run>` is commented out since 2026-11-25.
  *
- * `BankReconciliationResolution/MatchFindings` pairs bank lines of this run
- * with GL pieces - this run's GL lines and/or earlier carried GL items:
- * `{ bankRunLineIds, glRunLineIds?, carriedItemIds?, remark }`.
+ * `BankReconciliationResolution/MatchFindings` -
+ * `{ bankRunLineIds, glRunLineIds?, carriedItemIds?, remark }`:
  *  - from a bank line: that line + the GL lines ticked in tabs 1-2 + the
- *    carried items ticked in tab 3;
+ *    carried GL items ticked in tab 3;
  *  - from a GL entry: the bank lines ticked in tabs 1-2 + this GL entry + the
- *    carried items ticked in tab 3 (several bank lines - 2026-10-17). Tab 3
- *    lists GL-side items from both directions (user's choice, 2026-10-14) -
- *    the pieces the DTO can carry.
+ *    awaiting bank lines ticked in tab 3 (several bank lines - 2026-10-17).
+ * `bankRunLineIds` needs at least one bank line of THIS run (swagger
+ * minItems 1), so a GL entry matched with awaiting bank lines alone is held
+ * back with a note until the backend accepts it. Whether the backend takes a
+ * bank-side carried item in `carriedItemIds` at all is not confirmed.
  *
  * Picks survive switching tabs and pages (kept with their rows) and are listed
  * under the totals with a remove button. Match is enabled only when the bank
@@ -261,6 +329,7 @@ const BankManualMatchModal = ({
   onResolved
 }) => {
   const isGlSource = isGlOnlyLine(line);
+  const carriedTab = carriedTabFor(isGlSource);
   const sourceLabel = isGlSource ? 'GL entry' : 'Bank line';
   const lineNoun = isGlSource
     ? { one: 'bank line', many: 'bank lines' }
@@ -300,7 +369,7 @@ const BankManualMatchModal = ({
   );
   const findingsPageData = findingsResponse?.data ?? null;
 
-  // --- 3. Carried items from earlier runs ------------------------------------
+  // --- 3. Carried forward: GL items, or bank lines Awaiting GL Entry -----------
   const [carriedPage, setCarriedPage] = useState(DEFAULT_PAGE);
   const [carriedSize, setCarriedSize] = useState(DEFAULT_SIZE);
   const [carriedInput, setCarriedInput] = useState('');
@@ -322,17 +391,21 @@ const BankManualMatchModal = ({
     true,
     ENUM_QUERY_OPTIONS
   );
-  const glSide = glSideValueOf(sidesResponse);
+  // The bank side from a GL entry (Awaiting GL Entry), the GL side otherwise.
+  const carriedSide = isGlSource
+    ? bankSideValueOf(sidesResponse)
+    : glSideValueOf(sidesResponse);
 
   const { data: carriedResponse, isFetching: loadingCarried } = useGET(
     // excludeRunId COMMENTED OUT 2026-11-25 (user) - the Carried Items tab now
     // lists this run's carried items too. To restore, swap the two URL lines.
-    // `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&excludeRunId=${runId}&isClosed=false${glSide != null ? `&side=${glSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
-    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&isClosed=false${glSide != null ? `&side=${glSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
+    // `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&excludeRunId=${runId}&isClosed=false${carriedSide != null ? `&side=${carriedSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
+    `${API.BANK_RECON_RUN_CARRIED_ITEMS}?bankAccountId=${run?.bankAccountId}&isClosed=false${carriedSide != null ? `&side=${carriedSide}` : ''}&pageNumber=${carriedPage}&pageSize=${carriedSize}`,
     carriedSearch ? { search: carriedSearch } : null,
     // Wait for the sides enum, so the list is not read twice (all sides, then
-    // the GL side); a failed enum still lets it load, unfiltered.
-    Boolean(run?.bankAccountId) &&
+    // one side); a failed enum still lets it load, unfiltered.
+    Boolean(carriedTab) &&
+      Boolean(run?.bankAccountId) &&
       Boolean(runId) &&
       (sidesLoaded || sidesFailed),
     PICK_LIST_QUERY_OPTIONS
@@ -396,16 +469,25 @@ const BankManualMatchModal = ({
 
   // --- Totals: the bank side against the GL side ------------------------------
   const pickedLines = [...linePicks.values()];
+  const carriedItems = [...carriedPicks.values()];
+  /** Run lines only - what goes in bankRunLineIds / glRunLineIds. */
   const bankLines = isGlSource ? pickedLines : [line];
   const glLines = isGlSource ? [line] : pickedLines;
-  const glPieces = [...glLines, ...carriedPicks.values()];
+  // Tab 3 adds to the side it lists: awaiting bank lines to the bank total,
+  // carried GL items to the GL total.
+  const bankPieces = isGlSource ? [...bankLines, ...carriedItems] : bankLines;
+  const glPieces = isGlSource ? glLines : [...glLines, ...carriedItems];
 
-  const bankCount = bankLines.length;
+  const bankCount = bankPieces.length;
   const glCount = glPieces.length;
-  const bankAmount = bankCount ? sumOf(bankLines) : null;
+  const bankAmount = bankCount ? sumOf(bankPieces) : null;
   const glAmount = sumOf(glPieces);
   const difference = bankAmount == null ? null : bankAmount - glAmount;
   const isBalanced = bankCount > 0 && glCount > 0 && difference === 0;
+  // The DTO's bankRunLineIds needs one bank line of this run (minItems 1): a
+  // GL entry against awaiting bank lines alone would only come back as a 400.
+  const needsRunBankLine = isGlSource && bankLines.length === 0;
+  const canMatch = isBalanced && !needsRunBankLine;
   const pickCount = linePicks.size + carriedPicks.size;
 
   // --- Submit ------------------------------------------------------------------
@@ -442,7 +524,7 @@ const BankManualMatchModal = ({
 
   /** MatchFindingsRequestDto's keys; the two optional lists only when used. */
   const onSubmit = (values) => {
-    if (!isBalanced) return;
+    if (!canMatch) return;
     setFailure(null);
     const glRunLineIds = glLines.map((item) => item.id);
     const carriedItemIds = [...carriedPicks.keys()];
@@ -563,7 +645,7 @@ const BankManualMatchModal = ({
           setCarriedInput(value);
           setCarriedPage(DEFAULT_PAGE);
         }}
-        placeholder="Search carried items"
+        placeholder={carriedTab?.search}
         testId="bank-match-carried-search"
       />
       <div style={LIST_STYLE} data-testid="bank-match-carried-list">
@@ -572,7 +654,7 @@ const BankManualMatchModal = ({
         )}
         {carriedPageData && !carried.length && (
           <p className="fs-12 text-muted mb-0">
-            No open GL items carried from earlier runs
+            {carriedTab?.empty}
             {carriedSearch ? ' match the search' : ''}.
           </p>
         )}
@@ -584,7 +666,7 @@ const BankManualMatchModal = ({
               checked={carriedPicks.has(id)}
               disabled={saving}
               onChange={(checked) => pickCarried(item, checked)}
-              label={`Match with carried item ${item?.normalizedReference ?? ''}`}
+              label={`${carriedTab?.pickLabel} ${item?.normalizedReference ?? ''}`}
               testId="bank-match-carried">
               <CarriedItemSummary item={item} />
             </PickRow>
@@ -605,7 +687,9 @@ const BankManualMatchModal = ({
   const tabHint = {
     // Suggested shows its rule instead (RuleNote, SUGGESTION_RULE).
     [TAB.FINDINGS]: `Every open line in ${oppositeLabel} of this run.`,
-    [TAB.CARRIED]: `GL entries carried from earlier runs of this bank account, still open${glSide == null ? ' (every side - the GL side could not be told apart)' : ''}.`
+    ...(carriedTab && {
+      [carriedTab.key]: `${carriedTab.hint}${carriedSide == null ? ' (every side - the side could not be told apart)' : ''}.`
+    })
   };
 
   const tabs = [
@@ -615,12 +699,14 @@ const BankManualMatchModal = ({
       label: `All ${oppositeLabel}`,
       count: findingsPageData?.totalRecords
     },
-    {
-      key: TAB.CARRIED,
-      label: 'Carried Items',
+    // Tab 3: Carried Items from a bank line, Awaiting GL Entry from a GL
+    // entry (carriedTabFor; SHOW_AWAITING_GL_ENTRY_TAB hides the latter).
+    carriedTab && {
+      key: carriedTab.key,
+      label: carriedTab.label,
       count: carriedPageData?.totalRecords
     }
-  ];
+  ].filter(Boolean);
 
   /*
    * Everything picked, across tabs and pages - with a way to undo each. Only
@@ -714,11 +800,20 @@ const BankManualMatchModal = ({
               </div>
             </div>
 
+            {needsRunBankLine && isBalanced && (
+              <p
+                className="fs-12 text-danger mt-2 mb-0"
+                data-testid="bank-match-needs-run-line">
+                Balanced, but a match needs at least one bank line of this run
+                too - a GL entry cannot be matched with Awaiting GL Entry lines
+                alone yet.
+              </p>
+            )}
             <p className="fs-12 text-muted mt-2 mb-2">
-              {isBalanced && 'Balanced - the bank total equals the GL total.'}
+              {canMatch && 'Balanced - the bank total equals the GL total.'}
               {!isBalanced &&
                 (isGlSource
-                  ? 'Tick bank lines (Suggested or All Findings) whose total equals this GL entry plus any earlier GL items ticked under Carried Items.'
+                  ? `Tick bank lines (${carriedTab ? 'Suggested, All Findings or Awaiting GL Entry' : 'Suggested or All Findings'}) whose total equals this GL entry.`
                   : 'Tick GL entries (Suggested or All Findings) and/or earlier GL items (Carried Items) whose total equals this amount.')}{' '}
               {/* One set of picks behind both line tabs (2026-10-15). */}A line
               picked in one tab shows as picked in the others.
@@ -793,7 +888,7 @@ const BankManualMatchModal = ({
 
             {activeTab === TAB.SUGGESTED && renderSuggested()}
             {activeTab === TAB.FINDINGS && renderFindings()}
-            {activeTab === TAB.CARRIED && renderCarried()}
+            {carriedTab && activeTab === carriedTab.key && renderCarried()}
           </div>
         </div>
 
@@ -830,7 +925,7 @@ const BankManualMatchModal = ({
           <Button
             type="submit"
             variant="primary"
-            disabled={saving || !isBalanced}
+            disabled={saving || !canMatch}
             data-testid="bank-match-submit">
             {saving
               ? 'Matching...'
