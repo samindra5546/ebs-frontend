@@ -118,7 +118,7 @@ const purchaseOrderCreateSchema = yup
       .array()
       .of(
         yup.object({
-          productId: yup.string().trim().required('Item Code is required'),
+          productId: yup.string().trim().required('Select an item from the list'),
           unitPrice: yup
             .number()
             .typeError('Unit Price is required')

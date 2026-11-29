@@ -1,16 +1,24 @@
 // --- third-party packages ---
-import { Button } from 'react-bootstrap';
 import { MdAddCircle, MdRemoveCircle } from 'react-icons/md';
 
 // --- other modules ---
+import RfqItemDescriptionCell from '@purchaseInventory/pages/RFQ/RfqItemDescriptionCell';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
-import { allowOnlyNumber, handleDecimalInputs } from '@accounting/utils/commonFunc';
+import {
+  allowOnlyNumber,
+  handleDecimalInputs
+} from '@accounting/utils/commonFunc';
 import amountFormatter from '@accounting/utils/other-text';
 
+// `productLabel` / `productSearch` are UI-only (the product picker's text) and
+// are never sent - the submit builder names every key it sends.
 export const EMPTY_ITEM = {
   id: null,
   productId: '',
+  productLabel: '',
+  productSearch: '',
   description: '',
+  specification: '',
   quantity: 1,
   uomId: '',
   uomName: '',
@@ -133,7 +141,9 @@ export const getHeaderFields = ({
     options: csOptions,
     labelKey: 'displayLabel',
     valueKey: 'id',
-    placeholder: hasSupplier ? 'No approved CS (optional)' : 'Select Supplier first',
+    placeholder: hasSupplier
+      ? 'No approved CS (optional)'
+      : 'Select Supplier first',
     isClearable: true,
     disabled: !hasSupplier,
     onChangeHandler: onCsChange
@@ -222,13 +232,31 @@ export const getHeaderFields = ({
   }
 ];
 
+// Always listed; editable (and required) only while the matching status is
+// "Excluded", disabled otherwise.
+const buildPercentField = (label, name, isExcluded) => ({
+  label,
+  name,
+  type: 'number',
+  placeholder: '0.00',
+  required: isExcluded,
+  disabled: !isExcluded,
+  onKeyPress: allowOnlyNumber,
+  onChangeCustom: handleDecimalInputs,
+  colClassName: 'col-12 col-md-6'
+});
+
 export const getTermsFields = ({
   deliveryModeOptions = [],
   partialDeliveryOptions = [],
   paymentModeOptions = [],
   transportCostOptions = [],
   vatStatusOptions = [],
-  aitStatusOptions = []
+  aitStatusOptions = [],
+  isVatExcluded = false,
+  isAitExcluded = false,
+  onVatStatusChange,
+  onAitStatusChange
 } = {}) => [
   {
     label: 'Payment Terms',
@@ -285,8 +313,10 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select AIT Status',
     isClearable: true,
+    onChangeHandler: onAitStatusChange,
     colClassName: 'col-12 col-md-6'
   },
+  buildPercentField('AIT %', 'terms.aitPercent', isAitExcluded),
   {
     label: 'VAT',
     name: 'terms.vatStatus',
@@ -296,8 +326,10 @@ export const getTermsFields = ({
     dataValue: 'id',
     placeholder: 'Select VAT Status',
     isClearable: true,
+    onChangeHandler: onVatStatusChange,
     colClassName: 'col-12 col-md-6'
   },
+  buildPercentField('VAT %', 'terms.vatPercent', isVatExcluded),
   {
     label: 'Partial Delivery',
     name: 'terms.partialDelivery',
@@ -389,206 +421,253 @@ export const getTermsFields = ({
   }
 ];
 
+// Same columns and look as the RFQ "Requested Items" table. `isLocked` is true
+// while the rows come from a CS: every cell is then a disabled input and the
+// add / remove column is gone. Otherwise the same cells are editable, and Item
+// Description is the product search picker (api/Product/Search), like RFQ.
 export const getItemHeadings = ({
   control,
   errors,
-  productOptions,
   uomOptions,
-  productLoading,
   getRowIndex,
   getItemSubtotal,
   setValue,
   append,
   remove,
   fields,
-  watchItems
-}) => [
-  {
-    label: 'Item Code',
-    key: 'productId',
-    style: { minWidth: '180px' },
-    render: (_value, row) => {
-      const index = getRowIndex(row);
+  isLocked = false
+}) => {
+  const amountStyle = { textAlign: 'right', minHeight: '2.7rem' };
 
-      // A product already picked in another row can't be picked again -
-      // disable it in every other row's dropdown (still shown, just inert),
-      // while leaving it selectable in the row it's currently chosen in.
-      const selectedElsewhere = new Set(
-        (watchItems ?? [])
-          .filter((item, itemIndex) => itemIndex !== index && item?.productId)
-          .map((item) => item.productId)
-      );
-      const rowProductOptions = productOptions.map((option) => ({
-        ...option,
-        disabled: selectedElsewhere.has(option?.id)
-      }));
+  // Display-only money cell (disabled 'text' input showing the formatted value).
+  const lockedAmount = (name, value) => (
+    <CommonInputFields
+      control={control}
+      type="text"
+      name={name}
+      errors={{}}
+      disabled
+      style={amountStyle}
+      value={amountFormatter(Number(value) || 0)}
+      noBottomMargin
+    />
+  );
 
-      return (
+  const rowError = (index, field) => {
+    const message = errors?.items?.[index]?.[field]?.message;
+    return message ? <div className="text-danger">{message}</div> : null;
+  };
+
+  const headings = [
+    {
+      label: 'Item Description *',
+      key: 'description',
+      style: { minWidth: '200px' },
+      render: (_value, row) => {
+        const index = getRowIndex(row);
+        return isLocked ? (
+          <CommonInputFields
+            control={control}
+            type="text"
+            name={`items.${index}.description`}
+            errors={{}}
+            disabled
+            noBottomMargin
+          />
+        ) : (
+          <RfqItemDescriptionCell
+            control={control}
+            errors={errors}
+            index={index}
+            setValue={setValue}
+          />
+        );
+      }
+    },
+    {
+      label: 'Specification',
+      key: 'specification',
+      style: { minWidth: '140px' },
+      render: (_value, row) => (
         <CommonInputFields
           control={control}
-          errors={errors}
-          type="searchableDropdown"
-          name={`items.${index}.productId`}
-          options={rowProductOptions}
-          labelKey="displayLabel"
-          valueKey="id"
-          placeholder="Select Item"
-          required
-          nestedData
-          isClearable
-          onChangeHandler={(option) => {
-            setValue(`items.${index}.uomId`, option?.uomId ?? '');
-            setValue(`items.${index}.uomName`, option?.uomName ?? '');
-            setValue(`items.${index}.description`, option?.productName ?? '');
-          }}
+          type="text"
+          name={`items.${getRowIndex(row)}.specification`}
+          errors={{}}
+          maxLength={255}
+          disabled={isLocked}
+          noBottomMargin
         />
-      );
-    }
-  },
-  {
-    label: 'Item Description',
-    key: 'description',
-    style: { minWidth: '160px', maxWidth: '160px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="text"
-        name={`items.${getRowIndex(row)}.description`}
-        maxLength={255}
-      />
-    )
-  },
-  {
-    label: 'Quantity',
-    key: 'quantity',
-    style: { minWidth: '110px', maxWidth: '110px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="quantityStepper"
-        name={`items.${getRowIndex(row)}.quantity`}
-        min={1}
-      />
-    )
-  },
-  {
-    label: 'UOM',
-    key: 'uomId',
-    style: { minWidth: '110px', maxWidth: '140px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="searchableDropdown"
-        name={`items.${getRowIndex(row)}.uomId`}
-        options={uomOptions}
-        labelKey="name"
-        valueKey="id"
-        placeholder="UOM"
-        nestedData
-      />
-    )
-  },
-  {
-    label: 'Unit Price',
-    key: 'unitPrice',
-    style: { minWidth: '85px', maxWidth: '95px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="number"
-        name={`items.${getRowIndex(row)}.unitPrice`}
-        placeholder="0.00"
-        onKeyPress={allowOnlyNumber}
-        onChangeCustom={handleDecimalInputs}
-        required
-        nestedData
-      />
-    )
-  },
-  {
-    label: 'Discount %',
-    key: 'discountPercent',
-    style: { minWidth: '75px', maxWidth: '85px' },
-    render: (_value, row) => (
-      <CommonInputFields
-        control={control}
-        errors={errors}
-        type="number"
-        name={`items.${getRowIndex(row)}.discountPercent`}
-        placeholder="0.00"
-        onKeyPress={allowOnlyNumber}
-        onChangeCustom={handleDecimalInputs}
-      />
-    )
-  },
-  {
-    label: 'Discount Amt',
-    key: 'discountAmount',
-    className: 'text-end',
-    style: { fontSize: '1rem' },
-    render: (_value, row) =>
-      amountFormatter(getItemSubtotal(getRowIndex(row)).discountAmount)
-  },
-  {
-    label: 'Subtotal',
-    key: 'subtotal',
-    className: 'text-end',
-    style: { fontSize: '1rem' },
-    render: (_value, row) =>
-      amountFormatter(getItemSubtotal(getRowIndex(row)).subtotal)
-  },
-  {
-    label: 'Action',
-    key: 'action',
-    className: 'text-center',
-    style: { minWidth: '5.5rem' },
-    render: (_value, row) => {
-      const index = getRowIndex(row);
-      const canRemove = fields.length > 1;
-
-      // Can't have more rows than there are products to fill them with -
-      // an empty row doesn't "use up" a product yet, so the row COUNT
-      // itself (not just how many are already selected) has to be capped,
-      // otherwise empty trailing rows can outnumber the available products
-      // with no way to ever fill them in. While the product dropdown is
-      // still loading, `productOptions` is empty too - don't block Add in
-      // that window, only once it's genuinely confirmed to be empty.
-      const canAdd = productLoading
-        ? true
-        : productOptions.length > 0 && fields.length < productOptions.length;
-
-      return (
-        <div className="d-flex gap-2 align-items-center justify-content-center">
-          <Button
-            type="button"
-            className="p-0"
-            variant="none"
-            title="Add"
-            disabled={!canAdd}
-            onClick={() => canAdd && append(EMPTY_ITEM)}>
-            <MdAddCircle size={28} style={{ color: canAdd ? 'green' : 'gray' }} />
-          </Button>
-
-          <Button
-            type="button"
-            className="p-0"
-            variant="none"
-            title="Remove"
-            onClick={() => canRemove && remove(index)}>
-            <MdRemoveCircle
-              style={{
-                width: '2rem',
-                height: '2rem',
-                color: canRemove ? 'red' : 'gray'
-              }}
+      )
+    },
+    {
+      label: 'Quantity *',
+      key: 'quantity',
+      style: { minWidth: '150px', maxWidth: '150px' },
+      render: (_value, row) => (
+        <CommonInputFields
+          control={control}
+          type="quantityStepper"
+          name={`items.${getRowIndex(row)}.quantity`}
+          errors={{}}
+          min={1}
+          disabled={isLocked}
+          noBottomMargin
+        />
+      )
+    },
+    {
+      label: 'Unit',
+      key: 'uomId',
+      style: { minWidth: '120px', maxWidth: '140px' },
+      render: (_value, row) => {
+        const index = getRowIndex(row);
+        return isLocked ? (
+          <CommonInputFields
+            control={control}
+            type="text"
+            name={`items.${index}.uomName`}
+            errors={{}}
+            disabled
+            noBottomMargin
+          />
+        ) : (
+          <CommonInputFields
+            control={control}
+            type="searchableDropdown"
+            name={`items.${index}.uomId`}
+            errors={{}}
+            options={uomOptions}
+            labelKey="name"
+            valueKey="id"
+            placeholder="Select"
+            onChangeHandler={(option) =>
+              setValue(`items.${index}.uomName`, option?.name ?? '')
+            }
+            noBottomMargin
+          />
+        );
+      }
+    },
+    {
+      label: 'Unit Price *',
+      key: 'unitPrice',
+      style: { minWidth: '150px', maxWidth: '150px' },
+      render: (_value, row) => {
+        const index = getRowIndex(row);
+        return isLocked ? (
+          lockedAmount(
+            `items.${index}.unitPrice`,
+            getItemSubtotal(index).unitPrice
+          )
+        ) : (
+          <>
+            <CommonInputFields
+              control={control}
+              type="number"
+              name={`items.${index}.unitPrice`}
+              errors={{}}
+              placeholder="0.00"
+              style={amountStyle}
+              onKeyPress={allowOnlyNumber}
+              onChangeCustom={handleDecimalInputs}
+              noBottomMargin
             />
-          </Button>
-        </div>
-      );
+            {rowError(index, 'unitPrice')}
+          </>
+        );
+      }
+    },
+    // Discount % / Discount Amt columns hidden for now (not deleted):
+    // {
+    //   label: 'Discount %',
+    //   key: 'discountPercent',
+    //   style: { minWidth: '110px', maxWidth: '110px' },
+    //   render: (_value, row) => {
+    //     const index = getRowIndex(row);
+    //     return isLocked ? (
+    //       lockedAmount(
+    //         `items.${index}.discountPercent`,
+    //         getItemSubtotal(index).discountPercent
+    //       )
+    //     ) : (
+    //       <CommonInputFields
+    //         control={control}
+    //         type="number"
+    //         name={`items.${index}.discountPercent`}
+    //         errors={{}}
+    //         placeholder="0.00"
+    //         style={amountStyle}
+    //         onKeyPress={allowOnlyNumber}
+    //         onChangeCustom={handleDecimalInputs}
+    //         noBottomMargin
+    //       />
+    //     );
+    //   }
+    // },
+    // {
+    //   label: 'Discount Amt',
+    //   key: 'discountAmount',
+    //   style: { minWidth: '150px', maxWidth: '150px' },
+    //   render: (_value, row) => {
+    //     const index = getRowIndex(row);
+    //     return lockedAmount(
+    //       `items.${index}.discountAmount`,
+    //       getItemSubtotal(index).discountAmount
+    //     );
+    //   }
+    // },
+    {
+      label: 'Total',
+      key: 'subtotal',
+      style: { minWidth: '150px', maxWidth: '150px' },
+      render: (_value, row) => {
+        const index = getRowIndex(row);
+        return lockedAmount(
+          `items.${index}.subtotal`,
+          getItemSubtotal(index).subtotal
+        );
+      }
     }
-  }
-];
+  ];
+
+  if (isLocked) return headings;
+
+  return [
+    ...headings,
+    {
+      label: '',
+      key: 'action',
+      style: { width: '100px' },
+      render: (_value, row) => {
+        const canRemove = fields.length > 1;
+        return (
+          <div className="d-flex justify-content-center align-items-center gap-2">
+            <button
+              type="button"
+              className="bg-transparent border-0 p-0"
+              title="Remove"
+              disabled={!canRemove}
+              onClick={() => remove(getRowIndex(row))}>
+              <MdRemoveCircle
+                style={{
+                  fontSize: '30px',
+                  color: canRemove ? 'red' : 'gray'
+                }}
+              />
+            </button>
+            <button
+              type="button"
+              className="bg-transparent border-0 p-0"
+              title="Add"
+              onClick={() => append(EMPTY_ITEM)}>
+              <MdAddCircle
+                style={{ width: '30px', height: '30px', color: 'green' }}
+              />
+            </button>
+          </div>
+        );
+      }
+    }
+  ];
+};

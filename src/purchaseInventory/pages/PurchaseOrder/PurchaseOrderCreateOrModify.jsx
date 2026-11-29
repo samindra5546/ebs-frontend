@@ -41,6 +41,7 @@ import amountFormatter, {
 import { API as REQUISITION_API } from '@requisition/api/endpoints';
 import CustomAttachment from '@requisition/components/custom/CustomAttachment';
 import useRequisitionGET from '@requisition/hooks/useGet';
+import { productDisplayName } from '@requisition/utils/requisitionProduct';
 
 // --- local ---
 import PurchaseOrderAttachmentList from './PurchaseOrderAttachmentList';
@@ -118,7 +119,10 @@ const PurchaseOrderCreateOrModify = () => {
   const { data: poDetailRes, refetch: refetchPurchaseOrder } = useGET(
     `${PURCHASE_INVENTORY_API.PURCHASE_ORDER_GET}/${rowId}`,
     null,
-    isUpdating && Boolean(rowId)
+    isUpdating && Boolean(rowId),
+    // noCache: every visit loads the PO from the API. A cached copy from the
+    // last visit would fill the form first and show stale values.
+    true
   );
   const INFO = poDetailRes?.data ?? {};
 
@@ -272,7 +276,13 @@ const PurchaseOrderCreateOrModify = () => {
               ? INFO.items.map((item) => ({
                   id: item.id ?? null,
                   productId: item.productId ?? '',
+                  productLabel: productDisplayName(
+                    item.productName ?? item.description,
+                    item.itemCode ?? item.sku
+                  ),
+                  productSearch: '',
                   description: item.description ?? '',
+                  specification: item.specification || item.description || '',
                   quantity: item.quantity ?? 1,
                   uomId: item.uomId ?? '',
                   uomName: item.uomName ?? '',
@@ -298,6 +308,7 @@ const PurchaseOrderCreateOrModify = () => {
     name: 'items'
   });
   const watchPlaceOfDeliveryId = watch('placeOfDeliveryId');
+  const watchRequisitionNo = watch('requisitionNo');
   const watchDateOrdered = watch('dateOrdered');
   const watchSupplierId = watch('supplierId');
   const watchCurrencyId = watch('currencyId');
@@ -354,13 +365,17 @@ const PurchaseOrderCreateOrModify = () => {
   const isVatExcluded = isStatusExcluded(watchVatStatus, vatStatusOptions);
   const isAitExcluded = isStatusExcluded(watchAitStatus, aitStatusOptions);
 
-  useEffect(() => {
-    if (!isVatExcluded) setValue('terms.vatPercent', '');
-  }, [isVatExcluded]);
-
-  useEffect(() => {
-    if (!isAitExcluded) setValue('terms.aitPercent', '');
-  }, [isAitExcluded]);
+  // The percent is cleared only when the USER changes the status to something
+  // other than "Excluded" (see the handlers below) - never by an effect, which
+  // could wipe a saved VAT % / AIT % while the page was still loading.
+  const isExcludedOption = (option) =>
+    option?.name?.trim().toLowerCase() === 'excluded';
+  const handleVatStatusChange = (option) => {
+    if (!isExcludedOption(option)) setValue('terms.vatPercent', '');
+  };
+  const handleAitStatusChange = (option) => {
+    if (!isExcludedOption(option)) setValue('terms.aitPercent', '');
+  };
 
   const { data: financialYearRes } = useAccountingGET(
     ACCOUNTING_API.GetFinancialYearByDate,
@@ -384,9 +399,45 @@ const PurchaseOrderCreateOrModify = () => {
 
   const isFilledFromCsRef = useRef(false);
 
+  // Set while the product rows came from a CS: they are shown read-only
+  // (disabled cells, no add / remove). Null = rows are the user's own.
+  // `lockedFields`: names of the header / terms fields the CS filled with a
+  // value - those are shown disabled; a field the CS left empty stays editable.
+  const [csFill, setCsFill] = useState(null);
+  const isItemsLocked = Boolean(csFill);
+
+  const CS_LOCKED_HEADER_KEYS = [
+    'rfqNo',
+    'requisitionNo',
+    'contactPerson',
+    'placeOfDeliveryId',
+    'placeOfDeliveryCode',
+    'deliveryAddress',
+    'currencyId',
+    'expectedArrivalDate'
+  ];
+  const buildCsFill = (source) => {
+    const hasText = (value) =>
+      value !== null && value !== undefined && value !== '';
+    const lockedFields = new Set();
+    CS_LOCKED_HEADER_KEYS.forEach((key) => {
+      if (hasText(source?.[key])) lockedFields.add(key);
+    });
+    [...TERMS_TEXT_KEYS, ...TERMS_ENUM_KEYS].forEach((key) => {
+      if (hasText(source?.terms?.[key])) lockedFields.add(`terms.${key}`);
+    });
+    TERMS_NUMBER_KEYS.forEach((key) => {
+      if (toNumber(source?.terms?.[key]) > 0) lockedFields.add(`terms.${key}`);
+    });
+    return { csNo: source?.csNo ?? null, lockedFields };
+  };
+
   useEffect(() => {
-    if (isUpdating && INFO.csId) isFilledFromCsRef.current = true;
-  }, [isUpdating, INFO.csId]);
+    if (isUpdating && INFO.csId) {
+      isFilledFromCsRef.current = true;
+      setCsFill(buildCsFill(INFO));
+    }
+  }, [isUpdating, INFO.csId, INFO.csNo]);
 
   const resetCsFilledForm = (csId = '') => {
     reset(
@@ -402,6 +453,7 @@ const PurchaseOrderCreateOrModify = () => {
       { keepDefaultValues: true }
     );
     isFilledFromCsRef.current = false;
+    setCsFill(null);
   };
 
   const handleSupplierChange = () => {
@@ -467,11 +519,14 @@ const PurchaseOrderCreateOrModify = () => {
 
     if (!prefill.items?.length) return;
 
+    setCsFill(buildCsFill(prefill));
     replace(
       prefill.items.map((item) => ({
         ...EMPTY_ITEM,
         productId: item?.productId ?? '',
+        productLabel: productDisplayName(item?.productName, item?.itemCode),
         description: item?.description ?? item?.productName ?? '',
+        specification: item?.specification || item?.description || '',
         quantity: toNumber(item?.quantity) || 1,
         uomId: item?.uomId ?? '',
         uomName: item?.uomName ?? '',
@@ -542,7 +597,13 @@ const PurchaseOrderCreateOrModify = () => {
 
     const gross = quantity * unitPrice;
     const discountAmount = (gross * discountPercent) / 100;
-    return { gross, discountAmount, subtotal: gross - discountAmount };
+    return {
+      unitPrice,
+      discountPercent,
+      gross,
+      discountAmount,
+      subtotal: gross - discountAmount
+    };
   };
 
   const sumItems = (key) =>
@@ -587,6 +648,7 @@ const PurchaseOrderCreateOrModify = () => {
   const fnClear = () => {
     reset();
     isFilledFromCsRef.current = Boolean(isUpdating && INFO.csId);
+    setCsFill(isUpdating && INFO.csId ? buildCsFill(INFO) : null);
   };
 
   const [saving, setSaving] = useState(false);
@@ -751,6 +813,35 @@ const PurchaseOrderCreateOrModify = () => {
     'deliveryAddress'
   ];
 
+  // A value that came from the CS is shown, not editable. The searchable
+  // dropdown only honours `readOnly`; the other controls honour `disabled`.
+  const lockCsFields = (fieldList) =>
+    csFill
+      ? fieldList.map((field) =>
+          csFill.lockedFields.has(field.name)
+            ? {
+                ...field,
+                disabled: true,
+                readOnly: true,
+                isClearable: false,
+                // The CS's requisition may not be in the approved list.
+                ...(field.name === 'requisitionNo' &&
+                watchRequisitionNo &&
+                !field.options?.some(
+                  (option) => option?.code === watchRequisitionNo
+                )
+                  ? {
+                      options: [
+                        ...(field.options ?? []),
+                        { id: '', code: watchRequisitionNo }
+                      ]
+                    }
+                  : {})
+              }
+            : field
+        )
+      : fieldList;
+
   const headerFields = getHeaderFields({
     supplierOptions,
     csOptions,
@@ -770,6 +861,7 @@ const PurchaseOrderCreateOrModify = () => {
       watchPlaceOfDeliveryId ||
       !PLACE_OF_DELIVERY_DEPENDENT_FIELDS.includes(field.name)
   );
+  const lockedHeaderFields = lockCsFields(headerFields);
 
   const termsFields = getTermsFields({
     deliveryModeOptions,
@@ -777,8 +869,13 @@ const PurchaseOrderCreateOrModify = () => {
     paymentModeOptions,
     transportCostOptions,
     vatStatusOptions,
-    aitStatusOptions
+    aitStatusOptions,
+    isVatExcluded,
+    isAitExcluded,
+    onVatStatusChange: handleVatStatusChange,
+    onAitStatusChange: handleAitStatusChange
   });
+  const lockedTermsFields = lockCsFields(termsFields);
 
   const renderField = (field) => {
     const { fullWidth, colClassName, ...fieldProps } = field;
@@ -805,16 +902,14 @@ const PurchaseOrderCreateOrModify = () => {
   const itemHeadings = getItemHeadings({
     control,
     errors,
-    productOptions,
     uomOptions,
-    productLoading,
     getRowIndex,
     getItemSubtotal,
     setValue,
     append,
     remove,
     fields,
-    watchItems
+    isLocked: isItemsLocked
   });
 
   const renderReadOnlyTotal = (label, value, bold = false) => (
@@ -872,7 +967,7 @@ const PurchaseOrderCreateOrModify = () => {
               <form onSubmit={(e) => e.preventDefault()}>
                 <SectionTitle>Purchase Order Information</SectionTitle>
                 <div className="row g-3 mb-4">
-                  {headerFields.map(renderField)}
+                  {lockedHeaderFields.map(renderField)}
                 </div>
 
                 <SectionTitle className="mt-4">
@@ -884,7 +979,19 @@ const PurchaseOrderCreateOrModify = () => {
                   className="mb-4"
                   style={{ borderBottom: 'none' }}>
                   <Tab eventKey="products" title="Products">
+                    {isItemsLocked && (
+                      <small className="d-block text-muted mb-2">
+                        Loaded from {csFill?.csNo ?? 'the selected CS'} ·{' '}
+                        {fields.length} line(s)
+                      </small>
+                    )}
+                    {/* CommonTable keys rows by index, so row 0's cells would
+                        survive the swap between the editable and locked
+                        columns and keep a stale value (the first CS item's
+                        Specification stayed blank). The key remounts every
+                        cell against the replaced rows. */}
                     <CommonTable
+                      key={`items-${isItemsLocked ? (csFill?.csNo ?? 'cs') : 'manual'}`}
                       headings={itemHeadings}
                       data={fields}
                       isLoading={false}
@@ -896,6 +1003,7 @@ const PurchaseOrderCreateOrModify = () => {
                     <div className="d-flex justify-content-end">
                       <div style={{ minWidth: '320px' }}>
                         {renderReadOnlyTotal('Total Value', totalValue)}
+                        {/* Line Discount, Additional Discount % / Amount hidden for now (not deleted):
                         {renderReadOnlyTotal('Line Discount', lineDiscount)}
                         {renderTotalInput(
                           'Additional Discount %',
@@ -911,22 +1019,25 @@ const PurchaseOrderCreateOrModify = () => {
                               'Additional Discount Amount',
                               'discountAmount'
                             )}
-                        {renderTotalInput(
+                        */}
+                        {renderReadOnlyTotal(
                           'VAT %',
-                          'terms.vatPercent',
-                          !isVatExcluded
+                          toNumber(watchVatPercent)
                         )}
                         {renderReadOnlyTotal('VAT Amount', vatAmount)}
-                        {renderTotalInput(
+                        {renderReadOnlyTotal(
                           'AIT %',
-                          'terms.aitPercent',
-                          !isAitExcluded
+                          toNumber(watchAitPercent)
                         )}
                         {renderReadOnlyTotal('AIT Amount', aitAmount)}
+                        {/* Other Cost hidden for now (not deleted):
                         {renderTotalInput('Other Cost', 'otherCost')}
+                        */}
+                        {/* Read-only when editing a saved PO. */}
                         {renderTotalInput(
                           'Delivery Charge',
-                          'terms.deliveryCharge'
+                          'terms.deliveryCharge',
+                          isUpdating
                         )}
                         <hr className="my-2" />
                         {renderReadOnlyTotal('Net Payable', netPayable, true)}
@@ -941,7 +1052,7 @@ const PurchaseOrderCreateOrModify = () => {
 
                   <Tab eventKey="terms" title="Terms & Condition">
                     <div className="row g-3 mb-4">
-                      {termsFields.map(renderField)}
+                      {lockedTermsFields.map(renderField)}
                     </div>
                   </Tab>
                 </Tabs>

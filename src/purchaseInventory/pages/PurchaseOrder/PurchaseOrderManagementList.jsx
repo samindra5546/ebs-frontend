@@ -170,9 +170,11 @@ const PurchaseOrderManagementList = () => {
     hasViewPermission
   );
 
+  // `undefined` until the count request answers (e.g. coming back to this page,
+  // where nothing is cached): the badge shows a placeholder instead of a false 0.
   const tabCount = {
-    [LIST_TAB.ALL]: allCountRes?.data?.totalRecords ?? 0,
-    [LIST_TAB.APPROVAL]: approvalCountRes?.data?.totalRecords ?? 0
+    [LIST_TAB.ALL]: allCountRes?.data?.totalRecords,
+    [LIST_TAB.APPROVAL]: approvalCountRes?.data?.totalRecords
   };
 
   const refetchAll = () => {
@@ -531,7 +533,7 @@ const PurchaseOrderManagementList = () => {
     <span className="d-inline-flex align-items-center gap-2">
       {title}
       <Badge pill bg="secondary">
-        {count}
+        {count ?? '…'}
       </Badge>
     </span>
   );
