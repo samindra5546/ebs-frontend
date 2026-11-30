@@ -24,8 +24,11 @@ import { userImageKey } from './userPictureConfig';
  * `responseType: 'blob'` is required - without it axios decodes the body as
  * text. Null while loading, when there is no picture, or when the download
  * fails, so every display falls back to its placeholder.
+ *
+ * `enabled: false` holds the download back (a long list fetches a row's
+ * picture only once that row nears the screen). Defaults to true.
  */
-const useUserImageSrc = (record) => {
+const useUserImageSrc = (record, { enabled = true } = {}) => {
   const key = userImageKey(record);
   const { data: blob } = useQuery(
     ['user-picture', key],
@@ -37,7 +40,7 @@ const useUserImageSrc = (record) => {
         })
         .then(({ data }) => data),
     {
-      enabled: Boolean(key),
+      enabled: Boolean(key) && enabled,
       staleTime: Infinity,
       cacheTime: 10 * 60 * 1000,
       retry: false,

@@ -1,0 +1,10 @@
+/* Sized for the table's 41px rows; UserAvatar reads --avatar-size. */
+.cell {
+  --avatar-size: 1.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* An inline-flex box sits on the text baseline, which lifted the name a
+     few px above the other cells in the row. */
+  vertical-align: middle;
+}

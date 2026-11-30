@@ -5,10 +5,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import {
   MdDelete,
+  MdGroups,
   MdKey,
   MdLockReset,
-  MdModeEditOutline
+  MdModeEditOutline,
+  MdViewList
 } from 'react-icons/md';
+import { useSearchParams } from 'react-router-dom';
 import * as yup from 'yup';
 
 // --- other modules ---
@@ -21,6 +24,7 @@ import Loading from '@accounting/components/common/Loading';
 import errorMessageHandler from '@accounting/hooks/errorMessageHandler';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
 import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
+import { buildQueryString } from '@accounting/utils/commonFunc';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { checkForConfirmation } from '@accounting/utils/other-text';
 import UnauthorizedError from '@/common/pages/Error/UnauthorizedError';
@@ -31,11 +35,14 @@ import { validateEmail } from '@/utilities/validationUtils';
 // --- local ---
 import AdminFormActions from '../../components/common/AdminFormActions';
 import StatusBadge from '../../components/common/StatusBadge';
+import securityAPI from '../../helpers/securityAPI';
 import toUserFormData from '../../helpers/userFormData';
 import useSecurityCreate from '../../hooks/useSecurityCreate';
 import useSecurityDelete from '../../hooks/useSecurityDelete';
 import useSecurityUpdate from '../../hooks/useSecurityUpdate';
+import UserNameCell from './UserNameCell';
 import UserPictureFields from './UserPictureFields';
+import UsersByRole from './UsersByRole';
 
 // A new crop (File) per picture, or a flag to drop the saved one on update.
 // Neither set keeps what is saved.
@@ -70,6 +77,48 @@ const filterFields = [
     placeholder: 'Search with user name or email'
   }
 ];
+
+// List view (paginated, the default) or every user grouped by role. Kept in
+// the URL (`?view=role`) so a refresh stays on the same view.
+const VIEW_PARAM = 'view';
+const VIEW = { LIST: 'list', ROLE: 'role' };
+
+// GetAll's URL for both views. buildQueryString leaves an empty search out
+// (no bare `UserNameOrEmail=`) and encodes the rest, so a `+` in an email
+// reaches the backend as a `+`, not a space.
+const userListUrl = ({ search, pageNumber, pageSize }) =>
+  `/api/User/GetAll?${buildQueryString({
+    UserNameOrEmail: search,
+    PageNumber: pageNumber,
+    PageSize: pageSize
+  })}`;
+
+// The "By role" view needs every user, not one page, so GetAll is read in
+// pages of this size until its totalPages is covered (one request up to
+// 1000 users).
+const ALL_USERS_PAGE_SIZE = 1000;
+
+const fetchAllUsers = async ({ queryKey: [, search], signal }) => {
+  const getPage = async (pageNumber) => {
+    const { data } = await securityAPI(
+      userListUrl({ search, pageNumber, pageSize: ALL_USERS_PAGE_SIZE }),
+      { signal }
+    );
+    return data?.data ?? {};
+  };
+
+  const firstPage = await getPage(1);
+  const morePageNumbers = Array.from(
+    { length: Math.max((firstPage.totalPages ?? 1) - 1, 0) },
+    (_, index) => index + 2
+  );
+  const morePages = await Promise.all(morePageNumbers.map(getPage));
+
+  return {
+    totalRecords: firstPage.totalRecords ?? 0,
+    users: [firstPage, ...morePages].flatMap((page) => page?.data ?? [])
+  };
+};
 
 const buildUserSchema = (isMultiBranch) =>
   yup.object({
@@ -120,23 +169,54 @@ const Users = () => {
     setSearch,
     rollbackPageByRecords
   } = useAccUrlPagination();
+  const [queryParams, setQueryParams] = useSearchParams();
   const isUpdating = !!userId;
   const isMultiBranch = Boolean(companyInfo?.isMultiBranch);
 
+  // The role pill and the "By role" view. On for every company (user
+  // decision 2026-11-30): GetAll returns every user with their user-level
+  // role whatever the branch. The commented rule below followed the old User
+  // Role column, which was hidden on a multi-branch company because a user's
+  // role there is set per branch (User Branch).
+  const canShowRoles = true;
+  // const canShowRoles = !isMultiBranch;
+  const isRoleView = canShowRoles && queryParams.get(VIEW_PARAM) === VIEW.ROLE;
+
+  const setView = (view) =>
+    setQueryParams((params) => {
+      if (view === VIEW.ROLE) params.set(VIEW_PARAM, VIEW.ROLE);
+      else params.delete(VIEW_PARAM);
+      return params;
+    });
+
   const {
     isLoading: allUserLoading,
-    refetch,
+    refetch: refetchPage,
     data: { data: allUsers = {} } = {}
   } = useQuery(
-    [
-      `/api/User/GetAll?UserNameOrEmail=${searchParam}&PageNumber=${page}&PageSize=${size}`
-    ],
+    [userListUrl({ search: searchParam, pageNumber: page, pageSize: size })],
     {
-      enabled: hasViewPermission,
+      enabled: hasViewPermission && !isRoleView,
       // A delete that empties the last page steps back to the one before.
       onSuccess: ({ data }) => rollbackPageByRecords(data?.totalRecords)
     }
   );
+
+  // Only fetched while the "By role" view is open.
+  const {
+    isLoading: usersByRoleLoading,
+    refetch: refetchUsersByRole,
+    data: usersByRole
+  } = useQuery({
+    queryKey: ['users-by-role', searchParam],
+    queryFn: fetchAllUsers,
+    enabled: hasViewPermission && isRoleView,
+    onError: errorMessageHandler
+  });
+
+  // Saves, deletes and resets reload whichever view is on screen; the other
+  // one fetches afresh when it is switched to.
+  const refetch = isRoleView ? refetchUsersByRole : refetchPage;
 
   const { data: { data: roles = [] } = {}, isLoading: rolesLoading } = useQuery(
     [`/api/Role/DropdownForRoles`],
@@ -283,13 +363,18 @@ const Users = () => {
   const handleFormReset = () =>
     reset(isUpdating ? toFormValues(singleUser) : EMPTY_FORM);
 
-  const headings = [
-    { label: 'User Name', key: 'userName' },
+  // Profile picture + name in both views. The role sits as a pill beside the
+  // name (it replaced the User Role column), except in the "By role" view,
+  // where the section already is the role.
+  const buildHeadings = ({ withRolePill }) => [
+    {
+      label: 'User Name',
+      key: 'userName',
+      render: (value, user) => (
+        <UserNameCell user={user} withRolePill={withRolePill} />
+      )
+    },
     { label: 'Email', key: 'email' },
-    // Hidden on a multi-branch company: a user's role is not a single
-    // company-wide value there, which is also why `roleId` is optional in
-    // the schema and read-only on update.
-    ...(isMultiBranch ? [] : [{ label: 'User Role', key: 'roleName' }]),
     {
       label: 'Status',
       key: 'isActive',
@@ -298,6 +383,29 @@ const Users = () => {
       render: (value) => <StatusBadge isActive={value} />
     }
   ];
+
+  const views = canShowRoles
+    ? [
+        {
+          key: VIEW.LIST,
+          label: 'List view',
+          icon: <MdViewList size="1.15em" />,
+          isActive: !isRoleView,
+          onClick: () => setView(VIEW.LIST)
+        },
+        {
+          key: VIEW.ROLE,
+          label: 'Group by role (all users)',
+          icon: <MdGroups size="1.15em" />,
+          isActive: isRoleView,
+          onClick: () => setView(VIEW.ROLE)
+        }
+      ]
+    : [];
+
+  const listTitle = isRoleView ? 'Users by Role' : 'Users List';
+  const formTitle = `${isUpdating ? 'Update' : 'Create'} User`;
+  const cardTitle = isFormOpen ? formTitle : listTitle;
 
   const actionIcons = [
     {
@@ -336,15 +444,15 @@ const Users = () => {
 
   return (
     <Fragment>
-      <AccPageTitle activeMenu="User" motherMenu="User Management" />
+      <AccPageTitle
+        activeMenu="User"
+        motherMenu="User Management"
+        views={views}
+      />
 
       <div className="card">
         <CommonCardHeader
-          title={
-            isFormOpen
-              ? `${isUpdating ? 'Update' : 'Create'} User`
-              : 'Users List'
-          }
+          title={cardTitle}
           addbtn={isFormOpen}
           handleAdd={handleAdd}
           handleClose={closeForm}
@@ -445,9 +553,19 @@ const Users = () => {
         )}
 
         <div className="card-body">
-          {hasViewPermission ? (
+          {hasViewPermission && isRoleView && (
+            <UsersByRole
+              users={usersByRole?.users}
+              totalRecords={usersByRole?.totalRecords}
+              isLoading={usersByRoleLoading}
+              headings={buildHeadings({ withRolePill: false })}
+              actionIcons={actionIcons}
+              highlightedRow={userId}
+            />
+          )}
+          {hasViewPermission && !isRoleView && (
             <CommonTable
-              headings={headings}
+              headings={buildHeadings({ withRolePill: canShowRoles })}
               data={allUsers}
               isLoading={allUserLoading}
               actionIcons={actionIcons}
@@ -458,9 +576,8 @@ const Users = () => {
               highlightedRow={userId}
               testId="user-table"
             />
-          ) : (
-            <UnauthorizedError />
           )}
+          {!hasViewPermission && <UnauthorizedError />}
         </div>
       </div>
     </Fragment>

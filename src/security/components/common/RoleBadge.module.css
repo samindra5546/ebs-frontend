@@ -1,0 +1,21 @@
+/* Outlined, so it is never mistaken for a status pill (those are filled). */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  border: 1px solid var(--border-color);
+  border-radius: 800px;
+  padding: 0.15em 0.6em;
+  font-size: 0.8em;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-main);
+  background-color: var(--card-bg);
+  white-space: nowrap;
+}
+
+.icon {
+  flex-shrink: 0;
+  font-size: 1.1em;
+  color: var(--text-muted);
+}
