@@ -4,14 +4,13 @@ import { useQuery } from '@tanstack/react-query';
 import { Button } from 'react-bootstrap';
 import { useFieldArray, useWatch } from 'react-hook-form';
 import { MdAddCircle, MdDelete, MdRemoveCircle } from 'react-icons/md';
-import { useLocation } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
 import CommonInputFields from '@accounting/components/common/CommonInputFields';
 import CommonTooltip from '@accounting/components/common/CommonTooltip';
 import useGET from '@accounting/hooks/use-get.hook';
-import { toPositiveIntOrNull } from '@accounting/utils/other-text';
 
 // --- other modules ---
 import encryptedSecurityAPI from '@/security/helpers/encryptedSecurityAPI';
@@ -34,10 +33,10 @@ const UserBranchRoleMap = ({
   clearErrors,
   getValues
 }) => {
-  const { pathname } = useLocation();
-  const selectedId = toPositiveIntOrNull(
-    pathname.split('/').filter(Boolean)[1]
-  );
+  // The edited user's id (a GUID); undefined on the create route. Was
+  // toPositiveIntOrNull(second URL segment), which is null for any GUID, so
+  // on edit the user stayed changeable and the remove-user button showed.
+  const { id: selectedId } = useParams();
 
   const rowIndexKey = `userRow.${userIndex}`;
   const mapIndex = `${rowIndexKey}.userMap`;

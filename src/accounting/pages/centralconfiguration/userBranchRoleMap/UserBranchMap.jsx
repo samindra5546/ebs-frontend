@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Button, Table } from 'react-bootstrap';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 import { MdAddCircle } from 'react-icons/md';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
@@ -27,30 +27,36 @@ const UserBranchMap = () => {
   const { CONFIG_TITLE_TXT, USER_BRANCH_MAPPING } = BREADCRUMB_TEXT.config;
 
   const navigate = useNavigate();
-  const { pathname, state } = useLocation();
-  const selectedId = pathname.split('/').filter(Boolean)[1];
+  const { state } = useLocation();
+  // The user being edited (`/user-branch/:id`); undefined on the create
+  // route. It used to be "the second URL segment", which on create is the
+  // word `mapping`, so the create screen behaved as an edit.
+  const { id: selectedId } = useParams();
 
   const editData = useMemo(() => {
-    if (isEmptyObject(state)) return null;
+    if (!selectedId || isEmptyObject(state?.user)) return null;
 
     return {
       userRow: [
         {
-          emailId: state?.user?.userEmail,
-          userId: state?.user?.userId,
+          emailId: state.user.userEmail,
+          userId: state.user.userId,
+          // A user with no branch yet still gets one empty row: the user,
+          // email and "+" (map) cells live on the first row, so an empty
+          // list rendered nothing and left no way to add a mapping.
           userMap:
-            state?.user?.userBranches?.length > 0
+            state.user.userBranches?.length > 0
               ? state.user.userBranches.map((br) => ({
                   branchId: br?.branchId,
                   isDefault: !!br?.isDefault,
                   roleId: br?.roleId,
                   userBranchId: br?.id
                 }))
-              : []
+              : [{ ...initialMapping }]
         }
       ]
     };
-  }, [state]);
+  }, [selectedId, state]);
 
   const branchRoleMap = {
     userMap: [initialMapping]
@@ -123,10 +129,13 @@ const UserBranchMap = () => {
     return finalData;
   };
 
+  // Back to the list as it was left (page, size, filters - handed over in
+  // `listSearch`), with the edited user highlighted.
   const goBack = () =>
-    navigate(`/${USER_BRANCH_PATH}`, {
-      state: { tableHighLightId: selectedId }
-    });
+    navigate(
+      { pathname: `/${USER_BRANCH_PATH}`, search: state?.listSearch ?? '' },
+      { state: selectedId ? { tableHighLightId: selectedId } : null }
+    );
 
   const onSuccess = (message) => {
     notifySuccess(message);

@@ -1,7 +1,7 @@
 // --- third-party packages ---
 import React, { useMemo, useState } from 'react';
 import { MdDelete, MdModeEditOutline } from 'react-icons/md';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 // --- @accounting module ---
 import { API } from '@accounting/api/endpoints';
@@ -13,7 +13,7 @@ import useDelete from '@accounting/hooks/use-delete';
 import useExcelDownload from '@accounting/hooks/use-download-excel';
 import useGET from '@accounting/hooks/use-get.hook';
 import useAccessPermission from '@accounting/hooks/useAccessPermission';
-import useIsSearching from '@accounting/hooks/useIsSearching';
+import useAccUrlPagination from '@accounting/hooks/useAccUrlPagination';
 import { BREADCRUMB_TEXT } from '@accounting/utils/breadcrumbText';
 import { deleteConfirmation } from '@accounting/utils/confirmations';
 import { notifySuccess } from '@accounting/utils/customToast';
@@ -25,6 +25,23 @@ import { USER_BRANCH_MAPPING } from '@/security/helpers/pathName';
 
 const renderIsDefaultCell = (v) =>
   v ? <span>🟢 YES</span> : <span>🔴 NO</span>;
+
+// The list's filters live in the URL beside `page` / `size`, so the mapping
+// screen can send the user back to the same page and filters (and browser
+// Back / refresh keep them too). Kept as the API's own param names.
+const FILTER_KEYS = ['BranchId', 'UserId'];
+
+const pickFilters = (values) =>
+  FILTER_KEYS.reduce((picked, key) => {
+    const value = values?.[key];
+    if (value !== null && value !== undefined && value !== '') {
+      picked[key] = String(value);
+    }
+    return picked;
+  }, {});
+
+const isSameFilters = (a, b) =>
+  FILTER_KEYS.every((key) => (a?.[key] ?? '') === (b?.[key] ?? ''));
 
 const UserBranch = () => {
   const {
@@ -38,15 +55,39 @@ const UserBranch = () => {
   const { USER_BRANCH_LIST, USER_BRANCH, CONFIG_TITLE_TXT } =
     BREADCRUMB_TEXT.config;
 
-  const { state } = useLocation();
+  const { state, search: listSearch } = useLocation();
   const navigate = useNavigate();
   const { userData } = useUserContext();
   const { downloadExcel } = useExcelDownload();
 
-  const [searchLayout, setSearchLayout] = useState(false);
-  const [searchValues, setSearchValues] = useState({});
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(10);
+  const [queryParams, setQueryParams] = useSearchParams();
+  const { page, size, setPage, setSize } = useAccUrlPagination();
+
+  const searchValues = useMemo(
+    () => pickFilters(Object.fromEntries(queryParams)),
+    [queryParams]
+  );
+
+  // CommonFilterFields also "submits" its current values once on mount, so
+  // an unchanged search must not touch the URL - it would push a history
+  // entry and send a restored list back to page 1.
+  const setSearchValues = (values) => {
+    const next = pickFilters(values);
+    if (isSameFilters(next, searchValues)) return;
+    setQueryParams((params) => {
+      FILTER_KEYS.forEach((key) => {
+        if (next[key]) params.set(key, next[key]);
+        else params.delete(key);
+      });
+      params.set('page', 1);
+      return params;
+    });
+  };
+
+  // Re-open the panel when the list comes back with filters applied.
+  const [searchLayout, setSearchLayout] = useState(
+    () => Object.keys(searchValues).length > 0
+  );
 
   const handleExport = () => {
     const fileName = 'User Branches';
@@ -58,8 +99,9 @@ const UserBranch = () => {
     refetch();
   };
 
+  // The mapping screen returns to this exact list (page, size, filters).
   const handleAddBtn = () => {
-    navigate(USER_BRANCH_MAPPING);
+    navigate(USER_BRANCH_MAPPING, { state: { listSearch } });
   };
 
   //Delete Map
@@ -80,13 +122,12 @@ const UserBranch = () => {
     }
   };
 
-  // check is in searching mode or not
-  const isSearching = useIsSearching(searchValues);
-
-  // Get user branch list
+  // Get user branch list. A new search already resets `page` to 1 (see
+  // setSearchValues), so the page is sent as is - forcing 1 while any filter
+  // was set stopped paging through filtered results and would also drop a
+  // restored page.
   const { data, isLoading, refetch } = useGET(
-    API.USER_BRANCH_LIST +
-      `?PageNumber=${isSearching ? 1 : page}&PageSize=${size}`,
+    API.USER_BRANCH_LIST + `?PageNumber=${page}&PageSize=${size}`,
     searchValues,
     hasViewPermission
   );
@@ -139,7 +180,7 @@ const UserBranch = () => {
     ?.filter((item) => item?.value !== userData?.id);
 
   const handleEdit = (user) => {
-    navigate(`${user?.userId}`, { state: { user } });
+    navigate(`${user?.userId}`, { state: { user, listSearch } });
   };
 
   const columns = useMemo(
